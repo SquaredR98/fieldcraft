@@ -21,6 +21,31 @@ export const changelog: ChangelogEntry[] = [
   // ── Core ──────────────────────────────────────────────
 
   {
+    version: '1.12.0',
+    date: '2026-10-23',
+    package: 'core',
+    packageLabel: '@squaredr/fieldcraft-core',
+    changes: [
+      {
+        type: 'changed',
+        text: 'Anonymous telemetry is now on by default on Node and edge runtimes — it was opt-in. It stays OFF in browsers unless you explicitly enable it: createEngine() runs on every render, so a browser default would send an event per visitor per page load. Events come from builds, server renders and tests, not from your respondents.',
+      },
+      {
+        type: 'changed',
+        text: 'FIELDCRAFT_TELEMETRY_ENABLED=false now disables telemetry everywhere. Previously only truthy values were read, so the variable could not express an opt-out.',
+      },
+      {
+        type: 'added',
+        text: 'A one-off console notice on the first event, naming what is collected and how to turn it off.',
+      },
+      {
+        type: 'fixed',
+        text: 'The version reported in telemetry had drifted to 1.3.14 while core shipped 1.11.0, making version adoption unanswerable.',
+      },
+    ],
+  },
+
+  {
     version: '1.14.0',
     date: '2026-10-23',
     package: 'react',

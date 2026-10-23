@@ -109,9 +109,14 @@ export type EngineOptions = {
     (draft: import("./draft-manager").DraftSnapshot) => import("./draft-manager").DraftSnapshot
   >;
   /**
-   * Override the telemetry opt-in setting. `true` enables anonymous telemetry,
-   * `false` disables it. When omitted, falls back to the `FIELDCRAFT_TELEMETRY_ENABLED`
-   * environment variable. Telemetry is **off by default**.
+   * Overrides the telemetry default for this engine. `false` disables it,
+   * `true` enables it even where it would otherwise be off.
+   *
+   * Anonymous telemetry is **on by default on Node and edge runtimes, and
+   * off in a browser** — `createEngine()` runs on every render, so browser
+   * events would come from your respondents rather than from you. Falls back
+   * to `FIELDCRAFT_TELEMETRY_ENABLED` when omitted; this option wins over it
+   * in both directions.
    *
    * @see https://fieldcraft.squaredr.tech/docs/core-concepts/telemetry
    */

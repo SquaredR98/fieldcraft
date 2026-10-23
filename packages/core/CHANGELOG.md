@@ -5,6 +5,19 @@ All notable changes to `@squaredr/fieldcraft-core` will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-10-23
+
+### Changed
+- **Telemetry is now on by default on Node and edge runtimes.** It was opt-in. It remains **off in browsers** unless explicitly enabled: `createEngine()` runs on every render, so a browser default would send an event per visitor per page load — traffic from your respondents rather than from you, and data the consumer never disclosed to them. Events now come only from builds, server-side renders and tests.
+- `FIELDCRAFT_TELEMETRY_ENABLED=false` (or `0`) now disables telemetry everywhere. Previously only truthy values were read, so there was no way to express an opt-out through the environment.
+- Requests are signed with a timestamp and rejected by the endpoint after five minutes. This is a noise filter, not authentication — the key ships in a public package.
+
+### Added
+- A one-off console notice on the first event, naming what is collected and how to turn it off. On by default is only reasonable if it says so.
+
+### Fixed
+- `coreVersion` in telemetry events had drifted to `1.3.14` while core shipped `1.11.0`, making version adoption — the main question telemetry exists to answer — unanswerable.
+
 ## [1.11.0] - 2026-10-13
 
 ### Added
