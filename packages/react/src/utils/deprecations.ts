@@ -73,7 +73,7 @@ export const REPLACED_FIELD_TYPES: Record<string, string> = {
 
 const warned = new Set<string>();
 
-function isDev(): boolean {
+export function isDev(): boolean {
   // Mirrors core's approach. Guarded against every access because a bundler
   // may leave `process` undefined in a browser build.
   try {
@@ -134,7 +134,41 @@ export function warnIfDeprecated(fieldType: string): void {
   );
 }
 
+const unsupportedWarned = new Set<string>();
+
+/**
+ * Warns once, in development, that no component is registered for a type.
+ *
+ * Separate from the rendered output on purpose: a respondent filling in a
+ * form must never be shown an internal type name, so the visible error is
+ * development-only and production renders nothing. This is the message that
+ * tells the DEVELOPER what to do about it.
+ */
+export function warnUnsupportedField(fieldType: string): void {
+  if (!isDev() || unsupportedWarned.has(fieldType)) return;
+  unsupportedWarned.add(fieldType);
+
+  const movesOut = DEPRECATED_FIELD_TYPES.has(fieldType);
+
+  console.warn(
+    `[FieldCraft] No component is registered for the "${fieldType}" field ` +
+      `type, so it rendered nothing.\n\n` +
+      (movesOut
+        ? `This type is scheduled for removal on ${DEPRECATION_REMOVAL_DATE} ` +
+          `and may already have left the default registry in your version.\n\n`
+        : "") +
+      `Register a component for it:\n\n` +
+      `    import { createFieldRegistry } from "@squaredr/fieldcraft-react";\n` +
+      `    const components = createFieldRegistry({ ${fieldType}: MyComponent });\n` +
+      `    <FormEngineRenderer schema={schema} components={components} />\n\n` +
+      `Nothing is shown to the person filling in the form — the field is ` +
+      `skipped silently in production.\n\n` +
+      `Notes: https://fieldcraft.squaredr.tech/docs/deprecations`,
+  );
+}
+
 /** Resets the once-per-session guard. Testing only. */
 export function __resetDeprecationWarnings(): void {
   warned.clear();
+  unsupportedWarned.clear();
 }

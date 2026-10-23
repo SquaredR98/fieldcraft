@@ -35,8 +35,12 @@ describe("FieldRenderer", () => {
     expect(screen.getByTestId("mock-field")).toHaveTextContent("Full Name");
   });
 
-  it("shows error alert for unsupported field type", () => {
-    render(
+  // Was: asserted a role="alert" box naming the type. That box is now
+  // development-only and no longer an alert — a respondent should never be
+  // interrupted with an internal type name. Production behaviour is covered
+  // in __tests__/unsupported-field.test.tsx.
+  it("shows a development notice for an unsupported field type", () => {
+    const { container } = render(
       <FieldRenderer
         {...makeProps({
           field: { id: "x", type: "unknown_type" as any, label: "X" } as Question,
@@ -44,9 +48,10 @@ describe("FieldRenderer", () => {
         })}
       />,
     );
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByText(/Unsupported field type/)).toBeInTheDocument();
-    expect(screen.getByText("unknown_type")).toBeInTheDocument();
+    const notice = container.querySelector("[data-fc-unsupported]");
+    expect(notice).not.toBeNull();
+    expect(notice?.getAttribute("data-fc-unsupported")).toBe("unknown_type");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("sets data-field-id attribute on wrapper", () => {

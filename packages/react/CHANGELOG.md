@@ -5,6 +5,15 @@ All notable changes to `@squaredr/fieldcraft-react` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-10-23
+
+### Changed
+- **An unsupported field type no longer shows a red alert to the person filling in the form.** When a schema names a type with no registered component, `FieldRenderer` rendered `role="alert"` with the internal type name — telling the respondent nothing they could act on, and making a screen reader announce it. The field now renders nothing in production. The visible notice is development-only and is no longer an alert.
+
+### Added
+- `onUnsupportedField?: (fieldType, fieldId) => void` on `FormEngineRenderer`. Since the field is now silent in production, this is how a consumer learns a schema names something they cannot render — log it, report it, or surface it in their own UI. Fires in every environment.
+- A development console warning naming the missing type and showing the `createFieldRegistry` call that fixes it. Once per type per session, like the deprecation notices.
+
 ## [1.13.0] - 2026-10-14
 
 ### Fixed

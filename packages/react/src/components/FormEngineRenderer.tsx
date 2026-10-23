@@ -27,7 +27,10 @@ import { FormActionsProvider } from "./FormActionsContext";
 import { CompletionScreen } from "./CompletionScreen";
 import { DraftResumePrompt } from "./DraftResumePrompt";
 import { FormErrorBoundary } from "./FormErrorBoundary";
-import { FieldRegistryProvider } from "../registry/FieldRegistryContext";
+import {
+  FieldRegistryProvider,
+  type UnsupportedFieldHandler,
+} from "../registry/FieldRegistryContext";
 import { ClassicModeRenderer } from "./ClassicModeRenderer";
 import { ConversationalRenderer } from "./conversational/ConversationalRenderer";
 import { cn } from "../utils/cn";
@@ -45,6 +48,13 @@ export type FormEngineRendererProps = {
 
   // Components
   components?: FieldRegistry;
+
+  /**
+   * Called when the schema names a field type with no registered component.
+   * The field renders nothing in production, so this is how a consumer
+   * learns about it — log it, report it, or surface it in their own UI.
+   */
+  onUnsupportedField?: UnsupportedFieldHandler;
 
   // Pre-fill
   prefill?: Record<string, unknown>;
@@ -114,6 +124,7 @@ export function FormEngineRenderer({
   theme,
   className,
   components,
+  onUnsupportedField,
   prefill,
   initialValues,
   onSectionChange,
@@ -332,7 +343,10 @@ export function FormEngineRenderer({
         onSubmit={handleFormSubmit}
         noValidate
       >
-        <FieldRegistryProvider registry={registry}>
+        <FieldRegistryProvider
+          registry={registry}
+          onUnsupportedField={onUnsupportedField}
+        >
           <FormActionsProvider actions={formActions}>
           <FormErrorBoundary>
             {displayMode === "classic" && (

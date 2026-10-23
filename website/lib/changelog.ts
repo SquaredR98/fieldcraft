@@ -21,6 +21,27 @@ export const changelog: ChangelogEntry[] = [
   // ── Core ──────────────────────────────────────────────
 
   {
+    version: '1.14.0',
+    date: '2026-10-23',
+    package: 'react',
+    packageLabel: '@squaredr/fieldcraft-react',
+    changes: [
+      {
+        type: 'changed',
+        text: 'A field type with no registered component no longer shows a red alert to the person filling in the form. It rendered role="alert" with the internal type name, which told the respondent nothing they could act on and made a screen reader announce it. The field now renders nothing in production; the notice is development-only.',
+      },
+      {
+        type: 'added',
+        text: 'onUnsupportedField on FormEngineRenderer. Since the field is silent in production, this is how you learn a schema names a type you cannot render.',
+      },
+      {
+        type: 'added',
+        text: 'A development console warning naming the missing type and the createFieldRegistry call that fixes it.',
+      },
+    ],
+  },
+
+  {
     version: '1.13.0',
     date: '2026-10-14',
     package: 'react',
