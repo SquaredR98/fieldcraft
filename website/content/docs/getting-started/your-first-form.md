@@ -252,7 +252,7 @@ const myTheme: FormEngineTheme = {
 
 If your host page defines CSS custom properties (`--background`, `--foreground`, `--primary`, etc.), the renderer inherits them automatically — no `theme` prop needed. For full theming details, see [Theming](/docs/react/theming).
 
-Five ready-made preset families (Clean, Modern, Clinical, Playful, High Contrast) with light/dark variants are available in [FieldCraft Pro](/pro) via `PRESET_FAMILIES`.
+Twelve ready-made preset families with light and dark variants — 24 themes — are available via `PRESET_FAMILIES`. See [Theming](/docs/react/theming) for the list.
 
 ## The complete schema
 

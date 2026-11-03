@@ -86,25 +86,37 @@ Pass it to the renderer:
 <FormEngineRenderer schema={schema} theme={myTheme} onSubmit={handleSubmit} />
 ```
 
-## Presets (Pro)
+## Presets
 
-Five ready-made preset families with light and dark variants are available in [FieldCraft Pro](/pro):
+Twelve ready-made preset families, each with a light and a dark variant — 24 themes in total. All colour pairs meet WCAG AA (4.5:1 for text, 3:1 for large text and UI).
 
-| Preset family | Description |
-|---------------|-------------|
-| Clean | Minimal, neutral colours, comfortable spacing. |
-| Modern | Contemporary styling with rounded corners. |
-| High Contrast | Accessibility-focused. Strong borders, large text. |
-| Clinical | Professional/medical. Clean lines, clinical feel. |
-| Playful | Friendly and colourful. Larger radii, warmer tones. |
+| Key | Family | Character |
+|-----|--------|-----------|
+| `clean` | Clean | Minimal. Near-white ground, restrained blue. |
+| `indigo` | Indigo | Saturated violet-blue on a cool tinted ground. |
+| `azure` | Azure | Mid blue with neutral grey scaffolding. |
+| `mono` | Mono | Achromatic. Black primary, no hue anywhere. |
+| `forest` | Forest | Deep green primary, warm-neutral surfaces. |
+| `plum` | Plum | Deep aubergine primary, soft warm greys. |
+| `violet` | Violet | Indigo-violet primary on cool slate greys. |
+| `clinical` | Clinical | Professional and medical. Clean lines, cool palette. |
+| `paper` | Paper | Pure white ground, warm neutral text, blue accent. |
+| `sunset` | Sunset | Warm orange primary on a cream ground. |
+| `rose` | Rose | Deep pink primary, soft warm ground. |
+| `high-contrast` | High contrast | Accessibility-focused. Strong borders, large text. |
 
 ```tsx
 import { PRESET_FAMILIES } from '@squaredr/fieldcraft-pro'
 
 // Each family has .light and .dark variants
-const theme = PRESET_FAMILIES.modern.light
-const darkTheme = PRESET_FAMILIES.modern.dark
+const theme = PRESET_FAMILIES.indigo.light
+const darkTheme = PRESET_FAMILIES.indigo.dark
 ```
+
+> **Availability.** The presets ship in the next `@squaredr/fieldcraft-react`
+> release. Until then they are importable from `@squaredr/fieldcraft-pro`.
+> Nothing about the theme format changes either way — a `FormEngineTheme` is
+> a plain object, so you can also copy one out and keep it in your own source.
 
 ## CSS custom properties
 

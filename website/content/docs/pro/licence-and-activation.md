@@ -5,19 +5,26 @@ description: FieldCraft Pro licensing, activation, and what's included.
 
 ## What's included
 
-FieldCraft Pro is a single commercial package (`@squaredr/fieldcraft-pro`) with three major components:
+FieldCraft Pro is a single commercial package (`@squaredr/fieldcraft-pro`):
 
 | Component | Description |
 |-----------|-------------|
-| **FormBuilder** | Drag-and-drop form designer with schema editor, live preview, and template gallery. |
-| **ThemeEditor** | Visual theme customizer with presets, palette generator, CSS/JSON export, and comparison view. |
-| **ResponseViewer** | Response browser with table/card/detail/timeline views, search, filter, export, and statistics. |
+| **FormBuilder** | Drag-and-drop form designer with JSON editor, live preview, logic map, and template gallery. |
+| **ResponseViewer** | Response browser with table, card, detail and timeline views, plus search, filter, export and statistics. |
 
-All three components auto-inherit your host page's CSS custom properties. No theme configuration required for basic usage.
+Both auto-inherit your host page's CSS custom properties, so no theme configuration is required for basic usage.
+
+Theming itself is open source — the theme format, the presets and the CSS
+bridge are all free. See [Theming](/docs/react/theming), and the [theme
+editor note](/docs/pro/theme-editor) for where the visual editor is going.
 
 ## Licence
 
-FieldCraft Pro is a one-time purchase at **$199** (per production domain). One licence key covers one production domain, with unlimited development and localhost use. Twelve months of updates included.
+**Not yet on sale.** Pricing is planned at a one-time **$199** per
+production domain — one licence key per production domain, unlimited
+development and localhost use, twelve months of updates — but the purchase
+flow is not open, so nothing on this page can be bought today. See
+[Pro](/pro) for current status.
 
 ## Installation
 
