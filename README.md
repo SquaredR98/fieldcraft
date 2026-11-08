@@ -1,6 +1,6 @@
 # FieldCraft
 
-A headless, pure TypeScript form engine with a React renderer. Define forms as JSON schemas, render them with 41 pre-built field components, and get multi-step flows, conditional visibility, validation, and computed fields out of the box.
+A headless, pure TypeScript form engine with a React renderer. Define forms as JSON schemas, render them with 44 pre-built field components (34 input types plus 10 layout blocks), and get multi-step flows, conditional visibility, validation, and computed fields out of the box.
 
 I built this to learn how to publish and maintain npm packages. It works and I use it, but it's a spare-time project — releases are irregular and there are [known gaps](https://fieldcraft.squaredr.tech/#gaps). MIT, so it's yours if it's useful.
 

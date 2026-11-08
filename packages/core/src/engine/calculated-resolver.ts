@@ -367,6 +367,30 @@ function evaluateRichExpression(
     return evaluateComparison(trimmed, values);
   }
 
+  /* 6b. Function calls EMBEDDED in a larger expression.
+         Step 5 matches only when a call is the WHOLE expression, because
+         its regex is anchored at both ends. So these all failed:
+
+           DATEDIFF({dob}, TODAY(), "days") / 365.25   → undefined
+           SUM({items.total}) * 1.085                  → undefined
+           DATEDIFF({a}, {b}, "days") / 7              → undefined
+
+         The call fell through to the math fallback below, which cannot
+         tokenise a function name, and the whole expression evaluated to
+         nothing. Age from a date of birth — the commonest calculated
+         field in an intake form — was unreachable despite every piece
+         of it working on its own.
+
+         Fixed by resolving embedded calls to their values FIRST, leaving
+         a pure arithmetic string for the math parser. Done before the
+         field-substitution below because a call's own arguments contain
+         field refs that it resolves itself (recursively, through
+         evaluateRichExpression). */
+  const withFunctionsResolved = resolveEmbeddedFunctions(trimmed, values);
+  if (withFunctionsResolved !== trimmed) {
+    return evaluateRichExpression(withFunctionsResolved, values);
+  }
+
   // 7. Math fallback: substitute {fieldId} → number, run evaluateMathExpression
   const fieldRefPattern = /\{([a-zA-Z0-9_-]+)\}/g;
   let substituted = trimmed;
@@ -392,6 +416,127 @@ function evaluateRichExpression(
 }
 
 // ── Main evaluator ──────────────────────────────────────────────
+
+/**
+ * Replaces each function call inside `expr` with its evaluated result,
+ * leaving everything else untouched.
+ *
+ * Returns the input unchanged when it contains no resolvable call, which
+ * is how the caller detects "nothing to do" without evaluating twice.
+ *
+ * ── Why a scanner and not a regex ──
+ * A regex cannot match balanced parentheses, and these are all real:
+ *
+ *   SUM({a}) * 1.085                      one call, trailing maths
+ *   floor(DATEDIFF({a}, {b}, "days") / 7) a call INSIDE a math function
+ *   CONCAT("a)b", {c})                    a paren inside a string literal
+ *
+ * So this walks the string, tracks depth, and respects quotes.
+ *
+ * ── Why `floor(...)` is left alone ──
+ * The math parser owns `floor ceil round min max abs`. Resolving those
+ * here would duplicate its behaviour and diverge from it. Only names in
+ * EXPRESSION_FUNCTIONS are resolved; anything else is passed through for
+ * the math parser to handle, which is why the example above works — the
+ * inner DATEDIFF resolves and the outer floor is left for the parser.
+ */
+function resolveEmbeddedFunctions(
+  expr: string,
+  values: Record<string, unknown>,
+): string {
+  let out = "";
+  let i = 0;
+  let replaced = false;
+
+  while (i < expr.length) {
+    /* Skip over string literals wholesale: a paren or a function name
+       inside one is data, not syntax. */
+    const ch = expr[i];
+    if (ch === '"' || ch === "'") {
+      const close = expr.indexOf(ch, i + 1);
+      const end = close === -1 ? expr.length : close + 1;
+      out += expr.slice(i, end);
+      i = end;
+      continue;
+    }
+
+    /* A candidate call starts with an identifier followed by "(". */
+    const rest = expr.slice(i);
+    const nameMatch = rest.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
+    if (!nameMatch) {
+      out += ch;
+      i += 1;
+      continue;
+    }
+
+    const name = nameMatch[1];
+    if (!EXPRESSION_FUNCTIONS.has(name.toUpperCase())) {
+      /* Not ours — emit the name and the paren, and carry on INSIDE it
+         so a nested call we do own still gets resolved. */
+      out += nameMatch[0];
+      i += nameMatch[0].length;
+      continue;
+    }
+
+    /* Find the matching close paren, honouring nesting and quotes. */
+    let depth = 0;
+    let j = i + nameMatch[0].length - 1; // at the "("
+    let quote: string | null = null;
+    let end = -1;
+
+    for (; j < expr.length; j++) {
+      const c = expr[j];
+      if (quote) {
+        if (c === quote) quote = null;
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        quote = c;
+        continue;
+      }
+      if (c === "(") depth++;
+      else if (c === ")") {
+        depth--;
+        if (depth === 0) {
+          end = j;
+          break;
+        }
+      }
+    }
+
+    if (end === -1) {
+      /* Unbalanced. Emit verbatim and let the math parser report it —
+         inventing an error here would mask the real position. */
+      out += rest;
+      break;
+    }
+
+    const call = expr.slice(i, end + 1);
+
+    /* The WHOLE expression being one call is step 5's job, not ours.
+       Claiming it here would recurse forever. */
+    if (call.length === expr.trim().length && i === 0) {
+      return expr;
+    }
+
+    const result = evaluateRichExpression(call, values);
+
+    /* A function result has to be usable as a math TERM. A number goes
+       in bare; anything else is quoted so string concatenation and
+       comparisons still behave. */
+    out +=
+      typeof result === "number"
+        ? String(result)
+        : typeof result === "boolean"
+          ? String(result)
+          : JSON.stringify(String(result ?? ""));
+
+    replaced = true;
+    i = end + 1;
+  }
+
+  return replaced ? out : expr;
+}
 
 /**
  * Evaluates a calculated field expression by replacing field references

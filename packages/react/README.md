@@ -1,6 +1,6 @@
 # @squaredr/fieldcraft-react
 
-React renderer for `@squaredr/fieldcraft-core` — 41 pre-built form fields, hooks, theming, and a pluggable field registry. Styled with Tailwind CSS via shadcn/ui primitives.
+React renderer for `@squaredr/fieldcraft-core` — 34 pre-built input field types, hooks, theming, and a pluggable field registry. Styled with Tailwind CSS via shadcn/ui primitives.
 
 [![npm version](https://img.shields.io/npm/v/@squaredr/fieldcraft-react)](https://www.npmjs.com/package/@squaredr/fieldcraft-react)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)

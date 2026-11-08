@@ -53,6 +53,43 @@ expression: '({score_1} + {score_2} + {score_3}) / 3'
 expression: '{completed} / {total_items} * 100'
 ```
 
+## Combining functions with arithmetic
+
+**Since core 1.13.0.** A function call can appear anywhere in an
+expression, not only as the whole of one. Before 1.13.0 a call had to be
+the entire expression, so `DATEDIFF(...) / 365.25` evaluated to nothing
+even though `DATEDIFF(...)` on its own worked.
+
+```ts
+// Age from a date of birth — the commonest one
+expression: 'floor(DATEDIFF({dob}, TODAY(), "days") / 365.25)'
+
+// Order total including tax, in ONE field
+expression: 'SUM({items.unit_price} * {items.quantity}) * 1.085'
+
+// Weeks between two dates
+expression: 'DATEDIFF({start}, {end}, "days") / 7'
+
+// A call nested inside a math function
+expression: 'floor(SUM({scores.value}) / COUNT({scores.value}))'
+```
+
+Function names are case-insensitive, and a function result can be used
+anywhere a number can.
+
+### Available functions
+
+| Function | Returns | Example |
+|----------|---------|---------|
+| `TODAY()` | today's date as `YYYY-MM-DD` | `TODAY()` |
+| `DATEDIFF(a, b, unit)` | difference between two dates. `unit` is `"days"`, `"hours"`, `"minutes"` or `"seconds"` | `DATEDIFF({start}, {end}, "days")` |
+| `DATEADD(date, n, unit)` | a date shifted by `n` units | `DATEADD({start}, 30, "days")` |
+| `IF(cond, a, b)` | `a` when `cond` is true, else `b` | `IF({age} >= 18, "adult", "minor")` |
+| `SUM AVG COUNT MIN MAX` | aggregate over a repeater column | `SUM({items.price})` |
+| `UPPER LOWER TRIM LEN` | string operations | `UPPER({name})` |
+| `CONCAT(...)` | joins its arguments | `CONCAT({first}, " ", {last})` |
+| `floor ceil round abs min max` | arithmetic | `floor({score} / 10)` |
+
 ## Repeater aggregates
 
 Aggregate functions let you compute values across rows in a [repeater](/docs/core-concepts/field-types) field. Use dot-notation to reference sub-fields: `{repeaterId.subFieldId}`.

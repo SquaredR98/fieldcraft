@@ -307,6 +307,73 @@ describe("evaluateExpression — string functions", () => {
   });
 });
 
+describe("evaluateExpression — function calls inside expressions", () => {
+  /* A function call used to have to be the WHOLE expression: the match at
+     calculated-resolver.ts was anchored at both ends, so anything with
+     arithmetic around a call fell through to the math parser, which
+     cannot tokenise a function name, and evaluated to nothing.
+
+     Every piece worked alone — TODAY(), DATEDIFF(...), SUM(...) — while
+     the commonest calculated field in an intake form, an age from a date
+     of birth, was unreachable. */
+
+  it("computes an age from a date of birth", () => {
+    /* The case that motivated the fix. A fixed DOB and a fixed "today"
+       are not available here, so this asserts a plausible RANGE rather
+       than a number — a test that needed updating every birthday would
+       be worse than no test. */
+    const result = evaluateExpression(
+      'floor(DATEDIFF({dob}, TODAY(), "days") / 365.25)',
+      { dob: "1990-06-15" },
+    );
+    expect(typeof result.value).toBe("number");
+    expect(result.value as number).toBeGreaterThan(30);
+    expect(result.value as number).toBeLessThan(70);
+    expect(result.warning).toBeUndefined();
+  });
+
+  it("applies arithmetic to a DATEDIFF result", () => {
+    const result = evaluateExpression(
+      'DATEDIFF({start}, {end}, "days") / 7',
+      { start: "2026-01-01", end: "2026-01-29" },
+    );
+    expect(result.value).toBe(4);
+  });
+
+  it("applies arithmetic to an aggregate result", () => {
+    /* Total plus tax — the other everyday composition that was broken. */
+    const result = evaluateExpression("SUM({items.price}) * 2", {
+      items: [{ price: 10 }, { price: 15 }],
+    });
+    expect(result.value).toBe(50);
+  });
+
+  it("resolves a call nested inside a math function", () => {
+    /* `floor` belongs to the math parser and `SUM` to the rich
+       evaluator, so this crosses the boundary between them. */
+    const result = evaluateExpression("floor(SUM({items.price}) / 3)", {
+      items: [{ price: 10 }, { price: 10 }],
+    });
+    expect(result.value).toBe(6);
+  });
+
+  it("leaves a parenthesis inside a string literal alone", () => {
+    /* The scanner tracks quotes; a regex would have matched the ")" in
+       the string and truncated the call. */
+    const result = evaluateExpression('CONCAT("a)b", "c")', {});
+    expect(result.value).toBe("a)bc");
+  });
+
+  it("still evaluates a call that IS the whole expression", () => {
+    /* The regression that matters most: the new path must not shadow the
+       existing whole-expression case. */
+    const result = evaluateExpression("SUM({items.price})", {
+      items: [{ price: 4 }, { price: 6 }],
+    });
+    expect(result.value).toBe(10);
+  });
+});
+
 describe("evaluateExpression — date functions", () => {
   it("TODAY returns current date string", () => {
     const result = evaluateExpression('TODAY()', {});
