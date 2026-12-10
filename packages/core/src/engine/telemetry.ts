@@ -1,34 +1,10 @@
 import type { FormEngineSchema } from "../types/schema";
 import type { EngineOptions } from "./create-engine";
+import type { TelemetryEvent } from "../types/telemetry";
 
-// ---- Types ----
-
-export type TelemetryEvent = {
-  // Schema metadata (anonymized — no content)
-  schemaId: string;
-  fieldCount: number;
-  sectionCount: number;
-  fieldTypes: Record<string, number>;
-
-  // Feature flags
-  usesConditions: boolean;
-  usesComputed: boolean;
-  usesDrafts: boolean;
-  usesScoring: boolean;
-  usesAdapters: boolean;
-  usesPrefill: boolean;
-
-  // Environment
-  coreVersion: string;
-  nodeVersion: string;
-  runtime: "node" | "browser" | "edge" | "unknown";
-
-  // Schema validation
-  schemaValid: boolean;
-
-  // Timestamp
-  timestamp: string;
-};
+// Lives in types/ so exporting it never pulls this file — which reads
+// `process` — into the public declaration build.
+export type { TelemetryEvent };
 
 // ---- Constants ----
 
@@ -238,7 +214,14 @@ export function collectTelemetryData(
   const usesConditions = allQuestions.some((q) => q.showIf != null) ||
     schema.sections.some((s) => s.showIf != null);
   const usesComputed = allQuestions.some((q) => q.type === "calculated");
-  const usesDrafts = schema.settings?.allowDraftSave === true || (schema.settings as Record<string, unknown> | undefined)?.enableDraftSaving === true;
+  // Drafts are on unless disabled, so "available" is near-universal. Count a
+  // deliberate choice: an explicit opt-in, auto-save, or a draft adapter.
+  const allowDraftSave = schema.settings?.allowDraftSave;
+  const usesDrafts =
+    allowDraftSave !== false &&
+    (allowDraftSave === true ||
+      (options?.autoSaveIntervalMs ?? 0) > 0 ||
+      options?.draftAdapter != null);
   const usesScoring = allQuestions.some((q) => q.type === "scoring" || (q as unknown as { score?: unknown }).score != null);
   const usesAdapters = options?.adapters != null;
   const usesPrefill = schema.settings?.prefill != null || options?.prefillValues != null;

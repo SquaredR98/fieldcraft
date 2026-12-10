@@ -208,7 +208,7 @@ export const legalPages: LegalPage[] = [
   {
     slug: 'privacy',
     title: 'Privacy Policy',
-    lastUpdated: '2026-08-21',
+    lastUpdated: '2026-12-11',
     content: `
 <h2>1. Who We Are</h2>
 <p>FieldCraft is maintained by <strong>SquaredR</strong>, based in India. For the purposes of data protection law (including the EU General Data Protection Regulation and the India Digital Personal Data Protection Act, 2023), SquaredR is the <strong>data controller</strong> for personal data collected through this website (contact form submissions and support correspondence). SquaredR does not store any personally identifiable information from licence purchases &mdash; buyer identity and payment data are held exclusively by Gumroad.</p>
@@ -270,9 +270,21 @@ export const legalPages: LegalPage[] = [
 <p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; necessary to provide support and resolve potential disputes.</p>
 
 <h3>3.6 npm Package Telemetry</h3>
-<p>The FieldCraft npm packages display a console banner showing the version number on first load. This is a local <code>console.log</code> statement only &mdash; no network request is made and no data is sent to SquaredR or any third party.</p>
-<p>The website hosts an optional, anonymous telemetry endpoint that counts aggregate installs. This endpoint receives <strong>no personally identifiable information</strong> &mdash; only a package name and version string. No IP addresses are logged by this endpoint. This telemetry can be fully disabled by setting the <code>FIELDCRAFT_TELEMETRY_DISABLED</code> environment variable before importing the package.</p>
-<p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; understanding aggregate adoption to prioritise development.</p>
+<p>The FieldCraft npm packages print a version banner to the developer console on first load. This is a local <code>console.log</code> only and sends nothing.</p>
+<p><strong>Usage telemetry.</strong> From <code>@squaredr/fieldcraft-core</code> 1.12.0, the engine sends one usage event when a form engine is created on a <strong>server-side runtime</strong> (Node.js or an edge runtime) &mdash; for example during a build, a server-side render, or a test run. It is <strong>on by default</strong> in those environments. It <strong>never runs in a respondent&rsquo;s browser</strong> unless a developer explicitly enables it. Events are limited to one per form schema every 24 hours for each running process, and the first one prints a notice to the console explaining what is sent and how to turn it off.</p>
+<p>Each event contains only:</p>
+<ul>
+<li>a short identifier computed from the form schema&rsquo;s <code>id</code> (for example <code>fc_w2u5w4</code>) &mdash; the id itself is not sent. The identifier is a simple, non-cryptographic hash, so someone who already knows or guesses a schema id could match it;</li>
+<li>the number of fields and sections, and how many of each field type the schema uses;</li>
+<li>whether the schema uses conditions, calculated fields, drafts, scoring, submit adapters, or prefill;</li>
+<li>the FieldCraft core version, the Node.js version, and the runtime type;</li>
+<li>whether the schema passed validation, and a timestamp.</li>
+</ul>
+<p>Events never contain form content: no labels, question text, answers, respondent data, file names, or environment variables.</p>
+<p><strong>Where it goes.</strong> Events are sent to <code>https://fieldcraft.squaredr.tech/api/telemetry</code>. That endpoint forwards a subset &mdash; core version, runtime, a field-count range, section count, schema validity, and three feature flags &mdash; to Google Analytics 4 through its server-side Measurement Protocol, using the identifier above as the GA4 client ID. The request to Google is made by our server, so Google does not receive your IP address. Events are not forwarded anywhere else.</p>
+<p><strong>IP addresses.</strong> The endpoint reads the sending machine&rsquo;s IP address only to rate-limit requests. It is held in memory for up to 60 seconds and is not stored by us. Our hosting provider&rsquo;s standard request logs are described in section 3.1.</p>
+<p><strong>How to turn it off.</strong> Set the environment variable <code>FIELDCRAFT_TELEMETRY_ENABLED=false</code> (or <code>0</code>). When creating an engine directly, you can also pass <code>telemetry: false</code> to <code>createEngine()</code>. To see exactly what would be sent without sending anything, set <code>FIELDCRAFT_TELEMETRY_DEBUG=true</code>.</p>
+<p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; understanding aggregate adoption to prioritise development. Events contain no information about respondents and are not used to identify developers.</p>
 
 <h3 id="cookies">3.7 Cookies and Analytics Consent</h3>
 <p>This website uses <strong>Google Analytics</strong> (via Google Tag Manager) for basic page-view analytics only. We do <strong>not</strong> use Google Analytics for advertising, remarketing, user profiling, or cross-site tracking. Google Analytics uses cookies to distinguish unique visitors and track page views.</p>

@@ -57,6 +57,11 @@ export function createStateManager(config: StateManagerConfig) {
   }
   navigation.markVisited(initialSectionId);
 
+  // The respondent's path (see FormState.footprint). The engine owns this
+  // array; state only ever receives copies of it.
+  let footprint: string[] = isConversational && initialQuestionId ? [initialQuestionId] : [];
+  let footprintIndex = footprint.length - 1;
+
   let state: FormState = {
     values: initialValues,
     errors: {},
@@ -88,6 +93,8 @@ export function createStateManager(config: StateManagerConfig) {
     questionProgressPercent: 0,
     canGoNextQuestion: false,
     canGoPrevQuestion: false,
+    footprint: [...footprint],
+    footprintIndex,
 
     scores: {},
     totalScore: undefined,
@@ -471,6 +478,14 @@ export function createStateManager(config: StateManagerConfig) {
       }
     }
 
+    // Follow the path ahead if it goes here; otherwise this is a new branch.
+    if (footprint[footprintIndex + 1] === next.question.id) {
+      footprintIndex++;
+    } else {
+      footprint = [...footprint.slice(0, footprintIndex + 1), next.question.id];
+      footprintIndex = footprint.length - 1;
+    }
+
     // Move to the next question
     state = { ...state, currentQuestionId: next.question.id };
 
@@ -496,8 +511,11 @@ export function createStateManager(config: StateManagerConfig) {
   }
 
   function prevQuestion(): boolean {
-    const prev = navigation.resolvePrevQuestionId(state.currentQuestionId, state.values);
-    if (!prev) return false;
+    // Back retraces the path taken, not schema order.
+    const step = navigation.previousOnFootprint(footprint, footprintIndex, state.values);
+    if (!step) return false;
+    footprintIndex = step.index;
+    const prev = { question: step.question, sectionId: step.sectionId };
 
     state = { ...state, currentQuestionId: prev.question.id };
 
@@ -650,10 +668,17 @@ export function createStateManager(config: StateManagerConfig) {
     // Compute question-level navigation state only in conversational mode
     // to avoid expensive iteration on every keystroke in stepped/classic modes
     if (schema.settings?.displayMode === "conversational") {
+      footprint = navigation.reconcileFootprint(footprint, footprintIndex, state.values);
       const questionNav = navigation.computeQuestionState(
         state.currentQuestionId,
         state.values,
       );
+      // The current question was hidden and the engine fell back to the first
+      // visible one, so the path restarts there.
+      if (questionNav.currentQuestionId !== footprint[footprintIndex]) {
+        footprint = questionNav.currentQuestionId ? [questionNav.currentQuestionId] : [];
+        footprintIndex = footprint.length - 1;
+      }
       state = {
         ...state,
         currentQuestionId: questionNav.currentQuestionId,
@@ -661,7 +686,10 @@ export function createStateManager(config: StateManagerConfig) {
         totalVisibleQuestions: questionNav.totalVisibleQuestions,
         questionProgressPercent: questionNav.questionProgressPercent,
         canGoNextQuestion: questionNav.canGoNextQuestion,
-        canGoPrevQuestion: questionNav.canGoPrevQuestion,
+        canGoPrevQuestion:
+          navigation.previousOnFootprint(footprint, footprintIndex, state.values) !== null,
+        footprint: [...footprint],
+        footprintIndex,
       };
     }
   }
@@ -888,6 +916,18 @@ export function createStateManager(config: StateManagerConfig) {
       submitError: undefined,
       submitAttempted: false,
     };
+
+    if (isConversational) {
+      // A reset starts the respondent over, so position and path go too.
+      const first = navigation.getInitialQuestionId(state.values);
+      footprint = first ? [first] : [];
+      footprintIndex = footprint.length - 1;
+      state = {
+        ...state,
+        currentQuestionId: first,
+        currentSectionId: questionSectionMap.get(first) ?? state.currentSectionId,
+      };
+    }
 
     recomputeAllCalculatedFields();
     recomputeScores();

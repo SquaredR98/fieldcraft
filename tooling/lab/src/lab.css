@@ -1,0 +1,248 @@
+:root {
+  --fc-lab-bg: #f6f7f8;
+  --fc-lab-surface: #ffffff;
+  --fc-lab-rule: #dde2e5;
+  --fc-lab-ink: #172026;
+  --fc-lab-muted: #5b6770;
+  --fc-lab-accent: #0f766e;
+  --fc-lab-frame-width: 640px;
+  --fc-lab-pass: #15803d;
+  --fc-lab-fail: #b91c1c;
+  --fc-lab-fail-bg: #fef2f2;
+}
+
+/* Determinism: a step must look the same on every run, so nothing animates. */
+*,
+*::before,
+*::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--fc-lab-bg);
+  color: var(--fc-lab-ink);
+  font-family: system-ui, sans-serif;
+}
+
+.fc-lab {
+  display: grid;
+  grid-template-columns: 260px 1fr 380px;
+  min-height: 100vh;
+}
+
+.fc-lab-list {
+  border-right: 1px solid var(--fc-lab-rule);
+  background: var(--fc-lab-surface);
+  padding: 16px 0;
+}
+
+.fc-lab-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fc-lab-list__item {
+  display: block;
+  width: 100%;
+  padding: 10px 20px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: var(--fc-lab-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fc-lab-list__item:hover {
+  color: var(--fc-lab-ink);
+}
+
+.fc-lab-list__item[aria-current="true"] {
+  border-left-color: var(--fc-lab-accent);
+  color: var(--fc-lab-ink);
+  font-weight: 600;
+}
+
+.fc-lab-list__item:focus-visible {
+  outline: 2px solid var(--fc-lab-accent);
+  outline-offset: -2px;
+}
+
+.fc-lab-stage {
+  padding: 32px;
+}
+
+.fc-lab-stage__header {
+  max-width: var(--fc-lab-frame-width);
+  margin: 0 auto 24px;
+}
+
+.fc-lab-stage__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.fc-lab-stage__description {
+  margin: 6px 0 0;
+  color: var(--fc-lab-muted);
+}
+
+/* Fixed width so layout, and later screenshots, never depend on the window. */
+.fc-lab-stage__frame {
+  width: var(--fc-lab-frame-width);
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid var(--fc-lab-rule);
+  background: var(--fc-lab-surface);
+}
+
+.fc-lab-steps {
+  padding: 16px;
+}
+
+.fc-lab-steps__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-steps__bar button {
+  padding: 6px 12px;
+  border: 1px solid var(--fc-lab-rule);
+  background: var(--fc-lab-surface);
+  color: var(--fc-lab-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.fc-lab-steps__bar button:disabled {
+  color: var(--fc-lab-muted);
+  cursor: default;
+}
+
+.fc-lab-steps__count {
+  margin-left: auto;
+  color: var(--fc-lab-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-lab-steps__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fc-lab-step {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fc-lab-rule);
+  border-left: 3px solid transparent;
+}
+
+.fc-lab-step[data-status="passed"] {
+  border-left-color: var(--fc-lab-pass);
+}
+
+.fc-lab-step[data-status="failed"] {
+  border-left-color: var(--fc-lab-fail);
+  background: var(--fc-lab-fail-bg);
+}
+
+.fc-lab-step__go {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--fc-lab-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fc-lab-step__go:focus-visible {
+  outline: 2px solid var(--fc-lab-accent);
+}
+
+.fc-lab-step__index {
+  min-width: 1.5em;
+  color: var(--fc-lab-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-lab-step__note,
+.fc-lab-step__error {
+  margin: 6px 8px 0 calc(1.5em + 18px);
+  font-size: 13px;
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-step__error {
+  color: var(--fc-lab-fail);
+}
+
+.fc-lab-checks {
+  margin: 8px 8px 0 calc(1.5em + 18px);
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.fc-lab-checks th,
+.fc-lab-checks td {
+  padding: 2px 8px 2px 0;
+  text-align: left;
+  font-family: ui-monospace, monospace;
+  font-weight: normal;
+}
+
+.fc-lab-checks tr[data-passed="true"] {
+  color: var(--fc-lab-pass);
+}
+
+.fc-lab-checks tr[data-passed="false"] {
+  color: var(--fc-lab-fail);
+}
+
+.fc-lab-side {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--fc-lab-rule);
+  background: var(--fc-lab-surface);
+  overflow-y: auto;
+}
+
+.fc-lab-inspector {
+  padding: 16px;
+  border-top: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-inspector__rows {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.fc-lab-inspector__row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.fc-lab-inspector__row dt {
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-inspector__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

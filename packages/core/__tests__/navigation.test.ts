@@ -328,7 +328,6 @@ describe("createNavigation", () => {
       expect(qs.currentQuestionIndex).toBe(0);
       expect(qs.totalVisibleQuestions).toBe(3);
       expect(qs.canGoNextQuestion).toBe(true);
-      expect(qs.canGoPrevQuestion).toBe(false);
       expect(qs.questionProgressPercent).toBe(33);
     });
 
@@ -339,7 +338,6 @@ describe("createNavigation", () => {
       expect(qs.currentQuestionId).toBe("q2");
       expect(qs.currentQuestionIndex).toBe(1);
       expect(qs.canGoNextQuestion).toBe(true);
-      expect(qs.canGoPrevQuestion).toBe(true);
       expect(qs.questionProgressPercent).toBe(67);
     });
 
@@ -350,7 +348,6 @@ describe("createNavigation", () => {
       expect(qs.currentQuestionId).toBe("q3");
       expect(qs.currentQuestionIndex).toBe(2);
       expect(qs.canGoNextQuestion).toBe(false);
-      expect(qs.canGoPrevQuestion).toBe(true);
       expect(qs.questionProgressPercent).toBe(100);
     });
 
@@ -373,7 +370,6 @@ describe("createNavigation", () => {
       expect(qs.currentQuestionId).toBe("");
       expect(qs.totalVisibleQuestions).toBe(0);
       expect(qs.canGoNextQuestion).toBe(false);
-      expect(qs.canGoPrevQuestion).toBe(false);
       expect(qs.questionProgressPercent).toBe(0);
     });
   });
@@ -433,27 +429,6 @@ describe("createNavigation", () => {
 
       const next = nav.resolveNextQuestionId("q1", {});
       expect(next!.question.id).toBe("q2");
-    });
-  });
-
-  describe("resolvePrevQuestionId", () => {
-    it("returns the previous question", () => {
-      const nav = createNavigation(makeSchema());
-      const prev = nav.resolvePrevQuestionId("q2", {});
-      expect(prev).not.toBeNull();
-      expect(prev!.question.id).toBe("q1");
-      expect(prev!.sectionId).toBe("s1");
-    });
-
-    it("crosses section boundaries backward", () => {
-      const nav = createNavigation(makeSchema());
-      const prev = nav.resolvePrevQuestionId("q2", {});
-      expect(prev!.sectionId).toBe("s1");
-    });
-
-    it("returns null at the first question", () => {
-      const nav = createNavigation(makeSchema());
-      expect(nav.resolvePrevQuestionId("q1", {})).toBeNull();
     });
   });
 

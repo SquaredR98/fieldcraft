@@ -74,6 +74,17 @@ export type FormState = {
   canGoNextQuestion: boolean;
   /** Whether the user can go back to the previous question. */
   canGoPrevQuestion: boolean;
+  /**
+   * The path the respondent actually took (conversational mode): question
+   * ids in the order they were on them, up to the furthest point reached.
+   * Ids repeat when a backward jump revisits. Answers live in `values`, never
+   * here. Empty in stepped and classic modes.
+   *
+   * @since 2.0.0
+   */
+  footprint: readonly string[];
+  /** Position of `currentQuestionId` in `footprint`; -1 when it is empty. @since 2.0.0 */
+  footprintIndex: number;
 
   /** Scoring results keyed by scoring field ID. Used by scoring-type fields. */
   scores: Record<string, number>;

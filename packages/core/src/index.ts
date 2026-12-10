@@ -120,6 +120,7 @@ export type { FormEngine, EngineOptions, ValidationResult } from "./engine/creat
 export type { FieldCraftEvent, OnEventCallback } from "./engine/analytics-emitter";
 export type { DraftSnapshot } from "./engine/draft-manager";
 export type { VisibleQuestion } from "./engine/navigation";
+export type { TelemetryEvent } from "./types/telemetry";
 
 // Adapters
 export { createHttpAdapter } from "./adapters/http-adapter";

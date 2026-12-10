@@ -39,6 +39,19 @@ export type VisibleQuestion = {
 export function createNavigation(schema: FormEngineSchema) {
   let visitedSectionIds: string[] = [];
 
+  const questionIndex = new Map<string, { question: Question; section: Section }>();
+  for (const section of schema.sections) {
+    for (const question of section.questions) questionIndex.set(question.id, { question, section });
+  }
+
+  /** Same rule as getVisibleQuestions(), for one question, without scanning the form. */
+  function isVisibleInput(questionId: string, values: Record<string, unknown>): boolean {
+    const entry = questionIndex.get(questionId);
+    if (!entry || STRUCTURAL_TYPES.has(entry.question.type)) return false;
+    if (entry.section.showIf && !evaluate(entry.section.showIf, values)) return false;
+    return !entry.question.showIf || evaluate(entry.question.showIf, values);
+  }
+
   /**
    * Get all currently visible section IDs based on their showIf conditions.
    */
@@ -216,7 +229,6 @@ export function createNavigation(schema: FormEngineSchema) {
         totalVisibleQuestions: 0,
         questionProgressPercent: 0,
         canGoNextQuestion: false,
-        canGoPrevQuestion: false,
       };
     }
 
@@ -233,14 +245,14 @@ export function createNavigation(schema: FormEngineSchema) {
       currentQuestionIndex: effectiveIdx,
       totalVisibleQuestions: total,
       questionProgressPercent: Math.min(progressPercent, 100),
-      canGoNextQuestion: effectiveIdx < total - 1,
-      canGoPrevQuestion: effectiveIdx > 0,
+      canGoNextQuestion: nextAfter(visibleQs, effectiveIdx, values) !== null,
     };
   }
 
   /**
-   * Resolve the next question ID after the current question.
-   * Returns the next visible input question in schema order, or null if at the end.
+   * Resolve the question after the current one. Within a section this is the
+   * next visible input question; leaving a section goes through its `onExit`
+   * rules, exactly as `nextSection()` does. Returns null at the end.
    */
   function resolveNextQuestionId(
     currentQuestionId: string,
@@ -248,23 +260,68 @@ export function createNavigation(schema: FormEngineSchema) {
   ): VisibleQuestion | null {
     const visibleQs = getVisibleQuestions(values);
     const currentIdx = visibleQs.findIndex((vq) => vq.question.id === currentQuestionId);
-    if (currentIdx >= 0 && currentIdx < visibleQs.length - 1) {
-      return visibleQs[currentIdx + 1];
+    return nextAfter(visibleQs, currentIdx, values);
+  }
+
+  function nextAfter(
+    visibleQs: VisibleQuestion[],
+    currentIdx: number,
+    values: Record<string, unknown>,
+  ): VisibleQuestion | null {
+    if (currentIdx < 0) return null;
+
+    const current = visibleQs[currentIdx];
+    const following = visibleQs[currentIdx + 1];
+    if (following && following.sectionId === current.sectionId) return following;
+
+    // Sections reached here may hold only display fields; `seen` stops a
+    // cycle of those from looping forever.
+    const seen = new Set<string>();
+    let sectionId = resolveNextSectionId(current.sectionId, values);
+    while (sectionId && !seen.has(sectionId)) {
+      const target = sectionId;
+      const first = visibleQs.find((vq) => vq.sectionId === target);
+      if (first) return first;
+      seen.add(target);
+      sectionId = resolveNextSectionId(target, values);
     }
     return null;
   }
 
   /**
-   * Resolve the previous question ID before the current question.
+   * The footprint as the current values support it. Entries up to `cursor`
+   * are the past and are kept; after it, the path is cut at the first entry
+   * the values no longer lead to. Returns `path` itself when nothing changes.
    */
-  function resolvePrevQuestionId(
-    currentQuestionId: string,
+  function reconcileFootprint(
+    path: string[],
+    cursor: number,
     values: Record<string, unknown>,
-  ): VisibleQuestion | null {
+  ): string[] {
+    if (cursor < 0 || cursor >= path.length - 1) return path;
     const visibleQs = getVisibleQuestions(values);
-    const currentIdx = visibleQs.findIndex((vq) => vq.question.id === currentQuestionId);
-    if (currentIdx > 0) {
-      return visibleQs[currentIdx - 1];
+    const indexById = new Map(visibleQs.map((vq, i) => [vq.question.id, i]));
+    for (let k = cursor; k < path.length - 1; k++) {
+      const next = nextAfter(visibleQs, indexById.get(path[k]) ?? -1, values);
+      if (next?.question.id !== path[k + 1]) return path.slice(0, k + 1);
+    }
+    return path;
+  }
+
+  /**
+   * The nearest earlier footprint entry that is still visible. Runs on every
+   * keystroke (it decides canGoPrevQuestion), so it checks entries one at a
+   * time rather than scanning the form — usually it stops at the first.
+   */
+  function previousOnFootprint(
+    path: string[],
+    cursor: number,
+    values: Record<string, unknown>,
+  ): { index: number; question: Question; sectionId: string } | null {
+    for (let k = cursor - 1; k >= 0; k--) {
+      if (!isVisibleInput(path[k], values)) continue;
+      const entry = questionIndex.get(path[k])!;
+      return { index: k, question: entry.question, sectionId: entry.section.id };
     }
     return null;
   }
@@ -290,7 +347,8 @@ export function createNavigation(schema: FormEngineSchema) {
     getVisibleQuestions,
     computeQuestionState,
     resolveNextQuestionId,
-    resolvePrevQuestionId,
     getInitialQuestionId,
+    reconcileFootprint,
+    previousOnFootprint,
   };
 }

@@ -1,0 +1,67 @@
+import type { FormEngineSchema, FormState } from "@squaredr/fieldcraft-core";
+
+/** Recursive partial: objects match as subsets, arrays and primitives exactly. */
+export type DeepPartial<T> = T extends readonly unknown[]
+  ? T
+  : T extends object
+    ? { [K in keyof T]?: DeepPartial<T[K]> }
+    : T;
+
+export type Expectation = {
+  /** The boolean a navigation action returned. */
+  returns?: boolean;
+  /** Engine state after the action. */
+  state?: DeepPartial<FormState>;
+  /** Fields that must have at least one error. */
+  errorsOn?: string[];
+  /** Fields that must have no errors. */
+  noErrorsOn?: string[];
+};
+
+type StepBase = { expect?: Expectation; note?: string };
+
+export type Step = StepBase &
+  (
+    | { do: "setValue"; field: string; value: unknown }
+    | { do: "nextQuestion" }
+    | { do: "prevQuestion" }
+    | { do: "nextSection" }
+    | { do: "prevSection" }
+    | { do: "jumpTo"; section: string }
+  );
+
+export type Scenario = {
+  id: string;
+  title: string;
+  description?: string;
+  schema: FormEngineSchema;
+  initialValues?: Record<string, unknown>;
+  steps: Step[];
+};
+
+export type Check = {
+  label: string;
+  passed: boolean;
+  expected: unknown;
+  actual: unknown;
+};
+
+export type StepResult = {
+  step: Step;
+  passed: boolean;
+  /** Present for navigation actions. */
+  returned?: boolean;
+  checks: Check[];
+  /** Set when the step itself could not run. */
+  error?: string;
+  /** Engine state after the step. */
+  state: FormState;
+};
+
+export type ScenarioRun = {
+  scenarioId: string;
+  passed: boolean;
+  /** Set when the scenario could not start, e.g. an invalid schema. */
+  error?: string;
+  steps: StepResult[];
+};

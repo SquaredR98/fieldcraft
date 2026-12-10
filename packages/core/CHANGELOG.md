@@ -5,6 +5,19 @@ All notable changes to `@squaredr/fieldcraft-core` will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **The footprint.** `FormState.footprint` is the path the respondent actually took through a conversational form — question ids in order, no answers — and `FormState.footprintIndex` is where they are on it. A successful Next records the question it lands on; going back keeps the path ahead, so Next follows it again. Changing an earlier answer cuts the path after that question when the route changes, and keeps it when it does not; questions already behind the respondent are never rewritten, and answers to cut questions are kept. A deliberate backward jump revisits, so ids can repeat. Empty in stepped and classic modes.
+- `TelemetryEvent` is now exported as a type — the exact shape of the usage event, for anyone reading `FIELDCRAFT_TELEMETRY_DEBUG` output or building against it. Type-only; adds nothing to the bundle.
+
+### Fixed
+- **Conversational mode now honours section jump rules.** `nextQuestion()` walked every visible question in schema order, so `onExit` rules and `default` targets were ignored and a branching form led respondents into sections they should skip. Leaving a section now resolves exactly as `nextSection()` does: first matching rule, then `default`, then the next visible section. Backward jumps and jumps that repeat the current section work. A target section with nothing to answer is passed through, and a cycle of such sections stops instead of hanging.
+- Telemetry's `usesDrafts` now means "the developer chose drafts": `allowDraftSave: true`, an auto-save interval, or a draft adapter — and never when drafts are disabled. It previously counted only an explicit `allowDraftSave: true`, under-reporting forms that used auto-save or an adapter, and also read an `enableDraftSaving` key that never existed.
+- **Back in conversational mode retraces the path taken.** `prevQuestion()` walked schema order, so after a jump it led into the section that was skipped. It now follows the footprint, and `canGoPrevQuestion` comes from the same path — including after a deliberate loop back to the first question, where schema order wrongly said there was nowhere to go.
+- `resetForm()` in conversational mode now returns the respondent to the first question with a fresh footprint. It cleared the answers but left them on whichever question they were on.
+- `canGoNextQuestion` is computed from the same resolution, so the renderer's Next/Submit choice always matches what `nextQuestion()` will do.
+
 ## [1.12.0] - 2026-10-23
 
 ### Changed

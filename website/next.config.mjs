@@ -17,6 +17,10 @@ const nextConfig = {
    */
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '172.16.*.*'],
   transpilePackages: ['@squaredr/fieldcraft-core', '@squaredr/fieldcraft-react'],
+  // Core is transpiled into our bundles, so this is inlined wherever it is
+  // read: build-time prerendering and request-time server rendering alike.
+  // Our own site must not show up in the adoption telemetry.
+  env: { FIELDCRAFT_TELEMETRY_ENABLED: 'false' },
   async redirects() {
     return [
       // /roadmap became /changelog — keep old links and search results working.
