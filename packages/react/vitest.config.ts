@@ -9,6 +9,8 @@ export default defineConfig({
       "@squaredr/fieldcraft": path.resolve(__dirname, "../fieldcraft/src/index.ts"),
     },
   },
+  // Filled in by the build in 1.x (tsup define); tests need a value too.
+  define: { __PKG_VERSION__: JSON.stringify("2.0.0-dev") },
   test: {
     environment: "jsdom",
     globals: true,

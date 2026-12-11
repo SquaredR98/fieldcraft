@@ -189,6 +189,55 @@
     color: var(--muted-foreground);
   }
 
+  /* ─── Step placeholder (lean engine: text still loading) ──────── */
+
+  .fc-step-placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: var(--fc-step-min-height, 12rem);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .fc-step-placeholder[data-status="error"] {
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .fc-step-placeholder__message {
+    color: var(--foreground);
+  }
+
+  .fc-step-placeholder__line,
+  .fc-step-placeholder__field {
+    display: block;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--muted);
+    animation: fc-step-pulse 1.4s ease-in-out infinite;
+  }
+
+  .fc-step-placeholder__line {
+    width: 60%;
+    height: 1.25rem;
+  }
+
+  .fc-step-placeholder__line--short {
+    width: 35%;
+  }
+
+  .fc-step-placeholder__field {
+    width: 100%;
+    height: 2.5rem;
+    margin-top: 0.5rem;
+  }
+
+}
+
+@keyframes fc-step-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 /* ─── Reduced Motion ─────────────────────────────────────────── */

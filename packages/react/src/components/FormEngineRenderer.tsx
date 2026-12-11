@@ -13,8 +13,11 @@ import type {
   DraftSnapshot,
   FieldCraftEvent,
   SubmitErrorDetail,
+  LeanEngine,
 } from "@squaredr/fieldcraft";
-import { useFormEngine } from "../hooks/useFormEngine";
+import { useEngine } from "../hooks/useEngine";
+import { useContentStatus, useEngineState } from "../hooks/useEngineState";
+import { StepPlaceholder } from "./StepPlaceholder";
 import { FormEngineThemeProvider, useTheme } from "../theme/ThemeProvider";
 import { defaultRegistry } from "../registry/default-registry";
 import { mergeRegistries, type FieldRegistry } from "../registry/field-registry";
@@ -117,22 +120,39 @@ export type FormEngineRendererProps = {
   hideNavigation?: boolean;
 };
 
+/** Everything about drawing the form; the engine itself comes in as `engine`. */
+export type FormRendererProps = { engine: FormEngine } & Pick<
+  FormEngineRendererProps,
+  | "theme"
+  | "className"
+  | "components"
+  | "onUnsupportedField"
+  | "onReady"
+  | "onValidationError"
+  | "onSubmitError"
+  | "submitErrorLabel"
+  | "prevLabel"
+  | "nextLabel"
+  | "submitLabel"
+  | "autoFocus"
+  | "autoAdvance"
+  | "hideNavigation"
+>;
+
+/**
+ * The one-liner: creates the engine from `schema` and the engine options,
+ * then draws it with `FormRenderer`. Kept under its 1.x name for migration;
+ * `Form` is the 2.0 name. For control over the engine, use `useEngine` and
+ * `<FormRenderer engine>` instead.
+ */
 export function FormEngineRenderer({
   schema,
   adapters,
   onSubmit,
-  theme,
-  className,
-  components,
-  onUnsupportedField,
   prefill,
   initialValues,
   onSectionChange,
   onFieldChange,
-  onReady,
-  onValidationError,
-  onSubmitError,
-  submitErrorLabel,
   onStateChange,
   sessionToken,
   draftAdapter,
@@ -144,14 +164,9 @@ export function FormEngineRenderer({
   metadata,
   validators,
   asyncValidators,
-  prevLabel,
-  nextLabel,
-  submitLabel,
-  autoFocus,
-  autoAdvance,
-  hideNavigation,
+  ...ui
 }: FormEngineRendererProps) {
-  const engine = useFormEngine(schema, {
+  const engine = useEngine(schema, {
     adapters,
     onSubmit,
     prefillValues: prefill,
@@ -170,8 +185,39 @@ export function FormEngineRenderer({
     onEvent,
     metadata,
   });
+  return <FormRenderer engine={engine} {...ui} />;
+}
 
-  const { state } = engine;
+/** The one-liner's 2.0 name. */
+export const Form = FormEngineRenderer;
+
+/**
+ * Draws an engine it is given (from `useEngine`, `createEngine`, or the lean
+ * `createFlowEngine`) and never owns it: the caller keeps the real engine,
+ * with every method. A lean engine's step shows a fixed-size placeholder
+ * until its text arrives, and a Retry if loading fails.
+ */
+export function FormRenderer({
+  engine,
+  theme,
+  className,
+  components,
+  onUnsupportedField,
+  onReady,
+  onValidationError,
+  onSubmitError,
+  submitErrorLabel,
+  prevLabel,
+  nextLabel,
+  submitLabel,
+  autoFocus,
+  autoAdvance,
+  hideNavigation,
+}: FormRendererProps) {
+  const state = useEngineState(engine);
+  const contentStatus = useContentStatus(engine);
+  const ready = contentStatus === "ready";
+  const schema = engine.getSchema();
   const displayMode = schema.settings?.displayMode ?? "stepped";
 
   // Notify parent when engine is ready
@@ -349,7 +395,14 @@ export function FormEngineRenderer({
         >
           <FormActionsProvider actions={formActions}>
           <FormErrorBoundary>
-            {displayMode === "classic" && (
+            {contentStatus !== "ready" && (
+              <StepPlaceholder
+                status={contentStatus}
+                onRetry={() => (engine as Partial<LeanEngine>).retryContent?.()}
+              />
+            )}
+
+            {ready && displayMode === "classic" && (
               <ClassicModeContent
                 engine={engine}
                 state={state}
@@ -363,7 +416,7 @@ export function FormEngineRenderer({
               />
             )}
 
-            {displayMode === "stepped" && (
+            {ready && displayMode === "stepped" && (
               <SteppedModeContent
                 engine={engine}
                 state={state}
@@ -383,7 +436,7 @@ export function FormEngineRenderer({
               />
             )}
 
-            {displayMode === "conversational" && (
+            {ready && displayMode === "conversational" && (
               <ConversationalModeContent
                 engine={engine}
                 registry={registry}

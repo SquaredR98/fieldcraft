@@ -21,6 +21,8 @@ export { createEngine } from "@squaredr/fieldcraft";
 export type { FormEngine, EngineOptions, ValidationResult } from "@squaredr/fieldcraft";
 
 // ---- Hooks ----
+export { useEngine, type EngineInput } from "./hooks/useEngine";
+export { useEngineState, useContentStatus } from "./hooks/useEngineState";
 export { useFormEngine, type UseFormEngineReturn } from "./hooks/useFormEngine";
 export { useFieldValue } from "./hooks/useFieldValue";
 export { useFieldError } from "./hooks/useFieldError";
@@ -48,7 +50,14 @@ export { defaultRegistry } from "./registry/default-registry";
 export { FieldRegistryProvider, useFieldRegistry } from "./registry/FieldRegistryContext";
 
 // ---- Core Components ----
-export { FormEngineRenderer, type FormEngineRendererProps } from "./components/FormEngineRenderer";
+export {
+  Form,
+  FormEngineRenderer,
+  FormRenderer,
+  type FormEngineRendererProps,
+  type FormRendererProps,
+} from "./components/FormEngineRenderer";
+export { StepPlaceholder } from "./components/StepPlaceholder";
 export { SectionRenderer, type SectionRendererProps } from "./components/SectionRenderer";
 export { FieldRenderer, type FieldRendererProps } from "./components/FieldRenderer";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";
