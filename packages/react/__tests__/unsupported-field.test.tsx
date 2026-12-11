@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { FormEngineRenderer } from "../src/components/FormEngineRenderer";
-import { __resetDeprecationWarnings } from "../src/utils/deprecations";
+import { __resetDevWarnings } from "../src/utils/dev-warnings";
 
 /**
  * What a form does when a schema names a field type nothing is registered for.
@@ -37,7 +37,7 @@ let warn: ReturnType<typeof vi.spyOn>;
 const ORIGINAL_ENV = process.env.NODE_ENV;
 
 beforeEach(() => {
-  __resetDeprecationWarnings();
+  __resetDevWarnings();
   warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
@@ -108,25 +108,6 @@ describe("unsupported field types — what the developer gets", () => {
     const text = messages();
     expect(text).toContain("not_a_real_type");
     expect(text).toContain("createFieldRegistry");
-  });
-
-  it("says the field is scheduled for removal when it is a deprecated type", () => {
-    process.env.NODE_ENV = "development";
-
-    // `signature` IS still in defaultRegistry, so this simulates the state
-    // after it leaves: a registry entry explicitly set to undefined, which
-    // mergeRegistries copies over the default.
-    render(
-      <FormEngineRenderer
-        schema={schemaWith("signature")}
-        onSubmit={vi.fn()}
-        components={{ signature: undefined } as never}
-      />,
-    );
-
-    const text = messages();
-    expect(text).toContain("No component is registered");
-    expect(text).toContain("scheduled for removal");
   });
 
   it("calls onUnsupportedField with the type and the field id", () => {

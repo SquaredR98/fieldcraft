@@ -1,11 +1,7 @@
 import type { Question, FormEngineTheme } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../registry/field-registry";
 import { cn } from "../utils/cn";
-import {
-  isDev,
-  warnIfDeprecated,
-  warnUnsupportedField,
-} from "../utils/deprecations";
+import { isDev, warnUnsupportedField } from "../utils/dev-warnings";
 import { useUnsupportedFieldHandler } from "../registry/FieldRegistryContext";
 
 export type FieldRendererProps = {
@@ -44,10 +40,6 @@ export function FieldRenderer({
 }: FieldRendererProps) {
   // Called before any early return — hooks cannot be conditional.
   const onUnsupportedField = useUnsupportedFieldHandler();
-
-  // The single place every field type is resolved, so the single place a
-  // deprecation notice belongs. Fires once per type per session, dev only.
-  warnIfDeprecated(field.type);
 
   const Component = registry[field.type];
 

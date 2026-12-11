@@ -104,6 +104,16 @@ options)` creates the engine once and returns the real object: full or
   it, and branches otherwise. `resetForm` returns to the first section. A
   restored draft starts the path at the section it resumes on.
 
+### Removed
+
+- **The field-split deprecation notices and exports.** The split was
+  cancelled (2026-11-25), and every field type stays. 1.x still warned, in
+  development, that 19 field types would be removed on 2027-07-01; 2.0 no
+  longer does. `DEPRECATED_FIELD_TYPES`, `REPLACED_FIELD_TYPES` and
+  `DEPRECATION_REMOVAL_DATE` are gone from `/react`. The warning for a field
+  type with no component remains, and now points at the 2.0 API
+  (`@squaredr/fieldcraft/react`, `<FormRenderer engine components>`).
+
 ### Fixed
 
 - Restoring a conversational draft left `currentQuestionId` on the first
