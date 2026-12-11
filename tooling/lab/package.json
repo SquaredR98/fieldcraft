@@ -21,6 +21,9 @@
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5",
+    "@fontsource/ibm-plex-sans": "^5",
+    "@fontsource/space-grotesk": "^5",
     "@squaredr/eslint-config": "workspace:^",
     "@squaredr/tsconfig": "workspace:*",
     "@testing-library/jest-dom": "^6.9.1",
@@ -30,6 +33,7 @@
     "@vitejs/plugin-react": "^4.3",
     "eslint": "^9",
     "jsdom": "^29.0.0",
+    "playwright": "^1",
     "prettier": "^3",
     "typescript": "^5.5",
     "vite": "^5.4",
