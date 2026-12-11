@@ -2,15 +2,11 @@ import type { FormEngine } from "@squaredr/fieldcraft";
 import type { Scenario, StepResult } from "@squaredr/fieldcraft-scenarios";
 import { describeAction, whereNow } from "../../story";
 import { useEngineState } from "../../useEngineState";
-import type { StepActions } from "../StepControls";
 
 type Props = {
   scenario: Scenario;
   results: StepResult[];
-  actions: StepActions;
   engine: FormEngine | null;
-  playing: boolean;
-  onTogglePlay: () => void;
 };
 
 /** Did the step do what the scenario expects? In words. */
@@ -41,43 +37,9 @@ function Now({ engine, scenario }: { engine: FormEngine; scenario: Scenario }) {
   );
 }
 
-function Controls({ props, applied, total }: { props: Props; applied: number; total: number }) {
-  const { actions, playing, onTogglePlay } = props;
-  const atEnd = applied >= total;
-  return (
-    <div className="fc-lab-story__controls">
-      <button type="button" className="fc-lab-btn" onClick={actions.reset}>
-        Reset
-      </button>
-      <button
-        type="button"
-        className="fc-lab-btn"
-        onClick={() => actions.goTo(applied - 1)}
-        disabled={applied === 0}
-      >
-        <span aria-hidden="true">←</span>
-        {" Previous step"}
-      </button>
-      <button
-        type="button"
-        className="fc-lab-btn fc-lab-btn--primary"
-        onClick={actions.step}
-        disabled={atEnd}
-      >
-        {"Next step "}
-        <span aria-hidden="true">→</span>
-      </button>
-      <button type="button" className="fc-lab-btn" onClick={onTogglePlay} disabled={atEnd}>
-        {playing ? "Pause" : "Play all"}
-      </button>
-    </div>
-  );
-}
-
 /** What just happened, in words, and what comes next. */
 export function Narration(props: Props) {
   const { scenario, results, engine } = props;
-  const total = scenario.steps.length;
   const applied = results.length;
   const last = results[applied - 1];
   const upcoming = scenario.steps[applied];
@@ -86,16 +48,11 @@ export function Narration(props: Props) {
 
   return (
     <section className="fc-lab-story" aria-label="What is happening">
-      <div className="fc-lab-story__head">
-        <span className="fc-lab-story__count">
-          {applied === 0 ? "Start" : `Step ${applied} of ${total}`}
+      {check && (
+        <span className="fc-lab-story__verdict" data-ok={check.ok}>
+          {check.ok ? "✓" : "✗"} {check.text}
         </span>
-        {check && (
-          <span className="fc-lab-story__verdict" data-ok={check.ok}>
-            {check.ok ? "✓" : "✗"} {check.text}
-          </span>
-        )}
-      </div>
+      )}
       <p className="fc-lab-story__action">
         {last ? describeAction(last.step, schema) : "Nothing done yet."}
       </p>
@@ -111,7 +68,6 @@ export function Narration(props: Props) {
             "End of the scenario."
           )}
         </p>
-        <Controls props={props} applied={applied} total={total} />
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
+import { openDetails } from "./lab-test-utils";
 
 const twoSections: Scenario = {
   id: "inspect",
@@ -38,7 +39,9 @@ const twoSections: Scenario = {
 
 function open(search = "") {
   window.history.replaceState(null, "", `/${search}`);
-  return render(<LabView scenarios={[twoSections]} />);
+  const view = render(<LabView scenarios={[twoSections]} />);
+  openDetails("State");
+  return view;
 }
 
 const inspector = () => within(screen.getByRole("region", { name: "Engine state" }));

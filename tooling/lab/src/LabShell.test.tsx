@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Scenario, Step } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
+import { openDetails } from "./lab-test-utils";
 
 // The Lab's frame: a header with the pass count and a Present link, the
 // scenario list grouped by prefix with a pass/fail mark, the lean loading
@@ -74,10 +75,33 @@ describe("scenario list", () => {
 });
 
 describe("stage and scheme", () => {
-  it("shows the lean loading panel under the form", () => {
+  it("keeps detail in a drawer, closed until a tab is chosen", () => {
+    render(<LabView scenarios={fixtures} />);
+    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
+
+    expect(tabs).toEqual(["Checks", "State", "Network", "Sizes"]);
+    expect(screen.queryByRole("region", { name: "Lean loading" })).not.toBeInTheDocument();
+    openDetails("Network");
+    expect(screen.getByRole("region", { name: "Lean loading" })).toBeInTheDocument();
+  });
+
+  it("shows the key facts at a glance", () => {
+    render(<LabView scenarios={fixtures} />);
+    const facts = within(screen.getByLabelText("Key facts"));
+
+    expect(facts.getByText("Checks")).toBeInTheDocument();
+    expect(facts.getByText("Path")).toBeInTheDocument();
+    // The engine fact appears only for a lean engine; the player bar names the full one.
+    expect(facts.queryByText("Lean")).not.toBeInTheDocument();
+  });
+
+  it("hides and shows the scenario list", () => {
     render(<LabView scenarios={fixtures} />);
 
-    expect(screen.getByRole("region", { name: "Lean loading" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hide scenarios" }));
+    expect(screen.queryByRole("navigation", { name: "Scenarios" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Scenarios" }));
+    expect(screen.getByRole("navigation", { name: "Scenarios" })).toBeInTheDocument();
   });
 
   it("follows a dark system colour scheme", () => {

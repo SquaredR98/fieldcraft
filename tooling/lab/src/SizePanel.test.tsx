@@ -5,6 +5,7 @@ import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { measureSchema, type Gzip } from "./sizes";
 import { SizePanel } from "./components/SizePanel";
 import { LabView } from "./LabView";
+import { openDetails } from "./lab-test-utils";
 
 // A fake gzip keeps every figure predictable: compressed = a third, rounded up.
 const fakeGzip: Gzip = async (bytes) => Math.ceil(bytes.length / 3);
@@ -107,6 +108,7 @@ describe("LabView", () => {
   it("shows the size panel for the open scenario", async () => {
     const scenario: Scenario = { id: "sized", title: "Sized", schema: small, steps: [] };
     render(<LabView scenarios={[scenario]} />);
+    openDetails("Sizes");
 
     expect(await screen.findByRole("region", { name: "Sizes" })).toBeInTheDocument();
   });

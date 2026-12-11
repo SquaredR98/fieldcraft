@@ -1,36 +1,9 @@
-import { useId, useMemo, useSyncExternalStore } from "react";
-import { NETWORKS, type LoadRun, type Network, type Totals } from "../loading";
-import type { EngineMode } from "../usePlayer";
+import { useMemo, useSyncExternalStore } from "react";
+import type { LoadRun, Totals } from "../loading";
 import { ContentMap } from "./loading/ContentMap";
 import { RequestLog } from "./loading/RequestLog";
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
-
-const MODES: [EngineMode, string][] = [
-  ["full", "Full schema"],
-  ...(Object.keys(NETWORKS) as Network[]).map((n): [EngineMode, string] => [n, NETWORKS[n].label]),
-];
-
-function ModePicker({ value, onChange }: { value: EngineMode; onChange: (m: EngineMode) => void }) {
-  const name = useId();
-  return (
-    <div className="fc-lab-seg" role="radiogroup" aria-label="What runs the form">
-      {MODES.map(([key, label]) => (
-        <label key={key} className="fc-lab-seg__option">
-          <input
-            type="radio"
-            name={name}
-            value={key}
-            checked={value === key}
-            onChange={() => onChange(key)}
-            aria-label={label.split(" · ")[0]}
-          />
-          <span>{label}</span>
-        </label>
-      ))}
-    </div>
-  );
-}
 
 type SummaryProps = { status: string; totals: Totals; requests: number; onRetry: () => void };
 
@@ -67,33 +40,21 @@ function useRunVersion(run: LoadRun | null): void {
   useSyncExternalStore(subscribe, version, version);
 }
 
-const LEAN_NOTE =
-  "The form above runs the lean engine: each step's text is fetched " +
-  "over this simulated network as the respondent reaches it.";
 const FULL_NOTE =
-  "The form above runs the full schema. Pick a network to run it lean, " +
-  "loading each step's text as it is reached.";
+  "The form runs the full schema, so nothing is fetched. Pick a lean engine " +
+  "in the player bar to load each step's text over a simulated network.";
 
 type Props = {
   /** The run the form is on now: null while it runs the full schema. */
   run: LoadRun | null;
-  mode: EngineMode;
-  onMode: (mode: EngineMode) => void;
 };
 
-/**
- * Chooses what runs the form, and reports what the lean engine fetches and
- * when. The report describes the very engine the form is drawn from.
- */
-export function LoadingPanel({ run, mode, onMode }: Props) {
+/** What the lean engine running the form fetches, and when. */
+export function LoadingPanel({ run }: Props) {
   useRunVersion(run);
   return (
     <section className="fc-lab-load" aria-label="Lean loading">
-      <div className="fc-lab-load__header">
-        <h2 className="fc-lab-panel__title">Lean loading</h2>
-        <ModePicker value={mode} onChange={onMode} />
-        <p className="fc-lab-panel__sub fc-lab-load__sub">{run ? LEAN_NOTE : FULL_NOTE}</p>
-      </div>
+      {!run && <p className="fc-lab-panel__sub">{FULL_NOTE}</p>}
       {run && (
         <>
           <Summary

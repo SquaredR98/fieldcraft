@@ -65,6 +65,13 @@ export function StepControls({ steps, results, actions }: Props) {
               {result?.error && <p className="fc-lab-step__error">{result.error}</p>}
               {result && result.checks.length > 0 && (
                 <table className="fc-lab-checks">
+                  <thead>
+                    <tr>
+                      <th scope="col">Check</th>
+                      <th scope="col">Expected</th>
+                      <th scope="col">Actual</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {result.checks.map((c) => (
                       <tr key={c.label} data-passed={c.passed}>

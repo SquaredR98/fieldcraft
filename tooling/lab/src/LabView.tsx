@@ -17,6 +17,9 @@ import { StageHeader } from "./components/StageHeader";
 import { Narration } from "./components/story/Narration";
 import { PathMap } from "./components/story/PathMap";
 import { useAutoplay } from "./present/useAutoplay";
+import { PlayerBar } from "./components/PlayerBar";
+import { KeyFacts } from "./components/KeyFacts";
+import { DetailsDrawer } from "./components/DetailsDrawer";
 import { StepControls } from "./components/StepControls";
 import { Inspector } from "./components/Inspector";
 import { SizePanel } from "./components/SizePanel";
@@ -75,7 +78,34 @@ type Player = ReturnType<typeof usePlayer>;
 /** Pace for Play all: slow enough to read each step. */
 const PACE = 1400;
 
-/** The centre: what is happening, the real form, its path map, and lean loading. */
+/** Checks, raw state, network and sizes: there when asked for, out of the way otherwise. */
+function Details({ player, runId }: { player: Player; runId: string }) {
+  const { scenario, results, liveEngine, loadRun, actions } = player;
+  return (
+    <DetailsDrawer
+      tabs={[
+        {
+          id: "checks",
+          label: "Checks",
+          content: <StepControls steps={scenario.steps} results={results} actions={actions} />,
+        },
+        {
+          id: "state",
+          label: "State",
+          content: liveEngine && <Inspector key={runId} engine={liveEngine} />,
+        },
+        { id: "network", label: "Network", content: <LoadingPanel run={loadRun} /> },
+        {
+          id: "sizes",
+          label: "Sizes",
+          content: <SizePanel schema={scenario.schema} gzip={browserGzip} />,
+        },
+      ]}
+    />
+  );
+}
+
+/** The centre: player, what is happening, the form beside its path, key facts, details. */
 function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
   const { scenario, results, runKey, mode, setMode, liveEngine, loadRun, actions } = player;
   const runId = `${scenario.id}:${runKey}:${mode}`;
@@ -90,19 +120,31 @@ function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
   return (
     <div className="fc-lab-main">
       <StageHeader scenario={scenario} />
-      <Narration
-        scenario={scenario}
+      <PlayerBar
+        steps={scenario.steps}
         results={results}
+        schema={scenario.schema}
         actions={{ ...actions, reset }}
-        engine={liveEngine}
         playing={playing}
         onTogglePlay={toggle}
+        mode={mode}
+        onMode={setMode}
       />
+      {liveEngine && (
+        <KeyFacts
+          engine={liveEngine}
+          schema={scenario.schema}
+          results={results}
+          mode={mode}
+          run={loadRun}
+        />
+      )}
+      <Narration scenario={scenario} results={results} engine={liveEngine} />
       <div className="fc-lab-stage-grid">
         <FormStage engine={liveEngine} runId={runId} theme={theme} />
         {liveEngine && <PathMap key={runId} engine={liveEngine} schema={scenario.schema} />}
       </div>
-      <LoadingPanel run={loadRun} mode={mode} onMode={setMode} />
+      <Details player={player} runId={runId} />
     </div>
   );
 }
@@ -110,40 +152,33 @@ function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
 /** The Lab: self-contained, so a host page can embed it. Styles live under `.fc-lab`. */
 export function LabView({ scenarios = allScenarios, syncUrl = true, scheme: hostScheme }: Props) {
   const player = usePlayer(scenarios, syncUrl);
-  const { scenario, results, runKey, mode, liveEngine, select, actions } = player;
-  const runId = `${scenario.id}:${runKey}:${mode}`;
+  const { scenario, results, select } = player;
   const passed = usePassMarks(scenarios);
   const systemScheme = useColorScheme();
   const scheme = hostScheme ?? systemScheme;
   const passing = [...passed.values()].filter(Boolean).length;
+  const [listOpen, setListOpen] = useState(true);
 
   return (
-    <div className="fc-lab" data-scheme={scheme}>
+    <div className="fc-lab" data-scheme={scheme} data-list={listOpen ? "open" : "closed"}>
       <LabHeader
         passing={passing}
         total={scenarios.length}
         scenarioId={scenario.id}
         step={results.length}
         showPresent={syncUrl}
+        listOpen={listOpen}
+        onToggleList={() => setListOpen((open) => !open)}
       />
-      <ScenarioList
-        scenarios={scenarios}
-        activeId={scenario.id}
-        onSelect={select}
-        passed={passed}
-      />
+      {listOpen && (
+        <ScenarioList
+          scenarios={scenarios}
+          activeId={scenario.id}
+          onSelect={select}
+          passed={passed}
+        />
+      )}
       <Stage player={player} theme={labThemes[scheme]} />
-      <aside className="fc-lab-side">
-        <StepControls steps={scenario.steps} results={results} actions={actions} />
-        <details className="fc-lab-fold">
-          <summary>Raw engine state</summary>
-          {liveEngine && <Inspector key={runId} engine={liveEngine} />}
-        </details>
-        <details className="fc-lab-fold">
-          <summary>Payload sizes</summary>
-          <SizePanel schema={scenario.schema} gzip={browserGzip} />
-        </details>
-      </aside>
     </div>
   );
 }

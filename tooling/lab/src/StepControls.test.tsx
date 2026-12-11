@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
+import { openDetails } from "./lab-test-utils";
 
 // Three questions, so applying a step twice would visibly land on the wrong one.
 const walk: Scenario = {
@@ -35,15 +36,17 @@ const walk: Scenario = {
 };
 
 const steps = () => within(screen.getByRole("region", { name: "Steps" }));
-// Playback controls live in the narration bar above the form.
-const story = () => within(screen.getByRole("region", { name: "What is happening" }));
+// Playback controls live in the player bar above the form.
+const story = () => within(screen.getByRole("group", { name: "Player" }));
 const stepItems = () => steps().getAllByRole("listitem");
 const statusOf = (i: number) => stepItems()[i].getAttribute("data-status");
 
 function open(search = "", strict = false) {
   window.history.replaceState(null, "", `/${search}`);
   const ui = <LabView scenarios={[walk]} />;
-  return render(strict ? <StrictMode>{ui}</StrictMode> : ui);
+  const view = render(strict ? <StrictMode>{ui}</StrictMode> : ui);
+  openDetails("Checks");
+  return view;
 }
 
 // Labels also appear in the path map, so look for them in the form itself.

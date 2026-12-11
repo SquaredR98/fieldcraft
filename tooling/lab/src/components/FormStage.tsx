@@ -11,7 +11,7 @@ type Props = {
 
 export function FormStage({ engine, runId, theme }: Props) {
   return (
-    <section className="fc-lab-stage" aria-label="Form">
+    <section aria-label="Form">
       <div className="fc-lab-stage__frame">
         {engine && <FormRenderer key={runId} engine={engine} theme={theme} />}
       </div>

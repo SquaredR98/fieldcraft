@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
+import { openDetails, pickEngine } from "./lab-test-utils";
 
 // The form on stage is the 1.x React renderer, but the Lab points its engine
 // import at @squaredr/fieldcraft (vite.config.ts), so what you see runs the
@@ -27,6 +28,7 @@ const stepped = {
 describe("the engine behind the form", () => {
   it("is the 2.0 engine", () => {
     render(<LabView scenarios={[stepped]} syncUrl={false} />);
+    openDetails("State");
     const inspector = within(screen.getByRole("region", { name: "Engine state" }));
 
     expect(
@@ -54,6 +56,7 @@ describe("the engine behind the form", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Go to step 2" }));
 
+    openDetails("Checks");
     const steps = within(screen.getByRole("region", { name: "Steps" }));
     expect(steps.getAllByRole("listitem")[1]).toHaveAttribute("data-status", "passed");
   });
@@ -79,17 +82,18 @@ describe("the engine behind the form", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Go to step 3" }));
 
+    openDetails("Checks");
     const steps = within(screen.getByRole("region", { name: "Steps" }));
     await waitFor(() =>
       expect(steps.getAllByRole("listitem")[2]).toHaveAttribute("data-status", "passed"),
     );
   });
 
-  it("picking a network runs the visible form lean, reported by the panel", async () => {
+  it("picking a lean engine runs the visible form lean, reported under Network", async () => {
     render(<LabView scenarios={[stepped]} syncUrl={false} />);
+    pickEngine("instant");
+    openDetails("Network");
     const loading = within(screen.getByRole("region", { name: "Lean loading" }));
-
-    fireEvent.click(loading.getByRole("radio", { name: "Instant" }));
 
     const form = within(screen.getByRole("region", { name: "Form" }));
     await waitFor(() => expect(form.getByLabelText("A")).toBeInTheDocument());
@@ -98,9 +102,7 @@ describe("the engine behind the form", () => {
 
   it("offline, the form itself shows the load failure, with Retry", async () => {
     render(<LabView scenarios={[stepped]} syncUrl={false} />);
-    const loading = within(screen.getByRole("region", { name: "Lean loading" }));
-
-    fireEvent.click(loading.getByRole("radio", { name: "Offline" }));
+    pickEngine("offline");
 
     const form = within(screen.getByRole("region", { name: "Form" }));
     // The engine retries twice with backoff before giving up.

@@ -1,11 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { LoadingPanel } from "./components/LoadingPanel";
 import { createLoadRun, type LoadRun, type Network } from "./loading";
 
-// The panel chooses what runs the form, and reports the lean engine's
-// fetching. It describes the very run the form is drawn from.
+// The Network panel reports what the lean engine running the form fetches,
+// and when. What runs the form is chosen in the player bar.
 
 const schema = {
   id: "panel",
@@ -37,14 +37,14 @@ function runOn(network: Network): LoadRun {
 
 describe("LoadingPanel", () => {
   it("with the full schema, says so and reports nothing", () => {
-    render(<LoadingPanel run={null} mode="full" onMode={() => {}} />);
+    render(<LoadingPanel run={null} />);
 
     expect(panel().getByText(/runs the full schema/)).toBeInTheDocument();
     expect(panel().queryByRole("list", { name: "Legend" })).not.toBeInTheDocument();
   });
 
   it("maps what the lean engine fetched, and what it did not", async () => {
-    render(<LoadingPanel run={runOn("instant")} mode="instant" onMode={() => {}} />);
+    render(<LoadingPanel run={runOn("instant")} />);
     await settle();
 
     expect(chip("a")).toHaveAttribute("data-state", "loaded");
@@ -55,7 +55,7 @@ describe("LoadingPanel", () => {
   });
 
   it("lists each request with the ids it asked for", async () => {
-    render(<LoadingPanel run={runOn("instant")} mode="instant" onMode={() => {}} />);
+    render(<LoadingPanel run={runOn("instant")} />);
     await settle();
 
     const rows = panel().getAllByRole("listitem", { name: /^Request/ });
@@ -64,7 +64,7 @@ describe("LoadingPanel", () => {
   });
 
   it("offline, shows the failure and retries on request", async () => {
-    render(<LoadingPanel run={runOn("offline")} mode="offline" onMode={() => {}} />);
+    render(<LoadingPanel run={runOn("offline")} />);
     await waitFor(() => expect(panel().getByText("error")).toBeInTheDocument());
     const before = panel().getAllByRole("listitem", { name: /^Request/ }).length;
 
@@ -72,14 +72,5 @@ describe("LoadingPanel", () => {
     await settle();
 
     expect(panel().getAllByRole("listitem", { name: /^Request/ }).length).toBeGreaterThan(before);
-  });
-
-  it("picking what runs the form asks the Lab to switch", () => {
-    const onMode = vi.fn();
-    render(<LoadingPanel run={null} mode="full" onMode={onMode} />);
-
-    fireEvent.click(panel().getByRole("radio", { name: "Slow" }));
-
-    expect(onMode).toHaveBeenCalledWith("slow");
   });
 });

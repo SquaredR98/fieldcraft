@@ -22,11 +22,11 @@
   --fc-lab-font-display: "Space Grotesk", system-ui, sans-serif;
   --fc-lab-font-body: "IBM Plex Sans", system-ui, sans-serif;
   --fc-lab-font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --fc-lab-frame-width: 420px;
-  --fc-lab-stage-width: 1000px;
+  --fc-lab-frame-width: 440px;
+  --fc-lab-stage-width: 1180px;
 
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 440px;
+  grid-template-columns: 232px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   min-height: 640px;
@@ -345,10 +345,17 @@
   background-size: 24px 24px;
 }
 
+/* Without the scenario list, the stage takes the full width. */
+.fc-lab[data-list="closed"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .fc-lab-stage__header,
+.fc-lab-player,
 .fc-lab-story,
 .fc-lab-stage-grid,
-.fc-lab-load {
+.fc-lab-facts,
+.fc-lab-drawer {
   max-width: var(--fc-lab-stage-width);
   margin-inline: auto;
 }
@@ -392,6 +399,7 @@
 /* ── Narration: what is happening, in words ── */
 
 .fc-lab-story {
+  margin-top: 12px;
   display: grid;
   gap: 6px;
   padding: 16px 20px;
@@ -401,20 +409,8 @@
   background: var(--fc-lab-surface);
 }
 
-.fc-lab-story__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.fc-lab-story__count {
-  font: 600 11px/1.2 var(--fc-lab-font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fc-lab-teal);
-}
-
 .fc-lab-story__verdict {
+  justify-self: start;
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--fc-lab-wash);
@@ -463,12 +459,6 @@
 .fc-lab-story__next strong {
   color: var(--fc-lab-ink);
   font-weight: 500;
-}
-
-.fc-lab-story__controls {
-  display: flex;
-  flex: none;
-  gap: 6px;
 }
 
 /* ── Path map: the form, with the path drawn on it ── */
@@ -694,60 +684,7 @@
 .fc-lab-load {
   display: grid;
   gap: 16px;
-  margin-top: 24px;
-  padding: 20px 24px 24px;
-  border: 1px solid var(--fc-lab-rule);
-  border-radius: 4px;
-  background: var(--fc-lab-surface);
-}
-
-.fc-lab-load__header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 16px;
-}
-
-.fc-lab-load__sub {
-  grid-column: 1 / -1;
-  margin-top: 6px;
-}
-
-.fc-lab-seg {
-  display: inline-flex;
-  flex: none;
-  border: 1px solid var(--fc-lab-rule);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.fc-lab-seg__option {
-  position: relative;
-  padding: 5px 10px;
-  font: 12px/1.4 var(--fc-lab-font-mono);
-  color: var(--fc-lab-muted);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.fc-lab-seg__option + .fc-lab-seg__option {
-  border-left: 1px solid var(--fc-lab-rule);
-}
-
-.fc-lab-seg__option input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.fc-lab-seg__option:has(input:checked) {
-  background: var(--fc-lab-teal);
-  color: var(--fc-lab-teal-on);
-}
-
-.fc-lab-seg__option:has(input:focus-visible) {
-  outline: 2px solid var(--fc-lab-teal);
-  outline-offset: -2px;
+  padding: 18px 20px 20px;
 }
 
 .fc-lab-load__summary {
@@ -959,15 +896,7 @@
   font-size: 13px;
 }
 
-/* ── Side column ── */
-
-.fc-lab-side {
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  border-left: 1px solid var(--fc-lab-rule);
-  background: var(--fc-lab-surface);
-}
+/* ── Details drawer content ── */
 
 .fc-lab-steps,
 .fc-lab-inspector,
@@ -975,34 +904,6 @@
   display: grid;
   gap: 12px;
   padding: 18px 20px;
-}
-
-/* Raw state and sizes fold away under the step list. */
-.fc-lab-fold {
-  border-top: 1px solid var(--fc-lab-rule);
-}
-
-.fc-lab-fold > summary {
-  padding: 14px 20px;
-  font: 600 11px/1.2 var(--fc-lab-font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fc-lab-muted);
-  cursor: pointer;
-}
-
-.fc-lab-fold > summary:focus-visible {
-  outline: 2px solid var(--fc-lab-teal);
-  outline-offset: -2px;
-}
-
-.fc-lab-fold .fc-lab-panel__title {
-  display: none;
-}
-
-.fc-lab-fold > .fc-lab-inspector,
-.fc-lab-fold > .fc-lab-sizes {
-  padding-top: 0;
 }
 
 .fc-lab-steps__bar {
@@ -1079,6 +980,11 @@
   font: 11px/1.5 var(--fc-lab-font-mono);
 }
 
+.fc-lab-checks thead th {
+  color: var(--fc-lab-muted);
+  font-weight: 600;
+}
+
 .fc-lab-checks th,
 .fc-lab-checks td {
   padding: 1px 10px 1px 0;
@@ -1144,4 +1050,203 @@
 
 .fc-lab-sizes__table thead th {
   color: var(--fc-lab-muted);
+}
+
+/* ── Player bar: where the scenario is, and the controls ── */
+
+.fc-lab-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-surface);
+}
+
+.fc-lab-player__count {
+  min-width: 92px;
+  font: 600 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fc-lab-teal);
+}
+
+.fc-lab-timeline {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+}
+
+.fc-lab-timeline__dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px dashed var(--fc-lab-rule);
+  border-radius: 50%;
+  background: var(--fc-lab-surface);
+  color: var(--fc-lab-muted);
+  font: 11px/1 var(--fc-lab-font-mono);
+  cursor: pointer;
+}
+
+.fc-lab-timeline__dot[data-status="passed"] {
+  border: 1px solid var(--fc-lab-teal);
+  background: var(--fc-lab-teal);
+  color: var(--fc-lab-teal-on);
+}
+
+.fc-lab-timeline__dot[data-status="failed"] {
+  border: 1px solid var(--fc-lab-fail);
+  background: var(--fc-lab-fail);
+  color: var(--fc-lab-surface);
+}
+
+.fc-lab-timeline__dot[aria-current="step"] {
+  outline: 2px solid var(--fc-lab-teal);
+  outline-offset: 2px;
+}
+
+.fc-lab-timeline__dot:focus-visible {
+  outline: 2px solid var(--fc-lab-ink);
+  outline-offset: 2px;
+}
+
+.fc-lab-player__controls {
+  display: flex;
+  gap: 6px;
+}
+
+.fc-lab-engine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fc-lab-muted);
+  font: 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fc-lab-engine select {
+  padding: 6px 8px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-surface);
+  color: var(--fc-lab-ink);
+  font: 13px var(--fc-lab-font-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.fc-lab-engine select:focus-visible {
+  outline: 2px solid var(--fc-lab-teal);
+  outline-offset: 1px;
+}
+
+.fc-lab-header__toggle {
+  flex: none;
+}
+
+/* ── Key facts: what matters at a glance ── */
+
+.fc-lab-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px;
+  margin-top: 8px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-rule);
+  overflow: hidden;
+}
+
+.fc-lab-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--fc-lab-surface);
+}
+
+.fc-lab-facts dt {
+  font: 600 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fc-lab-facts > div[data-ok="true"] dd {
+  color: var(--fc-lab-teal);
+  font-weight: 600;
+}
+
+.fc-lab-facts > div[data-ok="false"] dd {
+  color: var(--fc-lab-fail);
+  font-weight: 600;
+}
+
+/* ── Details drawer: there when asked for ── */
+
+.fc-lab-drawer {
+  margin-top: 16px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-surface);
+}
+
+.fc-lab-drawer__bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 14px;
+}
+
+.fc-lab-drawer[data-open="true"] .fc-lab-drawer__bar {
+  border-bottom: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-drawer__tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.fc-lab-drawer__tab {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--fc-lab-muted);
+  font: 500 13px var(--fc-lab-font-body);
+  cursor: pointer;
+}
+
+.fc-lab-drawer__tab:hover {
+  color: var(--fc-lab-ink);
+}
+
+.fc-lab-drawer__tab[aria-selected="true"] {
+  background: var(--fc-lab-wash);
+  color: var(--fc-lab-teal);
+}
+
+.fc-lab-drawer__tab:focus-visible {
+  outline: 2px solid var(--fc-lab-teal);
+  outline-offset: 1px;
+}
+
+.fc-lab-drawer__panel {
+  max-height: 420px;
+  overflow-y: auto;
 }
