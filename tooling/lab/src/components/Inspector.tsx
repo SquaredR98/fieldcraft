@@ -1,6 +1,6 @@
-import { useMemo, useSyncExternalStore } from "react";
 import type { FormEngine, FormState } from "@squaredr/fieldcraft-core";
 import { Breakable } from "./Breakable";
+import { useEngineState } from "../useEngineState";
 
 type Props = { engine: FormEngine };
 
@@ -33,9 +33,7 @@ function rows(state: FormState): Row[] {
 }
 
 export function Inspector({ engine }: Props) {
-  const subscribe = useMemo(() => (onChange: () => void) => engine.subscribe(onChange), [engine]);
-  const getSnapshot = useMemo(() => () => engine.getState(), [engine]);
-  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const state = useEngineState(engine);
 
   return (
     <section className="fc-lab-inspector" aria-label="Engine state">

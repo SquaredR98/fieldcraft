@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
 
@@ -25,6 +25,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Labels also appear in the path map, so look for them in the form itself.
+const form = () => within(screen.getByRole("region", { name: "Form" }));
+
 describe("LabView", () => {
   it("lists every scenario by title", () => {
     render(<LabView scenarios={fixtures} />);
@@ -37,7 +40,7 @@ describe("LabView", () => {
   it("renders the real form for the selected scenario", () => {
     render(<LabView scenarios={fixtures} />);
 
-    expect(screen.getByText("Alpha question")).toBeInTheDocument();
+    expect(form().getByText("Alpha question")).toBeInTheDocument();
   });
 
   it("switches the form, marks the scenario current and writes the URL on select", () => {
@@ -45,8 +48,8 @@ describe("LabView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Title beta" }));
 
-    expect(screen.getByText("Beta question")).toBeInTheDocument();
-    expect(screen.queryByText("Alpha question")).not.toBeInTheDocument();
+    expect(form().getByText("Beta question")).toBeInTheDocument();
+    expect(form().queryByText("Alpha question")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Title beta" })).toHaveAttribute(
       "aria-current",
       "true",
@@ -59,7 +62,7 @@ describe("LabView", () => {
 
     render(<LabView scenarios={fixtures} />);
 
-    expect(screen.getByText("Beta question")).toBeInTheDocument();
+    expect(form().getByText("Beta question")).toBeInTheDocument();
   });
 
   it("falls back to the first scenario for an unknown id", () => {
@@ -67,7 +70,7 @@ describe("LabView", () => {
 
     render(<LabView scenarios={fixtures} />);
 
-    expect(screen.getByText("Alpha question")).toBeInTheDocument();
+    expect(form().getByText("Alpha question")).toBeInTheDocument();
   });
 
   it("follows the browser's back button", () => {
@@ -79,7 +82,7 @@ describe("LabView", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
 
-    expect(screen.getByText("Alpha question")).toBeInTheDocument();
+    expect(form().getByText("Alpha question")).toBeInTheDocument();
   });
 
   it("makes no network calls", () => {

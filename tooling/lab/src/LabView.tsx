@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
 import { createEngine } from "@squaredr/fieldcraft";
 import {
   allScenarios,
@@ -10,6 +11,10 @@ import { LabHeader } from "./components/LabHeader";
 import { ScenarioList } from "./components/ScenarioList";
 import { FormStage } from "./components/FormStage";
 import { LoadingPanel } from "./components/LoadingPanel";
+import { StageHeader } from "./components/StageHeader";
+import { Narration } from "./components/story/Narration";
+import { PathMap } from "./components/story/PathMap";
+import { useAutoplay } from "./present/useAutoplay";
 import { StepControls } from "./components/StepControls";
 import { Inspector } from "./components/Inspector";
 import { SizePanel } from "./components/SizePanel";
@@ -41,10 +46,46 @@ function usePassMarks(scenarios: Scenario[]): Map<string, boolean> {
   );
 }
 
+type Player = ReturnType<typeof usePlayer>;
+
+/** Pace for Play all: slow enough to read each step. */
+const PACE = 1400;
+
+/** The centre: what is happening, the real form, its path map, and lean loading. */
+function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
+  const { scenario, results, runKey, liveEngine, onReady, actions } = player;
+  const { playing, toggle } = useAutoplay(player, { pace: PACE, autoplay: false });
+  const reset = () => {
+    if (playing) {
+      toggle();
+    }
+    actions.reset();
+  };
+
+  return (
+    <div className="fc-lab-main">
+      <StageHeader scenario={scenario} />
+      <Narration
+        scenario={scenario}
+        results={results}
+        actions={{ ...actions, reset }}
+        engine={liveEngine}
+        playing={playing}
+        onTogglePlay={toggle}
+      />
+      <div className="fc-lab-stage-grid">
+        <FormStage scenario={scenario} runKey={runKey} onReady={onReady} theme={theme} />
+        {liveEngine && <PathMap key={runKey} engine={liveEngine} schema={scenario.schema} />}
+      </div>
+      <LoadingPanel scenario={scenario} applied={results.length} runKey={runKey} />
+    </div>
+  );
+}
+
 /** The Lab: self-contained, so a host page can embed it. Styles live under `.fc-lab`. */
 export function LabView({ scenarios = allScenarios, syncUrl = true, scheme: hostScheme }: Props) {
   const player = usePlayer(scenarios, syncUrl);
-  const { scenario, results, runKey, liveEngine, onReady, select, actions } = player;
+  const { scenario, results, runKey, liveEngine, select, actions } = player;
   const passed = usePassMarks(scenarios);
   const systemScheme = useColorScheme();
   const scheme = hostScheme ?? systemScheme;
@@ -65,19 +106,17 @@ export function LabView({ scenarios = allScenarios, syncUrl = true, scheme: host
         onSelect={select}
         passed={passed}
       />
-      <div className="fc-lab-main">
-        <FormStage
-          scenario={scenario}
-          runKey={runKey}
-          onReady={onReady}
-          theme={labThemes[scheme]}
-        />
-        <LoadingPanel scenario={scenario} applied={results.length} runKey={runKey} />
-      </div>
+      <Stage player={player} theme={labThemes[scheme]} />
       <aside className="fc-lab-side">
         <StepControls steps={scenario.steps} results={results} actions={actions} />
-        {liveEngine && <Inspector key={runKey} engine={liveEngine} />}
-        <SizePanel schema={scenario.schema} gzip={browserGzip} />
+        <details className="fc-lab-fold">
+          <summary>Raw engine state</summary>
+          {liveEngine && <Inspector key={runKey} engine={liveEngine} />}
+        </details>
+        <details className="fc-lab-fold">
+          <summary>Payload sizes</summary>
+          <SizePanel schema={scenario.schema} gzip={browserGzip} />
+        </details>
       </aside>
     </div>
   );

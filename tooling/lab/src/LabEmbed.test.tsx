@@ -43,7 +43,7 @@ describe("embedded", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Title beta" }));
-    fireEvent.click(screen.getByRole("button", { name: "Step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
 
     expect(screen.getByRole("button", { name: "Title beta" })).toHaveAttribute(
       "aria-current",

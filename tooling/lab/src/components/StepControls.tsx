@@ -34,44 +34,15 @@ function statusOf(result: StepResult | undefined): "passed" | "failed" | "pendin
   return result.passed ? "passed" : "failed";
 }
 
-function StepBar({
-  applied,
-  total,
-  actions,
-}: {
-  applied: number;
-  total: number;
-  actions: StepActions;
-}) {
-  const atEnd = applied >= total;
-  return (
-    <div className="fc-lab-steps__bar">
-      <button
-        type="button"
-        className="fc-lab-btn fc-lab-btn--primary"
-        onClick={actions.step}
-        disabled={atEnd}
-      >
-        Step
-      </button>
-      <button type="button" className="fc-lab-btn" onClick={actions.play} disabled={atEnd}>
-        Play
-      </button>
-      <button type="button" className="fc-lab-btn" onClick={actions.reset}>
-        Reset
-      </button>
-      <span className="fc-lab-steps__count">
-        {applied} / {total}
-      </span>
-    </div>
-  );
-}
-
 export function StepControls({ steps, results, actions }: Props) {
   return (
     <section className="fc-lab-steps" aria-label="Steps">
-      <h2 className="fc-lab-panel__title">Steps</h2>
-      <StepBar applied={results.length} total={steps.length} actions={actions} />
+      <div className="fc-lab-steps__bar">
+        <h2 className="fc-lab-panel__title">Steps</h2>
+        <span className="fc-lab-steps__count">
+          {results.length} / {steps.length}
+        </span>
+      </div>
 
       <ol className="fc-lab-steps__list">
         {steps.map((step, i) => {

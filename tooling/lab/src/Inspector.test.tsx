@@ -51,7 +51,7 @@ const read = (key: string) => {
   }
   return cell.textContent;
 };
-const step = () => fireEvent.click(screen.getByRole("button", { name: "Step" }));
+const step = () => fireEvent.click(screen.getByRole("button", { name: "Next step" }));
 
 describe("inspector", () => {
   it("shows where the engine is when the scenario opens", () => {

@@ -35,6 +35,8 @@ const walk: Scenario = {
 };
 
 const steps = () => within(screen.getByRole("region", { name: "Steps" }));
+// Playback controls live in the narration bar above the form.
+const story = () => within(screen.getByRole("region", { name: "What is happening" }));
 const stepItems = () => steps().getAllByRole("listitem");
 const statusOf = (i: number) => stepItems()[i].getAttribute("data-status");
 
@@ -43,6 +45,9 @@ function open(search = "", strict = false) {
   const ui = <LabView scenarios={[walk]} />;
   return render(strict ? <StrictMode>{ui}</StrictMode> : ui);
 }
+
+// Labels also appear in the path map, so look for them in the form itself.
+const form = () => within(screen.getByRole("region", { name: "Form" }));
 
 describe("step controls", () => {
   it("starts at step 0 with every step pending", () => {
@@ -55,16 +60,16 @@ describe("step controls", () => {
   it("applies steps to the renderer's own engine, so the form moves", () => {
     open();
 
-    fireEvent.click(steps().getByRole("button", { name: "Step" }));
-    fireEvent.click(steps().getByRole("button", { name: "Step" }));
+    fireEvent.click(story().getByRole("button", { name: "Next step" }));
+    fireEvent.click(story().getByRole("button", { name: "Next step" }));
 
-    expect(screen.getByText("Second question")).toBeInTheDocument();
+    expect(form().getByText("Second question")).toBeInTheDocument();
     expect(steps().getByText("2 / 3")).toBeInTheDocument();
   });
 
   it("marks passing steps passed, and shows a failing check's expected and actual values", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Play" }));
+    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
 
     expect([0, 1, 2].map(statusOf)).toEqual(["passed", "passed", "failed"]);
     const failed = within(stepItems()[2]);
@@ -75,18 +80,18 @@ describe("step controls", () => {
 
   it("Play applies every remaining step and then disables Step and Play", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Play" }));
+    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
 
     expect(steps().getByText("3 / 3")).toBeInTheDocument();
-    expect(steps().getByRole("button", { name: "Step" })).toBeDisabled();
-    expect(steps().getByRole("button", { name: "Play" })).toBeDisabled();
+    expect(story().getByRole("button", { name: "Next step" })).toBeDisabled();
+    expect(story().getByRole("button", { name: "Play all" })).toBeDisabled();
   });
 
   it("Reset returns to step 0 on a fresh engine", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Play" }));
+    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
 
-    fireEvent.click(steps().getByRole("button", { name: "Reset" }));
+    fireEvent.click(story().getByRole("button", { name: "Reset" }));
 
     expect(screen.getByLabelText(/First question/)).toHaveValue("");
     expect(steps().getByText("0 / 3")).toBeInTheDocument();
@@ -97,8 +102,8 @@ describe("step controls", () => {
     open("?scenario=walk&step=0");
     const before = window.history.length;
 
-    fireEvent.click(steps().getByRole("button", { name: "Step" }));
-    fireEvent.click(steps().getByRole("button", { name: "Step" }));
+    fireEvent.click(story().getByRole("button", { name: "Next step" }));
+    fireEvent.click(story().getByRole("button", { name: "Next step" }));
 
     expect(window.location.search).toBe("?scenario=walk&step=2");
     expect(window.history.length).toBe(before);
@@ -107,14 +112,14 @@ describe("step controls", () => {
   it("replays to the step named in the URL on load", () => {
     open("?scenario=walk&step=2");
 
-    expect(screen.getByText("Second question")).toBeInTheDocument();
+    expect(form().getByText("Second question")).toBeInTheDocument();
     expect(steps().getByText("2 / 3")).toBeInTheDocument();
     expect([0, 1, 2].map(statusOf)).toEqual(["passed", "passed", "pending"]);
   });
 
   it("jumping back replays from a fresh engine, matching a direct walk to that step", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Play" }));
+    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
 
     fireEvent.click(steps().getByRole("button", { name: "Go to step 1" }));
 
@@ -126,8 +131,8 @@ describe("step controls", () => {
   it("does not apply steps twice under StrictMode's double mount", () => {
     open("?scenario=walk&step=2", true);
 
-    expect(screen.getByText("Second question")).toBeInTheDocument();
-    expect(screen.queryByText("Third question")).not.toBeInTheDocument();
+    expect(form().getByText("Second question")).toBeInTheDocument();
+    expect(form().queryByText("Third question")).not.toBeInTheDocument();
     expect(steps().getByText("2 / 3")).toBeInTheDocument();
   });
 

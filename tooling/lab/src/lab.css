@@ -22,7 +22,8 @@
   --fc-lab-font-display: "Space Grotesk", system-ui, sans-serif;
   --fc-lab-font-body: "IBM Plex Sans", system-ui, sans-serif;
   --fc-lab-font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --fc-lab-frame-width: 640px;
+  --fc-lab-frame-width: 420px;
+  --fc-lab-stage-width: 1000px;
 
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr) 440px;
@@ -86,6 +87,7 @@
 .fc-lab-btn {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 6px 14px;
   border: 1px solid var(--fc-lab-rule);
   border-radius: 4px;
@@ -310,14 +312,29 @@
 }
 
 .fc-lab-stage__header,
-.fc-lab-stage__frame,
+.fc-lab-story,
+.fc-lab-stage-grid,
 .fc-lab-load {
-  width: var(--fc-lab-frame-width);
+  max-width: var(--fc-lab-stage-width);
   margin-inline: auto;
 }
 
+/* The real form beside its path map. The form keeps a fixed width so
+   layout, and screenshots, never depend on the window. */
+.fc-lab-stage-grid {
+  display: grid;
+  grid-template-columns: var(--fc-lab-frame-width) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+.fc-lab-stage__frame {
+  width: var(--fc-lab-frame-width);
+}
+
 .fc-lab-stage__header {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .fc-lab-stage__title {
@@ -336,6 +353,306 @@
   border: 1px solid var(--fc-lab-rule);
   border-radius: 4px;
   background: var(--fc-lab-surface);
+}
+
+/* ── Narration: what is happening, in words ── */
+
+.fc-lab-story {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px;
+  border: 1px solid var(--fc-lab-teal-border);
+  border-left: 4px solid var(--fc-lab-teal);
+  border-radius: 4px;
+  background: var(--fc-lab-surface);
+}
+
+.fc-lab-story__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-lab-story__count {
+  font: 600 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fc-lab-teal);
+}
+
+.fc-lab-story__verdict {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fc-lab-wash);
+  color: var(--fc-lab-teal);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fc-lab-story__verdict[data-ok="false"] {
+  background: var(--fc-lab-fail-bg);
+  color: var(--fc-lab-fail);
+}
+
+.fc-lab-story__action {
+  font: 600 19px/1.3 var(--fc-lab-font-display);
+  letter-spacing: -0.01em;
+}
+
+.fc-lab-story__note {
+  color: var(--fc-lab-ink);
+}
+
+.fc-lab-story__now {
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-story__now strong {
+  color: var(--fc-lab-ink);
+}
+
+.fc-lab-story__foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-story__next {
+  flex: 1;
+  color: var(--fc-lab-muted);
+  font-size: 13px;
+}
+
+.fc-lab-story__next strong {
+  color: var(--fc-lab-ink);
+  font-weight: 500;
+}
+
+.fc-lab-story__controls {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+/* ── Path map: the form, with the path drawn on it ── */
+
+.fc-lab-map2 {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-surface);
+}
+
+.fc-lab-map2__empty {
+  color: var(--fc-lab-muted);
+  font-size: 13px;
+}
+
+.fc-lab-map2__step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--fc-lab-teal);
+  color: var(--fc-lab-teal-on);
+  font: 600 11px/1 var(--fc-lab-font-mono);
+}
+
+.fc-lab-map2__trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 4px;
+  list-style: none;
+  padding: 0;
+}
+
+.fc-lab-map2__trail li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--fc-lab-teal-border);
+  border-radius: 999px;
+  background: var(--fc-lab-wash);
+  font-size: 13px;
+}
+
+.fc-lab-map2__trail li + li::before {
+  content: "→";
+  margin: 0 4px 0 -2px;
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-map2__trail li[data-status="current"] {
+  border-color: var(--fc-lab-teal);
+  box-shadow: 0 0 0 2px var(--fc-lab-teal);
+  font-weight: 600;
+}
+
+.fc-lab-map2__trail li[data-status="ahead"] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-map2__trail li[data-status="ahead"] .fc-lab-map2__step {
+  border: 1px solid var(--fc-lab-teal);
+  background: transparent;
+  color: var(--fc-lab-teal);
+}
+
+.fc-lab-map2__sections {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+.fc-lab-map2__section {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-surface-2);
+}
+
+.fc-lab-map2__section[data-status="current"] {
+  border-color: var(--fc-lab-teal);
+  box-shadow: inset 4px 0 0 var(--fc-lab-teal);
+  background: var(--fc-lab-wash);
+}
+
+.fc-lab-map2__section[data-status="visited"] {
+  border-color: var(--fc-lab-teal-border);
+}
+
+.fc-lab-map2__section[data-status="ahead"] {
+  border-style: dashed;
+  border-color: var(--fc-lab-teal);
+}
+
+.fc-lab-map2__section[data-status="not-taken"] {
+  opacity: 0.6;
+}
+
+.fc-lab-map2__section[data-status="abandoned"] {
+  border-color: var(--fc-lab-amber);
+  border-style: dashed;
+}
+
+.fc-lab-map2__section[data-status="abandoned"] .fc-lab-map2__status {
+  color: var(--fc-lab-amber-ink);
+  font-weight: 600;
+}
+
+.fc-lab-map2__section[data-status="hidden"] {
+  opacity: 0.5;
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--fc-lab-grid) 6px 7px);
+}
+
+.fc-lab-map2__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fc-lab-map2__status {
+  margin-left: auto;
+  color: var(--fc-lab-muted);
+  font: 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fc-lab-map2__section[data-status="current"] .fc-lab-map2__status {
+  color: var(--fc-lab-teal);
+  font-weight: 600;
+}
+
+.fc-lab-map2__qs {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+}
+
+.fc-lab-map2__q {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--fc-lab-muted);
+  font-size: 13px;
+}
+
+.fc-lab-map2__q[data-status="current"] {
+  outline: 2px solid var(--fc-lab-teal);
+  background: var(--fc-lab-surface);
+  color: var(--fc-lab-ink);
+  font-weight: 600;
+}
+
+.fc-lab-map2__q[data-status="visited"] {
+  color: var(--fc-lab-ink);
+}
+
+.fc-lab-map2__q[data-status="hidden"] .fc-lab-map2__q-label {
+  text-decoration: line-through;
+}
+
+.fc-lab-map2__q[data-display] {
+  font-style: italic;
+}
+
+.fc-lab-map2__q em {
+  margin-left: auto;
+  font: 11px var(--fc-lab-font-mono);
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-map2__exits {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  padding: 6px 0 0;
+  border-top: 1px dashed var(--fc-lab-rule);
+  color: var(--fc-lab-muted);
+  font: 12px/1.5 var(--fc-lab-font-mono);
+}
+
+.fc-lab-map2__exits li[data-taken] {
+  color: var(--fc-lab-teal);
+  font-weight: 600;
+}
+
+.fc-lab-map2__when {
+  color: var(--fc-lab-ink);
+}
+
+.fc-lab-map2__exits li[data-taken] .fc-lab-map2__when {
+  color: var(--fc-lab-teal);
+}
+
+.fc-lab-map2__taken {
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--fc-lab-teal);
+  color: var(--fc-lab-teal-on);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* ── Lean loading ── */
@@ -626,9 +943,32 @@
   padding: 18px 20px;
 }
 
-.fc-lab-inspector,
-.fc-lab-sizes {
+/* Raw state and sizes fold away under the step list. */
+.fc-lab-fold {
   border-top: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-fold > summary {
+  padding: 14px 20px;
+  font: 600 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fc-lab-muted);
+  cursor: pointer;
+}
+
+.fc-lab-fold > summary:focus-visible {
+  outline: 2px solid var(--fc-lab-teal);
+  outline-offset: -2px;
+}
+
+.fc-lab-fold .fc-lab-panel__title {
+  display: none;
+}
+
+.fc-lab-fold > .fc-lab-inspector,
+.fc-lab-fold > .fc-lab-sizes {
+  padding-top: 0;
 }
 
 .fc-lab-steps__bar {
