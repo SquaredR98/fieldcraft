@@ -120,7 +120,7 @@ importers:
         specifier: ^2.0
         version: 2.1.9(@types/node@25.5.0)(jsdom@29.0.0(@noble/hashes@1.8.0))(lightningcss@1.32.0)(msw@2.12.13(@types/node@25.5.0)(typescript@5.9.3))(terser@5.46.1)
 
-  packages/react:
+  packages/react-old:
     dependencies:
       dompurify:
         specifier: ^3.1
@@ -329,7 +329,7 @@ importers:
         version: link:../../packages/core
       '@squaredr/fieldcraft-react':
         specifier: workspace:*
-        version: link:../../packages/react
+        version: link:../../packages/react-old
       '@squaredr/fieldcraft-scenarios':
         specifier: workspace:*
         version: link:../scenarios
@@ -440,7 +440,7 @@ importers:
         version: 1.9.2(@squaredr/fieldcraft-core@packages+core)(@squaredr/fieldcraft-react@packages+react)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@squaredr/fieldcraft-react':
         specifier: workspace:*
-        version: link:../packages/react
+        version: link:../packages/react-old
       '@squaredr/fieldcraft-templates':
         specifier: workspace:*
         version: link:../packages/templates
@@ -11534,7 +11534,7 @@ snapshots:
       '@monaco-editor/react': 4.7.0(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@radix-ui/react-select': 2.3.7(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@squaredr/fieldcraft-core': link:packages/core
-      '@squaredr/fieldcraft-react': link:packages/react
+      '@squaredr/fieldcraft-react': link:packages/react-old
       '@xyflow/react': 12.11.5(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       clsx: 2.1.1
       lucide-react: 1.37.0(react@19.2.8)

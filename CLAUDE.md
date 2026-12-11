@@ -12,7 +12,9 @@ When working from the parent workspace (`a:\products\questionnaire\`), the rules
 formengine/
 ├── packages/
 │   ├── core/              # @squaredr/fieldcraft-core — pure TypeScript, zero UI deps
-│   ├── react/             # @squaredr/fieldcraft-react — React + shadcn + Tailwind
+│   ├── fieldcraft/        # @squaredr/fieldcraft — 2.0, in progress (engine, /lean; /react later)
+│   ├── react-old/         # @squaredr/fieldcraft-react 1.x — React + shadcn + Tailwind (folder renamed
+│   │                      #   2026-12-11; package name, exports and builds unchanged)
 │   ├── adapters/          # @squaredr/fieldcraft-adapters — storage (Postgres, Supabase, Webhook)
 │   └── templates/         # @squaredr/fieldcraft-templates — ready-made schemas
 ├── website/               # FieldCraft marketing site + docs + blog (has its own CLAUDE.md)
@@ -64,9 +66,9 @@ Before writing any number in docs, blog, README, or marketing content, count it 
 
 | Metric | Source | How |
 |--------|--------|-----|
-| Field type count | `packages/react/src/registry/default-registry.ts` | Count entries in `defaultRegistry` |
+| Field type count | `packages/react-old/src/registry/default-registry.ts` | Count entries in `defaultRegistry` |
 | Test count | `pnpm test` output | Use the number from vitest |
-| Theme preset count | `packages/react/src/themes/` | Count exported presets |
+| Theme preset count | `packages/react-old/src/themes/` | Count exported presets |
 | Adapter count | `packages/adapters/src/` | Count sub-directories |
 | Validator count | `packages/core/src/engine/validation-runner.ts` | Count built-in validator cases |
 | Condition operator count | `packages/core/src/engine/condition-evaluator.ts` | Count operator cases |

@@ -44,7 +44,7 @@ jobs:
             -C packages/core src package.json tsconfig.json
 
           tar -czf "release-assets/fieldcraft-react-${TAG}.tar.gz" \
-            -C packages/react src package.json tsconfig.json components.json
+            -C packages/react-old src package.json tsconfig.json components.json
 
           tar -czf "release-assets/fieldcraft-postgres-${TAG}.tar.gz" \
             -C packages/adapters/postgres src package.json tsconfig.json
