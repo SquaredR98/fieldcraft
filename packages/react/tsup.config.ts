@@ -5,9 +5,6 @@ import { defineConfig } from "tsup";
 // Builds this source into @squaredr/fieldcraft as its /react subpath
 // (packages/fieldcraft/dist/react). Run by the engine package's build, after
 // its own tsup step: `pnpm --filter @squaredr/fieldcraft-react-src build:package`.
-const fieldcraft = JSON.parse(readFileSync("../fieldcraft/package.json", "utf8")) as {
-  version: string;
-};
 
 const OUT = "../fieldcraft/dist/react";
 const DIRECTIVE = '"use client";';
@@ -46,5 +43,4 @@ export default defineConfig({
   // The engine is imported by name, so an app gets one engine, not a bundled
   // second copy. React and the rest are the app's (optional peers).
   external: ["@squaredr/fieldcraft", "react", "react-dom", "radix-ui", "dompurify"],
-  define: { __PKG_VERSION__: JSON.stringify(fieldcraft.version) },
 });

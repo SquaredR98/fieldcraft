@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 //   @squaredr/fieldcraft                  → packages/fieldcraft/src
 //   @squaredr/fieldcraft/react            → packages/react/src
 //   @squaredr/fieldcraft/react/styles.css → packages/react/dist/styles.css
-//                                           (pnpm --filter @squaredr/fieldcraft-react-src build:css)
+//     (rebuild it with: pnpm --filter @squaredr/fieldcraft-react-src build:css)
 // Source, not dist: Vite does not watch a package's dist through an alias, so
 // a dist target kept serving a stale engine after a rebuild. The stylesheet is
 // the exception: Tailwind has to compile it first. Exact matches only.
@@ -21,6 +21,3 @@ export const engineAlias = [
   { find: /^@squaredr\/fieldcraft\/react$/, replacement: react },
   { find: /^@squaredr\/fieldcraft\/react\/styles\.css$/, replacement: styles },
 ];
-
-/** Build-time constants the 2.0 source expects (its build fills them in). */
-export const engineDefine = { __PKG_VERSION__: JSON.stringify("2.0.0-dev") };

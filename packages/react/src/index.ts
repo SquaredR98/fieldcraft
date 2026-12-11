@@ -1,22 +1,7 @@
-// @squaredr/fieldcraft-react
-// React renderer for FieldCraft — hooks, components, theming, field registry
+// @squaredr/fieldcraft/react — the React renderer for FieldCraft: hooks,
+// components, theming and the field registry. Importing it prints nothing.
 
-// Injected at build time by tsup from package.json
-declare const __PKG_VERSION__: string;
-
-// Dev console banner — runs once in development mode
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (typeof globalThis !== "undefined" && typeof (globalThis as any).process !== "undefined" && (globalThis as any).process.env?.NODE_ENV !== "production") {
-  const _fc_banner = `\n%c FieldCraft React %c v${__PKG_VERSION__}\n\n%c41 field components · Tailwind/shadcn · WCAG accessible\n\nDocs      → https://fieldcraft.squaredr.tech/docs\nGitHub    → https://github.com/SquaredR98/fieldcraft\n`;
-  console.log(
-    _fc_banner,
-    "background:#2563eb;color:#fff;font-weight:bold;padding:2px 6px;border-radius:3px 0 0 3px",
-    "background:#1e40af;color:#fff;padding:2px 6px;border-radius:0 3px 3px 0",
-    "color:#6b7280"
-  );
-}
-
-// ---- Engine (re-exported from @squaredr/fieldcraft-core for convenience) ----
+// ---- Engine (re-exported from @squaredr/fieldcraft for convenience) ----
 export { createEngine } from "@squaredr/fieldcraft";
 export type { FormEngine, EngineOptions, ValidationResult } from "@squaredr/fieldcraft";
 

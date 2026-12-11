@@ -114,6 +114,13 @@ options)` creates the engine once and returns the real object: full or
   type with no component remains, and now points at the 2.0 API
   (`@squaredr/fieldcraft/react`, `<FormRenderer engine components>`).
 
+- **The console banner on import.** 1.x printed a styled banner (version,
+  "41 field components", links) on every development import of the React
+  package, and the field count was wrong. `/react` now prints nothing when
+  imported. The engine's one-time telemetry notice is unchanged: it is a
+  disclosure about default-on data collection, shown on a developer's
+  machine, not a banner.
+
 ### Fixed
 
 - Restoring a conversational draft left `currentQuestionId` on the first
