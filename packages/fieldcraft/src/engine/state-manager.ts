@@ -519,6 +519,68 @@ export function createStateManager(config: StateManagerConfig) {
     };
   }
 
+  // ── Going to a step: the deep-link guard ──
+
+  /** Where `id` is on the path: the nearest entry at or behind the cursor, else ahead; -1 if absent. */
+  function pathIndexOf(id: string): number {
+    if (footprintIndex < 0) return -1;
+    const behind = footprint.lastIndexOf(id, footprintIndex);
+    return behind >= 0 ? behind : footprint.indexOf(id, footprintIndex);
+  }
+
+  function stepIsShown(id: string): boolean {
+    if (isConversational) return navigation.isVisibleInput(id, state.values);
+    return navigation.getVisibleSectionIds(state.values).includes(id);
+  }
+
+  /** The step's shown inputs have no errors and nothing is still validating. Read-only. */
+  function stepIsValid(id: string): boolean {
+    const ids = isConversational
+      ? [id]
+      : (schema.sections.find((s) => s.id === id)?.questions.map((q) => q.id) ?? []);
+    if (isValidatingAny(ids)) return false;
+    return ids.every((qid) => {
+      const question = questionMap.get(qid);
+      if (!question || isStructuralField(question.type)) return true;
+      if (question.showIf && !evaluate(question.showIf, state.values)) return true;
+      return validateField(question, state.values[qid], state.values, validatorRegistry).length === 0;
+    });
+  }
+
+  /**
+   * Whether the respondent may be on step `id` now: it is on their path, it
+   * is still shown, and going forward never passes a step that is no longer
+   * valid. Classic mode has no steps. Changes nothing.
+   */
+  function canGoToStep(id: string): boolean {
+    if (!isConversational && !isStepped) return false;
+    const target = pathIndexOf(id);
+    if (target < 0 || !stepIsShown(id)) return false;
+    for (let k = footprintIndex; k < target; k++) {
+      if (stepIsShown(footprint[k]) && !stepIsValid(footprint[k])) return false;
+    }
+    return true;
+  }
+
+  function goToStep(id: string): boolean {
+    if (!canGoToStep(id)) return false;
+    const target = pathIndexOf(id);
+    if (target === footprintIndex) return true;
+    footprintIndex = target;
+
+    const sectionId = isConversational ? (questionSectionMap.get(id) ?? state.currentSectionId) : id;
+    const sectionChanged = sectionId !== state.currentSectionId;
+    state = {
+      ...state,
+      currentSectionId: sectionId,
+      ...(isConversational && { currentQuestionId: id }),
+    };
+    recomputeDerivedState();
+    if (sectionChanged) config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
+    notify();
+    return true;
+  }
+
   // ── Question-level navigation ──
 
   function nextQuestion(): boolean {
@@ -1117,6 +1179,8 @@ export function createStateManager(config: StateManagerConfig) {
     jumpTo,
     nextQuestion,
     prevQuestion,
+    canGoToStep,
+    goToStep,
     setSubmitting,
     setSubmitted,
     setSubmitAttempted,

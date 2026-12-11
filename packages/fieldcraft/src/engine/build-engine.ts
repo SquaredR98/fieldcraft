@@ -226,6 +226,24 @@ export type FormEngine = {
    * @since 1.5.0
    */
   prevQuestion(): boolean;
+  /**
+   * Whether the respondent may be on step `id` now: a question id in
+   * conversational mode, a section id in stepped mode. True only if the step
+   * is on their path (`state.footprint`), is still shown, and going forward
+   * to it passes no step that is no longer valid. Classic mode has no steps,
+   * so it is always false. Changes nothing.
+   *
+   * @since 2.0.0
+   */
+  canGoToStep(id: string): boolean;
+  /**
+   * Moves to step `id` if `canGoToStep(id)` allows it — the guard for a URL
+   * that names a step. Returns `false` and changes nothing otherwise, so a
+   * router can put the URL back to the current step.
+   *
+   * @since 2.0.0
+   */
+  goToStep(id: string): boolean;
 
   // ---- Values ----
 
@@ -650,6 +668,14 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
 
     prevQuestion() {
       return stateManager.prevQuestion();
+    },
+
+    canGoToStep(id) {
+      return stateManager.canGoToStep(id);
+    },
+
+    goToStep(id) {
+      return stateManager.goToStep(id);
     },
 
     setValue(fieldId, value) {

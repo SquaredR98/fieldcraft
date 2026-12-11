@@ -42,6 +42,15 @@ error? }` for the current step as a stable snapshot.
   `onContentStateChange()` and `retryContent()` complete it. A failed
   prefetch never marks the current step as failed. `prefetch: false` loads
   only the current step.
+- **`engine.goToStep(id)` / `engine.canGoToStep(id)`**, the deep-link
+  guard. A URL can name a step: a question id in conversational mode, a
+  section id in stepped mode. `goToStep` moves there only if the
+  respondent has reached it:
+  - it is on their path and still shown;
+  - going forward passes no step that is no longer valid.
+
+  Otherwise it returns `false` and changes nothing, so a router can put
+  the URL back. Classic mode has no steps and always refuses.
 
 ### Changed
 

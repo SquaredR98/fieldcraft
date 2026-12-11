@@ -25,6 +25,8 @@ function apply(engine: Engine, step: Step): boolean | undefined {
     case "jumpTo":
       engine.jumpTo(step.section);
       return undefined;
+    case "goToStep":
+      return engine.goToStep(step.step);
     default:
       return engine[step.do]();
   }

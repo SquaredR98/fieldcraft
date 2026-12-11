@@ -382,5 +382,6 @@ export function createNavigation(schema: FormEngineSchema) {
     previousOnFootprint,
     reconcileSectionPath,
     previousSectionOnPath,
+    isVisibleInput,
   };
 }

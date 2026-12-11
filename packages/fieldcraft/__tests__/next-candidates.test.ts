@@ -283,6 +283,8 @@ describe("every scenario: where the respondent goes is among the candidates", ()
         engine.prevQuestion();
       } else if (step.do === "prevSection") {
         engine.prevSection();
+      } else if (step.do === "goToStep") {
+        engine.goToStep(step.step);
       } else {
         engine.jumpTo(step.section);
       }
