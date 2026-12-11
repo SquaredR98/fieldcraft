@@ -480,9 +480,17 @@ export type FormEngine = {
  *
  * @since 1.0.0
  */
+/**
+ * @internal 2.0: set only by createFlowEngine, which has already validated the
+ * flow map and content with validateFlow / validateContent. Not exported from
+ * the package; a symbol cannot be set from JSON or by an ordinary option.
+ */
+export const PREVALIDATED: unique symbol = Symbol("fieldcraft.prevalidated");
+
 export function createEngine(rawSchema: FormEngineSchema, options?: EngineOptions): FormEngine {
   // Validate schema at creation time
-  const schema = validateSchema(rawSchema);
+  const prevalidated = (options as Record<symbol, unknown> | undefined)?.[PREVALIDATED] === true;
+  const schema = prevalidated ? rawSchema : validateSchema(rawSchema);
 
   // Build lookup maps
   const sectionMap = new Map<string, Section>();
