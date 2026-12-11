@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 //   @squaredr/fieldcraft                  → packages/fieldcraft/src
 //   @squaredr/fieldcraft/react            → packages/react/src
 //   @squaredr/fieldcraft/react/styles.css → packages/react/dist/styles.css
-//                                           (pnpm --filter @squaredr/fieldcraft-react-v2 build:css)
+//                                           (pnpm --filter @squaredr/fieldcraft-react-src build:css)
 // Source, not dist: Vite does not watch a package's dist through an alias, so
 // a dist target kept serving a stale engine after a rebuild. The stylesheet is
 // the exception: Tailwind has to compile it first. Exact matches only.

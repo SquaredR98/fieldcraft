@@ -32,7 +32,7 @@
     "./dist/react/styles.css"
   ],
   "scripts": {
-    "build": "tsup && pnpm --filter @squaredr/fieldcraft-react-v2 build:package && node scripts/check-dist.mjs",
+    "build": "tsup && pnpm --filter @squaredr/fieldcraft-react-src build:package && node scripts/check-dist.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

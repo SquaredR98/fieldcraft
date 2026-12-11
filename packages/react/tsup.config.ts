@@ -4,7 +4,7 @@ import { defineConfig } from "tsup";
 
 // Builds this source into @squaredr/fieldcraft as its /react subpath
 // (packages/fieldcraft/dist/react). Run by the engine package's build, after
-// its own tsup step: `pnpm --filter @squaredr/fieldcraft-react-v2 build:package`.
+// its own tsup step: `pnpm --filter @squaredr/fieldcraft-react-src build:package`.
 const fieldcraft = JSON.parse(readFileSync("../fieldcraft/package.json", "utf8")) as {
   version: string;
 };
