@@ -51,28 +51,55 @@ function Question({ q }: { q: MapQuestion }) {
   );
 }
 
-function SectionCard({ section, mode }: { section: MapSection; mode: PathModel["mode"] }) {
+/**
+ * Sections off the path need one line; only the current one needs its rules.
+ * Classic shows every section at once, so each keeps its questions.
+ */
+function detailOf(section: MapSection, mode: PathModel["mode"]): "full" | "path" | "line" {
+  if (mode === "classic") {
+    return "path";
+  }
+  if (section.status === "current") {
+    return "full";
+  }
+  return section.status === "visited" || section.status === "ahead" ? "path" : "line";
+}
+
+function Exits({ section, takenOnly }: { section: MapSection; takenOnly: boolean }) {
+  const exits = takenOnly ? section.exits.filter((e) => e.taken) : section.exits;
+  if (exits.length === 0) {
+    return null;
+  }
   return (
-    <li className="fc-lab-map2__section" data-status={section.status}>
+    <ul className="fc-lab-map2__exits" aria-label={`Leaving ${section.title}`}>
+      {exits.map((exit, i) => (
+        <li key={i} data-taken={exit.taken || undefined}>
+          <span className="fc-lab-map2__when">{exit.when}</span> → {exit.target}
+          {exit.taken && <span className="fc-lab-map2__taken">taken</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SectionCard({ section, mode }: { section: MapSection; mode: PathModel["mode"] }) {
+  const detail = detailOf(section, mode);
+  return (
+    <li className="fc-lab-map2__section" data-status={section.status} data-detail={detail}>
       <div className="fc-lab-map2__head">
         <Steps steps={section.steps} />
         <strong>{section.title}</strong>
         <span className="fc-lab-map2__status">{STATUS_WORDS[section.status]}</span>
       </div>
-      <ul className="fc-lab-map2__qs">
-        {section.questions.map((q) => (
-          <Question key={q.id} q={q} />
-        ))}
-      </ul>
-      {mode !== "classic" && (
-        <ul className="fc-lab-map2__exits" aria-label={`Leaving ${section.title}`}>
-          {section.exits.map((exit, i) => (
-            <li key={i} data-taken={exit.taken || undefined}>
-              <span className="fc-lab-map2__when">{exit.when}</span> → {exit.target}
-              {exit.taken && <span className="fc-lab-map2__taken">taken</span>}
-            </li>
+      {detail !== "line" && (
+        <ul className="fc-lab-map2__qs">
+          {section.questions.map((q) => (
+            <Question key={q.id} q={q} />
           ))}
         </ul>
+      )}
+      {detail !== "line" && mode !== "classic" && (
+        <Exits section={section} takenOnly={detail === "path"} />
       )}
     </li>
   );

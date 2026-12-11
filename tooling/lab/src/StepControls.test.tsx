@@ -72,7 +72,7 @@ describe("step controls", () => {
 
   it("marks passing steps passed, and shows a failing check's expected and actual values", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
+    fireEvent.click(steps().getByRole("button", { name: "Replay to step 3" }));
 
     expect([0, 1, 2].map(statusOf)).toEqual(["passed", "passed", "failed"]);
     const failed = within(stepItems()[2]);
@@ -83,7 +83,7 @@ describe("step controls", () => {
 
   it("Play applies every remaining step and then disables Step and Play", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
+    fireEvent.click(steps().getByRole("button", { name: "Replay to step 3" }));
 
     expect(steps().getByText("3 / 3")).toBeInTheDocument();
     expect(story().getByRole("button", { name: "Next step" })).toBeDisabled();
@@ -92,7 +92,7 @@ describe("step controls", () => {
 
   it("Reset returns to step 0 on a fresh engine", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
+    fireEvent.click(steps().getByRole("button", { name: "Replay to step 3" }));
 
     fireEvent.click(story().getByRole("button", { name: "Reset" }));
 
@@ -122,9 +122,9 @@ describe("step controls", () => {
 
   it("jumping back replays from a fresh engine, matching a direct walk to that step", () => {
     open();
-    fireEvent.click(steps().getByRole("button", { name: "Go to step 3" }));
+    fireEvent.click(steps().getByRole("button", { name: "Replay to step 3" }));
 
-    fireEvent.click(steps().getByRole("button", { name: "Go to step 1" }));
+    fireEvent.click(steps().getByRole("button", { name: "Replay to step 1" }));
 
     expect(screen.getByLabelText(/First question/)).toHaveValue("hello");
     expect(steps().getByText("1 / 3")).toBeInTheDocument();

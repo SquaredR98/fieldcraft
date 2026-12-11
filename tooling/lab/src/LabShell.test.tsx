@@ -75,11 +75,13 @@ describe("scenario list", () => {
 });
 
 describe("stage and scheme", () => {
-  it("keeps detail in a drawer, closed until a tab is chosen", () => {
+  it("keeps detail in a side panel, with Checks open and the rest one click away", () => {
     render(<LabView scenarios={fixtures} />);
-    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
+    const tabs = screen.getAllByRole("tab");
 
-    expect(tabs).toEqual(["Checks", "State", "Network", "Sizes"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["Checks", "State", "Network", "Sizes"]);
+    expect(screen.getByRole("tab", { name: "Checks" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", { name: "Steps" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Lean loading" })).not.toBeInTheDocument();
     openDetails("Network");
     expect(screen.getByRole("region", { name: "Lean loading" })).toBeInTheDocument();

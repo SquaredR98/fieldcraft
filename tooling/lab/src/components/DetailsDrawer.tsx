@@ -2,12 +2,17 @@ import { useId, useState, type ReactNode } from "react";
 
 export type DetailsTab = { id: string; label: string; content: ReactNode };
 
-/**
- * Developer detail, out of the way until asked for: a row of tabs, one panel
- * open at a time, none by default. Clicking the open tab closes it again.
- */
-export function DetailsDrawer({ tabs }: { tabs: DetailsTab[] }) {
-  const [open, setOpen] = useState<string | null>(null);
+type Props = {
+  tabs: DetailsTab[];
+  /** The tab open at first. Without one, everything starts closed. */
+  defaultTab?: string;
+  /** Whether clicking the open tab closes it. A side panel keeps one open. */
+  closable?: boolean;
+};
+
+/** Developer detail as tabs, one panel open at a time. */
+export function DetailsDrawer({ tabs, defaultTab, closable = true }: Props) {
+  const [open, setOpen] = useState<string | null>(defaultTab ?? null);
   const base = useId();
 
   return (
@@ -24,7 +29,7 @@ export function DetailsDrawer({ tabs }: { tabs: DetailsTab[] }) {
               aria-selected={open === tab.id}
               aria-controls={`${base}-${tab.id}`}
               className="fc-lab-drawer__tab"
-              onClick={() => setOpen(open === tab.id ? null : tab.id)}
+              onClick={() => setOpen(open === tab.id && closable ? null : tab.id)}
             >
               {tab.label}
             </button>

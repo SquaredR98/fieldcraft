@@ -78,36 +78,49 @@ type Player = ReturnType<typeof usePlayer>;
 /** Pace for Play all: slow enough to read each step. */
 const PACE = 1400;
 
-/** Checks, raw state, network and sizes: there when asked for, out of the way otherwise. */
-function Details({ player, runId }: { player: Player; runId: string }) {
+/** The right-hand panel: key facts on top, then Checks, State, Network and Sizes. */
+function Side({ player, runId }: { player: Player; runId: string }) {
   const { scenario, results, liveEngine, loadRun, actions } = player;
   return (
-    <DetailsDrawer
-      tabs={[
-        {
-          id: "checks",
-          label: "Checks",
-          content: <StepControls steps={scenario.steps} results={results} actions={actions} />,
-        },
-        {
-          id: "state",
-          label: "State",
-          content: liveEngine && <Inspector key={runId} engine={liveEngine} />,
-        },
-        { id: "network", label: "Network", content: <LoadingPanel run={loadRun} /> },
-        {
-          id: "sizes",
-          label: "Sizes",
-          content: <SizePanel schema={scenario.schema} gzip={browserGzip} />,
-        },
-      ]}
-    />
+    <aside className="fc-lab-side">
+      {liveEngine && (
+        <KeyFacts
+          engine={liveEngine}
+          schema={scenario.schema}
+          results={results}
+          mode={player.mode}
+          run={loadRun}
+        />
+      )}
+      <DetailsDrawer
+        defaultTab="checks"
+        closable={false}
+        tabs={[
+          {
+            id: "checks",
+            label: "Checks",
+            content: <StepControls steps={scenario.steps} results={results} actions={actions} />,
+          },
+          {
+            id: "state",
+            label: "State",
+            content: liveEngine && <Inspector key={runId} engine={liveEngine} />,
+          },
+          { id: "network", label: "Network", content: <LoadingPanel run={loadRun} /> },
+          {
+            id: "sizes",
+            label: "Sizes",
+            content: <SizePanel schema={scenario.schema} gzip={browserGzip} />,
+          },
+        ]}
+      />
+    </aside>
   );
 }
 
-/** The centre: player, what is happening, the form beside its path, key facts, details. */
+/** The centre, kept light: the player, what just happened, and the form beside its path. */
 function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
-  const { scenario, results, runKey, mode, setMode, liveEngine, loadRun, actions } = player;
+  const { scenario, results, runKey, mode, setMode, liveEngine, actions } = player;
   const runId = `${scenario.id}:${runKey}:${mode}`;
   const { playing, toggle } = useAutoplay(player, { pace: PACE, autoplay: false });
   const reset = () => {
@@ -130,21 +143,11 @@ function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
         mode={mode}
         onMode={setMode}
       />
-      {liveEngine && (
-        <KeyFacts
-          engine={liveEngine}
-          schema={scenario.schema}
-          results={results}
-          mode={mode}
-          run={loadRun}
-        />
-      )}
-      <Narration scenario={scenario} results={results} engine={liveEngine} />
+      <Narration scenario={scenario} results={results} />
       <div className="fc-lab-stage-grid">
         <FormStage engine={liveEngine} runId={runId} theme={theme} />
         {liveEngine && <PathMap key={runId} engine={liveEngine} schema={scenario.schema} />}
       </div>
-      <Details player={player} runId={runId} />
     </div>
   );
 }
@@ -179,6 +182,7 @@ export function LabView({ scenarios = allScenarios, syncUrl = true, scheme: host
         />
       )}
       <Stage player={player} theme={labThemes[scheme]} />
+      <Side player={player} runId={`${scenario.id}:${player.runKey}:${player.mode}`} />
     </div>
   );
 }

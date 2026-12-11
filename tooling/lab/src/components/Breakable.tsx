@@ -1,8 +1,11 @@
 import { Fragment } from "react";
 
-/** Break opportunities after commas, so long values wrap between entries, not mid-word. */
-export function Breakable({ text }: { text: string }) {
-  const parts = text.split(",");
+/**
+ * Break opportunities after a separator (a comma by default), so long values
+ * wrap between entries, not mid-word. The text itself is unchanged.
+ */
+export function Breakable({ text, at = "," }: { text: string; at?: string }) {
+  const parts = text.split(at);
   return (
     <>
       {parts.map((part, i) => (
@@ -10,7 +13,8 @@ export function Breakable({ text }: { text: string }) {
           {part}
           {i < parts.length - 1 && (
             <>
-              ,<wbr />
+              {at}
+              <wbr />
             </>
           )}
         </Fragment>

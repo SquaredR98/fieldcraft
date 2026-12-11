@@ -1,12 +1,9 @@
-import type { FormEngine } from "@squaredr/fieldcraft";
 import type { Scenario, StepResult } from "@squaredr/fieldcraft-scenarios";
-import { describeAction, whereNow } from "../../story";
-import { useEngineState } from "../../useEngineState";
+import { describeAction } from "../../story";
 
 type Props = {
   scenario: Scenario;
   results: StepResult[];
-  engine: FormEngine | null;
 };
 
 /** Did the step do what the scenario expects? In words. */
@@ -28,47 +25,31 @@ function verdict(result: StepResult): { ok: boolean; text: string } {
   return { ok: true, text: `${refused} (${n} ${n === 1 ? "check" : "checks"})` };
 }
 
-function Now({ engine, scenario }: { engine: FormEngine; scenario: Scenario }) {
-  const state = useEngineState(engine);
-  return (
-    <p className="fc-lab-story__now">
-      Now on <strong>{whereNow(scenario.schema, state)}</strong>
-    </p>
-  );
+function startHint(scenario: Scenario): string {
+  const first = scenario.steps[0];
+  return first
+    ? `Press Next step to begin: ${describeAction(first, scenario.schema)}`
+    : "This scenario has no steps.";
 }
 
-/** What just happened, in words, and what comes next. */
-export function Narration(props: Props) {
-  const { scenario, results, engine } = props;
-  const applied = results.length;
-  const last = results[applied - 1];
-  const upcoming = scenario.steps[applied];
-  const schema = scenario.schema;
+/** What just happened, in words: the verdict, the action, and the scenario's note. */
+export function Narration({ scenario, results }: Props) {
+  const last = results[results.length - 1];
   const check = last ? verdict(last) : null;
 
   return (
     <section className="fc-lab-story" aria-label="What is happening">
-      {check && (
-        <span className="fc-lab-story__verdict" data-ok={check.ok}>
-          {check.ok ? "✓" : "✗"} {check.text}
+      <p className="fc-lab-story__line">
+        {check && (
+          <span className="fc-lab-story__verdict" data-ok={check.ok}>
+            {check.ok ? "✓" : "✗"} {check.text}
+          </span>
+        )}
+        <span className="fc-lab-story__action">
+          {last ? describeAction(last.step, scenario.schema) : startHint(scenario)}
         </span>
-      )}
-      <p className="fc-lab-story__action">
-        {last ? describeAction(last.step, schema) : "Nothing done yet."}
       </p>
       {last?.step.note && <p className="fc-lab-story__note">{last.step.note}</p>}
-      {engine && <Now engine={engine} scenario={scenario} />}
-      <div className="fc-lab-story__foot">
-        <p className="fc-lab-story__next">
-          {upcoming ? (
-            <>
-              Next: <strong>{describeAction(upcoming, schema)}</strong>
-            </>
-          ) : (
-            "End of the scenario."
-          )}
-        </p>
-      </div>
     </section>
   );
 }

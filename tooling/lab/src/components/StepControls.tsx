@@ -55,7 +55,7 @@ export function StepControls({ steps, results, actions }: Props) {
               <button
                 type="button"
                 className="fc-lab-step__go"
-                aria-label={`Go to step ${i + 1}`}
+                aria-label={`Replay to step ${i + 1}`}
                 onClick={() => actions.goTo(i + 1)}
               >
                 <span className="fc-lab-step__index">{i + 1}</span>
@@ -75,7 +75,9 @@ export function StepControls({ steps, results, actions }: Props) {
                   <tbody>
                     {result.checks.map((c) => (
                       <tr key={c.label} data-passed={c.passed}>
-                        <th scope="row">{c.label}</th>
+                        <th scope="row">
+                          <Breakable text={c.label} at="." />
+                        </th>
                         <td>
                           <Breakable text={show(c.expected)} />
                         </td>
