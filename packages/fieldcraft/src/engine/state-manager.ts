@@ -1,0 +1,1089 @@
+import type { FormState } from "../types/state";
+import type { FormEngineSchema, Question } from "../types/schema";
+import { evaluate } from "./condition-evaluator";
+import { validateField, validateFieldAsync } from "./validation-runner";
+import { evaluateExpression, extractFieldRefs } from "./calculated-resolver";
+import { createNavigation } from "./navigation";
+import type { ValidatorRegistry } from "../validators/registry";
+import type { CalculatedConfig, ScoringConfig } from "../types/question-types";
+
+export type StateManagerConfig = {
+  schema: FormEngineSchema;
+  initialValues: Record<string, unknown>;
+  validatorRegistry?: ValidatorRegistry;
+  onStateChange?: (state: FormState) => void;
+  onSectionChange?: (sectionId: string, index: number) => void;
+  onFieldChange?: (fieldId: string, value: unknown) => void;
+};
+
+/**
+ * Creates the internal state manager.
+ * Manages form values, validation, visibility, navigation, and scores.
+ * Uses a pub/sub pattern to notify listeners of state changes.
+ */
+export function createStateManager(config: StateManagerConfig) {
+  const { schema, validatorRegistry } = config;
+  const navigation = createNavigation(schema);
+
+  // Build lookup maps for fast access
+  const questionMap = new Map<string, Question>();
+  const questionSectionMap = new Map<string, string>(); // questionId → sectionId
+  for (const section of schema.sections) {
+    for (const question of section.questions) {
+      questionMap.set(question.id, question);
+      questionSectionMap.set(question.id, section.id);
+    }
+  }
+
+  // Build dependency graph: fieldId → set of fieldIds that depend on it
+  const dependencyGraph = buildDependencyGraph(schema);
+
+  // Subscribers
+  const listeners = new Set<(state: FormState) => void>();
+
+  // Initialize state
+  const initialSectionId = navigation.getInitialSectionId(config.initialValues);
+  const isConversational = schema.settings?.displayMode === "conversational";
+  const initialQuestionId = isConversational
+    ? navigation.getInitialQuestionId(config.initialValues)
+    : "";
+  const initialValues: Record<string, unknown> = { ...config.initialValues };
+  for (const section of schema.sections) {
+    for (const question of section.questions) {
+      if (!(question.id in initialValues)) {
+        initialValues[question.id] = undefined;
+      }
+    }
+  }
+  navigation.markVisited(initialSectionId);
+
+  // The respondent's path (see FormState.footprint). The engine owns this
+  // array; state only ever receives copies of it.
+  let footprint: string[] = isConversational && initialQuestionId ? [initialQuestionId] : [];
+  let footprintIndex = footprint.length - 1;
+
+  let state: FormState = {
+    values: initialValues,
+    errors: {},
+    warnings: {},
+    touched: {},
+    validating: {},
+    isDirty: false,
+
+    isSubmitting: false,
+    isSubmitted: false,
+    submitError: undefined,
+    submitAttempted: false,
+
+    currentSectionId: initialSectionId,
+    currentSectionIndex: 0,
+    totalVisibleSections: 0,
+    progressPercent: 0,
+    visibleSectionIds: [],
+    visitedSectionIds: [initialSectionId],
+
+    canGoNext: false,
+    canGoPrev: false,
+    isCurrentSectionValid: true,
+
+    // Question-level navigation
+    currentQuestionId: initialQuestionId,
+    currentQuestionIndex: 0,
+    totalVisibleQuestions: 0,
+    questionProgressPercent: 0,
+    canGoNextQuestion: false,
+    canGoPrevQuestion: false,
+    footprint: [...footprint],
+    footprintIndex,
+
+    scores: {},
+    totalScore: undefined,
+
+    hasDraft: false,
+    lastDraftSavedAt: undefined,
+
+    focusTimestamps: {},
+  };
+
+  // Compute initial derived state
+  recomputeAllCalculatedFields();
+  recomputeScores();
+  recomputeDerivedState();
+
+  // ---- Public methods ----
+
+  function getState(): FormState {
+    return state;
+  }
+
+  function subscribe(listener: (state: FormState) => void): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  function setValue(fieldId: string, value: unknown): void {
+    const prevValue = state.values[fieldId];
+    if (prevValue === value) return;
+
+    state = {
+      ...state,
+      values: { ...state.values, [fieldId]: value },
+      touched: { ...state.touched, [fieldId]: true },
+      isDirty: true,
+    };
+
+    config.onFieldChange?.(fieldId, value);
+
+    // Re-validate this field
+    const field = questionMap.get(fieldId);
+    if (field) {
+      const fieldErrors = validateField(field, value, state.values, validatorRegistry);
+      state = {
+        ...state,
+        errors: { ...state.errors, [fieldId]: fieldErrors },
+      };
+    }
+
+    // Recompute calculated fields that depend on this field
+    recomputeCalculatedFields(fieldId);
+
+    // Recompute scores
+    recomputeScores();
+
+    // Recompute derived state (visibility, navigation, etc.)
+    recomputeDerivedState();
+
+    notify();
+  }
+
+  function setValues(values: Record<string, unknown>): void {
+    state = {
+      ...state,
+      values: { ...state.values, ...values },
+      isDirty: true,
+    };
+    recomputeAllCalculatedFields();
+    recomputeScores();
+    recomputeDerivedState();
+    notify();
+  }
+
+  /**
+   * Monotonic token per field, so a slow response cannot overwrite a newer one.
+   *
+   * Type "ab", blur, type "abc", blur: two requests are in flight and the
+   * first may land last. Without this the field would show an error computed
+   * from a value the user has already replaced.
+   */
+  const asyncRunId = new Map<string, number>();
+
+  /** True while any async validator is in flight. `submit()` waits on this. */
+  const asyncInFlight = new Set<Promise<void>>();
+
+  /**
+   * The value each field was last async-verified against, and what came back.
+   *
+   * Without this the submit gate re-asks the server about a value a blur check
+   * just answered — two requests for one question. Keyed by value, so any edit
+   * invalidates the entry automatically.
+   */
+  const asyncVerified = new Map<string, { value: unknown; errors: string[] }>();
+
+  /** The cached async result for a field, if its value is unchanged since. */
+  function getVerifiedAsync(fieldId: string, value: unknown): string[] | undefined {
+    const hit = asyncVerified.get(fieldId);
+    return hit && hit.value === value ? hit.errors : undefined;
+  }
+
+  function hasAsyncRules(field: Question): boolean {
+    return !!field.validation?.some((r) => r.type === "async");
+  }
+
+  /**
+   * Runs a field's async validators and merges the result into state.
+   *
+   * Fails OPEN: if the validator itself throws — endpoint down, 5xx, network
+   * gone — the field is left as the synchronous rules found it rather than
+   * marked invalid. Blur is a convenience, and an unreachable endpoint should
+   * not nag the respondent about something they cannot fix. `submit()` fails
+   * CLOSED for the same condition, because that is the gate.
+   */
+  function runAsyncValidation(fieldId: string): Promise<void> {
+    const field = questionMap.get(fieldId);
+    if (!field || !hasAsyncRules(field)) return Promise.resolve();
+
+    const runId = (asyncRunId.get(fieldId) ?? 0) + 1;
+    asyncRunId.set(fieldId, runId);
+
+    state = { ...state, validating: { ...state.validating, [fieldId]: true } };
+    notify();
+
+    const value = state.values[fieldId];
+    const task = validateFieldAsync(field, value, validatorRegistry)
+      .then((asyncErrors) => {
+        // A newer run started while this was in flight — discard this result.
+        if (asyncRunId.get(fieldId) !== runId) return;
+        const nextValidating = { ...state.validating };
+        delete nextValidating[fieldId];
+        const sync = validateField(field, state.values[fieldId], state.values, validatorRegistry);
+        asyncVerified.set(fieldId, { value, errors: asyncErrors });
+        state = {
+          ...state,
+          validating: nextValidating,
+          errors: { ...state.errors, [fieldId]: [...sync, ...asyncErrors] },
+        };
+        notify();
+      })
+      .catch(() => {
+        if (asyncRunId.get(fieldId) !== runId) return;
+        const nextValidating = { ...state.validating };
+        delete nextValidating[fieldId];
+        state = { ...state, validating: nextValidating };
+        notify();
+      });
+
+    const tracked = task.finally(() => {
+      asyncInFlight.delete(tracked);
+    });
+    asyncInFlight.add(tracked);
+    return tracked;
+  }
+
+  /**
+   * True while any field in a set has an async check in flight.
+   *
+   * Navigation refuses in that window. Otherwise a respondent can leave a
+   * field, advance before the answer returns, and have the error land on a
+   * question they can no longer see — the check ran, and told nobody.
+   */
+  function isValidatingAny(fieldIds: string[]): boolean {
+    return fieldIds.some((id) => state.validating[id]);
+  }
+
+  /** Resolves once no async validator is in flight. Used by `submit()`. */
+  async function settleAsyncValidation(): Promise<void> {
+    while (asyncInFlight.size > 0) {
+      await Promise.all([...asyncInFlight]);
+    }
+  }
+
+  /**
+   * Merges externally-computed errors into state and marks those fields
+   * touched so the renderer shows them.
+   *
+   * Exists for the async submit gate: `validateFieldAsync` runs outside the
+   * state manager, and its findings still have to surface on the fields.
+   */
+  function setFieldErrors(errors: Record<string, string[]>): void {
+    const nextTouched = { ...state.touched };
+    for (const id of Object.keys(errors)) nextTouched[id] = true;
+    state = {
+      ...state,
+      errors: { ...state.errors, ...errors },
+      touched: nextTouched,
+    };
+    notify();
+  }
+
+  function touchField(fieldId: string): void {
+    // The touched flag is set once; validation runs on EVERY blur. It used to
+    // return early here, so a field validated on first blur and never again —
+    // which matters for async rules, since the value may have changed since.
+    const alreadyTouched = !!state.touched[fieldId];
+    if (!alreadyTouched) {
+      state = {
+        ...state,
+        touched: { ...state.touched, [fieldId]: true },
+      };
+    }
+
+    // Run validation on touch (blur)
+    const field = questionMap.get(fieldId);
+    if (field) {
+      const fieldErrors = validateField(
+        field,
+        state.values[fieldId],
+        state.values,
+        validatorRegistry,
+      );
+      state = {
+        ...state,
+        errors: { ...state.errors, [fieldId]: fieldErrors },
+      };
+    }
+
+    notify();
+
+    // Async rules run after the synchronous ones pass. Checking a server for a
+    // value the local rules already rejected wastes a request and shows the
+    // respondent two problems when they have one.
+    if (field && (state.errors[fieldId]?.length ?? 0) === 0) {
+      void runAsyncValidation(fieldId);
+    }
+  }
+
+  function clearField(fieldId: string): void {
+    const newValues = { ...state.values };
+    delete newValues[fieldId];
+    const newErrors = { ...state.errors };
+    delete newErrors[fieldId];
+    const newTouched = { ...state.touched };
+    delete newTouched[fieldId];
+
+    state = {
+      ...state,
+      values: newValues,
+      errors: newErrors,
+      touched: newTouched,
+      isDirty: true,
+    };
+
+    recomputeCalculatedFields(fieldId);
+    recomputeScores();
+    recomputeDerivedState();
+    notify();
+  }
+
+  function nextSection(): boolean {
+    const navState = navigation.computeState(state.currentSectionId, state.values);
+    if (!navState.canGoNext) return false;
+
+    // An async check on this section is still open — the answer is not known
+    // yet, so advancing would strand its result on a hidden field.
+    const currentSectionForAsync = schema.sections.find((s) => s.id === state.currentSectionId);
+    if (
+      currentSectionForAsync &&
+      isValidatingAny(currentSectionForAsync.questions.map((q) => q.id))
+    ) {
+      return false;
+    }
+
+    // Validate all visible fields in the current section before allowing navigation
+    const currentSection = schema.sections.find((s) => s.id === state.currentSectionId);
+    if (currentSection) {
+      const sectionErrors: Record<string, string[]> = {};
+      const sectionTouched: Record<string, boolean> = {};
+      for (const question of currentSection.questions) {
+        if (question.showIf && !evaluate(question.showIf, state.values)) continue;
+        if (isStructuralField(question.type)) continue;
+        const errors = validateField(question, state.values[question.id], state.values, validatorRegistry);
+        if (errors.length > 0) {
+          sectionErrors[question.id] = errors;
+        }
+        sectionTouched[question.id] = true;
+      }
+      if (Object.keys(sectionErrors).length > 0) {
+        // Block navigation — show errors on all fields in section
+        state = {
+          ...state,
+          errors: { ...state.errors, ...sectionErrors },
+          touched: { ...state.touched, ...sectionTouched },
+          isCurrentSectionValid: false,
+        };
+        notify();
+        return false;
+      }
+    }
+
+    const nextId = navigation.resolveNextSectionId(state.currentSectionId, state.values);
+    if (!nextId) return false;
+
+    navigation.markVisited(nextId);
+    const newNavState = navigation.computeState(nextId, state.values);
+
+    state = {
+      ...state,
+      currentSectionId: newNavState.currentSectionId,
+      currentSectionIndex: newNavState.currentSectionIndex,
+      visitedSectionIds: newNavState.visitedSectionIds,
+      canGoNext: newNavState.canGoNext,
+      canGoPrev: newNavState.canGoPrev,
+      progressPercent: newNavState.progressPercent,
+    };
+
+    config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
+    notify();
+    return true;
+  }
+
+  function prevSection(): boolean {
+    const prevId = navigation.resolvePrevSectionId(state.currentSectionId, state.values);
+    if (!prevId) return false;
+
+    const newNavState = navigation.computeState(prevId, state.values);
+
+    state = {
+      ...state,
+      currentSectionId: newNavState.currentSectionId,
+      currentSectionIndex: newNavState.currentSectionIndex,
+      visitedSectionIds: newNavState.visitedSectionIds,
+      canGoNext: newNavState.canGoNext,
+      canGoPrev: newNavState.canGoPrev,
+      progressPercent: newNavState.progressPercent,
+    };
+
+    config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
+    notify();
+    return true;
+  }
+
+  function jumpTo(sectionId: string): boolean {
+    const visibleIds = navigation.getVisibleSectionIds(state.values);
+    if (!visibleIds.includes(sectionId)) return false;
+
+    navigation.markVisited(sectionId);
+    const newNavState = navigation.computeState(sectionId, state.values);
+
+    state = {
+      ...state,
+      currentSectionId: newNavState.currentSectionId,
+      currentSectionIndex: newNavState.currentSectionIndex,
+      visitedSectionIds: newNavState.visitedSectionIds,
+      canGoNext: newNavState.canGoNext,
+      canGoPrev: newNavState.canGoPrev,
+      progressPercent: newNavState.progressPercent,
+    };
+
+    config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
+    notify();
+    return true;
+  }
+
+  // ── Question-level navigation ──
+
+  function nextQuestion(): boolean {
+    const next = navigation.resolveNextQuestionId(state.currentQuestionId, state.values);
+    if (!next) return false;
+
+    // Same rule as nextSection: do not advance past an unanswered check.
+    if (isValidatingAny([state.currentQuestionId])) return false;
+
+    // Validate the current question before advancing
+    const currentQ = questionMap.get(state.currentQuestionId);
+    if (currentQ && !isStructuralField(currentQ.type)) {
+      const errors = validateField(
+        currentQ,
+        state.values[currentQ.id],
+        state.values,
+        validatorRegistry,
+      );
+      if (errors.length > 0) {
+        state = {
+          ...state,
+          errors: { ...state.errors, [currentQ.id]: errors },
+          touched: { ...state.touched, [currentQ.id]: true },
+        };
+        notify();
+        return false;
+      }
+    }
+
+    // Follow the path ahead if it goes here; otherwise this is a new branch.
+    if (footprint[footprintIndex + 1] === next.question.id) {
+      footprintIndex++;
+    } else {
+      footprint = [...footprint.slice(0, footprintIndex + 1), next.question.id];
+      footprintIndex = footprint.length - 1;
+    }
+
+    // Move to the next question
+    state = { ...state, currentQuestionId: next.question.id };
+
+    // If the next question is in a different section, navigate the section too
+    if (next.sectionId !== state.currentSectionId) {
+      navigation.markVisited(next.sectionId);
+      const navState = navigation.computeState(next.sectionId, state.values);
+      state = {
+        ...state,
+        currentSectionId: navState.currentSectionId,
+        currentSectionIndex: navState.currentSectionIndex,
+        visitedSectionIds: navState.visitedSectionIds,
+        canGoNext: navState.canGoNext,
+        canGoPrev: navState.canGoPrev,
+        progressPercent: navState.progressPercent,
+      };
+      config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
+    }
+
+    recomputeDerivedState();
+    notify();
+    return true;
+  }
+
+  function prevQuestion(): boolean {
+    // Back retraces the path taken, not schema order.
+    const step = navigation.previousOnFootprint(footprint, footprintIndex, state.values);
+    if (!step) return false;
+    footprintIndex = step.index;
+    const prev = { question: step.question, sectionId: step.sectionId };
+
+    state = { ...state, currentQuestionId: prev.question.id };
+
+    // If the prev question is in a different section, navigate the section too
+    if (prev.sectionId !== state.currentSectionId) {
+      const navState = navigation.computeState(prev.sectionId, state.values);
+      state = {
+        ...state,
+        currentSectionId: navState.currentSectionId,
+        currentSectionIndex: navState.currentSectionIndex,
+        visitedSectionIds: navState.visitedSectionIds,
+        canGoNext: navState.canGoNext,
+        canGoPrev: navState.canGoPrev,
+        progressPercent: navState.progressPercent,
+      };
+      config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
+    }
+
+    recomputeDerivedState();
+    notify();
+    return true;
+  }
+
+  function setSubmitting(submitting: boolean): void {
+    state = { ...state, isSubmitting: submitting };
+    notify();
+  }
+
+  function setSubmitted(submitted: boolean, error?: string): void {
+    state = {
+      ...state,
+      isSubmitted: submitted,
+      isSubmitting: false,
+      submitError: error,
+    };
+    notify();
+  }
+
+  function setSubmitAttempted(): void {
+    state = { ...state, submitAttempted: true };
+
+    // Re-validate all visible fields now that submit was attempted
+    revalidateAllVisibleFields();
+
+    notify();
+  }
+
+  function setDraftState(hasDraft: boolean, savedAt?: string): void {
+    state = {
+      ...state,
+      hasDraft,
+      lastDraftSavedAt: savedAt,
+    };
+    notify();
+  }
+
+  function restoreFromDraft(
+    values: Record<string, unknown>,
+    currentSectionId: string,
+    visitedSectionIds: string[],
+  ): void {
+    // Restore values first so visibility can be evaluated
+    state = {
+      ...state,
+      values: { ...values },
+      isDirty: false,
+    };
+
+    // Filter visited sections to only those currently visible
+    const visibleIds = navigation.getVisibleSectionIds(state.values);
+    const validVisitedIds = visitedSectionIds.filter(id => visibleIds.includes(id));
+    navigation.restoreVisited(validVisitedIds);
+    const effectiveSectionId = visibleIds.includes(currentSectionId)
+      ? currentSectionId
+      : (visibleIds[0] ?? schema.sections[0]?.id ?? "");
+
+    const navState = navigation.computeState(effectiveSectionId, state.values);
+    state = {
+      ...state,
+      currentSectionId: navState.currentSectionId,
+      currentSectionIndex: navState.currentSectionIndex,
+      visibleSectionIds: navState.visibleSectionIds,
+      visitedSectionIds: navState.visitedSectionIds,
+      canGoNext: navState.canGoNext,
+      canGoPrev: navState.canGoPrev,
+      totalVisibleSections: navState.totalVisibleSections,
+      progressPercent: navState.progressPercent,
+    };
+
+    recomputeAllCalculatedFields();
+    recomputeScores();
+    notify();
+  }
+
+  // ---- Internal helpers ----
+
+  function notify(): void {
+    // Create a new state reference so useSyncExternalStore detects the change
+    state = { ...state };
+    for (const listener of listeners) {
+      try {
+        listener(state);
+      } catch (error) {
+        console.error("[FieldCraft] Subscriber error:", error);
+      }
+    }
+    try {
+      config.onStateChange?.(state);
+    } catch (error) {
+      console.error("[FieldCraft] onStateChange error:", error);
+    }
+  }
+
+  function recomputeDerivedState(): void {
+    const navState = navigation.computeState(state.currentSectionId, state.values);
+
+    // Check if current section is valid
+    const currentSection = schema.sections.find((s) => s.id === navState.currentSectionId);
+    let isCurrentSectionValid = true;
+    if (currentSection) {
+      for (const question of currentSection.questions) {
+        if (question.showIf && !evaluate(question.showIf, state.values)) continue;
+        if (isStructuralField(question.type)) continue;
+        const errors = validateField(
+          question,
+          state.values[question.id],
+          state.values,
+          validatorRegistry,
+        );
+        if (errors.length > 0) {
+          isCurrentSectionValid = false;
+          break;
+        }
+      }
+    }
+
+    state = {
+      ...state,
+      currentSectionId: navState.currentSectionId,
+      currentSectionIndex: navState.currentSectionIndex,
+      visibleSectionIds: navState.visibleSectionIds,
+      visitedSectionIds: navState.visitedSectionIds,
+      canGoNext: navState.canGoNext,
+      canGoPrev: navState.canGoPrev,
+      totalVisibleSections: navState.totalVisibleSections,
+      progressPercent: navState.progressPercent,
+      isCurrentSectionValid,
+    };
+
+    // Compute question-level navigation state only in conversational mode
+    // to avoid expensive iteration on every keystroke in stepped/classic modes
+    if (schema.settings?.displayMode === "conversational") {
+      footprint = navigation.reconcileFootprint(footprint, footprintIndex, state.values);
+      const questionNav = navigation.computeQuestionState(
+        state.currentQuestionId,
+        state.values,
+      );
+      // The current question was hidden and the engine fell back to the first
+      // visible one, so the path restarts there.
+      if (questionNav.currentQuestionId !== footprint[footprintIndex]) {
+        footprint = questionNav.currentQuestionId ? [questionNav.currentQuestionId] : [];
+        footprintIndex = footprint.length - 1;
+      }
+      state = {
+        ...state,
+        currentQuestionId: questionNav.currentQuestionId,
+        currentQuestionIndex: questionNav.currentQuestionIndex,
+        totalVisibleQuestions: questionNav.totalVisibleQuestions,
+        questionProgressPercent: questionNav.questionProgressPercent,
+        canGoNextQuestion: questionNav.canGoNextQuestion,
+        canGoPrevQuestion:
+          navigation.previousOnFootprint(footprint, footprintIndex, state.values) !== null,
+        footprint: [...footprint],
+        footprintIndex,
+      };
+    }
+  }
+
+  function evaluateCalculatedSubset(fieldIds: Set<string>): void {
+    if (fieldIds.size === 0) return;
+
+    // Filter to only calculated fields with expressions
+    const calcQuestions: Question[] = [];
+    const calcQuestionIds = new Set<string>();
+
+    for (const id of fieldIds) {
+      const q = questionMap.get(id);
+      if (q && q.type === "calculated") {
+        const calcConfig = q.config as CalculatedConfig | undefined;
+        if (calcConfig?.expression) {
+          calcQuestions.push(q);
+          calcQuestionIds.add(id);
+        }
+      }
+    }
+
+    if (calcQuestions.length === 0) return;
+
+    // Topological sort (Kahn's algorithm) among the subset
+    const inDegree = new Map<string, number>();
+    const adj = new Map<string, Set<string>>();
+
+    for (const id of calcQuestionIds) {
+      inDegree.set(id, 0);
+      adj.set(id, new Set());
+    }
+
+    for (const q of calcQuestions) {
+      const calcConfig = q.config as CalculatedConfig;
+      const refs = extractFieldRefs(calcConfig.expression);
+      for (const ref of refs) {
+        if (calcQuestionIds.has(ref) && ref !== q.id) {
+          // ref -> q.id (q depends on ref)
+          const neighbors = adj.get(ref)!;
+          if (!neighbors.has(q.id)) {
+            neighbors.add(q.id);
+            inDegree.set(q.id, (inDegree.get(q.id) ?? 0) + 1);
+          }
+        }
+      }
+    }
+
+    const queue: string[] = [];
+    for (const [id, deg] of inDegree.entries()) {
+      if (deg === 0) {
+        queue.push(id);
+      }
+    }
+
+    const sortedIds: string[] = [];
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      sortedIds.push(current);
+      const neighbors = adj.get(current);
+      if (neighbors) {
+        for (const neighbor of neighbors) {
+          const newDeg = (inDegree.get(neighbor) ?? 1) - 1;
+          inDegree.set(neighbor, newDeg);
+          if (newDeg === 0) {
+            queue.push(neighbor);
+          }
+        }
+      }
+    }
+
+    // Append any circular / remaining nodes to guarantee they get evaluated.
+    // Uses a Set for O(1) membership instead of Array.includes (O(n) per check).
+    if (sortedIds.length < calcQuestions.length) {
+      const sortedSet = new Set(sortedIds);
+      for (const id of calcQuestionIds) {
+        if (!sortedSet.has(id)) {
+          sortedIds.push(id);
+        }
+      }
+    }
+
+    // Clone once, mutate locally, commit once. Cloning `values`/`warnings` on
+    // every iteration made this O(n²) in the number of calculated fields —
+    // a 400-deep chain cost ~16ms per keystroke.
+    const nextValues = { ...state.values };
+    const nextWarnings = { ...state.warnings };
+    let changed = false;
+
+    for (const id of sortedIds) {
+      const question = questionMap.get(id);
+      if (!question || question.type !== "calculated") continue;
+      const calcConfig = question.config as CalculatedConfig | undefined;
+      if (!calcConfig?.expression) continue;
+
+      // Read from nextValues so later fields see earlier results in the same pass.
+      const { value, warning } = evaluateExpression(calcConfig.expression, nextValues);
+
+      if (warning) {
+        nextWarnings[id] = warning;
+      } else {
+        delete nextWarnings[id];
+      }
+
+      if (value !== null) {
+        nextValues[id] = value;
+      } else {
+        delete nextValues[id];
+      }
+      changed = true;
+    }
+
+    if (changed) {
+      state = {
+        ...state,
+        values: nextValues,
+        warnings: nextWarnings,
+      };
+    }
+  }
+
+  function recomputeCalculatedFields(changedFieldId: string): void {
+    // Collect all transitive dependents of changedFieldId
+    const affected = new Set<string>();
+    const toVisit = [changedFieldId];
+    const visited = new Set<string>([changedFieldId]);
+
+    while (toVisit.length > 0) {
+      const current = toVisit.shift()!;
+      const dependents = dependencyGraph.get(current);
+      if (dependents) {
+        for (const depId of dependents) {
+          const q = questionMap.get(depId);
+          if (q && q.type === "calculated") {
+            affected.add(depId);
+          }
+          if (!visited.has(depId)) {
+            visited.add(depId);
+            toVisit.push(depId);
+          }
+        }
+      }
+    }
+
+    evaluateCalculatedSubset(affected);
+  }
+
+  function recomputeAllCalculatedFields(): void {
+    const allCalculatedIds = new Set<string>();
+    for (const [id, question] of questionMap) {
+      if (question.type === "calculated") {
+        allCalculatedIds.add(id);
+      }
+    }
+    evaluateCalculatedSubset(allCalculatedIds);
+  }
+
+  function recomputeScores(): void {
+    const scores: Record<string, number> = {};
+    let totalScore = 0;
+    let hasScoring = false;
+
+    for (const [id, question] of questionMap) {
+      if (question.type !== "scoring") continue;
+      const scoringConfig = question.config as ScoringConfig | undefined;
+      if (!scoringConfig?.options) continue;
+
+      hasScoring = true;
+      const selectedValue = state.values[id];
+      const selectedOption = scoringConfig.options.find((opt) => opt.value === selectedValue);
+      if (selectedOption) {
+        scores[id] = selectedOption.score;
+        totalScore += selectedOption.score;
+      }
+    }
+
+    state = {
+      ...state,
+      scores,
+      totalScore: hasScoring ? totalScore : undefined,
+    };
+  }
+
+  function resetField(fieldId: string): void {
+    const initialValue = config.initialValues[fieldId];
+    const newValues = { ...state.values };
+    if (initialValue !== undefined) {
+      newValues[fieldId] = initialValue;
+    } else {
+      delete newValues[fieldId];
+    }
+    const newErrors = { ...state.errors };
+    delete newErrors[fieldId];
+    const newTouched = { ...state.touched };
+    delete newTouched[fieldId];
+    const newWarnings = { ...state.warnings };
+    delete newWarnings[fieldId];
+
+    state = {
+      ...state,
+      values: newValues,
+      errors: newErrors,
+      touched: newTouched,
+      warnings: newWarnings,
+    };
+
+    recomputeCalculatedFields(fieldId);
+    recomputeScores();
+    recomputeDerivedState();
+    notify();
+  }
+
+  function resetForm(): void {
+    state = {
+      ...state,
+      values: { ...config.initialValues },
+      errors: {},
+      warnings: {},
+      touched: {},
+      validating: {},
+      isDirty: false,
+      isSubmitted: false,
+      isSubmitting: false,
+      submitError: undefined,
+      submitAttempted: false,
+    };
+
+    if (isConversational) {
+      // A reset starts the respondent over, so position and path go too.
+      const first = navigation.getInitialQuestionId(state.values);
+      footprint = first ? [first] : [];
+      footprintIndex = footprint.length - 1;
+      state = {
+        ...state,
+        currentQuestionId: first,
+        currentSectionId: questionSectionMap.get(first) ?? state.currentSectionId,
+      };
+    }
+
+    recomputeAllCalculatedFields();
+    recomputeScores();
+    recomputeDerivedState();
+    notify();
+  }
+
+  function getFieldState(fieldId: string) {
+    const question = questionMap.get(fieldId);
+    return {
+      value: state.values[fieldId],
+      error: state.errors[fieldId] ?? [],
+      touched: state.touched[fieldId] ?? false,
+      visible: question?.showIf ? evaluate(question.showIf, state.values) : true,
+      disabled: question?.disabled
+        ? typeof question.disabled === "boolean"
+          ? question.disabled
+          : evaluate(question.disabled, state.values)
+        : false,
+      readonly: question?.readonly
+        ? typeof question.readonly === "boolean"
+          ? question.readonly
+          : evaluate(question.readonly, state.values)
+        : false,
+      required: question?.required
+        ? typeof question.required === "boolean"
+          ? question.required
+          : evaluate(question.required, state.values)
+        : false,
+      warning: state.warnings[fieldId],
+    };
+  }
+
+  function getChangedFields(): Record<string, unknown> {
+    const changed: Record<string, unknown> = {};
+    for (const [id, value] of Object.entries(state.values)) {
+      if (value !== config.initialValues[id]) {
+        changed[id] = value;
+      }
+    }
+    // Check for fields that were in initial but removed
+    for (const id of Object.keys(config.initialValues)) {
+      if (!(id in state.values)) {
+        changed[id] = undefined;
+      }
+    }
+    return changed;
+  }
+
+  function focusField(fieldId: string): void {
+    state = {
+      ...state,
+      focusTimestamps: {
+        ...state.focusTimestamps,
+        [fieldId]: Date.now(),
+      },
+    };
+  }
+
+  function revalidateAllVisibleFields(): void {
+    const newErrors: Record<string, string[]> = {};
+    for (const section of schema.sections) {
+      if (section.showIf && !evaluate(section.showIf, state.values)) continue;
+      for (const question of section.questions) {
+        if (question.showIf && !evaluate(question.showIf, state.values)) continue;
+        if (isStructuralField(question.type)) continue;
+        const errors = validateField(
+          question,
+          state.values[question.id],
+          state.values,
+          validatorRegistry,
+        );
+        if (errors.length > 0) {
+          newErrors[question.id] = errors;
+        }
+      }
+    }
+    state = { ...state, errors: newErrors };
+  }
+
+  function clearSubscribers(): void {
+    listeners.clear();
+  }
+
+  return {
+    getState,
+    subscribe,
+    clearSubscribers,
+    setValue,
+    setValues,
+    touchField,
+    setFieldErrors,
+    getVerifiedAsync,
+    runAsyncValidation,
+    settleAsyncValidation,
+    clearField,
+    nextSection,
+    prevSection,
+    jumpTo,
+    nextQuestion,
+    prevQuestion,
+    setSubmitting,
+    setSubmitted,
+    setSubmitAttempted,
+    setDraftState,
+    restoreFromDraft,
+    resetField,
+    resetForm,
+    getFieldState,
+    getChangedFields,
+    focusField,
+    notify,
+    navigation,
+  };
+}
+
+// ---- Helpers ----
+
+function isStructuralField(type: string): boolean {
+  return [
+    "section_header",
+    "info_block",
+    "page_break",
+    "welcome-screen",
+    "thank-you-screen",
+    "rich-text",
+    "image",
+    "video",
+    "divider",
+    "spacer",
+  ].includes(type);
+}
+
+/**
+ * Build a dependency graph: fieldId → Set of fieldIds that depend on it.
+ * Used for efficient recalculation of calculated fields.
+ */
+function buildDependencyGraph(schema: FormEngineSchema): Map<string, Set<string>> {
+  const graph = new Map<string, Set<string>>();
+
+  for (const section of schema.sections) {
+    for (const question of section.questions) {
+      if (question.type === "calculated" && question.config) {
+        const calcConfig = question.config as CalculatedConfig;
+        if (calcConfig.expression) {
+          const refs = extractFieldRefs(calcConfig.expression);
+          for (const ref of refs) {
+            if (!graph.has(ref)) {
+              graph.set(ref, new Set());
+            }
+            graph.get(ref)!.add(question.id);
+          }
+        }
+      }
+    }
+  }
+
+  return graph;
+}

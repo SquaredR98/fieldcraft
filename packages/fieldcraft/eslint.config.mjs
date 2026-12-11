@@ -1,9 +1,9 @@
 // Shared readability rules for the 2.0 code.
+import { readFileSync } from "node:fs";
 import readable from "@squaredr/eslint-config/readable.mjs";
 
-export default [
-  // Copied byte-for-byte from core (see port-ledger.md). They come under these
-  // rules at their first deliberate change, not before.
-  { ignores: ["src/types/**"] },
-  ...readable,
-];
+// Copied byte-for-byte from core (port-ledger.md). A file leaves this list,
+// and comes under these rules, at its first deliberate change.
+const ported = JSON.parse(readFileSync(new URL("./ported-files.json", import.meta.url), "utf8"));
+
+export default [{ ignores: ported }, ...readable];

@@ -84,6 +84,10 @@ importers:
         version: 2.1.9(@types/node@25.5.0)(jsdom@29.0.0(@noble/hashes@1.8.0))(lightningcss@1.32.0)(msw@2.12.13(@types/node@25.5.0)(typescript@5.9.3))(terser@5.46.1)
 
   packages/fieldcraft:
+    dependencies:
+      zod:
+        specifier: ^3.23
+        version: 3.25.76
     devDependencies:
       '@squaredr/eslint-config':
         specifier: workspace:^
