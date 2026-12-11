@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { FormEngine, FormEngineSchema, FormState } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormEngineSchema, FormState } from "@squaredr/fieldcraft";
 import { compile, type FormEngineSchema as FlowSchema } from "@squaredr/fieldcraft";
 
 type Props = { engine: FormEngine; schema: FormEngineSchema };

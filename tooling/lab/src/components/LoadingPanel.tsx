@@ -1,27 +1,21 @@
-import { useId, useState } from "react";
-import type { Scenario } from "@squaredr/fieldcraft-scenarios";
-import { NETWORKS, type Network, type Totals } from "../loading";
-import { useLoadRun } from "../useLoadRun";
+import { useId, useMemo, useSyncExternalStore } from "react";
+import { NETWORKS, type LoadRun, type Network, type Totals } from "../loading";
+import type { EngineMode } from "../usePlayer";
 import { ContentMap } from "./loading/ContentMap";
 import { RequestLog } from "./loading/RequestLog";
 
-type Props = {
-  scenario: Scenario;
-  /** How many of the scenario's steps the Lab has applied. */
-  applied: number;
-  runKey: number;
-  initialNetwork?: Network;
-  wait?: (ms: number) => Promise<void>;
-  retryDelayMs?: number;
-};
-
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
-function NetworkPicker({ value, onChange }: { value: Network; onChange: (n: Network) => void }) {
+const MODES: [EngineMode, string][] = [
+  ["full", "Full schema"],
+  ...(Object.keys(NETWORKS) as Network[]).map((n): [EngineMode, string] => [n, NETWORKS[n].label]),
+];
+
+function ModePicker({ value, onChange }: { value: EngineMode; onChange: (m: EngineMode) => void }) {
   const name = useId();
   return (
-    <div className="fc-lab-seg" role="radiogroup" aria-label="Network">
-      {(Object.keys(NETWORKS) as Network[]).map((key) => (
+    <div className="fc-lab-seg" role="radiogroup" aria-label="What runs the form">
+      {MODES.map(([key, label]) => (
         <label key={key} className="fc-lab-seg__option">
           <input
             type="radio"
@@ -29,9 +23,9 @@ function NetworkPicker({ value, onChange }: { value: Network; onChange: (n: Netw
             value={key}
             checked={value === key}
             onChange={() => onChange(key)}
-            aria-label={NETWORKS[key].label.split(" · ")[0]}
+            aria-label={label.split(" · ")[0]}
           />
-          <span>{NETWORKS[key].label}</span>
+          <span>{label}</span>
         </label>
       ))}
     </div>
@@ -67,26 +61,38 @@ function Summary({ status, totals, requests, onRetry }: SummaryProps) {
   );
 }
 
-/** What the lean engine fetches, and when, for the scenario on stage. */
-export function LoadingPanel({
-  scenario,
-  applied,
-  runKey,
-  initialNetwork = "fast",
-  ...timing
-}: Props) {
-  const [network, setNetwork] = useState<Network>(initialNetwork);
-  const run = useLoadRun({ scenario, network, runKey, applied, ...timing });
+function useRunVersion(run: LoadRun | null): void {
+  const subscribe = useMemo(() => (run ? run.subscribe : () => () => {}), [run]);
+  const version = useMemo(() => (run ? run.version : () => -1), [run]);
+  useSyncExternalStore(subscribe, version, version);
+}
 
+const LEAN_NOTE =
+  "The form above runs the lean engine: each step's text is fetched " +
+  "over this simulated network as the respondent reaches it.";
+const FULL_NOTE =
+  "The form above runs the full schema. Pick a network to run it lean, " +
+  "loading each step's text as it is reached.";
+
+type Props = {
+  /** The run the form is on now: null while it runs the full schema. */
+  run: LoadRun | null;
+  mode: EngineMode;
+  onMode: (mode: EngineMode) => void;
+};
+
+/**
+ * Chooses what runs the form, and reports what the lean engine fetches and
+ * when. The report describes the very engine the form is drawn from.
+ */
+export function LoadingPanel({ run, mode, onMode }: Props) {
+  useRunVersion(run);
   return (
     <section className="fc-lab-load" aria-label="Lean loading">
       <div className="fc-lab-load__header">
         <h2 className="fc-lab-panel__title">Lean loading</h2>
-        <NetworkPicker value={network} onChange={setNetwork} />
-        <p className="fc-lab-panel__sub fc-lab-load__sub">
-          A lean engine beside the form follows the same steps and fetches each step&apos;s text
-          over a simulated network. The form above still runs the full schema.
-        </p>
+        <ModePicker value={mode} onChange={onMode} />
+        <p className="fc-lab-panel__sub fc-lab-load__sub">{run ? LEAN_NOTE : FULL_NOTE}</p>
       </div>
       {run && (
         <>

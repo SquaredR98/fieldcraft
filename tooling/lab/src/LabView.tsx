@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
+import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import { createEngine } from "@squaredr/fieldcraft";
 import {
   allScenarios,
@@ -77,7 +77,8 @@ const PACE = 1400;
 
 /** The centre: what is happening, the real form, its path map, and lean loading. */
 function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
-  const { scenario, results, runKey, liveEngine, onReady, actions } = player;
+  const { scenario, results, runKey, mode, setMode, liveEngine, loadRun, actions } = player;
+  const runId = `${scenario.id}:${runKey}:${mode}`;
   const { playing, toggle } = useAutoplay(player, { pace: PACE, autoplay: false });
   const reset = () => {
     if (playing) {
@@ -98,10 +99,10 @@ function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
         onTogglePlay={toggle}
       />
       <div className="fc-lab-stage-grid">
-        <FormStage scenario={scenario} runKey={runKey} onReady={onReady} theme={theme} />
-        {liveEngine && <PathMap key={runKey} engine={liveEngine} schema={scenario.schema} />}
+        <FormStage engine={liveEngine} runId={runId} theme={theme} />
+        {liveEngine && <PathMap key={runId} engine={liveEngine} schema={scenario.schema} />}
       </div>
-      <LoadingPanel scenario={scenario} applied={results.length} runKey={runKey} />
+      <LoadingPanel run={loadRun} mode={mode} onMode={setMode} />
     </div>
   );
 }
@@ -109,7 +110,8 @@ function Stage({ player, theme }: { player: Player; theme: FormEngineTheme }) {
 /** The Lab: self-contained, so a host page can embed it. Styles live under `.fc-lab`. */
 export function LabView({ scenarios = allScenarios, syncUrl = true, scheme: hostScheme }: Props) {
   const player = usePlayer(scenarios, syncUrl);
-  const { scenario, results, runKey, liveEngine, select, actions } = player;
+  const { scenario, results, runKey, mode, liveEngine, select, actions } = player;
+  const runId = `${scenario.id}:${runKey}:${mode}`;
   const passed = usePassMarks(scenarios);
   const systemScheme = useColorScheme();
   const scheme = hostScheme ?? systemScheme;
@@ -135,7 +137,7 @@ export function LabView({ scenarios = allScenarios, syncUrl = true, scheme: host
         <StepControls steps={scenario.steps} results={results} actions={actions} />
         <details className="fc-lab-fold">
           <summary>Raw engine state</summary>
-          {liveEngine && <Inspector key={runKey} engine={liveEngine} />}
+          {liveEngine && <Inspector key={runId} engine={liveEngine} />}
         </details>
         <details className="fc-lab-fold">
           <summary>Payload sizes</summary>

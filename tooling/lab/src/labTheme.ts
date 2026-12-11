@@ -1,4 +1,4 @@
-import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
+import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import { presentTheme } from "./present/theme";
 import type { Scheme } from "./useColorScheme";
 

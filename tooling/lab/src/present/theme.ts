@@ -1,4 +1,4 @@
-import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
+import type { FormEngineTheme } from "@squaredr/fieldcraft";
 
 // Copied from website/lib/drafting-teal-theme.ts (light), so recordings match
 // the site. Present mode scales the whole renderer with CSS zoom rather than

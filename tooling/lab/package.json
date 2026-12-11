@@ -14,8 +14,6 @@
   },
   "dependencies": {
     "@squaredr/fieldcraft": "workspace:^",
-    "@squaredr/fieldcraft-core": "workspace:*",
-    "@squaredr/fieldcraft-react": "workspace:*",
     "@squaredr/fieldcraft-scenarios": "workspace:*",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"

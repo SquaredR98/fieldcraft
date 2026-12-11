@@ -1,68 +1,95 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import { createEngine, type FormEngine } from "@squaredr/fieldcraft";
 import { applySteps, type Scenario, type StepResult } from "@squaredr/fieldcraft-scenarios";
 import type { StepActions } from "./components/StepControls";
+import { createLoadRun, type LoadRun, type Network } from "./loading";
 import { resolveSelection, toSearch, type Selection } from "./url-state";
-import { engineBehind } from "./engine-shim";
 
-/** Engine lifecycle: a fresh engine per run, replayed to a target step once ready. */
+/** What runs the form: the full schema, or the lean engine over a simulated network. */
+export type EngineMode = "full" | Network;
+
+type Live = { engine: FormEngine; run: LoadRun | null };
+
+function makeEngine(scenario: Scenario, mode: EngineMode): Live {
+  const initialValues = scenario.initialValues;
+  if (mode === "full") {
+    return {
+      engine: createEngine(scenario.schema, { telemetry: false, initialValues }),
+      run: null,
+    };
+  }
+  const run = createLoadRun(scenario.schema, { network: mode, initialValues });
+  return { engine: run.engine as unknown as FormEngine, run };
+}
+
+/**
+ * Engine lifecycle: the Lab creates one engine per run (the renderer only
+ * draws it), replays the steps onto it, and disposes it when the run ends.
+ */
 function useRun(scenarios: Scenario[], syncUrl: boolean) {
   const [selection, setSelection] = useState<Selection>(() =>
     resolveSelection(scenarios, syncUrl ? window.location.search : ""),
   );
   const [results, setResults] = useState<StepResult[]>([]);
   const [runKey, setRunKey] = useState(0);
-  const [liveEngine, setLiveEngine] = useState<FormEngine | null>(null);
+  const [mode, setModeState] = useState<EngineMode>("full");
+  const [live, setLive] = useState<Live | null>(null);
 
-  // The engine the renderer handed us, and how many steps to replay onto it.
   const engineRef = useRef<FormEngine | null>(null);
   const replayToRef = useRef(selection.step);
   // True while a draft step is waiting on storage, so a second click cannot re-apply it.
   const busyRef = useRef(false);
+  const resultsRef = useRef(results);
+  resultsRef.current = results;
   const { scenario } = selection;
 
-  const restart = useCallback((next: Scenario, step: number) => {
-    replayToRef.current = step;
-    // A run's drafts belong to that run; leave none behind in the browser.
-    void engineRef.current?.clearDraft();
-    engineRef.current = null;
+  // Create and dispose as a pair, so Strict Mode's double mount is harmless.
+  useEffect(() => {
+    const next = makeEngine(scenario, mode);
+    engineRef.current = next.engine;
     busyRef.current = false;
-    setLiveEngine(null);
+    setLive(next);
     setResults([]);
-    setSelection({ scenario: next, step });
+    applySteps(next.engine, scenario.steps.slice(0, replayToRef.current), (replayed) => {
+      // A draft step may finish after the run ended; its results belong to that run.
+      if (engineRef.current === next.engine) {
+        setResults(replayed);
+      }
+    });
+    return () => {
+      // A run's drafts belong to that run; leave none behind in the browser.
+      void next.engine.clearDraft();
+      next.run?.dispose();
+      if (engineRef.current === next.engine) {
+        engineRef.current = null;
+      }
+    };
+  }, [scenario, runKey, mode]);
+
+  const restart = useCallback((nextScenario: Scenario, step: number) => {
+    replayToRef.current = step;
+    setSelection({ scenario: nextScenario, step });
     setRunKey((k) => k + 1);
   }, []);
 
-  const onReady = useCallback(
-    (wrapper: FormEngine) => {
-      // The renderer hands over a 1.x-only wrapper; use the real 2.0 engine behind it.
-      const engine = (engineBehind(wrapper) as unknown as FormEngine | undefined) ?? wrapper;
-      // StrictMode runs the renderer's mount effect twice with the same engine.
-      if (engineRef.current === engine) {
-        return;
-      }
-      engineRef.current = engine;
-      setLiveEngine(engine);
-      applySteps(engine, scenario.steps.slice(0, replayToRef.current), (replayed) => {
-        // A draft step may finish after a restart; its results belong to the old run.
-        if (engineRef.current === engine) {
-          setResults(replayed);
-        }
-      });
-    },
-    [scenario],
-  );
+  /** Switch what runs the form, staying on the same step. */
+  const setMode = useCallback((next: EngineMode) => {
+    replayToRef.current = resultsRef.current.length;
+    setModeState(next);
+  }, []);
 
   return {
     scenario,
     results,
     setResults,
     runKey,
-    liveEngine,
+    mode,
+    setMode,
+    liveEngine: live?.engine ?? null,
+    loadRun: live?.run ?? null,
     engineRef,
     busyRef,
     restart,
-    onReady,
     syncUrl,
   };
 }

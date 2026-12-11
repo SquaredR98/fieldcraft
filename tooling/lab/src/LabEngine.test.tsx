@@ -84,4 +84,27 @@ describe("the engine behind the form", () => {
       expect(steps.getAllByRole("listitem")[2]).toHaveAttribute("data-status", "passed"),
     );
   });
+
+  it("picking a network runs the visible form lean, reported by the panel", async () => {
+    render(<LabView scenarios={[stepped]} syncUrl={false} />);
+    const loading = within(screen.getByRole("region", { name: "Lean loading" }));
+
+    fireEvent.click(loading.getByRole("radio", { name: "Instant" }));
+
+    const form = within(screen.getByRole("region", { name: "Form" }));
+    await waitFor(() => expect(form.getByLabelText("A")).toBeInTheDocument());
+    expect(loading.getAllByRole("listitem", { name: /^Request/ }).length).toBeGreaterThan(0);
+  });
+
+  it("offline, the form itself shows the load failure, with Retry", async () => {
+    render(<LabView scenarios={[stepped]} syncUrl={false} />);
+    const loading = within(screen.getByRole("region", { name: "Lean loading" }));
+
+    fireEvent.click(loading.getByRole("radio", { name: "Offline" }));
+
+    const form = within(screen.getByRole("region", { name: "Form" }));
+    // The engine retries twice with backoff before giving up.
+    await waitFor(() => expect(form.getByRole("alert")).toBeInTheDocument(), { timeout: 5000 });
+    expect(form.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+  }, 10_000);
 });

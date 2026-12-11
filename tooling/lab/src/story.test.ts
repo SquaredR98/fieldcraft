@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createEngine } from "@squaredr/fieldcraft";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import type { Step } from "@squaredr/fieldcraft-scenarios";
 import { describeAction, describeCondition, pathModel, whereNow } from "./story";
 

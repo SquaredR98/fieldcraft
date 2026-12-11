@@ -5,6 +5,7 @@
   "description": "Source of @squaredr/fieldcraft/react (2.0). Never published on its own: @squaredr/fieldcraft builds it into its /react subpath. This package only holds its dependencies and tests.",
   "type": "module",
   "scripts": {
+    "build:css": "tailwindcss -i src/styles/formengine.css -o dist/styles.css --minify",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src/",

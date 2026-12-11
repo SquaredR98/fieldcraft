@@ -214,7 +214,8 @@
   .fc-step-placeholder__field {
     display: block;
     border-radius: calc(var(--radius) - 2px);
-    background: var(--muted);
+    /* --border, not --muted: some themes set --muted to the surface itself. */
+    background: var(--border);
     animation: fc-step-pulse 1.4s ease-in-out infinite;
   }
 

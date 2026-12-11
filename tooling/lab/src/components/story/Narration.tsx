@@ -1,4 +1,4 @@
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 import type { Scenario, StepResult } from "@squaredr/fieldcraft-scenarios";
 import { describeAction, whereNow } from "../../story";
 import { useEngineState } from "../../useEngineState";

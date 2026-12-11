@@ -1,4 +1,4 @@
-import type { FormEngineSchema, FormState } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema, FormState } from "@squaredr/fieldcraft";
 import type { Step } from "@squaredr/fieldcraft-scenarios";
 
 // Turns a scenario step and the engine's state into words and a map, so the

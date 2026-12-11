@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FormEngineRenderer } from "@squaredr/fieldcraft-react";
+import { FormRenderer } from "@squaredr/fieldcraft/react";
 import { allScenarios, type Scenario } from "@squaredr/fieldcraft-scenarios";
 import { usePlayer } from "../usePlayer";
 import { BrandMark } from "./BrandMark";
@@ -24,7 +24,7 @@ function useFitScale(width: number, height: number): number {
 
 export function PresentView({ settings, scenarios = allScenarios }: Props) {
   const player = usePlayer(scenarios);
-  const { scenario, results, runKey, liveEngine, onReady } = player;
+  const { scenario, results, runKey, liveEngine } = player;
   const { toggle } = useAutoplay(player, settings);
   usePresentKeys(player, toggle);
   const { width, height } = FORMATS[settings.format];
@@ -50,12 +50,13 @@ export function PresentView({ settings, scenarios = allScenarios }: Props) {
               Live · FieldCraft renderer
             </span>
             <div className="fc-present__form-body">
-              <FormEngineRenderer
-                key={`${scenario.id}:${runKey}`}
-                schema={scenario.schema}
-                theme={presentTheme}
-                onReady={onReady}
-              />
+              {liveEngine && (
+                <FormRenderer
+                  key={`${scenario.id}:${runKey}`}
+                  engine={liveEngine}
+                  theme={presentTheme}
+                />
+              )}
             </div>
           </section>
           <section className="fc-present__engine" aria-label="Engine">

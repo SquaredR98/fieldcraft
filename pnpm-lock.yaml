@@ -457,12 +457,6 @@ importers:
       '@squaredr/fieldcraft':
         specifier: workspace:^
         version: link:../../packages/fieldcraft
-      '@squaredr/fieldcraft-core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@squaredr/fieldcraft-react':
-        specifier: workspace:*
-        version: link:../../packages/react-old
       '@squaredr/fieldcraft-scenarios':
         specifier: workspace:*
         version: link:../scenarios

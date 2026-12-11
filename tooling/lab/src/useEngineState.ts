@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { FormEngine, FormState } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormState } from "@squaredr/fieldcraft";
 
 /** The live engine's state, re-rendering on every change. */
 export function useEngineState(engine: FormEngine): FormState {

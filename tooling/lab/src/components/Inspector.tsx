@@ -1,4 +1,4 @@
-import type { FormEngine, FormState } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormState } from "@squaredr/fieldcraft";
 import { Breakable } from "./Breakable";
 import { useEngineState } from "../useEngineState";
 

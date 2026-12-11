@@ -1,4 +1,4 @@
-import type { FormEngine, FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormEngineSchema } from "@squaredr/fieldcraft";
 import { pathModel, type MapQuestion, type MapSection, type PathModel } from "../../story";
 import { useEngineState } from "../../useEngineState";
 

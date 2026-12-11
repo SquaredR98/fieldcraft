@@ -1,53 +1,50 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { Scenario } from "@squaredr/fieldcraft-scenarios";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { LoadingPanel } from "./components/LoadingPanel";
+import { createLoadRun, type LoadRun, type Network } from "./loading";
 
-const scenario = {
+// The panel chooses what runs the form, and reports the lean engine's
+// fetching. It describes the very run the form is drawn from.
+
+const schema = {
   id: "panel",
+  version: "1.0.0",
   title: "Panel",
-  schema: {
-    id: "panel",
-    version: "1.0.0",
-    title: "Panel",
-    submitAction: { type: "callback" },
-    settings: { displayMode: "conversational" },
-    sections: [
-      {
-        id: "s1",
-        title: "One",
-        questions: [
-          { id: "a", type: "short_text", label: "A" },
-          { id: "b", type: "short_text", label: "B" },
-        ],
-      },
-      { id: "s2", title: "Two", questions: [{ id: "c", type: "short_text", label: "C" }] },
-    ],
-  },
-  steps: [{ do: "setValue", field: "a", value: "x" }, { do: "nextQuestion" }],
-} as unknown as Scenario;
+  submitAction: { type: "callback" },
+  settings: { displayMode: "conversational" },
+  sections: [
+    {
+      id: "s1",
+      title: "One",
+      questions: [
+        { id: "a", type: "short_text", label: "A" },
+        { id: "b", type: "short_text", label: "B" },
+      ],
+    },
+    { id: "s2", title: "Two", questions: [{ id: "c", type: "short_text", label: "C" }] },
+  ],
+} as unknown as FormEngineSchema;
 
 const instant = () => Promise.resolve();
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 const panel = () => within(screen.getByRole("region", { name: "Lean loading" }));
 const chip = (id: string) => panel().getByText(id, { selector: "[data-state]" });
 
-function show(applied = 0, network: "instant" | "offline" = "instant") {
-  return render(
-    <LoadingPanel
-      scenario={scenario}
-      applied={applied}
-      runKey={0}
-      initialNetwork={network}
-      wait={instant}
-      retryDelayMs={0}
-    />,
-  );
+function runOn(network: Network): LoadRun {
+  return createLoadRun(schema, { network, wait: instant, retryDelayMs: 0 });
 }
 
 describe("LoadingPanel", () => {
+  it("with the full schema, says so and reports nothing", () => {
+    render(<LoadingPanel run={null} mode="full" onMode={() => {}} />);
+
+    expect(panel().getByText(/runs the full schema/)).toBeInTheDocument();
+    expect(panel().queryByRole("list", { name: "Legend" })).not.toBeInTheDocument();
+  });
+
   it("maps what the lean engine fetched, and what it did not", async () => {
-    show();
+    render(<LoadingPanel run={runOn("instant")} mode="instant" onMode={() => {}} />);
     await settle();
 
     expect(chip("a")).toHaveAttribute("data-state", "loaded");
@@ -58,7 +55,7 @@ describe("LoadingPanel", () => {
   });
 
   it("lists each request with the ids it asked for", async () => {
-    show();
+    render(<LoadingPanel run={runOn("instant")} mode="instant" onMode={() => {}} />);
     await settle();
 
     const rows = panel().getAllByRole("listitem", { name: /^Request/ });
@@ -66,28 +63,8 @@ describe("LoadingPanel", () => {
     expect(rows[0]).toHaveTextContent("s1 · a · b");
   });
 
-  it("follows the scenario's steps", async () => {
-    const view = show(0);
-    await settle();
-
-    view.rerender(
-      <LoadingPanel
-        scenario={scenario}
-        applied={2}
-        runKey={0}
-        initialNetwork="instant"
-        wait={instant}
-        retryDelayMs={0}
-      />,
-    );
-    await settle();
-
-    expect(chip("b")).toHaveAttribute("data-current", "true");
-    expect(chip("c")).toHaveAttribute("data-state", "loaded");
-  });
-
   it("offline, shows the failure and retries on request", async () => {
-    show(0, "offline");
+    render(<LoadingPanel run={runOn("offline")} mode="offline" onMode={() => {}} />);
     await waitFor(() => expect(panel().getByText("error")).toBeInTheDocument());
     const before = panel().getAllByRole("listitem", { name: /^Request/ }).length;
 
@@ -97,15 +74,12 @@ describe("LoadingPanel", () => {
     expect(panel().getAllByRole("listitem", { name: /^Request/ }).length).toBeGreaterThan(before);
   });
 
-  it("switching the network starts a fresh run", async () => {
-    show(0, "offline");
-    await settle();
+  it("picking what runs the form asks the Lab to switch", () => {
+    const onMode = vi.fn();
+    render(<LoadingPanel run={null} mode="full" onMode={onMode} />);
 
-    fireEvent.click(panel().getByRole("radio", { name: "Instant" }));
-    await settle();
+    fireEvent.click(panel().getByRole("radio", { name: "Slow" }));
 
-    expect(panel().getByRole("radio", { name: "Instant" })).toBeChecked();
-    expect(chip("a")).toHaveAttribute("data-state", "loaded");
-    expect(panel().getAllByRole("listitem", { name: /^Request/ })).toHaveLength(1);
+    expect(onMode).toHaveBeenCalledWith("slow");
   });
 });
