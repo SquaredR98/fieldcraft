@@ -4,6 +4,7 @@ import { jumpRuleScenarios } from "./jump-rules";
 import { footprintScenarios } from "./footprint";
 import { steppedScenarios } from "./stepped";
 import { deepLinkScenarios } from "./deep-link";
+import { draftScenarios } from "./drafts";
 
 /** Everything the Lab lists, in display order. */
 export const allScenarios: Scenario[] = [
@@ -12,4 +13,5 @@ export const allScenarios: Scenario[] = [
   ...footprintScenarios,
   ...steppedScenarios,
   ...deepLinkScenarios,
+  ...draftScenarios,
 ];

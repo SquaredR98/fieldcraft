@@ -30,6 +30,10 @@ export type Step = StepBase &
     | { do: "jumpTo"; section: string }
     /** Open a link to a step (2.0): the deep-link guard decides whether it is allowed. */
     | { do: "goToStep"; step: string }
+    /** Save a draft, as a respondent leaving mid-form. Asynchronous. */
+    | { do: "saveDraft" }
+    /** Come back: the form starts over, then resumes the saved draft. Asynchronous. */
+    | { do: "resumeDraft" }
   );
 
 export type Scenario = {

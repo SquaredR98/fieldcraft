@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEngine } from "@squaredr/fieldcraft-core";
-import { applyStep, type Scenario } from "@squaredr/fieldcraft-scenarios";
+import { applySteps, type Scenario } from "@squaredr/fieldcraft-scenarios";
 import { createLoadRun, type LoadRun, type Network } from "./loading";
 
 export type LoadRunConfig = {
@@ -43,7 +43,7 @@ export function useLoadRun(config: LoadRunConfig): LoadRun | null {
       progress.current = { run, applied: 0 };
     }
     const engine = run.engine as unknown as FormEngine;
-    scenario.steps.slice(progress.current.applied, applied).forEach((s) => applyStep(engine, s));
+    applySteps(engine, scenario.steps.slice(progress.current.applied, applied), () => {});
     progress.current.applied = Math.max(progress.current.applied, applied);
   }, [run, applied, scenario]);
 

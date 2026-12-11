@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
 
@@ -56,5 +56,32 @@ describe("the engine behind the form", () => {
 
     const steps = within(screen.getByRole("region", { name: "Steps" }));
     expect(steps.getAllByRole("listitem")[1]).toHaveAttribute("data-status", "passed");
+  });
+
+  it("plays draft steps, which wait on storage, and resumes on the saved path", async () => {
+    const drafted = {
+      ...stepped,
+      id: "engine-draft",
+      schema: { ...stepped.schema, id: "engine-draft" },
+      steps: [
+        { do: "nextSection" },
+        { do: "saveDraft" },
+        {
+          do: "resumeDraft",
+          expect: {
+            returns: true,
+            state: { currentSectionId: "s2", footprint: ["s1", "s2"], footprintIndex: 1 },
+          },
+        },
+      ],
+    } as unknown as Scenario;
+    render(<LabView scenarios={[drafted]} syncUrl={false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Go to step 3" }));
+
+    const steps = within(screen.getByRole("region", { name: "Steps" }));
+    await waitFor(() =>
+      expect(steps.getAllByRole("listitem")[2]).toHaveAttribute("data-status", "passed"),
+    );
   });
 });

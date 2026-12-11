@@ -5,27 +5,13 @@ import type { FormEngineSchema } from "../src";
 import { createEngine } from "../src/engine/create-engine";
 import { createFlowEngine, FlowInputError } from "../src/engine/create-flow-engine";
 import { compile } from "../src/flow";
+import { applyTo, useMemoryStorage } from "./support/scenario-steps";
 
 // createFlowEngine runs the same engine from a flow map (plus whatever content
 // has loaded). With full content it must be indistinguishable from
 // createEngine(schema); without it, only text may differ.
 
 type Engine = ReturnType<typeof createEngine>;
-
-function apply(engine: Engine, step: Step): boolean | undefined {
-  switch (step.do) {
-    case "setValue":
-      engine.setValue(step.field, step.value);
-      return undefined;
-    case "jumpTo":
-      engine.jumpTo(step.section);
-      return undefined;
-    case "goToStep":
-      return engine.goToStep(step.step);
-    default:
-      return engine[step.do]();
-  }
-}
 
 function snapshot(engine: Engine, withText: boolean) {
   const s = engine.getState();
@@ -47,32 +33,34 @@ function snapshot(engine: Engine, withText: boolean) {
   };
 }
 
-function trace(engine: Engine, steps: Step[], withText: boolean) {
+async function trace(engine: Engine, steps: Step[], withText: boolean) {
   const out = [{ returned: undefined as boolean | undefined, state: snapshot(engine, withText) }];
   for (const step of steps) {
-    out.push({ returned: apply(engine, step), state: snapshot(engine, withText) });
+    out.push({ returned: await applyTo(engine, step), state: snapshot(engine, withText) });
   }
   return out;
 }
+
+useMemoryStorage();
 
 const json = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 const options = { telemetry: false };
 
 describe("createFlowEngine behaves exactly like createEngine", () => {
-  it.each(allScenarios.map((s) => [s.id, s] as const))("%s, with full content", (_id, sc) => {
+  it.each(allScenarios.map((s) => [s.id, s] as const))("%s, with full content", async (_id, sc) => {
     const { flow, content, runtime } = compile(sc.schema);
     const lean = createFlowEngine({ flow: json(flow), content: json(content), runtime }, options);
 
-    expect(trace(lean, sc.steps, true)).toEqual(
-      trace(createEngine(sc.schema, options), sc.steps, true),
+    expect(await trace(lean, sc.steps, true)).toEqual(
+      await trace(createEngine(sc.schema, options), sc.steps, true),
     );
   });
 
-  it.each(allScenarios.map((s) => [s.id, s] as const))("%s, with no content", (_id, sc) => {
+  it.each(allScenarios.map((s) => [s.id, s] as const))("%s, with no content", async (_id, sc) => {
     const lean = createFlowEngine({ flow: json(compile(sc.schema).flow) }, options);
 
-    expect(trace(lean, sc.steps, false)).toEqual(
-      trace(createEngine(sc.schema, options), sc.steps, false),
+    expect(await trace(lean, sc.steps, false)).toEqual(
+      await trace(createEngine(sc.schema, options), sc.steps, false),
     );
   });
 });

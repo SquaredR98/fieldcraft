@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEngine } from "@squaredr/fieldcraft-core";
-import { applyStep, type Scenario, type StepResult } from "@squaredr/fieldcraft-scenarios";
+import { applySteps, type Scenario, type StepResult } from "@squaredr/fieldcraft-scenarios";
 import type { StepActions } from "./components/StepControls";
 import { resolveSelection, toSearch, type Selection } from "./url-state";
 import { engineBehind } from "./engine-shim";
@@ -17,11 +17,16 @@ function useRun(scenarios: Scenario[], syncUrl: boolean) {
   // The engine the renderer handed us, and how many steps to replay onto it.
   const engineRef = useRef<FormEngine | null>(null);
   const replayToRef = useRef(selection.step);
+  // True while a draft step is waiting on storage, so a second click cannot re-apply it.
+  const busyRef = useRef(false);
   const { scenario } = selection;
 
   const restart = useCallback((next: Scenario, step: number) => {
     replayToRef.current = step;
+    // A run's drafts belong to that run; leave none behind in the browser.
+    void engineRef.current?.clearDraft();
     engineRef.current = null;
+    busyRef.current = false;
     setLiveEngine(null);
     setResults([]);
     setSelection({ scenario: next, step });
@@ -38,7 +43,12 @@ function useRun(scenarios: Scenario[], syncUrl: boolean) {
       }
       engineRef.current = engine;
       setLiveEngine(engine);
-      setResults(scenario.steps.slice(0, replayToRef.current).map((s) => applyStep(engine, s)));
+      applySteps(engine, scenario.steps.slice(0, replayToRef.current), (replayed) => {
+        // A draft step may finish after a restart; its results belong to the old run.
+        if (engineRef.current === engine) {
+          setResults(replayed);
+        }
+      });
     },
     [scenario],
   );
@@ -50,6 +60,7 @@ function useRun(scenarios: Scenario[], syncUrl: boolean) {
     runKey,
     liveEngine,
     engineRef,
+    busyRef,
     restart,
     onReady,
     syncUrl,
@@ -85,7 +96,7 @@ function useHistory(scenarios: Scenario[], restart: Run["restart"], syncUrl: boo
 
 /** Step / Play / Reset / Go to. Stepping replaces the URL rather than adding history. */
 function useActions(run: Run): StepActions {
-  const { scenario, results, setResults, engineRef, restart, syncUrl } = run;
+  const { scenario, results, setResults, engineRef, busyRef, restart, syncUrl } = run;
 
   const writeStep = (step: number) => {
     if (!syncUrl) {
@@ -96,12 +107,18 @@ function useActions(run: Run): StepActions {
 
   const applyThrough = (target: number) => {
     const engine = engineRef.current;
-    if (!engine) {
+    if (!engine || busyRef.current) {
       return;
     }
-    const added = scenario.steps.slice(results.length, target).map((s) => applyStep(engine, s));
-    setResults([...results, ...added]);
-    writeStep(target);
+    busyRef.current = true;
+    // Synchronous unless a draft step is in the range.
+    applySteps(engine, scenario.steps.slice(results.length, target), (added) => {
+      busyRef.current = false;
+      if (engineRef.current === engine) {
+        setResults([...results, ...added]);
+        writeStep(target);
+      }
+    });
   };
 
   return {

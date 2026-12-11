@@ -4,6 +4,7 @@ import { allScenarios, type Step } from "@squaredr/fieldcraft-scenarios";
 import type { FormEngineSchema } from "../src";
 import { createEngine } from "../src/engine/create-engine";
 import { compile, decode, expand } from "../src/flow";
+import { applyTo, useMemoryStorage } from "./support/scenario-steps";
 
 // decode(flow) is the engine's view of a form: the logic, and no text at all.
 // The proof that nothing the engine needs was lost: every scenario behaves
@@ -16,21 +17,6 @@ const withTitle = (decoded: FormEngineSchema, original: FormEngineSchema) => ({
 });
 
 type Engine = ReturnType<typeof createEngine>;
-
-function apply(engine: Engine, step: Step): boolean | undefined {
-  switch (step.do) {
-    case "setValue":
-      engine.setValue(step.field, step.value);
-      return undefined;
-    case "jumpTo":
-      engine.jumpTo(step.section);
-      return undefined;
-    case "goToStep":
-      return engine.goToStep(step.step);
-    default:
-      return engine[step.do]();
-  }
-}
 
 /** State the engine decides. Error text is content, so only which fields have errors. */
 function snapshot(engine: Engine) {
@@ -51,32 +37,37 @@ function snapshot(engine: Engine) {
   };
 }
 
-function run(schema: FormEngineSchema, steps: Step[]) {
+async function run(schema: FormEngineSchema, steps: Step[]) {
   const engine = createEngine(schema, { telemetry: false });
   const trace = [{ returned: undefined as boolean | undefined, state: snapshot(engine) }];
   for (const step of steps) {
-    trace.push({ returned: apply(engine, step), state: snapshot(engine) });
+    trace.push({ returned: await applyTo(engine, step), state: snapshot(engine) });
   }
   return trace;
 }
 
+useMemoryStorage();
+
 describe("decode keeps everything the engine needs", () => {
-  it.each(allScenarios.map((s) => [s.id, s] as const))("scenario %s", (_id, scenario) => {
+  it.each(allScenarios.map((s) => [s.id, s] as const))("scenario %s", async (_id, scenario) => {
     const decoded = withTitle(decode(compile(scenario.schema).flow), scenario.schema);
 
-    expect(run(decoded, scenario.steps)).toEqual(run(scenario.schema, scenario.steps));
+    expect(await run(decoded, scenario.steps)).toEqual(await run(scenario.schema, scenario.steps));
   });
 
-  it.each(allTemplates.map((t) => [t.schema.id, t.schema] as const))("template %s", (_id, s) => {
-    const decoded = withTitle(decode(compile(s).flow), s);
-    const validationOf = (schema: FormEngineSchema) => {
-      const engine = createEngine(schema, { telemetry: false });
-      return Object.keys(engine.validate().errors).sort();
-    };
+  it.each(allTemplates.map((t) => [t.schema.id, t.schema] as const))(
+    "template %s",
+    async (_id, s) => {
+      const decoded = withTitle(decode(compile(s).flow), s);
+      const validationOf = (schema: FormEngineSchema) => {
+        const engine = createEngine(schema, { telemetry: false });
+        return Object.keys(engine.validate().errors).sort();
+      };
 
-    expect(run(decoded, [])).toEqual(run(s, []));
-    expect(validationOf(decoded)).toEqual(validationOf(s));
-  });
+      expect(await run(decoded, [])).toEqual(await run(s, []));
+      expect(validationOf(decoded)).toEqual(validationOf(s));
+    },
+  );
 });
 
 describe("decode carries no text", () => {

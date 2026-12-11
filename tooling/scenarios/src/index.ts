@@ -1,4 +1,12 @@
-export { runScenario, applyStep, type EngineFactory } from "./runner";
+export {
+  runScenario,
+  runScenarioAsync,
+  applyStep,
+  applyStepAsync,
+  applySteps,
+  isAsyncStep,
+  type EngineFactory,
+} from "./runner";
 export { matchSubset } from "./match";
 export { allScenarios } from "../scenarios";
 export type {

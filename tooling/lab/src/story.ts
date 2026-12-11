@@ -95,6 +95,10 @@ export function describeAction(step: Step, schema: FormEngineSchema): string {
     case "prevQuestion":
     case "prevSection":
       return "Press Back";
+    case "saveDraft":
+      return "Save a draft and leave";
+    case "resumeDraft":
+      return "Come back and resume the draft";
     case "goToStep": {
       const name = questionOf(schema, step.step)
         ? labelOf(schema, step.step)

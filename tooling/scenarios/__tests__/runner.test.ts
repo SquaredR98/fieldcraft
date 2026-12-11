@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { createEngine, type FormEngineSchema } from "@squaredr/fieldcraft-core";
-import { runScenario, applyStep, type Scenario } from "../src";
+import { runScenario, runScenarioAsync, applyStep, applySteps, type Scenario } from "../src";
 
 function schema(displayMode: "conversational" | "stepped" = "conversational"): FormEngineSchema {
   return {
@@ -260,5 +260,62 @@ describe("applyStep", () => {
 
     expect(result.passed).toBe(true);
     expect(engine.getState().currentQuestionId).toBe("tier");
+  });
+});
+
+describe("draft steps (asynchronous)", () => {
+  const store = new Map<string, string>();
+  const withStorage = () =>
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+      },
+    });
+  afterEach(() => {
+    store.clear();
+    delete (globalThis as { localStorage?: Storage }).localStorage;
+  });
+
+  it("saves, starts over and resumes, restoring the answers", async () => {
+    withStorage();
+    const run = await runScenarioAsync(
+      scenario([
+        { do: "setValue", field: "name", value: "Ada" },
+        { do: "saveDraft" },
+        {
+          do: "resumeDraft",
+          expect: { returns: true, state: { values: { name: "Ada" } } },
+        },
+      ]),
+      createEngine,
+    );
+
+    expect(run.error).toBeUndefined();
+    expect(run.passed).toBe(true);
+  });
+
+  it("applies steps synchronously when none is a draft step", () => {
+    const engine = createEngine(scenario([]).schema, { telemetry: false });
+    let results: unknown[] | undefined;
+
+    applySteps(engine, [{ do: "setValue", field: "name", value: "Ada" }], (r) => (results = r));
+
+    expect(results).toHaveLength(1);
+  });
+
+  it("the synchronous runner names the asynchronous one when it meets a draft step", () => {
+    const run = runOnCore(scenario([{ do: "saveDraft" }]));
+
+    expect(run.passed).toBe(false);
+    expect(run.steps[0].error).toMatch(/runScenarioAsync/);
+  });
+
+  it("applyStep refuses a draft step instead of half-running it", () => {
+    const engine = createEngine(scenario([]).schema, { telemetry: false });
+
+    expect(applyStep(engine, { do: "resumeDraft" }).error).toMatch(/asynchronous/);
   });
 });

@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { allScenarios, runScenario, type EngineFactory } from "@squaredr/fieldcraft-scenarios";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { allScenarios, runScenarioAsync, type EngineFactory } from "@squaredr/fieldcraft-scenarios";
 import { createEngine } from "../src/engine/create-engine";
 import { createFlowEngine } from "../src/engine/create-flow-engine";
 import { compile } from "../src/flow";
@@ -20,9 +20,25 @@ const engines: [string, EngineFactory][] = [
   ],
 ];
 
+// Draft scenarios save to localStorage, which Node does not have.
+const store = new Map<string, string>();
+beforeAll(() => {
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    },
+  });
+});
+afterAll(() => {
+  delete (globalThis as { localStorage?: Storage }).localStorage;
+});
+
 describe.each(engines)("every scenario passes on %s", (_name, factory) => {
-  it.each(allScenarios.map((s) => [s.id, s] as const))("%s", (_id, scenario) => {
-    const run = runScenario(scenario, factory);
+  it.each(allScenarios.map((s) => [s.id, s] as const))("%s", async (_id, scenario) => {
+    const run = await runScenarioAsync(scenario, factory);
 
     expect(run.error).toBeUndefined();
     expect(run.steps.filter((s) => !s.passed)).toEqual([]);

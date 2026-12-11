@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
 import { createEngine } from "@squaredr/fieldcraft";
 import {
   allScenarios,
+  isAsyncStep,
   runScenario,
+  runScenarioAsync,
   type EngineFactory,
   type Scenario,
 } from "@squaredr/fieldcraft-scenarios";
@@ -38,12 +40,34 @@ type Props = {
 const engine2: EngineFactory = (schema, options) =>
   createEngine(schema, options) as unknown as ReturnType<EngineFactory>;
 
-/** Every scenario run once, headless on the 2.0 engine, for the pass marks. */
+/**
+ * Every scenario run once, headless on the 2.0 engine, for the pass marks.
+ * Scenarios without draft steps are marked at once; draft steps wait on
+ * storage, so every scenario is also run asynchronously and the marks follow.
+ */
 function usePassMarks(scenarios: Scenario[]): Map<string, boolean> {
-  return useMemo(
-    () => new Map(scenarios.map((s) => [s.id, runScenario(s, engine2).passed])),
-    [scenarios],
+  const [marks, setMarks] = useState(
+    () =>
+      new Map(
+        scenarios
+          .filter((s) => !s.steps.some(isAsyncStep))
+          .map((s) => [s.id, runScenario(s, engine2).passed]),
+      ),
   );
+  useEffect(() => {
+    let current = true;
+    void Promise.all(
+      scenarios.map(async (s) => [s.id, (await runScenarioAsync(s, engine2)).passed] as const),
+    ).then((runs) => {
+      if (current) {
+        setMarks(new Map(runs));
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [scenarios]);
+  return marks;
 }
 
 type Player = ReturnType<typeof usePlayer>;

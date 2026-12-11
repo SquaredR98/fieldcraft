@@ -12,6 +12,21 @@ export type EngineFactory = (
   options: { telemetry: false; initialValues?: Record<string, unknown> },
 ) => FormEngine;
 
+/** Draft steps wait on storage, so only the asynchronous runner can apply them. */
+export const isAsyncStep = (step: Step) => step.do === "saveDraft" || step.do === "resumeDraft";
+
+async function performAsync(engine: FormEngine, step: Step): Promise<boolean | undefined> {
+  if (step.do === "saveDraft") {
+    await engine.saveDraft();
+    return undefined;
+  }
+  if (step.do === "resumeDraft") {
+    engine.resetForm();
+    return engine.loadDraft();
+  }
+  return perform(engine, step);
+}
+
 function perform(engine: FormEngine, step: Step): boolean | undefined {
   switch (step.do) {
     case "setValue":
@@ -39,6 +54,9 @@ function perform(engine: FormEngine, step: Step): boolean | undefined {
       }
       return go.call(engine, step.step);
     }
+    case "saveDraft":
+    case "resumeDraft":
+      throw new Error(`"${step.do}" is asynchronous: use applyStepAsync or runScenarioAsync`);
     default:
       throw new Error(`Unknown action "${(step as { do: unknown }).do}"`);
   }
@@ -84,21 +102,17 @@ function check(
   return checks;
 }
 
-/** Apply one step to an existing engine and check its expectation. Never throws. */
-export function applyStep(engine: FormEngine, step: Step): StepResult {
-  let returned: boolean | undefined;
-  try {
-    returned = perform(engine, step);
-  } catch (err) {
-    return {
-      step,
-      passed: false,
-      checks: [],
-      error: err instanceof Error ? err.message : String(err),
-      state: engine.getState(),
-    };
-  }
+function failed(step: Step, err: unknown, engine: FormEngine): StepResult {
+  return {
+    step,
+    passed: false,
+    checks: [],
+    error: err instanceof Error ? err.message : String(err),
+    state: engine.getState(),
+  };
+}
 
+function settle(step: Step, returned: boolean | undefined, engine: FormEngine): StepResult {
   const checks = step.expect ? check(step.expect, returned, engine) : [];
   return {
     step,
@@ -109,11 +123,54 @@ export function applyStep(engine: FormEngine, step: Step): StepResult {
   };
 }
 
-/** Run a whole scenario on a fresh engine. Telemetry is always off. Never throws. */
-export function runScenario(scenario: Scenario, createEngine: EngineFactory): ScenarioRun {
-  let engine: FormEngine;
+/** Apply one step to an existing engine and check its expectation. Never throws. */
+export function applyStep(engine: FormEngine, step: Step): StepResult {
   try {
-    engine = createEngine(scenario.schema, {
+    return settle(step, perform(engine, step), engine);
+  } catch (err) {
+    return failed(step, err, engine);
+  }
+}
+
+/** applyStep for any step, draft steps included. Never rejects. */
+export async function applyStepAsync(engine: FormEngine, step: Step): Promise<StepResult> {
+  try {
+    return settle(step, await performAsync(engine, step), engine);
+  } catch (err) {
+    return failed(step, err, engine);
+  }
+}
+
+/**
+ * Apply steps in order, then call `done` with the results. Steps run
+ * synchronously until a draft step, which is awaited; with no draft steps,
+ * `done` is called before this returns.
+ */
+export function applySteps(
+  engine: FormEngine,
+  steps: Step[],
+  done: (results: StepResult[]) => void,
+): void {
+  const results: StepResult[] = [];
+  const from = (start: number): void => {
+    for (let i = start; i < steps.length; i++) {
+      if (isAsyncStep(steps[i])) {
+        void applyStepAsync(engine, steps[i]).then((result) => {
+          results.push(result);
+          from(i + 1);
+        });
+        return;
+      }
+      results.push(applyStep(engine, steps[i]));
+    }
+    done(results);
+  };
+  from(0);
+}
+
+function start(scenario: Scenario, createEngine: EngineFactory): FormEngine | ScenarioRun {
+  try {
+    return createEngine(scenario.schema, {
       telemetry: false,
       initialValues: scenario.initialValues,
     });
@@ -125,8 +182,36 @@ export function runScenario(scenario: Scenario, createEngine: EngineFactory): Sc
       steps: [],
     };
   }
+}
 
+const isRun = (value: FormEngine | ScenarioRun): value is ScenarioRun => "scenarioId" in value;
+
+/** Run a whole scenario on a fresh engine. Telemetry is always off. Never throws. */
+export function runScenario(scenario: Scenario, createEngine: EngineFactory): ScenarioRun {
+  const engine = start(scenario, createEngine);
+  if (isRun(engine)) {
+    return engine;
+  }
   const steps = scenario.steps.map((step) => applyStep(engine, step));
+  engine.destroy();
+  return { scenarioId: scenario.id, passed: steps.every((s) => s.passed), steps };
+}
+
+/** runScenario for any scenario, draft steps included. Never rejects. */
+export async function runScenarioAsync(
+  scenario: Scenario,
+  createEngine: EngineFactory,
+): Promise<ScenarioRun> {
+  const engine = start(scenario, createEngine);
+  if (isRun(engine)) {
+    return engine;
+  }
+  const steps: StepResult[] = [];
+  for (const step of scenario.steps) {
+    steps.push(await applyStepAsync(engine, step));
+  }
+  // A scenario leaves no drafts behind in storage.
+  await engine.clearDraft();
   engine.destroy();
   return { scenarioId: scenario.id, passed: steps.every((s) => s.passed), steps };
 }

@@ -3,6 +3,7 @@ import { allScenarios } from "@squaredr/fieldcraft-scenarios";
 import type { FormEngineSchema } from "../src";
 import { createFlowEngine } from "../src/engine/create-flow-engine";
 import { compile } from "../src/flow";
+import { applyTo, useMemoryStorage } from "./support/scenario-steps";
 
 // getNextCandidates() names the steps the current step can lead to, so the
 // renderer can fetch their text while the respondent answers. A step is a
@@ -265,7 +266,9 @@ describe("every scenario: where the respondent goes is among the candidates", ()
     conv: boolean,
   ) => (conv ? state.currentQuestionId : state.currentSectionId);
 
-  it.each(allScenarios.map((s) => [s.id, s] as const))("%s", (_id, scenario) => {
+  useMemoryStorage();
+
+  it.each(allScenarios.map((s) => [s.id, s] as const))("%s", async (_id, scenario) => {
     const conv = scenario.schema.settings?.displayMode === "conversational";
     const initialValues = scenario.initialValues;
     const engine = createFlowEngine(compile(scenario.schema), { ...opts, initialValues });
@@ -273,21 +276,7 @@ describe("every scenario: where the respondent goes is among the candidates", ()
     let candidates = engine.getNextCandidates();
 
     for (const step of scenario.steps) {
-      if (step.do === "setValue") {
-        engine.setValue(step.field, step.value);
-      } else if (step.do === "nextQuestion") {
-        engine.nextQuestion();
-      } else if (step.do === "nextSection") {
-        engine.nextSection();
-      } else if (step.do === "prevQuestion") {
-        engine.prevQuestion();
-      } else if (step.do === "prevSection") {
-        engine.prevSection();
-      } else if (step.do === "goToStep") {
-        engine.goToStep(step.step);
-      } else {
-        engine.jumpTo(step.section);
-      }
+      await applyTo(engine, step);
       const now = position(engine.getState(), conv);
       if (now === here) {
         continue;
