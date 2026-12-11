@@ -6,14 +6,19 @@ export type Sizes = { schema: Size; flow: Size; content: Size; firstStep: Size }
 /** Returns the gzipped length of `bytes`. Injected, so tests stay deterministic. */
 export type Gzip = (bytes: Uint8Array<ArrayBuffer>) => Promise<number>;
 
-/** The browser's own compressor, where it exists. */
-export const browserGzip: Gzip | undefined =
-  typeof CompressionStream === "function"
-    ? async (bytes) => {
-        const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
-        return (await new Response(stream).arrayBuffer()).byteLength;
-      }
-    : undefined;
+// The browser's own compressor, where it exists. jsdom has CompressionStream
+// but no Blob.stream, so both are checked.
+const canGzip =
+  typeof CompressionStream === "function" &&
+  typeof Blob === "function" &&
+  typeof Blob.prototype.stream === "function";
+
+export const browserGzip: Gzip | undefined = canGzip
+  ? async (bytes) => {
+      const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"));
+      return (await new Response(stream).arrayBuffer()).byteLength;
+    }
+  : undefined;
 
 async function sizeOf(value: unknown, gzip: Gzip | undefined): Promise<Size> {
   const bytes = new TextEncoder().encode(JSON.stringify(value));

@@ -1,8 +1,10 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { engineAlias } from "./engine-alias";
 
 export default defineConfig({
   plugins: [react()],
+  resolve: { alias: engineAlias },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],

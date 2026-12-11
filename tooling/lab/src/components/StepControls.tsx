@@ -1,4 +1,5 @@
 import type { Step, StepResult } from "@squaredr/fieldcraft-scenarios";
+import { Breakable } from "./Breakable";
 
 export type StepActions = {
   step: () => void;
@@ -95,8 +96,12 @@ export function StepControls({ steps, results, actions }: Props) {
                     {result.checks.map((c) => (
                       <tr key={c.label} data-passed={c.passed}>
                         <th scope="row">{c.label}</th>
-                        <td>{show(c.expected)}</td>
-                        <td>{show(c.actual)}</td>
+                        <td>
+                          <Breakable text={show(c.expected)} />
+                        </td>
+                        <td>
+                          <Breakable text={show(c.actual)} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>

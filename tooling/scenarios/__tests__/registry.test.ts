@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { allScenarios, runScenario } from "../src";
+import { allScenarios } from "../src";
 
-// The Lab lists exactly these, so every one must be valid and passing — a red
-// scenario in the registry means the engine regressed, not that the Lab broke.
+// The Lab lists exactly these. Whether each one passes is checked where the
+// engine lives: packages/fieldcraft/__tests__/scenarios.test.ts runs every
+// scenario on the 2.0 engines. Core 1.x is frozen and lacks 2.0 behaviour.
 
 describe("scenario registry", () => {
   it("is not empty", () => {
@@ -18,12 +19,5 @@ describe("scenario registry", () => {
     for (const s of allScenarios) {
       expect(s.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     }
-  });
-
-  it.each(allScenarios.map((s) => [s.id, s] as const))("%s passes headless", (_id, scenario) => {
-    const run = runScenario(scenario);
-
-    expect(run.error).toBeUndefined();
-    expect(run.steps.filter((s) => !s.passed)).toEqual([]);
   });
 });

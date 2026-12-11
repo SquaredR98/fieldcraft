@@ -1,6 +1,16 @@
-import { createEngine, type FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormEngineSchema } from "@squaredr/fieldcraft-core";
 import { matchSubset } from "./match";
 import type { Check, Expectation, Scenario, ScenarioRun, Step, StepResult } from "./types";
+
+/**
+ * Makes the engine a scenario runs on. The runner does not pick one: the 2.0
+ * package runs every scenario on its own engines, and the Lab passes the one
+ * it shows. Only the engine's public API is used, so any FieldCraft engine fits.
+ */
+export type EngineFactory = (
+  schema: FormEngineSchema,
+  options: { telemetry: false; initialValues?: Record<string, unknown> },
+) => FormEngine;
 
 function perform(engine: FormEngine, step: Step): boolean | undefined {
   switch (step.do) {
@@ -92,7 +102,7 @@ export function applyStep(engine: FormEngine, step: Step): StepResult {
 }
 
 /** Run a whole scenario on a fresh engine. Telemetry is always off. Never throws. */
-export function runScenario(scenario: Scenario): ScenarioRun {
+export function runScenario(scenario: Scenario, createEngine: EngineFactory): ScenarioRun {
   let engine: FormEngine;
   try {
     engine = createEngine(scenario.schema, {

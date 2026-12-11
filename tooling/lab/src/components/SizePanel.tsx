@@ -28,12 +28,15 @@ function useSizes(schema: FormEngineSchema, gzip: Gzip | undefined): Sizes | nul
   const [sizes, setSizes] = useState<Sizes | null>(null);
   useEffect(() => {
     let current = true;
-    measureSchema(schema, gzip).then((result) => {
-      // A slower measurement of the previous scenario must not overwrite this one.
-      if (current) {
-        setSizes(result);
-      }
-    });
+    // If compression fails, raw sizes are still worth showing.
+    measureSchema(schema, gzip)
+      .catch(() => measureSchema(schema, undefined))
+      .then((result) => {
+        // A slower measurement of the previous scenario must not overwrite this one.
+        if (current) {
+          setSizes(result);
+        }
+      });
     return () => {
       current = false;
     };

@@ -32,9 +32,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// The runner takes its engine as an argument. These tests use core 1.x's;
+// @squaredr/fieldcraft runs every registered scenario on the 2.0 engines.
+const runOnCore = (s: Scenario) => runScenario(s, createEngine);
+
+describe("the engine factory", () => {
+  it("runs the scenario on the engine it is given", () => {
+    const made: string[] = [];
+    const run = runScenario(
+      scenario([{ do: "setValue", field: "name", value: "Ada" }]),
+      (sc, o) => {
+        made.push(sc.id);
+        return createEngine(sc, o);
+      },
+    );
+
+    expect(made).toHaveLength(1);
+    expect(run.passed).toBe(true);
+  });
+});
+
 describe("runScenario", () => {
   it("passes a scenario whose every expectation holds", () => {
-    const run = runScenario(
+    const run = runOnCore(
       scenario([
         { do: "setValue", field: "name", value: "Ada" },
         { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "tier" } } },
@@ -47,7 +67,7 @@ describe("runScenario", () => {
   });
 
   it("records a failed check with its label, expected and actual values", () => {
-    const run = runScenario(
+    const run = runOnCore(
       scenario([
         { do: "setValue", field: "name", value: "Ada" },
         { do: "nextQuestion", expect: { state: { currentQuestionId: "city" } } },
@@ -66,14 +86,14 @@ describe("runScenario", () => {
 
   it("checks the boolean a navigation action returns", () => {
     // `name` is required and empty, so the engine refuses to advance.
-    const run = runScenario(scenario([{ do: "nextQuestion", expect: { returns: true } }]));
+    const run = runOnCore(scenario([{ do: "nextQuestion", expect: { returns: true } }]));
 
     expect(run.steps[0].returned).toBe(false);
     expect(run.steps[0].checks[0]).toMatchObject({ label: "returns", passed: false });
   });
 
   it("matches objects as subsets, so unlisted keys are ignored", () => {
-    const run = runScenario(
+    const run = runOnCore(
       scenario([
         {
           do: "setValue",
@@ -89,7 +109,7 @@ describe("runScenario", () => {
 
   it("matches arrays exactly, including order and length", () => {
     const stepped = { schema: schema("stepped") };
-    const extra = runScenario(
+    const extra = runOnCore(
       scenario(
         [
           { do: "setValue", field: "name", value: "Ada" },
@@ -98,7 +118,7 @@ describe("runScenario", () => {
         stepped,
       ),
     );
-    const reordered = runScenario(
+    const reordered = runOnCore(
       scenario(
         [
           { do: "setValue", field: "name", value: "Ada" },
@@ -107,7 +127,7 @@ describe("runScenario", () => {
         stepped,
       ),
     );
-    const exact = runScenario(
+    const exact = runOnCore(
       scenario(
         [
           { do: "setValue", field: "name", value: "Ada" },
@@ -123,7 +143,7 @@ describe("runScenario", () => {
   });
 
   it("passes a step with no expectation and still records the state after it", () => {
-    const run = runScenario(scenario([{ do: "setValue", field: "name", value: "Ada" }]));
+    const run = runOnCore(scenario([{ do: "setValue", field: "name", value: "Ada" }]));
 
     expect(run.steps[0].passed).toBe(true);
     expect(run.steps[0].checks).toEqual([]);
@@ -131,7 +151,7 @@ describe("runScenario", () => {
   });
 
   it("keeps running after a failed step so every step is reported", () => {
-    const run = runScenario(
+    const run = runOnCore(
       scenario([
         { do: "nextQuestion", expect: { returns: true } }, // fails: name is required
         { do: "setValue", field: "name", value: "Ada" },
@@ -146,7 +166,7 @@ describe("runScenario", () => {
   it("reports an invalid schema as a run error instead of throwing", () => {
     const broken = { ...schema(), sections: [] } as FormEngineSchema;
 
-    const run = runScenario(scenario([{ do: "nextQuestion" }], { schema: broken }));
+    const run = runOnCore(scenario([{ do: "nextQuestion" }], { schema: broken }));
 
     expect(run.passed).toBe(false);
     expect(run.error).toMatch(/schema/i);
@@ -154,21 +174,21 @@ describe("runScenario", () => {
   });
 
   it("fails an unknown action without throwing", () => {
-    const run = runScenario(scenario([{ do: "teleport" } as never]));
+    const run = runOnCore(scenario([{ do: "teleport" } as never]));
 
     expect(run.passed).toBe(false);
     expect(run.steps[0].error).toMatch(/unknown action/i);
   });
 
   it("fails setValue on a field the schema does not have, catching scenario typos", () => {
-    const run = runScenario(scenario([{ do: "setValue", field: "nmae", value: "Ada" }]));
+    const run = runOnCore(scenario([{ do: "setValue", field: "nmae", value: "Ada" }]));
 
     expect(run.passed).toBe(false);
     expect(run.steps[0].error).toMatch(/nmae/);
   });
 
   it("checks errorsOn and noErrorsOn", () => {
-    const run = runScenario(
+    const run = runOnCore(
       scenario([
         { do: "nextQuestion", expect: { errorsOn: ["name"], noErrorsOn: ["tier"] } },
         { do: "setValue", field: "name", value: "Ada", expect: { noErrorsOn: ["name"] } },
@@ -181,7 +201,7 @@ describe("runScenario", () => {
   });
 
   it("supports every navigation action", () => {
-    const run = runScenario(
+    const run = runOnCore(
       scenario(
         [
           { do: "setValue", field: "name", value: "Ada" },
@@ -192,7 +212,7 @@ describe("runScenario", () => {
         { schema: schema("stepped") },
       ),
     );
-    const conversational = runScenario(
+    const conversational = runOnCore(
       scenario([
         { do: "setValue", field: "name", value: "Ada" },
         { do: "nextQuestion", expect: { returns: true } },
@@ -211,7 +231,7 @@ describe("runScenario", () => {
       { do: "nextQuestion", expect: { state: { currentQuestionId: "tier" } } },
     ]);
 
-    expect(runScenario(s)).toEqual(runScenario(s));
+    expect(runOnCore(s)).toEqual(runOnCore(s));
   });
 
   it("never touches the network, even with the telemetry env var unset", () => {
@@ -219,9 +239,7 @@ describe("runScenario", () => {
     const saved = process.env.FIELDCRAFT_TELEMETRY_ENABLED;
     delete process.env.FIELDCRAFT_TELEMETRY_ENABLED;
     try {
-      runScenario(
-        scenario([{ do: "setValue", field: "name", value: "Ada" }], { id: "no-network" }),
-      );
+      runOnCore(scenario([{ do: "setValue", field: "name", value: "Ada" }], { id: "no-network" }));
     } finally {
       process.env.FIELDCRAFT_TELEMETRY_ENABLED = saved;
     }

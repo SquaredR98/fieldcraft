@@ -1,5 +1,11 @@
 import { useMemo } from "react";
-import { allScenarios, runScenario, type Scenario } from "@squaredr/fieldcraft-scenarios";
+import { createEngine } from "@squaredr/fieldcraft";
+import {
+  allScenarios,
+  runScenario,
+  type EngineFactory,
+  type Scenario,
+} from "@squaredr/fieldcraft-scenarios";
 import { LabHeader } from "./components/LabHeader";
 import { ScenarioList } from "./components/ScenarioList";
 import { FormStage } from "./components/FormStage";
@@ -23,9 +29,16 @@ type Props = {
   scheme?: Scheme;
 };
 
-/** Every scenario run once, headless, for the pass marks. */
+// The 2.0 engine, which the form on stage also runs (see engine-alias.ts).
+const engine2: EngineFactory = (schema, options) =>
+  createEngine(schema, options) as unknown as ReturnType<EngineFactory>;
+
+/** Every scenario run once, headless on the 2.0 engine, for the pass marks. */
 function usePassMarks(scenarios: Scenario[]): Map<string, boolean> {
-  return useMemo(() => new Map(scenarios.map((s) => [s.id, runScenario(s).passed])), [scenarios]);
+  return useMemo(
+    () => new Map(scenarios.map((s) => [s.id, runScenario(s, engine2).passed])),
+    [scenarios],
+  );
 }
 
 /** The Lab: self-contained, so a host page can embed it. Styles live under `.fc-lab`. */

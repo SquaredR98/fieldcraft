@@ -1,5 +1,6 @@
-import { Fragment, useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { FormEngine, FormState } from "@squaredr/fieldcraft-core";
+import { Breakable } from "./Breakable";
 
 type Props = { engine: FormEngine };
 
@@ -29,25 +30,6 @@ function rows(state: FormState): Row[] {
     { key: "isSubmitting", value: String(state.isSubmitting) },
     { key: "isSubmitted", value: String(state.isSubmitted) },
   ];
-}
-
-/** Break opportunities after commas, so long values wrap between entries, not mid-word. */
-function Breakable({ text }: { text: string }) {
-  const parts = text.split(",");
-  return (
-    <>
-      {parts.map((part, i) => (
-        <Fragment key={i}>
-          {part}
-          {i < parts.length - 1 && (
-            <>
-              ,<wbr />
-            </>
-          )}
-        </Fragment>
-      ))}
-    </>
-  );
 }
 
 export function Inspector({ engine }: Props) {

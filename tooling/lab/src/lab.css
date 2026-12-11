@@ -25,7 +25,7 @@
   --fc-lab-frame-width: 640px;
 
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr) 400px;
+  grid-template-columns: 248px minmax(0, 1fr) 440px;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   min-height: 640px;
@@ -696,9 +696,12 @@
   color: var(--fc-lab-fail);
 }
 
+/* Fixed layout, so long expected/actual values wrap inside the panel. */
 .fc-lab-checks {
+  width: calc(100% - 1.5em - 30px);
   margin: 6px 10px 0 calc(1.5em + 20px);
   border-collapse: collapse;
+  table-layout: fixed;
   font: 11px/1.5 var(--fc-lab-font-mono);
 }
 
@@ -706,7 +709,15 @@
 .fc-lab-checks td {
   padding: 1px 10px 1px 0;
   text-align: left;
+  vertical-align: top;
   font-weight: normal;
+  overflow-wrap: break-word;
+}
+
+/* Labels such as state.currentSectionId stay whole; values break after commas. */
+.fc-lab-checks th {
+  width: 46%;
+  overflow-wrap: normal;
 }
 
 .fc-lab-checks tr[data-passed="true"] {
