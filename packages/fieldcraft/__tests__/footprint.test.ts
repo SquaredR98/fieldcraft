@@ -64,12 +64,16 @@ describe("footprint — recording", () => {
     expect(fp(engine)).toEqual({ path: ["name"], at: 0, current: "name" });
   });
 
-  it("is empty outside conversational mode", () => {
-    for (const mode of ["stepped", "classic"] as const) {
-      const s = createEngine(form([plan(), general], mode), {}).getState();
-      expect(s.footprint).toEqual([]);
-      expect(s.footprintIndex).toBe(-1);
-    }
+  it("holds sections in stepped mode and nothing in classic mode", () => {
+    // Changed in 2.0 Phase 4: stepped mode records its path too (a step is a
+    // section). Classic mode has no steps. See footprint-stepped.test.ts.
+    const stepped = createEngine(form([plan(), general], "stepped"), {}).getState();
+    expect(stepped.footprint).toEqual(["plan"]);
+    expect(stepped.footprintIndex).toBe(0);
+
+    const classic = createEngine(form([plan(), general], "classic"), {}).getState();
+    expect(classic.footprint).toEqual([]);
+    expect(classic.footprintIndex).toBe(-1);
   });
 
   it("records each successful advance", () => {

@@ -44,6 +44,8 @@ export function createStateManager(config: StateManagerConfig) {
   // Initialize state
   const initialSectionId = navigation.getInitialSectionId(config.initialValues);
   const isConversational = schema.settings?.displayMode === "conversational";
+  // Stepped is also the default when no display mode is set. Classic has no steps.
+  const isStepped = !isConversational && schema.settings?.displayMode !== "classic";
   const initialQuestionId = isConversational
     ? navigation.getInitialQuestionId(config.initialValues)
     : "";
@@ -59,7 +61,10 @@ export function createStateManager(config: StateManagerConfig) {
 
   // The respondent's path (see FormState.footprint). The engine owns this
   // array; state only ever receives copies of it.
-  let footprint: string[] = isConversational && initialQuestionId ? [initialQuestionId] : [];
+  // Question ids in conversational mode, section ids in stepped mode.
+  let footprint: string[] = [];
+  if (isConversational && initialQuestionId) footprint = [initialQuestionId];
+  if (isStepped && initialSectionId) footprint = [initialSectionId];
   let footprintIndex = footprint.length - 1;
 
   let state: FormState = {
@@ -388,6 +393,7 @@ export function createStateManager(config: StateManagerConfig) {
     const nextId = navigation.resolveNextSectionId(state.currentSectionId, state.values);
     if (!nextId) return false;
 
+    if (isStepped) advanceFootprint(nextId);
     navigation.markVisited(nextId);
     const newNavState = navigation.computeState(nextId, state.values);
 
@@ -400,6 +406,7 @@ export function createStateManager(config: StateManagerConfig) {
       canGoPrev: newNavState.canGoPrev,
       progressPercent: newNavState.progressPercent,
     };
+    publishSectionPath();
 
     config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
     notify();
@@ -407,7 +414,9 @@ export function createStateManager(config: StateManagerConfig) {
   }
 
   function prevSection(): boolean {
-    const prevId = navigation.resolvePrevSectionId(state.currentSectionId, state.values);
+    const prevId = isStepped
+      ? retraceSectionPath()
+      : navigation.resolvePrevSectionId(state.currentSectionId, state.values);
     if (!prevId) return false;
 
     const newNavState = navigation.computeState(prevId, state.values);
@@ -421,6 +430,7 @@ export function createStateManager(config: StateManagerConfig) {
       canGoPrev: newNavState.canGoPrev,
       progressPercent: newNavState.progressPercent,
     };
+    publishSectionPath();
 
     config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
     notify();
@@ -431,6 +441,7 @@ export function createStateManager(config: StateManagerConfig) {
     const visibleIds = navigation.getVisibleSectionIds(state.values);
     if (!visibleIds.includes(sectionId)) return false;
 
+    if (isStepped) moveAlongOrBranch(sectionId);
     navigation.markVisited(sectionId);
     const newNavState = navigation.computeState(sectionId, state.values);
 
@@ -443,10 +454,69 @@ export function createStateManager(config: StateManagerConfig) {
       canGoPrev: newNavState.canGoPrev,
       progressPercent: newNavState.progressPercent,
     };
+    publishSectionPath();
 
     config.onSectionChange?.(state.currentSectionId, state.currentSectionIndex);
     notify();
     return true;
+  }
+
+  // ── The footprint ──
+
+  /** Follow the path ahead if it goes to `id`; otherwise this is a new branch. */
+  function advanceFootprint(id: string): void {
+    if (footprint[footprintIndex + 1] === id) {
+      footprintIndex++;
+    } else {
+      footprint = [...footprint.slice(0, footprintIndex + 1), id];
+      footprintIndex = footprint.length - 1;
+    }
+  }
+
+  /** jumpTo: a section already on the path moves the cursor there; any other branches. */
+  function moveAlongOrBranch(id: string): void {
+    const behind = footprint.lastIndexOf(id, footprintIndex);
+    const ahead = footprint.indexOf(id, footprintIndex);
+    const onPath = behind >= 0 ? behind : ahead;
+    if (onPath >= 0) {
+      footprintIndex = onPath;
+    } else {
+      advanceFootprint(id);
+    }
+  }
+
+  /**
+   * Stepped Back: the nearest earlier visible section on the path. With no
+   * path behind (a restored draft starts with none), fall back to the
+   * visited-history rule and record that section before the current one.
+   */
+  function retraceSectionPath(): string | null {
+    const k = navigation.previousSectionOnPath(footprint, footprintIndex, state.values);
+    if (k >= 0) {
+      footprintIndex = k;
+      return footprint[k];
+    }
+    const prevId = navigation.resolvePrevSectionId(state.currentSectionId, state.values);
+    if (prevId) {
+      footprint = [
+        ...footprint.slice(0, footprintIndex),
+        prevId,
+        ...footprint.slice(footprintIndex),
+      ];
+    }
+    return prevId;
+  }
+
+  /** Copy the stepped path into state. canGoPrev also allows the visited-history fallback. */
+  function publishSectionPath(): void {
+    if (!isStepped) return;
+    const back = navigation.previousSectionOnPath(footprint, footprintIndex, state.values);
+    state = {
+      ...state,
+      footprint: [...footprint],
+      footprintIndex,
+      canGoPrev: back >= 0 || state.canGoPrev,
+    };
   }
 
   // ── Question-level navigation ──
@@ -478,13 +548,7 @@ export function createStateManager(config: StateManagerConfig) {
       }
     }
 
-    // Follow the path ahead if it goes here; otherwise this is a new branch.
-    if (footprint[footprintIndex + 1] === next.question.id) {
-      footprintIndex++;
-    } else {
-      footprint = [...footprint.slice(0, footprintIndex + 1), next.question.id];
-      footprintIndex = footprint.length - 1;
-    }
+    advanceFootprint(next.question.id);
 
     // Move to the next question
     state = { ...state, currentQuestionId: next.question.id };
@@ -604,6 +668,12 @@ export function createStateManager(config: StateManagerConfig) {
       totalVisibleSections: navState.totalVisibleSections,
       progressPercent: navState.progressPercent,
     };
+    if (isStepped) {
+      // Drafts do not carry the path yet, so it starts where the draft resumes.
+      footprint = navState.currentSectionId ? [navState.currentSectionId] : [];
+      footprintIndex = footprint.length - 1;
+      publishSectionPath();
+    }
 
     recomputeAllCalculatedFields();
     recomputeScores();
@@ -664,6 +734,17 @@ export function createStateManager(config: StateManagerConfig) {
       progressPercent: navState.progressPercent,
       isCurrentSectionValid,
     };
+
+    if (isStepped) {
+      footprint = navigation.reconcileSectionPath(footprint, footprintIndex, state.values);
+      // The current section was hidden and the engine fell back to the first
+      // visible one, so the path restarts there.
+      if (state.currentSectionId !== footprint[footprintIndex]) {
+        footprint = state.currentSectionId ? [state.currentSectionId] : [];
+        footprintIndex = footprint.length - 1;
+      }
+      publishSectionPath();
+    }
 
     // Compute question-level navigation state only in conversational mode
     // to avoid expensive iteration on every keystroke in stepped/classic modes
@@ -927,6 +1008,13 @@ export function createStateManager(config: StateManagerConfig) {
         currentQuestionId: first,
         currentSectionId: questionSectionMap.get(first) ?? state.currentSectionId,
       };
+    }
+    if (isStepped) {
+      const first = navigation.getInitialSectionId(state.values);
+      navigation.restoreVisited(first ? [first] : []);
+      footprint = first ? [first] : [];
+      footprintIndex = footprint.length - 1;
+      state = { ...state, currentSectionId: first };
     }
 
     recomputeAllCalculatedFields();

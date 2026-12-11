@@ -327,6 +327,36 @@ export function createNavigation(schema: FormEngineSchema) {
   }
 
   /**
+   * Stepped mode: the section path as the current values support it. Same
+   * rule as reconcileFootprint: entries up to `cursor` are kept, and the path
+   * is cut at the first step the values no longer lead to.
+   */
+  function reconcileSectionPath(
+    path: string[],
+    cursor: number,
+    values: Record<string, unknown>,
+  ): string[] {
+    if (cursor < 0 || cursor >= path.length - 1) return path;
+    for (let k = cursor; k < path.length - 1; k++) {
+      if (resolveNextSectionId(path[k], values) !== path[k + 1]) return path.slice(0, k + 1);
+    }
+    return path;
+  }
+
+  /** Stepped mode: the nearest earlier entry on the path that is still visible, or -1. */
+  function previousSectionOnPath(
+    path: string[],
+    cursor: number,
+    values: Record<string, unknown>,
+  ): number {
+    const visible = new Set(getVisibleSectionIds(values));
+    for (let k = cursor - 1; k >= 0; k--) {
+      if (visible.has(path[k])) return k;
+    }
+    return -1;
+  }
+
+  /**
    * Get the initial question ID (first visible input question).
    */
   function getInitialQuestionId(values: Record<string, unknown>): string {
@@ -350,5 +380,7 @@ export function createNavigation(schema: FormEngineSchema) {
     getInitialQuestionId,
     reconcileFootprint,
     previousOnFootprint,
+    reconcileSectionPath,
+    previousSectionOnPath,
   };
 }

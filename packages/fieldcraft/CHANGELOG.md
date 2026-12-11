@@ -42,3 +42,20 @@ error? }` for the current step as a stable snapshot.
   `onContentStateChange()` and `retryContent()` complete it. A failed
   prefetch never marks the current step as failed. `prefetch: false` loads
   only the current step.
+
+### Changed
+
+- **Stepped mode records its path.** `state.footprint` now holds section
+  ids in stepped mode, which is also the default when no display mode is
+  set. It used to be empty there; classic mode still has no steps and
+  stays empty. Back retraces the path, skipping sections that are now
+  hidden, and an earlier answer that changes the route cuts the path where
+  it no longer leads. `jumpTo` moves along the path if the section is on
+  it, and branches otherwise. `resetForm` returns to the first section. A
+  restored draft starts the path at the section it resumes on.
+
+### Fixed
+
+- In stepped mode, Back could return to a section on a branch the
+  respondent had abandoned, because it used the de-duplicated
+  `visitedSectionIds`. It now follows the path actually taken.
