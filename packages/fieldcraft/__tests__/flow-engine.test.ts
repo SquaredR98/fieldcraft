@@ -113,15 +113,17 @@ describe("createFlowEngine rejects bad input", () => {
   });
 });
 
-describe("the validation bypass is internal", () => {
-  it("is not exported from the package", () => {
-    expect(Object.keys(pkg)).not.toContain("PREVALIDATED");
+describe("there is no validation bypass", () => {
+  it("createEngine's module exports nothing but createEngine", async () => {
+    const mod = await import("../src/engine/create-engine");
+    expect(Object.keys(mod)).toEqual(["createEngine"]);
   });
 
-  it("cannot be switched on with an ordinary option", () => {
+  it("no option switches validation off", () => {
     const invalid = { id: "x", version: "1", sections: [] } as unknown as FormEngineSchema;
     const sneaky = { ...options, prevalidated: true, PREVALIDATED: true } as never;
 
     expect(() => createEngine(invalid, sneaky)).toThrow();
+    expect(Object.keys(pkg)).not.toContain("buildEngine");
   });
 });

@@ -35,6 +35,10 @@ const CASES = [
     "fieldcraft createFlowEngine",
     `export { createFlowEngine } from "./fieldcraft/dist/index.mjs";`,
   ],
+  [
+    "fieldcraft/lean createFlowEngine",
+    `export { createFlowEngine } from "./fieldcraft/dist/lean.mjs";`,
+  ],
 ] as const;
 
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;

@@ -11,6 +11,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
+    },
+    "./lean": {
+      "types": "./dist/lean.d.ts",
+      "import": "./dist/lean.mjs",
+      "require": "./dist/lean.js"
     }
   },
   "files": [

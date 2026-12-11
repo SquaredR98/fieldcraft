@@ -1,4 +1,4 @@
-import { createEngine, PREVALIDATED, type EngineOptions, type FormEngine } from "./create-engine";
+import { buildEngine, type EngineOptions, type FormEngine } from "./build-engine";
 import { expand } from "../flow/expand";
 import { validateContent, validateFlow } from "../flow/validate";
 import type { ContentPack, FlowMap, RuntimePack } from "../flow/types";
@@ -38,5 +38,5 @@ export function createFlowEngine(input: FlowInput, options?: EngineOptions): For
     }
   }
   const schema = expand(checked.flow, input.content, input.runtime);
-  return createEngine(schema, { ...options, [PREVALIDATED]: true } as EngineOptions);
+  return buildEngine(schema, options);
 }
