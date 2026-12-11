@@ -101,6 +101,9 @@ importers:
       '@squaredr/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       eslint:
         specifier: ^9
         version: 9.39.5(jiti@2.7.0)

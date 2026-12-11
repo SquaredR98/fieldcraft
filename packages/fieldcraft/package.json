@@ -27,13 +27,15 @@
     "clean": "rm -rf dist",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "size-report": "vitest run --config vitest.report.config.ts"
+    "size-report": "vitest run --config vitest.report.config.ts",
+    "engine-report": "vitest run --config vitest.report.config.ts bench/engine.report.ts"
   },
   "devDependencies": {
     "@squaredr/eslint-config": "workspace:^",
     "@squaredr/fieldcraft-scenarios": "workspace:*",
     "@squaredr/fieldcraft-templates": "workspace:*",
     "@squaredr/tsconfig": "workspace:*",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "prettier": "^3",
     "tsup": "^8.0",
