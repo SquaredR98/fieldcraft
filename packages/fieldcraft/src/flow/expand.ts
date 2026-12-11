@@ -14,6 +14,7 @@ import {
   lookup,
   mergeParts,
   reverse,
+  safeAssign,
   type ConfigRule,
 } from "./encoding";
 import type {
@@ -98,7 +99,7 @@ function decodeRule(k: string[], fr: FlowRule, message: string | undefined): Val
     if (fr.sv !== undefined) {
       out.severity = SEVERITY_NAME[fr.sv];
     }
-    Object.assign(out, fr.e);
+    safeAssign(out, fr.e);
   }
   return out as unknown as ValidationRule;
 }
@@ -142,7 +143,7 @@ function decodeOptions(fq: FlowQuestion, qc: QuestionContent): Loose[] | undefin
     if (fq.ox?.[j] !== undefined) {
       option.exclusive = fq.ox[j] === 1;
     }
-    return Object.assign(option, oc?.x);
+    return safeAssign(option, oc?.x);
   });
 }
 
@@ -237,7 +238,7 @@ function decodeQuestion(k: string[], parts: Parts): Question {
   if (config !== undefined) {
     out.config = config;
   }
-  return Object.assign(out, qc.x) as unknown as Question;
+  return safeAssign(out, qc.x) as unknown as Question;
 }
 
 function decodeSection(flow: FlowMap, fs: FlowSection, packs: Packs): Section {
@@ -260,7 +261,7 @@ function decodeSection(flow: FlowMap, fs: FlowSection, packs: Packs): Section {
     const rules = fs.x.r.map(([c, target]) => ({ condition: decodeCond(k, c), jumpTo: k[target] }));
     out.onExit = fs.x.d === undefined ? { rules } : { rules, default: k[fs.x.d] };
   }
-  return Object.assign(out, sc.x) as unknown as Section;
+  return safeAssign(out, sc.x) as unknown as Section;
 }
 
 type Packs = { content: ContentPack; runtime?: RuntimePack };

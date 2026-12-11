@@ -184,6 +184,9 @@ export function mergeParts(...parts: (Plain | undefined)[]): Plain {
       continue;
     }
     for (const [key, value] of Object.entries(part)) {
+      if (FORBIDDEN_KEYS.has(key)) {
+        continue;
+      }
       out[key] = isPlain(out[key]) && isPlain(value) ? mergeParts(out[key] as Plain, value) : value;
     }
   }
@@ -220,3 +223,23 @@ export const FORMAT_FIELDS = [
   ["labelFormat", "lf"],
   ["helpTextFormat", "hf"],
 ] as const;
+
+/**
+ * Keys that would rewrite an object's prototype if copied from untrusted JSON
+ * (JSON.parse makes "__proto__" an ordinary own key). Never copied, and the
+ * validator rejects input containing them.
+ */
+export const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+/** Object.assign for untrusted sources: own keys only, never a forbidden key. */
+export function safeAssign<T extends object>(target: T, source: unknown): T {
+  if (!source || typeof source !== "object") {
+    return target;
+  }
+  for (const [key, value] of Object.entries(source)) {
+    if (!FORBIDDEN_KEYS.has(key)) {
+      (target as Record<string, unknown>)[key] = value;
+    }
+  }
+  return target;
+}
