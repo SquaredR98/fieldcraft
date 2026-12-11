@@ -1,5 +1,6 @@
 import { OP_NAMES, RULE_NAMES, TYPE_NAMES } from "./codes";
 import { FORBIDDEN_KEYS, lookup } from "./encoding";
+import { checkConfigValues, checkOptionValues, checkRuleArgs } from "./validate-types";
 import type { ContentPack, FlowMap } from "./types";
 
 // A flow map or content pack from the network is untrusted. These checks run
@@ -22,7 +23,8 @@ export type ContentValidation =
 
 type Rec = Record<string, unknown>;
 type Report = { errors: string[]; add: (path: string, message: string) => void };
-type Ctx = { ids: number; report: Report };
+/** `questions` / `sections`: which id indices are which, so a reference can be checked by kind. */
+type Ctx = { ids: number; report: Report; questions: Set<number>; sections: Set<number> };
 
 const isObj = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
 const isIndex = (n: unknown, length: number): boolean =>
@@ -114,11 +116,20 @@ function checkCond(c: unknown, path: string, ctx: Ctx, depth = 0): void {
     (c[1] as unknown[]).forEach((child) => checkCond(child, path, ctx, depth + 1));
     return;
   }
+  checkLeaf(c, path, ctx);
+}
+
+/** [field, operator] or [field, operator, value]. */
+function checkLeaf(c: unknown[], path: string, ctx: Ctx): void {
   if (c.length !== 2 && c.length !== 3) {
     ctx.report.add(path, "malformed condition");
     return;
   }
   checkIndex(c[0], path, ctx);
+  // In range is not enough: the id table also holds section ids.
+  if (isIndex(c[0], ctx.ids) && !ctx.questions.has(c[0] as number)) {
+    ctx.report.add(path, "condition references unknown field");
+  }
   if (!knownCode(c[1], OP_NAMES)) {
     ctx.report.add(path, `unknown operator ${JSON.stringify(c[1])}`);
   }
@@ -140,6 +151,7 @@ function checkRule(rule: unknown, path: string, ctx: Ctx): void {
     if (!knownCode(rule[0], RULE_NAMES)) {
       ctx.report.add(path, `unknown rule ${JSON.stringify(rule[0])}`);
     }
+    checkRuleArgs(rule[0], rule.slice(1), path, ctx.report);
     return;
   }
   if (!isObj(rule)) {
@@ -149,7 +161,9 @@ function checkRule(rule: unknown, path: string, ctx: Ctx): void {
   if (!knownCode(rule.r, RULE_NAMES)) {
     ctx.report.add(path, `unknown rule ${JSON.stringify(rule.r)}`);
   }
-  if (!Array.isArray(rule.a)) {
+  if (Array.isArray(rule.a)) {
+    checkRuleArgs(rule.r, rule.a, path, ctx.report);
+  } else {
     ctx.report.add(`${path}.a`, "must be an array");
   }
   if (rule.if !== undefined) {
@@ -166,7 +180,9 @@ function checkRule(rule: unknown, path: string, ctx: Ctx): void {
 // ── Questions ──
 
 function checkOptions(q: Rec, path: string, ctx: Ctx): void {
-  if (q.o !== undefined && !Array.isArray(q.o)) {
+  if (Array.isArray(q.o)) {
+    checkOptionValues(q.o, `${path}.o`, ctx.report);
+  } else if (q.o !== undefined) {
     ctx.report.add(`${path}.o`, "must be an array");
   }
   if (q.ox === undefined) {
@@ -201,9 +217,22 @@ function checkQuestionDetail(q: Rec, path: string, ctx: Ctx, depth: number): voi
     ctx.report.add(`${path}.p`, "must be a string");
   }
   checkOptions(q, path, ctx);
-  if (q.g !== undefined && !isObj(q.g)) {
+  checkConfig(q, path, ctx, depth);
+}
+
+/** The logic half of config: value types, and a repeater's nested questions. */
+function checkConfig(q: Rec, path: string, ctx: Ctx, depth: number): void {
+  if (q.g === undefined) {
+    return;
+  }
+  if (!isObj(q.g)) {
     ctx.report.add(`${path}.g`, "must be an object");
-  } else if (q.t === "rp" && isObj(q.g) && Array.isArray(q.g.fields)) {
+    return;
+  }
+  if (typeof q.t === "string") {
+    checkConfigValues(q.t, q.g, `${path}.g`, ctx.report);
+  }
+  if (q.t === "rp" && Array.isArray(q.g.fields)) {
     q.g.fields.forEach((field, j) =>
       checkQuestion(field, `${path}.g.fields[${j}]`, ctx, depth + 1),
     );
@@ -247,10 +276,18 @@ function checkExit(x: unknown, path: string, ctx: Ctx): void {
       return;
     }
     checkCond(entry[0], `${path}.r[${j}]`, ctx);
-    checkIndex(entry[1], `${path}.r[${j}]`, ctx);
+    checkTarget(entry[1], `${path}.r[${j}]`, ctx);
   });
   if (x.d !== undefined) {
-    checkIndex(x.d, `${path}.d`, ctx);
+    checkTarget(x.d, `${path}.d`, ctx);
+  }
+}
+
+/** A jump must land on a section, not on a question that shares the id table. */
+function checkTarget(target: unknown, path: string, ctx: Ctx): void {
+  checkIndex(target, path, ctx);
+  if (isIndex(target, ctx.ids) && !ctx.sections.has(target as number)) {
+    ctx.report.add(path, "jump target is not a section");
   }
 }
 
@@ -294,6 +331,37 @@ function checkSections(sections: unknown, questionCount: number, ctx: Ctx): void
       ctx.report.add("s", `question ${j} is in no section`);
     }
   });
+}
+
+function sectionIds(sections: unknown): Set<number> {
+  const out = new Set<number>();
+  if (Array.isArray(sections)) {
+    for (const s of sections) {
+      if (isObj(s) && Number.isInteger(s.i)) {
+        out.add(s.i as number);
+      }
+    }
+  }
+  return out;
+}
+
+/** Question ids, including fields nested in repeaters (depth-limited, like everything else). */
+function questionIds(questions: unknown, out = new Set<number>(), depth = 0): Set<number> {
+  if (!Array.isArray(questions) || depth > LIMITS.maxDepth) {
+    return out;
+  }
+  for (const q of questions) {
+    if (!isObj(q)) {
+      continue;
+    }
+    if (Number.isInteger(q.i)) {
+      out.add(q.i as number);
+    }
+    if (q.t === "rp" && isObj(q.g)) {
+      questionIds(q.g.fields, out, depth + 1);
+    }
+  }
+  return out;
 }
 
 /** Returns the id count, or 0 when `k` itself is unusable. */
@@ -345,7 +413,12 @@ export function validateFlow(input: unknown): FlowValidation {
     return { ok: false, errors: report.errors };
   }
   checkHeader(input, report);
-  const ctx: Ctx = { ids: checkIds(input.k, report), report };
+  const ctx: Ctx = {
+    ids: checkIds(input.k, report),
+    report,
+    questions: questionIds(input.q),
+    sections: sectionIds(input.s),
+  };
   if (Array.isArray(input.q)) {
     input.q.forEach((q, i) => checkQuestion(q, `q[${i}]`, ctx));
   } else {
