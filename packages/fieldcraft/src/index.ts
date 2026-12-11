@@ -103,7 +103,19 @@ export type { FormEngineTheme } from "./types/theme";
 // Engine
 export { createEngine } from "./engine/create-engine";
 export { createFlowEngine, FlowInputError } from "./engine/create-flow-engine";
-export type { FlowInput, LeanEngine, ContentListener } from "./engine/create-flow-engine";
+export type {
+  FlowInput,
+  FlowEngineOptions,
+  LeanEngine,
+  ContentListener,
+} from "./engine/create-flow-engine";
+export { ContentLoadError } from "./engine/content-loader";
+export type {
+  ContentLoader,
+  ContentState,
+  ContentStatus,
+  LoaderOptions,
+} from "./engine/content-loader";
 export type { FormEngine, EngineOptions, ValidationResult } from "./engine/create-engine";
 export type { FieldCraftEvent, OnEventCallback } from "./engine/analytics-emitter";
 export type { DraftSnapshot } from "./engine/draft-manager";

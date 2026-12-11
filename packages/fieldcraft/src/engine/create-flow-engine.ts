@@ -1,4 +1,5 @@
 import { buildEngine, type EngineOptions, type FormEngine } from "./build-engine";
+import { ContentController, type ContentState, type LoaderOptions } from "./content-loader";
 import { applyInPlace, hasContentFor, mergePacks, type LoadedContent } from "./content-merge";
 import { nextCandidates } from "./next-candidates";
 import { expand } from "../flow/expand";
@@ -6,6 +7,8 @@ import { validateContent, validateFlow } from "../flow/validate";
 import type { ContentPack, FlowMap, RuntimePack } from "../flow/types";
 
 export type FlowInput = { flow: FlowMap; content?: ContentPack; runtime?: RuntimePack };
+
+export type FlowEngineOptions = EngineOptions & LoaderOptions;
 
 export type ContentListener = (ids: string[]) => void;
 
@@ -19,9 +22,16 @@ export type LeanEngine = FormEngine & {
   onContentChange(listener: ContentListener): () => void;
   /**
    * The steps the current step can lead to (question ids in conversational
-   * mode, section ids otherwise), so their content can be fetched early.
+   * mode, section ids in stepped mode, none in classic), so their content
+   * can be fetched early.
    */
   getNextCandidates(): string[];
+  /** Whether the current step's text is ready, loading, or failed to load. */
+  getContentState(): ContentState;
+  /** Called when getContentState() changes. Returns unsubscribe. */
+  onContentStateChange(listener: () => void): () => void;
+  /** Try again for every id that failed to load. */
+  retryContent(): void;
 };
 
 export class FlowInputError extends Error {
@@ -45,25 +55,11 @@ function arrivedIds(pack: ContentPack): string[] {
   return [...Object.keys(pack.sections ?? {}), ...Object.keys(pack.items ?? {})];
 }
 
-/**
- * Create an engine from a flow map. Content is optional: without it the
- * engine runs with empty text, and addContent fills it in as it arrives.
- */
-export function createFlowEngine(input: FlowInput, options?: EngineOptions): LeanEngine {
-  const checked = validateFlow(input.flow);
-  if (!checked.ok) {
-    throw new FlowInputError(checked.errors);
-  }
-  const flow = checked.flow;
-  if (input.content !== undefined) {
-    checkContent(input.content, flow);
-  }
-
+/** addContent / hasContent / onContentChange over a running engine. */
+function contentMethods(engine: FormEngine, flow: FlowMap, input: FlowInput) {
   let loaded: LoadedContent = input.content ?? {};
   const listeners = new Set<ContentListener>();
-  const engine = buildEngine(expand(flow, loaded, input.runtime), options);
-
-  return Object.assign(engine, {
+  return {
     addContent(pack: ContentPack): void {
       checkContent(pack, flow);
       loaded = mergePacks(loaded, pack);
@@ -78,8 +74,38 @@ export function createFlowEngine(input: FlowInput, options?: EngineOptions): Lea
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    getNextCandidates(): string[] {
-      return nextCandidates(engine.getSchema(), engine.getState());
-    },
+  };
+}
+
+/**
+ * Create an engine from a flow map. Content is optional: without it the
+ * engine runs with empty text, filled in by addContent or, given
+ * `loadContent`, fetched step by step as the respondent moves.
+ */
+export function createFlowEngine(input: FlowInput, options?: FlowEngineOptions): LeanEngine {
+  const checked = validateFlow(input.flow);
+  if (!checked.ok) {
+    throw new FlowInputError(checked.errors);
+  }
+  const flow = checked.flow;
+  if (input.content !== undefined) {
+    checkContent(input.content, flow);
+  }
+
+  const { loadContent, prefetch, retry, ...engineOptions } = options ?? {};
+  const engine = buildEngine(expand(flow, input.content ?? {}, input.runtime), engineOptions);
+  const withContent = Object.assign(engine, contentMethods(engine, flow, input), {
+    getNextCandidates: () => nextCandidates(engine.getSchema(), engine.getState()),
   });
+  const loader = new ContentController(withContent, { loadContent, prefetch, retry });
+
+  const lean: LeanEngine = Object.assign(withContent, {
+    getContentState: () => loader.state(),
+    onContentStateChange: (listener: () => void) => loader.subscribe(listener),
+    retryContent: () => loader.retry(),
+  });
+  lean.onContentChange(() => loader.refresh());
+  lean.subscribe(() => loader.ensure());
+  loader.ensure();
+  return lean;
 }

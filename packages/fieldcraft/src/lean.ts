@@ -4,7 +4,19 @@
 // forms are written; here they are checked as untrusted input instead.
 
 export { createFlowEngine, FlowInputError } from "./engine/create-flow-engine";
-export type { FlowInput, LeanEngine, ContentListener } from "./engine/create-flow-engine";
+export type {
+  FlowInput,
+  FlowEngineOptions,
+  LeanEngine,
+  ContentListener,
+} from "./engine/create-flow-engine";
+export { ContentLoadError } from "./engine/content-loader";
+export type {
+  ContentLoader,
+  ContentState,
+  ContentStatus,
+  LoaderOptions,
+} from "./engine/content-loader";
 export type { EngineOptions, FormEngine, ValidationResult } from "./engine/build-engine";
 export { validateFlow, validateContent, LIMITS } from "./flow/validate";
 export type { FlowValidation, ContentValidation } from "./flow/validate";

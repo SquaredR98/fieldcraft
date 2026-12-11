@@ -140,17 +140,21 @@ function exits(section: Section, walk: Walk): void {
   }
 }
 
-function sectionOf(schema: FormEngineSchema, questionId: string): Section | undefined {
+export function sectionOf(schema: FormEngineSchema, questionId: string): Section | undefined {
   return schema.sections.find((s) => s.questions.some((q) => q.id === questionId));
 }
 
 /**
  * The steps the current step can lead to: question ids in conversational
- * mode, section ids otherwise. A prefetch hint — what is shown never depends
- * on it. Conditions on fields that can still change on this step count both
- * ways; everything else is decided by the current values.
+ * mode, section ids in stepped mode, none in classic mode (one page, no
+ * steps). A prefetch hint — what is shown never depends on it. Conditions on
+ * fields that can still change on this step count both ways; everything else
+ * is decided by the current values.
  */
 export function nextCandidates(schema: FormEngineSchema, position: Position): string[] {
+  if (schema.settings?.displayMode === "classic") {
+    return [];
+  }
   const conversational = schema.settings?.displayMode === "conversational";
   const section = conversational
     ? sectionOf(schema, position.currentQuestionId)

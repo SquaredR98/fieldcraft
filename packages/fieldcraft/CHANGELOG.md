@@ -27,7 +27,18 @@ all 2.0 work is done.
   anything changes, and merging never touches values, position or footprint.
 - **`engine.getNextCandidates()`** (on `LeanEngine`) lists the steps the
   current step can lead to: question ids in conversational mode, section ids
-  otherwise. Content for them can then be fetched while the respondent
+  in stepped mode, and none in classic mode, which shows every section at
+  once. Content for them can then be fetched while the respondent
   answers. A condition on a field that can still change on this step, or on
   a calculated field built from one, counts both ways; other conditions are
   decided by the current values.
+- **`createFlowEngine({ flow }, { loadContent })`** fetches text by itself,
+  so per-step loading is opt-in. It requests the current step plus the steps
+  it can lead to in one call, and never requests an id twice. Failures retry
+  with backoff (`retry: { attempts, delayMs }`, default 2 retries from
+  500 ms), and a response that leaves ids out is retried for those ids only.
+  `getContentState()` returns `{ status: "ready" | "loading" | "error",
+error? }` for the current step as a stable snapshot.
+  `onContentStateChange()` and `retryContent()` complete it. A failed
+  prefetch never marks the current step as failed. `prefetch: false` loads
+  only the current step.
