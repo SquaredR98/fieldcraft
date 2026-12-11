@@ -46,7 +46,7 @@ export function SizePanel({ schema, gzip }: Props) {
 
   return (
     <section className="fc-lab-sizes" aria-label="Sizes">
-      <h2 className="fc-lab-sizes__title">Payload sizes</h2>
+      <h2 className="fc-lab-panel__title">Payload sizes</h2>
       {!gzip && (
         <p className="fc-lab-sizes__note">gzip unavailable in this browser — raw sizes only</p>
       )}

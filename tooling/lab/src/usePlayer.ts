@@ -5,9 +5,9 @@ import type { StepActions } from "./components/StepControls";
 import { resolveSelection, toSearch, type Selection } from "./url-state";
 
 /** Engine lifecycle: a fresh engine per run, replayed to a target step once ready. */
-function useRun(scenarios: Scenario[]) {
+function useRun(scenarios: Scenario[], syncUrl: boolean) {
   const [selection, setSelection] = useState<Selection>(() =>
-    resolveSelection(scenarios, window.location.search),
+    resolveSelection(scenarios, syncUrl ? window.location.search : ""),
   );
   const [results, setResults] = useState<StepResult[]>([]);
   const [runKey, setRunKey] = useState(0);
@@ -40,36 +40,54 @@ function useRun(scenarios: Scenario[]) {
     [scenario],
   );
 
-  return { scenario, results, setResults, runKey, liveEngine, engineRef, restart, onReady };
+  return {
+    scenario,
+    results,
+    setResults,
+    runKey,
+    liveEngine,
+    engineRef,
+    restart,
+    onReady,
+    syncUrl,
+  };
 }
 
 type Run = ReturnType<typeof useRun>;
 
-/** Browser back/forward, and selecting a scenario (which adds a history entry). */
-function useHistory(scenarios: Scenario[], restart: Run["restart"]) {
+/** Browser back/forward, and selecting a scenario (which adds a history entry when synced). */
+function useHistory(scenarios: Scenario[], restart: Run["restart"], syncUrl: boolean) {
   useEffect(() => {
+    if (!syncUrl) {
+      return;
+    }
     const onPop = () => {
       const next = resolveSelection(scenarios, window.location.search);
       restart(next.scenario, next.step);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [scenarios, restart]);
+  }, [scenarios, restart, syncUrl]);
 
   return useCallback(
     (id: string) => {
-      window.history.pushState(null, "", toSearch({ scenarioId: id, step: 0 }));
-      restart(resolveSelection(scenarios, window.location.search).scenario, 0);
+      if (syncUrl) {
+        window.history.pushState(null, "", toSearch({ scenarioId: id, step: 0 }));
+      }
+      restart(scenarios.find((s) => s.id === id) ?? scenarios[0], 0);
     },
-    [scenarios, restart],
+    [scenarios, restart, syncUrl],
   );
 }
 
 /** Step / Play / Reset / Go to. Stepping replaces the URL rather than adding history. */
 function useActions(run: Run): StepActions {
-  const { scenario, results, setResults, engineRef, restart } = run;
+  const { scenario, results, setResults, engineRef, restart, syncUrl } = run;
 
   const writeStep = (step: number) => {
+    if (!syncUrl) {
+      return;
+    }
     window.history.replaceState(null, "", toSearch({ scenarioId: scenario.id, step }));
   };
 
@@ -102,10 +120,13 @@ function useActions(run: Run): StepActions {
   };
 }
 
-/** Everything the Lab view needs to drive a scenario against the real renderer. */
-export function usePlayer(scenarios: Scenario[]) {
-  const run = useRun(scenarios);
-  const select = useHistory(scenarios, run.restart);
+/**
+ * Everything the Lab view needs to drive a scenario against the real renderer.
+ * With `syncUrl` off (embedded in another page) it never reads or writes the URL.
+ */
+export function usePlayer(scenarios: Scenario[], syncUrl = true) {
+  const run = useRun(scenarios, syncUrl);
+  const select = useHistory(scenarios, run.restart, syncUrl);
   const actions = useActions(run);
   return { ...run, select, actions };
 }

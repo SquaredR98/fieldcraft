@@ -1,5 +1,5 @@
 import { FormEngineRenderer } from "@squaredr/fieldcraft-react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft-core";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 
 type Props = {
@@ -7,9 +7,10 @@ type Props = {
   /** Changing it remounts the renderer, i.e. a fresh engine. */
   runKey: number;
   onReady: (engine: FormEngine) => void;
+  theme?: FormEngineTheme;
 };
 
-export function FormStage({ scenario, runKey, onReady }: Props) {
+export function FormStage({ scenario, runKey, onReady, theme }: Props) {
   return (
     <section className="fc-lab-stage" aria-label="Form">
       <header className="fc-lab-stage__header">
@@ -24,6 +25,7 @@ export function FormStage({ scenario, runKey, onReady }: Props) {
           schema={scenario.schema}
           initialValues={scenario.initialValues}
           onReady={onReady}
+          theme={theme}
         />
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useSyncExternalStore } from "react";
 import type { FormEngine, FormState } from "@squaredr/fieldcraft-core";
 
 type Props = { engine: FormEngine };
@@ -31,6 +31,25 @@ function rows(state: FormState): Row[] {
   ];
 }
 
+/** Break opportunities after commas, so long values wrap between entries, not mid-word. */
+function Breakable({ text }: { text: string }) {
+  const parts = text.split(",");
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 && (
+            <>
+              ,<wbr />
+            </>
+          )}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 export function Inspector({ engine }: Props) {
   const subscribe = useMemo(() => (onChange: () => void) => engine.subscribe(onChange), [engine]);
   const getSnapshot = useMemo(() => () => engine.getState(), [engine]);
@@ -38,11 +57,14 @@ export function Inspector({ engine }: Props) {
 
   return (
     <section className="fc-lab-inspector" aria-label="Engine state">
+      <h2 className="fc-lab-panel__title">Engine state</h2>
       <dl className="fc-lab-inspector__rows">
         {rows(state).map((row) => (
           <div key={row.key} className="fc-lab-inspector__row">
             <dt>{row.key}</dt>
-            <dd data-key={row.key}>{row.value}</dd>
+            <dd data-key={row.key}>
+              <Breakable text={row.value} />
+            </dd>
           </div>
         ))}
       </dl>

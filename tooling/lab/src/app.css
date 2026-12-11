@@ -1,0 +1,11 @@
+/* The standalone Lab page. The Lab itself (lab.css) is scoped to .fc-lab and
+   fills its container; this file gives it the whole window. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}

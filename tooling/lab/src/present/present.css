@@ -27,6 +27,18 @@
   background: var(--stage-surround);
 }
 
+/* Determinism: recordings must look the same on every run, so nothing animates. */
+.fc-present-backdrop,
+.fc-present-backdrop *,
+.fc-present-backdrop *::before,
+.fc-present-backdrop *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
 /* ── The stage ── */
 
 .fc-present {
