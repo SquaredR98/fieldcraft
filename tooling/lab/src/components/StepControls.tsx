@@ -20,6 +20,8 @@ function describe(step: Step): string {
       return `setValue ${step.field} = ${JSON.stringify(step.value)}`;
     case "jumpTo":
       return `jumpTo ${step.section}`;
+    case "goToStep":
+      return `goToStep ${step.step}`;
     default:
       return step.do;
   }

@@ -61,6 +61,8 @@ describe("actions in words", () => {
     [{ do: "prevSection" }, "Press Back"],
     [{ do: "prevQuestion" }, "Press Back"],
     [{ do: "jumpTo", section: "end" }, "Jump straight to “Wrap up”"],
+    [{ do: "goToStep", step: "e1" }, "Open a link to “Company”"],
+    [{ do: "goToStep", step: "ent" }, "Open a link to “Enterprise”"],
   ])("%j", (step, words) => {
     expect(describeAction(step, schema)).toBe(words);
   });

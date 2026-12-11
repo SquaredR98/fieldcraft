@@ -95,6 +95,12 @@ export function describeAction(step: Step, schema: FormEngineSchema): string {
     case "prevQuestion":
     case "prevSection":
       return "Press Back";
+    case "goToStep": {
+      const name = questionOf(schema, step.step)
+        ? labelOf(schema, step.step)
+        : titleOf(schema, step.step);
+      return `Open a link to “${name}”`;
+    }
     default:
       return `Jump straight to “${titleOf(schema, step.section)}”`;
   }

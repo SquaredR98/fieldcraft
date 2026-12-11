@@ -82,6 +82,40 @@
   font-family: var(--fc-lab-font-mono);
 }
 
+/* Scrollbars: thin, rounded, in the Lab's colours. Chromium ignores
+   ::-webkit-scrollbar once scrollbar-color is set, so the standard
+   properties apply only where the WebKit ones do not (Firefox). */
+.fc-lab ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.fc-lab ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fc-lab ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--fc-lab-rule) padding-box;
+}
+
+.fc-lab ::-webkit-scrollbar-thumb:hover {
+  background: var(--fc-lab-muted) padding-box;
+}
+
+.fc-lab ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .fc-lab,
+  .fc-lab * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fc-lab-rule) transparent;
+  }
+}
+
 /* ── Shared pieces ── */
 
 .fc-lab-btn {

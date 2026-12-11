@@ -3,6 +3,7 @@ import type { FormEngine } from "@squaredr/fieldcraft-core";
 import { applyStep, type Scenario, type StepResult } from "@squaredr/fieldcraft-scenarios";
 import type { StepActions } from "./components/StepControls";
 import { resolveSelection, toSearch, type Selection } from "./url-state";
+import { engineBehind } from "./engine-shim";
 
 /** Engine lifecycle: a fresh engine per run, replayed to a target step once ready. */
 function useRun(scenarios: Scenario[], syncUrl: boolean) {
@@ -28,7 +29,9 @@ function useRun(scenarios: Scenario[], syncUrl: boolean) {
   }, []);
 
   const onReady = useCallback(
-    (engine: FormEngine) => {
+    (wrapper: FormEngine) => {
+      // The renderer hands over a 1.x-only wrapper; use the real 2.0 engine behind it.
+      const engine = (engineBehind(wrapper) as unknown as FormEngine | undefined) ?? wrapper;
       // StrictMode runs the renderer's mount effect twice with the same engine.
       if (engineRef.current === engine) {
         return;

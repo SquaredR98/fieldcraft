@@ -31,6 +31,14 @@ function perform(engine: FormEngine, step: Step): boolean | undefined {
     case "jumpTo":
       engine.jumpTo(step.section);
       return undefined;
+    case "goToStep": {
+      // 2.0 only. The runner is typed against 1.x, which has no goToStep.
+      const go = (engine as Partial<{ goToStep(id: string): boolean }>).goToStep;
+      if (!go) {
+        throw new Error("goToStep needs the 2.0 engine");
+      }
+      return go.call(engine, step.step);
+    }
     default:
       throw new Error(`Unknown action "${(step as { do: unknown }).do}"`);
   }

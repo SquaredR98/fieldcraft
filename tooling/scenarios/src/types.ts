@@ -28,6 +28,8 @@ export type Step = StepBase &
     | { do: "nextSection" }
     | { do: "prevSection" }
     | { do: "jumpTo"; section: string }
+    /** Open a link to a step (2.0): the deep-link guard decides whether it is allowed. */
+    | { do: "goToStep"; step: string }
   );
 
 export type Scenario = {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
 import { LabView } from "./LabView";
 
@@ -38,5 +38,23 @@ describe("the engine behind the form", () => {
     render(<LabView scenarios={[stepped]} syncUrl={false} />);
 
     expect(screen.getByText("1 of 1 scenarios pass")).toBeInTheDocument();
+  });
+
+  it("reaches 2.0-only methods, which the 1.x renderer's wrapper does not expose", () => {
+    const linked = {
+      ...stepped,
+      id: "engine-goto",
+      schema: { ...stepped.schema, id: "engine-goto", settings: { displayMode: "conversational" } },
+      steps: [
+        { do: "nextQuestion" },
+        { do: "goToStep", step: "a", expect: { returns: true, state: { currentQuestionId: "a" } } },
+      ],
+    } as unknown as Scenario;
+    render(<LabView scenarios={[linked]} syncUrl={false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Go to step 2" }));
+
+    const steps = within(screen.getByRole("region", { name: "Steps" }));
+    expect(steps.getAllByRole("listitem")[1]).toHaveAttribute("data-status", "passed");
   });
 });

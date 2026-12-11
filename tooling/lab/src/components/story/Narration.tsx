@@ -23,11 +23,13 @@ function verdict(result: StepResult): { ok: boolean; text: string } {
     const list = failed.map((c) => c.label.replace(/^state\./, "")).join(", ");
     return { ok: false, text: `Not as expected: ${list}` };
   }
+  // A refusal the scenario expects is the point of the step, so say it.
+  const refused = result.returned === false ? "Refused, as expected" : "As expected";
   if (result.checks.length === 0) {
-    return { ok: true, text: "Done" };
+    return { ok: true, text: result.returned === false ? "Refused" : "Done" };
   }
   const n = result.checks.length;
-  return { ok: true, text: `As expected (${n} ${n === 1 ? "check" : "checks"})` };
+  return { ok: true, text: `${refused} (${n} ${n === 1 ? "check" : "checks"})` };
 }
 
 function Now({ engine, scenario }: { engine: FormEngine; scenario: Scenario }) {
