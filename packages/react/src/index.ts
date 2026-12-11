@@ -23,6 +23,7 @@ export type { FormEngine, EngineOptions, ValidationResult } from "@squaredr/fiel
 // ---- Hooks ----
 export { useEngine, type EngineInput } from "./hooks/useEngine";
 export { useEngineState, useContentStatus } from "./hooks/useEngineState";
+export { useStepUrl, type StepUrlOptions } from "./hooks/useStepUrl";
 export { useFormEngine, type UseFormEngineReturn } from "./hooks/useFormEngine";
 export { useFieldValue } from "./hooks/useFieldValue";
 export { useFieldError } from "./hooks/useFieldError";

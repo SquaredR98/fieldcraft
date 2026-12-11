@@ -20,6 +20,7 @@ import { useAutoplay } from "./present/useAutoplay";
 import { PlayerBar } from "./components/PlayerBar";
 import { KeyFacts } from "./components/KeyFacts";
 import { DetailsDrawer } from "./components/DetailsDrawer";
+import { AddressBar } from "./components/AddressBar";
 import { StepControls } from "./components/StepControls";
 import { Inspector } from "./components/Inspector";
 import { SizePanel } from "./components/SizePanel";
@@ -92,6 +93,7 @@ function Side({ player, runId }: { player: Player; runId: string }) {
           run={loadRun}
         />
       )}
+      {liveEngine && <AddressBar key={runId} engine={liveEngine} />}
       <DetailsDrawer
         defaultTab="checks"
         closable={false}

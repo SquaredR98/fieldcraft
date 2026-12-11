@@ -1246,3 +1246,68 @@
 .fc-lab-map2__section[data-detail="line"] {
   padding-block: 8px;
 }
+
+/* ── Step URL: the form's address, simulated, with a link to try ── */
+
+.fc-lab-address {
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px 14px;
+  border-bottom: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-address__url {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+.fc-lab-address__label {
+  font: 600 11px/1.2 var(--fc-lab-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-address__url code {
+  overflow-wrap: anywhere;
+  color: var(--fc-lab-teal);
+  font-weight: 600;
+}
+
+.fc-lab-address__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+}
+
+.fc-lab-address__form label {
+  grid-column: 1 / -1;
+  color: var(--fc-lab-muted);
+  font-size: 12px;
+}
+
+.fc-lab-address__form input {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--fc-lab-rule);
+  border-radius: 4px;
+  background: var(--fc-lab-surface);
+  color: var(--fc-lab-ink);
+  font: 13px var(--fc-lab-font-mono);
+}
+
+.fc-lab-address__form input:focus-visible {
+  outline: 2px solid var(--fc-lab-teal);
+  outline-offset: 1px;
+}
+
+.fc-lab-address__outcome {
+  font-size: 12px;
+  color: var(--fc-lab-teal);
+}
+
+.fc-lab-address__outcome[data-opened="false"] {
+  color: var(--fc-lab-fail);
+}

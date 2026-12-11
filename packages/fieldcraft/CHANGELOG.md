@@ -64,7 +64,25 @@ error? }` for the current step as a stable snapshot.
   and Supabase draft adapters do not store the path yet, so drafts saved
   through them resume as before.
 
-### Changed
+### Added — React (`@squaredr/fieldcraft/react`, in progress; not built into the package yet)
+
+- **The caller holds the engine.** `useEngine(schema | { flow, content? },
+options)` creates the engine once and returns the real object: full or
+  lean, every method. `<FormRenderer engine={engine} />` draws an engine it
+  is given and never owns it. `<Form schema>` is the one-liner, and the 1.x
+  `<FormEngineRenderer>` stays as an alias for migration.
+- **Lean loading in the form.** While a step's text loads, a fixed-size
+  placeholder stands in (`StepPlaceholder`, `aria-busy`). A failure shows
+  an alert with Retry, and arriving text re-renders the step.
+- **`useEngineState(engine, selector?, isEqual?)`** re-renders a component
+  only when its slice of state changes.
+- **`useStepUrl(engine, options?)`** keeps the current step in the URL
+  (`?step=`; a question id in conversational mode, a section id in stepped
+  mode). A step named in the URL opens only if `goToStep` allows it;
+  otherwise the URL is put back. Moving pushes a history entry, so Back and
+  Forward walk the path through the same guard. Classic mode is not synced.
+  Works with any router via `read` / `write` / `subscribe`.
+- The stylesheet ships separately as `@squaredr/fieldcraft/react/styles.css`.
 
 - **Stepped mode records its path.** `state.footprint` now holds section
   ids in stepped mode, which is also the default when no display mode is

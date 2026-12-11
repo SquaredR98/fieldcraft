@@ -109,4 +109,24 @@ describe("the engine behind the form", () => {
     await waitFor(() => expect(form.getByRole("alert")).toBeInTheDocument(), { timeout: 5000 });
     expect(form.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   }, 10_000);
+
+  it("shows the form's step URL, and opening a link goes through the guard", () => {
+    render(<LabView scenarios={[stepped]} syncUrl={false} />);
+    const url = within(screen.getByRole("region", { name: "Step URL" }));
+    const openLink = (id: string) => {
+      fireEvent.change(url.getByLabelText("Open a link to step"), { target: { value: id } });
+      fireEvent.click(url.getByRole("button", { name: "Open" }));
+    };
+    expect(url.getByText("?step=s1")).toBeInTheDocument();
+
+    openLink("s2");
+    expect(url.getByRole("status")).toHaveTextContent(/Refused “s2”/);
+    expect(url.getByText("?step=s1")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    expect(url.getByText("?step=s2")).toBeInTheDocument();
+    openLink("s1");
+    expect(url.getByRole("status")).toHaveTextContent(/Opened “s1”/);
+    expect(url.getByText("?step=s1")).toBeInTheDocument();
+  });
 });
