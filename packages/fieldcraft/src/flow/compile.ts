@@ -257,6 +257,10 @@ function encodeText(raw: Loose, qc: QuestionContent, x: Loose): void {
 type ConfigKind = "logic" | "runtime" | "count" | "items" | "nested" | "content";
 
 function classifyConfigKey(rules: ConfigRule, key: string, value: unknown): ConfigKind {
+  // The discriminator the validator and engine branch on: logic, not text.
+  if (key === "type") {
+    return "logic";
+  }
   if (rules.logic?.includes(key)) {
     return "logic";
   }

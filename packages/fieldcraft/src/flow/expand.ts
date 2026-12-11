@@ -31,7 +31,10 @@ import type {
 } from "./types";
 
 type Loose = Record<string, unknown>;
-type Parts = { fq: FlowQuestion; qc: QuestionContent; rt?: QuestionRuntime };
+type Parts = { fq: FlowQuestion; qc?: QuestionContent; rt?: QuestionRuntime };
+
+/** What a step looks like before its content has loaded: logic, and no text. */
+const NO_TEXT: QuestionContent = { l: "" };
 
 const SEVERITY_NAME = reverse(SEVERITY);
 const VALIDATE_ON_NAME = reverse(VALIDATE_ON);
@@ -133,7 +136,7 @@ function decodeLogic(k: string[], fq: FlowQuestion, qc: QuestionContent, out: Lo
 function decodeOptions(fq: FlowQuestion, qc: QuestionContent): Loose[] | undefined {
   return fq.o?.map((value, j) => {
     const oc = qc.o?.[j];
-    const option: Loose = { value, label: oc?.l };
+    const option: Loose = { value, label: oc?.l ?? "" };
     if (oc?.h !== undefined) {
       option.helpText = oc.h;
     }
@@ -188,7 +191,7 @@ function decodeNested(k: string[], key: string, parts: Parts): Question[] | unde
   if (!fields) {
     return undefined;
   }
-  const texts = (parts.qc.g?.[key] ?? []) as QuestionContent[];
+  const texts = (parts.qc?.g?.[key] ?? []) as QuestionContent[];
   const runtimes = parts.rt?.f ?? [];
   return fields.map((fq, j) =>
     decodeQuestion(k, { fq, qc: texts[j], rt: runtimes[j] ?? undefined }),
@@ -203,7 +206,7 @@ function specialKeys(rules: ConfigRule): string[] {
 
 function decodeConfig(k: string[], type: string, parts: Parts): Loose | undefined {
   const logic = parts.fq.g;
-  const text = parts.qc.g;
+  const text = parts.qc?.g;
   const secret = parts.rt?.g;
   if (!logic && !text && !secret) {
     return undefined;
@@ -223,8 +226,10 @@ function decodeConfig(k: string[], type: string, parts: Parts): Loose | undefine
 
 // ── Questions, sections, root ──
 
-function decodeQuestion(k: string[], parts: Parts): Question {
-  const { fq, qc } = parts;
+function decodeQuestion(k: string[], given: Parts): Question {
+  const qc = given.qc ?? NO_TEXT;
+  const parts = { ...given, qc };
+  const { fq } = parts;
   const type = name(fq.t, TYPE_NAMES);
   const out: Loose = { id: k[fq.i], type, label: qc.l };
 
@@ -244,11 +249,11 @@ function decodeQuestion(k: string[], parts: Parts): Question {
 function decodeSection(flow: FlowMap, fs: FlowSection, packs: Packs): Section {
   const { content, runtime } = packs;
   const k = flow.k;
-  const sc = content.sections[k[fs.i]];
+  const sc = content.sections?.[k[fs.i]] ?? { t: "" };
   const questions = fs.q.map((pos) => {
     const fq = flow.q[pos];
     const qid = k[fq.i];
-    return decodeQuestion(k, { fq, qc: content.items[qid], rt: runtime?.items[qid] });
+    return decodeQuestion(k, { fq, qc: content.items?.[qid], rt: runtime?.items[qid] });
   });
   const out: Loose = { id: k[fs.i], title: sc.t, questions };
   if (sc.d !== undefined) {
@@ -264,14 +269,17 @@ function decodeSection(flow: FlowMap, fs: FlowSection, packs: Packs): Section {
   return safeAssign(out, sc.x) as unknown as Section;
 }
 
-type Packs = { content: ContentPack; runtime?: RuntimePack };
+/** Content may be partial (the lean path loads it per step) or absent (decode). */
+type ContentInput = Partial<Pick<ContentPack, "root" | "sections" | "items">>;
+type Packs = { content: ContentInput; runtime?: RuntimePack };
 
 /** settings and submitAction come back from their three parts. */
 function decodeRoot(flow: FlowMap, packs: Packs): Loose {
   const { content, runtime } = packs;
-  const root: Loose = { ...content.root };
+  const contentRoot = content.root ?? {};
+  const root: Loose = { ...contentRoot };
   const settings = [
-    content.root.settings as Loose | undefined,
+    contentRoot.settings as Loose | undefined,
     flow.st,
     runtime?.root.settings as Loose | undefined,
   ];
@@ -279,7 +287,7 @@ function decodeRoot(flow: FlowMap, packs: Packs): Loose {
     root.settings = mergeParts(...settings);
   }
   const submit = [
-    content.root.submitAction as Loose | undefined,
+    contentRoot.submitAction as Loose | undefined,
     flow.sa === undefined ? undefined : { type: flow.sa },
     runtime?.root.submitAction as Loose | undefined,
   ];
@@ -295,11 +303,20 @@ function decodeRoot(flow: FlowMap, packs: Packs): Loose {
  */
 export function expand(
   flow: FlowMap,
-  content: ContentPack,
+  content: ContentInput = {},
   runtime?: RuntimePack,
 ): FormEngineSchema {
   const packs: Packs = { content, runtime };
   const sections = flow.s.map((fs) => decodeSection(flow, fs, packs));
   const root = decodeRoot(flow, packs);
   return { ...root, id: flow.id, version: flow.sv, sections } as FormEngineSchema;
+}
+
+/**
+ * The engine's view of a form: everything that decides behaviour, and no text.
+ * Same shape as the authoring schema, so the engine's proven modules run on it
+ * unchanged.
+ */
+export function decode(flow: FlowMap): FormEngineSchema {
+  return expand(flow);
 }

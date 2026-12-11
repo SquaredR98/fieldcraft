@@ -185,27 +185,29 @@ describe("config split", () => {
   });
 
   it("moves logic config into the flow map", () => {
-    expect(g("n")).toEqual({ min: 1, max: 9 });
-    expect(g("ca")).toEqual({ expression: "{n} * 2" });
-    expect(g("ad")).toEqual({ fields: ["street", "zip"] });
-    expect(g("pa")).toEqual({ amountField: "n", currency: "usd" });
+    expect(g("n")).toEqual({ type: "number", min: 1, max: 9 });
+    expect(g("ca")).toEqual({ type: "calculated", expression: "{n} * 2" });
+    expect(g("ad")).toEqual({ type: "address", fields: ["street", "zip"] });
+    expect(g("pa")).toEqual({ type: "payment", amountField: "n", currency: "usd" });
   });
 
   it("splits item arrays: values and scores in the flow map, labels in content", () => {
     expect(g("mx")).toEqual({
+      type: "matrix",
       required: "all",
       rows: [{ value: "r1" }],
       columns: [{ value: "c1" }, { value: "c2" }],
     });
-    expect(g("rk")).toEqual({ items: [{ value: "a" }] });
+    expect(g("rk")).toEqual({ type: "ranking", items: [{ value: "a" }] });
     expect(g("sc")).toEqual({
+      type: "scoring",
       options: [{ value: "y", score: 3 }],
       scoreRanges: [{ min: 0, max: 4 }],
     });
   });
 
   it("keeps a likert scale's size as logic and its labels as content", () => {
-    expect(g("lk")).toEqual({ labels: 3 });
+    expect(g("lk")).toEqual({ type: "likert", labels: 3 });
   });
 
   it("compiles repeater fields recursively, with the same rules", () => {
