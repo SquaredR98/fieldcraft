@@ -25,3 +25,9 @@ all 2.0 work is done.
   `LeanEngine` with `addContent(pack)`, `hasContent(id)` and
   `onContentChange(listener)`. A pack can be partial. It is validated before
   anything changes, and merging never touches values, position or footprint.
+- **`engine.getNextCandidates()`** (on `LeanEngine`) lists the steps the
+  current step can lead to: question ids in conversational mode, section ids
+  otherwise. Content for them can then be fetched while the respondent
+  answers. A condition on a field that can still change on this step, or on
+  a calculated field built from one, counts both ways; other conditions are
+  decided by the current values.

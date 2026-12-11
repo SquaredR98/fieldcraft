@@ -1,5 +1,6 @@
 import { buildEngine, type EngineOptions, type FormEngine } from "./build-engine";
 import { applyInPlace, hasContentFor, mergePacks, type LoadedContent } from "./content-merge";
+import { nextCandidates } from "./next-candidates";
 import { expand } from "../flow/expand";
 import { validateContent, validateFlow } from "../flow/validate";
 import type { ContentPack, FlowMap, RuntimePack } from "../flow/types";
@@ -16,6 +17,11 @@ export type LeanEngine = FormEngine & {
   hasContent(id: string): boolean;
   /** Called with the section and question ids each addContent brought in. Returns unsubscribe. */
   onContentChange(listener: ContentListener): () => void;
+  /**
+   * The steps the current step can lead to (question ids in conversational
+   * mode, section ids otherwise), so their content can be fetched early.
+   */
+  getNextCandidates(): string[];
 };
 
 export class FlowInputError extends Error {
@@ -71,6 +77,9 @@ export function createFlowEngine(input: FlowInput, options?: EngineOptions): Lea
     onContentChange(listener: ContentListener): () => void {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    getNextCandidates(): string[] {
+      return nextCandidates(engine.getSchema(), engine.getState());
     },
   });
 }
