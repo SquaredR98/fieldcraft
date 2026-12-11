@@ -72,7 +72,21 @@ describe("the /lean entry", () => {
 
 // Every subpath gets a boundary test like the ones above (flow-map spec §11.4).
 // These land with the subpath they guard.
+describe("the engine entries never reach the React side", () => {
+  // /react is the only client entry; the engine must load on a server and in
+  // apps without React. dist is checked too, by scripts/check-dist.mjs.
+  const reactSide = ["react", "react-dom", "radix-ui", "dompurify"];
+
+  it.each(["index.ts", "lean.ts"])("src/%s", (entry) => {
+    const { packages } = reachable(resolve(src, entry));
+    const reached = [...packages].filter((p) =>
+      reactSide.some((name) => p === name || p.startsWith(`${name}/`)),
+    );
+
+    expect(reached).toEqual([]);
+  });
+});
+
 describe("subpath boundaries still to come", () => {
-  it.todo("engine entries never reach react (with /react)");
   it.todo("engine entries never reach src/data (with the data move to /data)");
 });

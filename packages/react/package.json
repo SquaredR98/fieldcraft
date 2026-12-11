@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build:css": "tailwindcss -i src/styles/formengine.css -o dist/styles.css --minify",
+    "build:package": "tsup && tailwindcss -i src/styles/formengine.css -o ../fieldcraft/dist/react/styles.css --minify",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src/",
@@ -43,6 +44,7 @@
     "@types/dompurify": "^3.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "tsup": "^8.0",
     "class-variance-authority": "^0.7",
     "clsx": "^2.1",
     "cmdk": "^1.0",

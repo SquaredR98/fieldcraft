@@ -1,7 +1,6 @@
 {
   "name": "@squaredr/fieldcraft",
   "version": "0.0.0",
-  "private": true,
   "description": "FieldCraft 2.0 — a lean form engine that runs on an id-only flow map and loads content per step.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -16,16 +15,24 @@
       "types": "./dist/lean.d.ts",
       "import": "./dist/lean.mjs",
       "require": "./dist/lean.js"
-    }
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.mjs",
+      "require": "./dist/react/index.js"
+    },
+    "./react/styles.css": "./dist/react/styles.css"
   },
   "files": [
     "dist",
     "LICENSE",
     "README.md"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/react/styles.css"
+  ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && pnpm --filter @squaredr/fieldcraft-react-v2 build:package && node scripts/check-dist.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
@@ -35,24 +42,49 @@
     "size-report": "vitest run --config vitest.report.config.ts",
     "engine-report": "vitest run --config vitest.report.config.ts bench/engine.report.ts"
   },
+  "dependencies": {
+    "zod": "^3.23"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19",
+    "radix-ui": "^1.4.3",
+    "dompurify": "^3.1"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "radix-ui": {
+      "optional": true
+    },
+    "dompurify": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@squaredr/eslint-config": "workspace:^",
     "@squaredr/fieldcraft-scenarios": "workspace:*",
     "@squaredr/fieldcraft-templates": "workspace:*",
     "@squaredr/tsconfig": "workspace:*",
+    "dompurify": "^3.1",
     "esbuild": "^0.28.2",
     "eslint": "^9",
     "prettier": "^3",
+    "radix-ui": "^1.4.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "tsup": "^8.0",
     "typescript": "^5.5",
     "vitest": "^2.0"
   },
+  "private": true,
   "license": "MIT",
   "author": "SquaredR",
   "engines": {
     "node": ">=18"
-  },
-  "dependencies": {
-    "zod": "^3.23"
   }
 }

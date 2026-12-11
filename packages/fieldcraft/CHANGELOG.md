@@ -64,7 +64,18 @@ error? }` for the current step as a stable snapshot.
   and Supabase draft adapters do not store the path yet, so drafts saved
   through them resume as before.
 
-### Added — React (`@squaredr/fieldcraft/react`, in progress; not built into the package yet)
+### Added — React (`@squaredr/fieldcraft/react`, in progress)
+
+- **`/react` is part of the package.** Install it with
+  `npm i @squaredr/fieldcraft react react-dom radix-ui dompurify`; those four
+  are optional peers, so engine-only installs stay at zod. Import the styles
+  from `@squaredr/fieldcraft/react/styles.css`. The entry is marked
+  `"use client"`; the engine entries are not and never import React. `/react`
+  imports the engine by name, so an app gets a single engine. A contract check
+  runs after every build (`scripts/check-dist.mjs`): exports, server safety,
+  one engine, the stylesheet in `sideEffects`, optional peers, a real import,
+  and size budgets. `/react` is 97.2 KB gzipped (budget 100) and the styles
+  are 9.4 KB (budget 12).
 
 - **The caller holds the engine.** `useEngine(schema | { flow, content? },
 options)` creates the engine once and returns the real object: full or
