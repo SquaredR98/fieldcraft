@@ -52,6 +52,18 @@ error? }` for the current step as a stable snapshot.
   Otherwise it returns `false` and changes nothing, so a router can put
   the URL back. Classic mode has no steps and always refuses.
 
+- **Drafts carry the path.** `saveDraft()` stores `footprint` and
+  `footprintIndex`, and `loadDraft()` resumes on the exact path, at the
+  exact step: the question in conversational mode, the section in stepped
+  mode. The saved path is checked, not trusted:
+  - it is dropped if malformed or if it does not start at the form's first
+    step;
+  - it is cut where the restored answers no longer lead.
+
+  Drafts saved without a path, by 1.x, still load. The built-in Postgres
+  and Supabase draft adapters do not store the path yet, so drafts saved
+  through them resume as before.
+
 ### Changed
 
 - **Stepped mode records its path.** `state.footprint` now holds section
@@ -64,6 +76,10 @@ error? }` for the current step as a stable snapshot.
   restored draft starts the path at the section it resumes on.
 
 ### Fixed
+
+- Restoring a conversational draft left `currentQuestionId` on the first
+  question while `currentSectionId` moved to the saved section. The
+  question now matches the section.
 
 - In stepped mode, Back could return to a section on a branch the
   respondent had abandoned, because it used the de-duplicated

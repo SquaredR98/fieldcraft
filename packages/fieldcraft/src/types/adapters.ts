@@ -69,6 +69,10 @@ export type DraftData = {
   expiresAt: string;
   /** Schema version at the time the draft was saved. Used for migration detection. @since 1.4.0 */
   schemaVersion?: string;
+  /** The path taken (`FormState.footprint`). Checked on resume, never trusted. @since 2.0.0 */
+  footprint?: string[];
+  /** Where the respondent was on that path. @since 2.0.0 */
+  footprintIndex?: number;
 };
 
 /**

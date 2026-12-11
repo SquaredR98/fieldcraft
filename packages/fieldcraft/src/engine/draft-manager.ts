@@ -34,6 +34,10 @@ export type DraftSnapshot = {
   savedAt: string;
   /** Schema version at the time the draft was saved. Used for migration detection. @since 1.4.0 */
   schemaVersion?: string;
+  /** The path taken. Passed through as stored; the engine checks it on resume. @since 2.0.0 */
+  footprint?: unknown;
+  /** Where the respondent was on that path. Unchecked here, like `footprint`. @since 2.0.0 */
+  footprintIndex?: unknown;
 };
 
 /**
@@ -76,6 +80,10 @@ export function createDraftManager(config: DraftManagerConfig) {
       savedAt: now.toISOString(),
       expiresAt: expiresAt.toISOString(),
       schemaVersion: config.schemaVersion,
+      ...(Array.isArray(snapshot.footprint) && {
+        footprint: snapshot.footprint as string[],
+        footprintIndex: snapshot.footprintIndex as number,
+      }),
     };
 
     if (config.storage === "local" || config.storage === "both") {
@@ -116,6 +124,8 @@ export function createDraftManager(config: DraftManagerConfig) {
       visitedSectionIds: data.visitedSectionIds ?? [],
       savedAt: data.savedAt,
       schemaVersion: data.schemaVersion,
+      footprint: data.footprint,
+      footprintIndex: data.footprintIndex,
     };
 
     // Schema version mismatch detection + migration

@@ -235,7 +235,9 @@ describe("loops, jumps, reset and drafts", () => {
     delete (globalThis as { localStorage?: Storage }).localStorage;
   });
 
-  it("a restored draft starts the path where it resumes, and Back still works", async () => {
+  // Drafts carry the path (see draft-footprint.test.ts, which also covers
+  // drafts saved without one).
+  it("a restored draft resumes on the saved path, and Back follows it", async () => {
     // Drafts persist to localStorage, which this environment does not have.
     const store = new Map<string, string>();
     Object.defineProperty(globalThis, "localStorage", {
@@ -257,9 +259,13 @@ describe("loops, jumps, reset and drafts", () => {
     const second = createEngine(schema, { sessionToken: "resume" });
     await second.loadDraft();
 
-    expect(at(second)).toEqual({ section: "end", footprint: ["end"], index: 0 });
+    expect(at(second)).toEqual({ section: "end", footprint: ["plan", "general", "end"], index: 2 });
     expect(second.getState().canGoPrev).toBe(true);
     second.prevSection();
-    expect(at(second)).toEqual({ section: "general", footprint: ["general", "end"], index: 0 });
+    expect(at(second)).toEqual({
+      section: "general",
+      footprint: ["plan", "general", "end"],
+      index: 1,
+    });
   });
 });

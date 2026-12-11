@@ -572,6 +572,8 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         values: state.values,
         currentSectionId: state.currentSectionId,
         visitedSectionIds: state.visitedSectionIds,
+        footprint: [...state.footprint],
+        footprintIndex: state.footprintIndex,
         savedAt: new Date().toISOString(),
         schemaVersion: schema.version,
       };
@@ -794,6 +796,8 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         values: state.values,
         currentSectionId: state.currentSectionId,
         visitedSectionIds: state.visitedSectionIds,
+        footprint: [...state.footprint],
+        footprintIndex: state.footprintIndex,
         savedAt: new Date().toISOString(),
       });
       stateManager.setDraftState(true, new Date().toISOString());
@@ -807,6 +811,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         snapshot.values,
         snapshot.currentSectionId,
         snapshot.visitedSectionIds,
+        { footprint: snapshot.footprint, footprintIndex: snapshot.footprintIndex },
       );
       stateManager.setDraftState(true, snapshot.savedAt);
       analytics.draftResume();
@@ -1003,6 +1008,8 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         values: state.values,
         currentSectionId: state.currentSectionId,
         visitedSectionIds: state.visitedSectionIds,
+        footprint: [...state.footprint],
+        footprintIndex: state.footprintIndex,
         savedAt: new Date().toISOString(),
         schemaVersion: schema.version,
       };

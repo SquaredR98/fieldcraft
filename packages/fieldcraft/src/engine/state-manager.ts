@@ -44,6 +44,8 @@ export function createStateManager(config: StateManagerConfig) {
   // Initialize state
   const initialSectionId = navigation.getInitialSectionId(config.initialValues);
   const isConversational = schema.settings?.displayMode === "conversational";
+  // A saved path longer than this is not a real respondent's; drop it.
+  const MAX_SAVED_PATH = 10_000;
   // Stepped is also the default when no display mode is set. Classic has no steps.
   const isStepped = !isConversational && schema.settings?.displayMode !== "classic";
   const initialQuestionId = isConversational
@@ -702,6 +704,7 @@ export function createStateManager(config: StateManagerConfig) {
     values: Record<string, unknown>,
     currentSectionId: string,
     visitedSectionIds: string[],
+    saved: { footprint?: unknown; footprintIndex?: unknown } = {},
   ): void {
     // Restore values first so visibility can be evaluated
     state = {
@@ -730,16 +733,69 @@ export function createStateManager(config: StateManagerConfig) {
       totalVisibleSections: navState.totalVisibleSections,
       progressPercent: navState.progressPercent,
     };
-    if (isStepped) {
-      // Drafts do not carry the path yet, so it starts where the draft resumes.
-      footprint = navState.currentSectionId ? [navState.currentSectionId] : [];
-      footprintIndex = footprint.length - 1;
-      publishSectionPath();
-    }
 
     recomputeAllCalculatedFields();
     recomputeScores();
+    // After calculated fields: jump conditions may read them.
+    if (isConversational || isStepped) {
+      if (!restorePath(saved.footprint, saved.footprintIndex)) {
+        restoreWithoutPath(navState.currentSectionId);
+      }
+      recomputeDerivedState();
+    }
     notify();
+  }
+
+  /** A saved path, if it is well formed for this form; null drops it entirely. */
+  function readSavedPath(saved: unknown, savedIndex: unknown): { path: string[]; index: number } | null {
+    if (!Array.isArray(saved) || saved.length === 0 || saved.length > MAX_SAVED_PATH) return null;
+    if (typeof savedIndex !== "number" || !Number.isInteger(savedIndex) || savedIndex < 0) return null;
+    const isStep = (id: unknown) => {
+      if (typeof id !== "string") return false;
+      if (!isConversational) return schema.sections.some((s) => s.id === id);
+      const question = questionMap.get(id);
+      return question !== undefined && !isStructuralField(question.type);
+    };
+    return saved.every(isStep) ? { path: saved as string[], index: savedIndex } : null;
+  }
+
+  /**
+   * Resume on the saved path. Untrusted: it must start at the form's first
+   * step, and it is cut at the first step the restored answers no longer
+   * lead to. Returns false when the path cannot be used at all.
+   */
+  function restorePath(saved: unknown, savedIndex: unknown): boolean {
+    const read = readSavedPath(saved, savedIndex);
+    if (!read) return false;
+    const first = isConversational
+      ? navigation.getInitialQuestionId(state.values)
+      : navigation.getInitialSectionId(state.values);
+    if (read.path[0] !== first) return false;
+    const path = isConversational
+      ? navigation.reconcileFootprint(read.path, 0, state.values)
+      : navigation.reconcileSectionPath(read.path, 0, state.values);
+    footprint = [...path];
+    footprintIndex = Math.min(read.index, footprint.length - 1);
+    const step = footprint[footprintIndex];
+    state = isConversational
+      ? { ...state, currentQuestionId: step, currentSectionId: questionSectionMap.get(step) ?? state.currentSectionId }
+      : { ...state, currentSectionId: step };
+    return true;
+  }
+
+  /** No usable path (a 1.x draft): start it at the resumed step. */
+  function restoreWithoutPath(sectionId: string): void {
+    if (isConversational) {
+      const visible = navigation.getVisibleQuestions(state.values);
+      const step =
+        visible.find((vq) => vq.sectionId === sectionId)?.question.id ??
+        navigation.getInitialQuestionId(state.values);
+      state = { ...state, currentQuestionId: step, currentSectionId: questionSectionMap.get(step) ?? sectionId };
+      footprint = step ? [step] : [];
+    } else {
+      footprint = sectionId ? [sectionId] : [];
+    }
+    footprintIndex = footprint.length - 1;
   }
 
   // ---- Internal helpers ----
