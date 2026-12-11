@@ -69,3 +69,10 @@ describe("the /lean entry", () => {
     expect([...main.packages]).toContain("zod");
   });
 });
+
+// Every subpath gets a boundary test like the ones above (flow-map spec §11.4).
+// These land with the subpath they guard.
+describe("subpath boundaries still to come", () => {
+  it.todo("engine entries never reach react (with /react)");
+  it.todo("engine entries never reach src/data (with the data move to /data)");
+});

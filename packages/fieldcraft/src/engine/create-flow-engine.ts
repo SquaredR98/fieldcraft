@@ -1,16 +1,23 @@
 import { buildEngine, type EngineOptions, type FormEngine } from "./build-engine";
+import { applyInPlace, hasContentFor, mergePacks, type LoadedContent } from "./content-merge";
 import { expand } from "../flow/expand";
 import { validateContent, validateFlow } from "../flow/validate";
 import type { ContentPack, FlowMap, RuntimePack } from "../flow/types";
 
-/**
- * The lean input: a flow map, plus whatever content has loaded (none, some,
- * or all) and the host's runtime config. The flow map and content are treated
- * as untrusted, since they may arrive over the network.
- */
 export type FlowInput = { flow: FlowMap; content?: ContentPack; runtime?: RuntimePack };
 
-/** A flow map or content pack failed validation. `errors` lists every problem. */
+export type ContentListener = (ids: string[]) => void;
+
+/** The engine, plus the ability to receive text while it runs. */
+export type LeanEngine = FormEngine & {
+  /** Merge a (partial) content pack. Validated first; on failure throws and changes nothing. */
+  addContent(pack: ContentPack): void;
+  /** Whether text for this question or section id has arrived. */
+  hasContent(id: string): boolean;
+  /** Called with the section and question ids each addContent brought in. Returns unsubscribe. */
+  onContentChange(listener: ContentListener): () => void;
+};
+
 export class FlowInputError extends Error {
   readonly errors: string[];
 
@@ -21,22 +28,49 @@ export class FlowInputError extends Error {
   }
 }
 
+function checkContent(pack: ContentPack, flow: FlowMap): void {
+  const result = validateContent(pack, flow);
+  if (!result.ok) {
+    throw new FlowInputError(result.errors);
+  }
+}
+
+function arrivedIds(pack: ContentPack): string[] {
+  return [...Object.keys(pack.sections ?? {}), ...Object.keys(pack.items ?? {})];
+}
+
 /**
- * The same engine as createEngine(schema), run from a flow map. Validation is
- * validateFlow / validateContent — structure and safety — so a form needs no
- * text to start. Text that is not loaded yet is simply empty.
+ * Create an engine from a flow map. Content is optional: without it the
+ * engine runs with empty text, and addContent fills it in as it arrives.
  */
-export function createFlowEngine(input: FlowInput, options?: EngineOptions): FormEngine {
+export function createFlowEngine(input: FlowInput, options?: EngineOptions): LeanEngine {
   const checked = validateFlow(input.flow);
   if (!checked.ok) {
     throw new FlowInputError(checked.errors);
   }
+  const flow = checked.flow;
   if (input.content !== undefined) {
-    const content = validateContent(input.content, checked.flow);
-    if (!content.ok) {
-      throw new FlowInputError(content.errors);
-    }
+    checkContent(input.content, flow);
   }
-  const schema = expand(checked.flow, input.content, input.runtime);
-  return buildEngine(schema, options);
+
+  let loaded: LoadedContent = input.content ?? {};
+  const listeners = new Set<ContentListener>();
+  const engine = buildEngine(expand(flow, loaded, input.runtime), options);
+
+  return Object.assign(engine, {
+    addContent(pack: ContentPack): void {
+      checkContent(pack, flow);
+      loaded = mergePacks(loaded, pack);
+      applyInPlace(engine.getSchema(), expand(flow, loaded, input.runtime));
+      const ids = arrivedIds(pack);
+      listeners.forEach((listener) => listener(ids));
+    },
+    hasContent(id: string): boolean {
+      return hasContentFor(loaded, id);
+    },
+    onContentChange(listener: ContentListener): () => void {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  });
 }

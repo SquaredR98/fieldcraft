@@ -1,0 +1,27 @@
+# Changelog
+
+## [Unreleased]
+
+The single `@squaredr/fieldcraft` package that replaces `fieldcraft-core` (and,
+later, `-react`, `-adapters` and `-templates`) at 2.0.0. No version is set until
+all 2.0 work is done.
+
+### Added
+
+- **Engine** ported from `@squaredr/fieldcraft-core`. `createEngine(schema)`
+  behaves exactly as in 1.x, and core's test suite passes unchanged.
+- **Flow map.** `compile(schema)` splits a schema into `flow` (the logic, with
+  ids, type codes, rules and conditions), `content` (the text) and `runtime`
+  (secrets, endpoints and functions, which go in neither). `expand()` rebuilds
+  the schema exactly, and `decode(flow)` gives the text-free view.
+- **`validateFlow` / `validateContent`**, which check a flow map or content
+  pack as untrusted input: forbidden keys, size and depth limits, references,
+  and argument and value types.
+- **`createFlowEngine({ flow, content?, runtime? })`**, which runs a form from
+  a flow map.
+- **`@squaredr/fieldcraft/lean`**, the runtime-only entry, without zod or the
+  compiler.
+- **Content added while the form runs.** `createFlowEngine` returns a
+  `LeanEngine` with `addContent(pack)`, `hasContent(id)` and
+  `onContentChange(listener)`. A pack can be partial. It is validated before
+  anything changes, and merging never touches values, position or footprint.
