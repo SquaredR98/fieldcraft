@@ -1,23 +1,23 @@
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import type { FormEngine } from "@squaredr/fieldcraft";
 import { useStepUrl, type StepUrlOptions } from "@squaredr/fieldcraft/react";
 
 type Outcome = { link: string; opened: boolean } | null;
 
+const OPENED = (link: string) => `Opened “${link}”: it is on the respondent's path.`;
+const REFUSED = (link: string) =>
+  `Refused “${link}”: not reached, hidden, or past an invalid step. The URL was put back.`;
+
 /**
- * The form's step URL, simulated (the Lab's own URL holds the scenario).
- * It runs the real useStepUrl with an in-memory address, and lets you open a
- * link to any step to see the guard's answer.
+ * An in-memory "URL" for useStepUrl: what it reads, writes and listens to.
+ * `openLink` acts as if the page were opened at ?step=<link>, and reports
+ * whether the guard let it through.
  */
-export function AddressBar({ engine }: { engine: FormEngine }) {
+function useMemoryUrl(engine: FormEngine) {
   const [address, setAddress] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [outcome, setOutcome] = useState<Outcome>(null);
   const current = useRef<string | null>(null);
   const listeners = useRef(new Set<() => void>());
-  const inputId = useId();
 
-  // A memory "URL" for useStepUrl: what it reads, writes and listens to.
   const options = useMemo<StepUrlOptions>(
     () => ({
       read: () => current.current,
@@ -34,18 +34,34 @@ export function AddressBar({ engine }: { engine: FormEngine }) {
   );
   useStepUrl(engine, options);
 
-  const open = (event: FormEvent) => {
-    event.preventDefault();
-    const link = draft.trim();
-    if (!link) {
-      return;
-    }
-    // As if the page were opened at ?step=<link>: the guard decides.
+  const openLink = useCallback((link: string): boolean => {
     current.current = link;
     listeners.current.forEach((onChange) => onChange());
     setAddress(current.current);
-    setOutcome({ link, opened: current.current === link });
-    setDraft("");
+    return current.current === link;
+  }, []);
+
+  return { address, openLink };
+}
+
+/**
+ * The form's step URL, simulated (the Lab's own URL holds the scenario). It
+ * runs the real useStepUrl, and lets you open a link to any step to see the
+ * guard's answer.
+ */
+export function AddressBar({ engine }: { engine: FormEngine }) {
+  const { address, openLink } = useMemoryUrl(engine);
+  const [draft, setDraft] = useState("");
+  const [outcome, setOutcome] = useState<Outcome>(null);
+  const inputId = useId();
+
+  const open = (event: FormEvent) => {
+    event.preventDefault();
+    const link = draft.trim();
+    if (link) {
+      setOutcome({ link, opened: openLink(link) });
+      setDraft("");
+    }
   };
 
   return (
@@ -70,9 +86,7 @@ export function AddressBar({ engine }: { engine: FormEngine }) {
       </form>
       {outcome && (
         <p className="fc-lab-address__outcome" role="status" data-opened={outcome.opened}>
-          {outcome.opened
-            ? `Opened “${outcome.link}”: it is on the respondent's path.`
-            : `Refused “${outcome.link}”: not reached, hidden, or past an invalid step. The URL was put back.`}
+          {outcome.opened ? OPENED(outcome.link) : REFUSED(outcome.link)}
         </p>
       )}
     </section>
