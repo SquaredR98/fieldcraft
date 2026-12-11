@@ -26,7 +26,8 @@
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "size-report": "vitest run --config vitest.report.config.ts"
   },
   "devDependencies": {
     "@squaredr/eslint-config": "workspace:^",
