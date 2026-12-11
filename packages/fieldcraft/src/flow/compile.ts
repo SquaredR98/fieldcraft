@@ -1,4 +1,5 @@
 import type { FormEngineSchema, Question, Section } from "../types/schema";
+import { validateSchema } from "../schema/schema-validator";
 import type { ConditionExpression } from "../types/conditions";
 import type { ValidationRule } from "../types/validation";
 import { OP_CODES, RULE_CODES, TYPE_CODES } from "./codes";
@@ -444,13 +445,33 @@ function splitRoot(schema: FormEngineSchema) {
   return { root, runtimeRoot, ...logic };
 }
 
-/** Split a schema into its logic (flow map), readable text (content) and host secrets. Pure. */
-export function compile(schema: FormEngineSchema): {
+export type CompileOptions = {
+  /**
+   * Run the full authoring check first (the one createEngine runs). Default
+   * true. Pass false only from a tool that has just validated the schema.
+   */
+  validate?: boolean;
+};
+
+/**
+ * Split a schema into its logic (flow map), readable text (content) and host
+ * secrets. Pure. Throws FormEngineSchemaError for a schema createEngine would
+ * reject, so nothing becomes a flow map without passing today's rules.
+ */
+export function compile(
+  schema: FormEngineSchema,
+  options: CompileOptions = {},
+): {
   flow: FlowMap;
   content: ContentPack;
   runtime: RuntimePack;
   report: CompileReport;
 } {
+  if (options.validate !== false) {
+    // A check, not a transform: the validator drops unknown keys, and compile
+    // must keep them so the round trip stays exact.
+    validateSchema(schema);
+  }
   const ctx = createContext(schema);
   const q: FlowQuestion[] = [];
   const items: Record<string, QuestionContent> = {};

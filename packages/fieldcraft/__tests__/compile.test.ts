@@ -4,8 +4,13 @@ import { allScenarios } from "@squaredr/fieldcraft-scenarios";
 import type { FormEngineSchema } from "../src";
 import { compile, expand } from "../src/flow";
 
+// These tests cover the ENCODING, including edge cases an author cannot
+// produce (a condition on a missing field). Validation itself is covered in
+// compile-validation.test.ts, so it is skipped here on purpose.
+const compileUnchecked = (s: FormEngineSchema) => compile(s, { validate: false });
+
 const roundTrip = (s: FormEngineSchema) => {
-  const { flow, content, runtime } = compile(s);
+  const { flow, content, runtime } = compileUnchecked(s);
   return expand(flow, content, runtime);
 };
 
@@ -116,7 +121,7 @@ describe("compile → expand round trip", () => {
 });
 
 describe("the flow map", () => {
-  const { flow, content } = compile(kitchenSink);
+  const { flow, content } = compileUnchecked(kitchenSink);
   const json = JSON.stringify(flow);
 
   it("carries no human-readable text", () => {
@@ -193,8 +198,8 @@ describe("the flow map", () => {
   });
 
   it("is deterministic", () => {
-    expect(JSON.stringify(compile(kitchenSink).flow)).toBe(json);
-    expect(JSON.stringify(compile(kitchenSink).content)).toBe(JSON.stringify(content));
+    expect(JSON.stringify(compileUnchecked(kitchenSink).flow)).toBe(json);
+    expect(JSON.stringify(compileUnchecked(kitchenSink).content)).toBe(JSON.stringify(content));
   });
 });
 
@@ -209,7 +214,7 @@ describe("compile", () => {
     };
     deepFreeze(frozen);
 
-    expect(() => compile(frozen)).not.toThrow();
+    expect(() => compileUnchecked(frozen)).not.toThrow();
     expect(frozen).toEqual(kitchenSink);
   });
 
@@ -219,7 +224,7 @@ describe("compile", () => {
     };
     odd.sections[0].questions[0].futureKey = "kept";
 
-    const { report } = compile(odd as unknown as FormEngineSchema);
+    const { report } = compileUnchecked(odd as unknown as FormEngineSchema);
 
     expect(report.unclassified).toEqual(["questions.age.futureKey"]);
     expect(roundTrip(odd as unknown as FormEngineSchema)).toEqual(odd);
@@ -227,7 +232,7 @@ describe("compile", () => {
 
   it("classifies every key the 1.x templates use", () => {
     for (const t of allTemplates) {
-      expect(compile(t.schema).report.unclassified).toEqual([]);
+      expect(compileUnchecked(t.schema).report.unclassified).toEqual([]);
     }
   });
 });

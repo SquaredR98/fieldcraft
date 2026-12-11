@@ -62,6 +62,7 @@ const configs = {
           id: "rk",
           type: "ranking",
           label: "TEXT_rk",
+          options: [{ value: "a", label: "TEXT_rank_option" }],
           config: { type: "ranking", items: [{ value: "a", label: "TEXT_item" }] },
         },
         {
