@@ -14,7 +14,9 @@ export function FormStage({ scenario, runKey, onReady }: Props) {
     <section className="fc-lab-stage" aria-label="Form">
       <header className="fc-lab-stage__header">
         <h1 className="fc-lab-stage__title">{scenario.title}</h1>
-        {scenario.description && <p className="fc-lab-stage__description">{scenario.description}</p>}
+        {scenario.description && (
+          <p className="fc-lab-stage__description">{scenario.description}</p>
+        )}
       </header>
       <div className="fc-lab-stage__frame">
         <FormEngineRenderer

@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview --port 4040 --strictPort",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@squaredr/fieldcraft-core": "workspace:*",
@@ -18,13 +20,16 @@
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
+    "@squaredr/eslint-config": "workspace:^",
     "@squaredr/tsconfig": "workspace:*",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.3",
+    "eslint": "^9",
     "jsdom": "^29.0.0",
+    "prettier": "^3",
     "typescript": "^5.5",
     "vite": "^5.4",
     "vitest": "^2.0"

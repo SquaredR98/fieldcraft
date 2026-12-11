@@ -10,13 +10,18 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@squaredr/fieldcraft-core": "workspace:*"
   },
   "devDependencies": {
+    "@squaredr/eslint-config": "workspace:^",
     "@squaredr/tsconfig": "workspace:*",
+    "eslint": "^9",
+    "prettier": "^3",
     "typescript": "^5.5",
     "vitest": "^2.0"
   }

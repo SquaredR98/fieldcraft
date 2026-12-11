@@ -21,7 +21,11 @@ const twoSections: Scenario = {
           { id: "q2", type: "short_text", label: "Second question" },
         ],
       },
-      { id: "s2", title: "Two", questions: [{ id: "q3", type: "short_text", label: "Third question" }] },
+      {
+        id: "s2",
+        title: "Two",
+        questions: [{ id: "q3", type: "short_text", label: "Third question" }],
+      },
     ],
   },
   steps: [
@@ -42,7 +46,9 @@ const read = (key: string) => {
   const cell = screen
     .getByRole("region", { name: "Engine state" })
     .querySelector(`[data-key="${key}"]`);
-  if (!cell) throw new Error(`no inspector row for ${key}`);
+  if (!cell) {
+    throw new Error(`no inspector row for ${key}`);
+  }
   return cell.textContent;
 };
 const step = () => fireEvent.click(screen.getByRole("button", { name: "Step" }));
@@ -115,6 +121,18 @@ describe("inspector", () => {
     // A stale subscription would miss this, which only the new engine sees.
     fireEvent.change(screen.getByLabelText(/First question/), { target: { value: "after reset" } });
     expect(read("values")).toContain('"q1":"after reset"');
+  });
+
+  it("shows the footprint and where the respondent is on it", () => {
+    open("?scenario=inspect&step=4");
+
+    expect(read("footprint")).toBe('["q1","q2","q3"]');
+    expect(read("footprintIndex")).toBe("2");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+
+    expect(read("footprint")).toBe('["q1"]');
+    expect(read("footprintIndex")).toBe("0");
   });
 
   it("is labelled as the engine's state", () => {

@@ -10,7 +10,9 @@ export type Selection = { scenario: Scenario; step: number };
 export function resolveSelection(scenarios: Scenario[], search: string): Selection {
   const params = new URLSearchParams(search);
   const scenario = scenarios.find((s) => s.id === params.get("scenario"));
-  if (!scenario) return { scenario: scenarios[0], step: 0 };
+  if (!scenario) {
+    return { scenario: scenarios[0], step: 0 };
+  }
 
   const raw = params.get("step") ?? "";
   const step = /^\d+$/.test(raw) ? Number(raw) : 0;

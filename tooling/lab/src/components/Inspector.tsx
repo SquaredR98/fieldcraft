@@ -15,6 +15,8 @@ function rows(state: FormState): Row[] {
       key: "questionPosition",
       value: `${state.currentQuestionIndex + 1} / ${state.totalVisibleQuestions}`,
     },
+    { key: "footprint", value: json(state.footprint) },
+    { key: "footprintIndex", value: String(state.footprintIndex) },
     { key: "canGoNextQuestion", value: String(state.canGoNextQuestion) },
     { key: "canGoPrevQuestion", value: String(state.canGoPrevQuestion) },
     { key: "canGoNext", value: String(state.canGoNext) },
@@ -30,10 +32,7 @@ function rows(state: FormState): Row[] {
 }
 
 export function Inspector({ engine }: Props) {
-  const subscribe = useMemo(
-    () => (onChange: () => void) => engine.subscribe(onChange),
-    [engine],
-  );
+  const subscribe = useMemo(() => (onChange: () => void) => engine.subscribe(onChange), [engine]);
   const getSnapshot = useMemo(() => () => engine.getState(), [engine]);
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 

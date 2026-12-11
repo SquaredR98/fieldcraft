@@ -15,7 +15,9 @@ describe("scenario registry", () => {
   });
 
   it("uses URL-safe ids", () => {
-    for (const s of allScenarios) expect(s.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    for (const s of allScenarios) {
+      expect(s.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    }
   });
 
   it.each(allScenarios.map((s) => [s.id, s] as const))("%s passes headless", (_id, scenario) => {

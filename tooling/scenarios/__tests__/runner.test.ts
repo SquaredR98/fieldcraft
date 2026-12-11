@@ -75,7 +75,12 @@ describe("runScenario", () => {
   it("matches objects as subsets, so unlisted keys are ignored", () => {
     const run = runScenario(
       scenario([
-        { do: "setValue", field: "name", value: "Ada", expect: { state: { values: { name: "Ada" } } } },
+        {
+          do: "setValue",
+          field: "name",
+          value: "Ada",
+          expect: { state: { values: { name: "Ada" } } },
+        },
       ]),
     );
 
@@ -214,7 +219,9 @@ describe("runScenario", () => {
     const saved = process.env.FIELDCRAFT_TELEMETRY_ENABLED;
     delete process.env.FIELDCRAFT_TELEMETRY_ENABLED;
     try {
-      runScenario(scenario([{ do: "setValue", field: "name", value: "Ada" }], { id: "no-network" }));
+      runScenario(
+        scenario([{ do: "setValue", field: "name", value: "Ada" }], { id: "no-network" }),
+      );
     } finally {
       process.env.FIELDCRAFT_TELEMETRY_ENABLED = saved;
     }

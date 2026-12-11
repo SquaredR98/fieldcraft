@@ -44,14 +44,22 @@ const displayOnly = (id: string, exitTo: string): Section => ({
   id,
   title: id,
   questions: [
-    { id: `${id}_note`, type: "info_block", label: "Note", config: { type: "info_block", content: "Nothing to answer here." } },
+    {
+      id: `${id}_note`,
+      type: "info_block",
+      label: "Note",
+      config: { type: "info_block", content: "Nothing to answer here." },
+    },
   ],
   onExit: { rules: [], default: exitTo },
 });
 
 const toEnterprise = {
   rules: [
-    { condition: { field: "tier", operator: "eq" as const, value: "enterprise" }, jumpTo: "enterprise" },
+    {
+      condition: { field: "tier", operator: "eq" as const, value: "enterprise" },
+      jumpTo: "enterprise",
+    },
   ],
 };
 
@@ -70,16 +78,25 @@ export const jumpRuleScenarios: Scenario[] = [
     schema: form("none", [plan(), general, enterprise]),
     steps: [
       ...toTier("basic"),
-      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "g1", currentSectionId: "general" } } },
+      {
+        do: "nextQuestion",
+        expect: { returns: true, state: { currentQuestionId: "g1", currentSectionId: "general" } },
+      },
     ],
   },
   {
     id: "jumps-matched-rule",
     title: "Jumps · matched rule skips a section",
-    description: "tier = enterprise jumps from Plan straight to Enterprise, never visiting General.",
+    description:
+      "tier = enterprise jumps from Plan straight to Enterprise, never visiting General.",
     schema: form("matched", [plan(toEnterprise), general, enterprise]),
     steps: [
-      { do: "setValue", field: "tier", value: "enterprise", note: "The rule already matches, but we are mid-section." },
+      {
+        do: "setValue",
+        field: "tier",
+        value: "enterprise",
+        note: "The rule already matches, but we are mid-section.",
+      },
       { do: "setValue", field: "name", value: "Ada" },
       {
         do: "nextQuestion",
@@ -90,7 +107,11 @@ export const jumpRuleScenarios: Scenario[] = [
         do: "nextQuestion",
         expect: {
           returns: true,
-          state: { currentQuestionId: "e1", currentSectionId: "enterprise", visitedSectionIds: ["plan", "enterprise"] },
+          state: {
+            currentQuestionId: "e1",
+            currentSectionId: "enterprise",
+            visitedSectionIds: ["plan", "enterprise"],
+          },
         },
       },
     ],
@@ -98,16 +119,28 @@ export const jumpRuleScenarios: Scenario[] = [
   {
     id: "jumps-fall-through",
     title: "Jumps · no match, no default: next section",
-    description: "A rule that does not match, with no default, falls through to the next visible section.",
+    description:
+      "A rule that does not match, with no default, falls through to the next visible section.",
     schema: form("fall", [plan(toEnterprise), general, enterprise]),
-    steps: [...toTier("basic"), { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "g1" } } }],
+    steps: [
+      ...toTier("basic"),
+      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "g1" } } },
+    ],
   },
   {
     id: "jumps-default",
     title: "Jumps · no match uses default",
     description: "With a default of Wrap up, an unmatched rule skips General and Enterprise.",
-    schema: form("default", [plan({ ...toEnterprise, default: "wrap" }), general, enterprise, wrap]),
-    steps: [...toTier("basic"), { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "w1" } } }],
+    schema: form("default", [
+      plan({ ...toEnterprise, default: "wrap" }),
+      general,
+      enterprise,
+      wrap,
+    ]),
+    steps: [
+      ...toTier("basic"),
+      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "w1" } } },
+    ],
   },
   {
     id: "jumps-hidden-target",
@@ -119,20 +152,32 @@ export const jumpRuleScenarios: Scenario[] = [
       { ...enterprise, showIf: { field: "name", operator: "eq", value: "never" } },
       wrap,
     ]),
-    steps: [...toTier("enterprise"), { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "w1" } } }],
+    steps: [
+      ...toTier("enterprise"),
+      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "w1" } } },
+    ],
   },
   {
     id: "jumps-hidden-tail",
     title: "Jumps · hidden trailing question",
-    description: "The last VISIBLE question is the exit point; a hidden one after it does not block the jump.",
+    description:
+      "The last VISIBLE question is the exit point; a hidden one after it does not block the jump.",
     schema: form("tail", [
       plan(toEnterprise, [
-        { id: "hidden_tail", type: "short_text", label: "Hidden", showIf: { field: "name", operator: "eq", value: "never" } },
+        {
+          id: "hidden_tail",
+          type: "short_text",
+          label: "Hidden",
+          showIf: { field: "name", operator: "eq", value: "never" },
+        },
       ]),
       general,
       enterprise,
     ]),
-    steps: [...toTier("enterprise"), { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "e1" } } }],
+    steps: [
+      ...toTier("enterprise"),
+      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "e1" } } },
+    ],
   },
   {
     id: "jumps-display-only-target",
@@ -140,18 +185,26 @@ export const jumpRuleScenarios: Scenario[] = [
     description: "A jump into a display-only section passes through it to that section's own exit.",
     schema: form("interstitial", [
       plan({
-        rules: [{ condition: { field: "tier", operator: "eq", value: "enterprise" }, jumpTo: "interstitial" }],
+        rules: [
+          {
+            condition: { field: "tier", operator: "eq", value: "enterprise" },
+            jumpTo: "interstitial",
+          },
+        ],
       }),
       general,
       displayOnly("interstitial", "wrap"),
       wrap,
     ]),
-    steps: [...toTier("enterprise"), { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "w1" } } }],
+    steps: [
+      ...toTier("enterprise"),
+      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "w1" } } },
+    ],
   },
   {
     id: "jumps-empty-cycle",
     title: "Jumps · cycle with nothing to answer",
-    description: "Two display-only sections pointing at each other: the engine stops instead of hanging, and shows Submit.",
+    description: "Display-only sections pointing at each other: the engine stops and shows Submit.",
     schema: form("cycle", [
       plan({ rules: [], default: "emptyA" }),
       displayOnly("emptyA", "emptyB"),
@@ -180,7 +233,9 @@ export const jumpRuleScenarios: Scenario[] = [
         id: "review",
         title: "Review",
         questions: [{ id: "redo", type: "short_text", label: "Start again? (yes/no)" }],
-        onExit: { rules: [{ condition: { field: "redo", operator: "eq", value: "yes" }, jumpTo: "plan" }] },
+        onExit: {
+          rules: [{ condition: { field: "redo", operator: "eq", value: "yes" }, jumpTo: "plan" }],
+        },
       },
       wrap,
     ]),
@@ -188,7 +243,10 @@ export const jumpRuleScenarios: Scenario[] = [
       ...toTier("basic"),
       { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "redo" } } },
       { do: "setValue", field: "redo", value: "yes" },
-      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "name", currentSectionId: "plan" } } },
+      {
+        do: "nextQuestion",
+        expect: { returns: true, state: { currentQuestionId: "name", currentSectionId: "plan" } },
+      },
     ],
   },
   {
@@ -196,25 +254,35 @@ export const jumpRuleScenarios: Scenario[] = [
     title: "Jumps · repeat the current section",
     description: "A rule may send the respondent back to the start of the section they are in.",
     schema: form("repeat", [
-      plan({ rules: [{ condition: { field: "tier", operator: "eq", value: "again" }, jumpTo: "plan" }] }),
+      plan({
+        rules: [{ condition: { field: "tier", operator: "eq", value: "again" }, jumpTo: "plan" }],
+      }),
       general,
     ]),
-    steps: [...toTier("again"), { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "name" } } }],
+    steps: [
+      ...toTier("again"),
+      { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "name" } } },
+    ],
   },
   {
     id: "jumps-end-of-form",
     title: "Jumps · last question of the form",
-    description: "On the final question there is nowhere to go: Next is refused and the flag says Submit.",
+    description:
+      "On the final question there is nowhere to go: Next is refused and the flag says Submit.",
     schema: form("end", [plan()]),
     steps: [
       ...toTier("basic"),
-      { do: "nextQuestion", expect: { returns: false, state: { currentQuestionId: "tier", canGoNextQuestion: false } } },
+      {
+        do: "nextQuestion",
+        expect: { returns: false, state: { currentQuestionId: "tier", canGoNextQuestion: false } },
+      },
     ],
   },
   {
     id: "jumps-invalid-blocks",
     title: "Jumps · invalid answer blocks the exit",
-    description: "A required question left empty refuses to leave the section, whatever the rules say.",
+    description:
+      "A required question left empty refuses to leave the section, whatever the rules say.",
     schema: form("invalid", [
       {
         ...plan(toEnterprise),
@@ -228,7 +296,10 @@ export const jumpRuleScenarios: Scenario[] = [
     ]),
     steps: [
       { do: "nextQuestion", expect: { returns: true, state: { currentQuestionId: "tier" } } },
-      { do: "nextQuestion", expect: { returns: false, errorsOn: ["tier"], state: { currentQuestionId: "tier" } } },
+      {
+        do: "nextQuestion",
+        expect: { returns: false, errorsOn: ["tier"], state: { currentQuestionId: "tier" } },
+      },
     ],
   },
 ];

@@ -1,0 +1,47 @@
+{
+  "name": "@squaredr/fieldcraft",
+  "version": "0.0.0",
+  "private": true,
+  "description": "FieldCraft 2.0 — a lean form engine that runs on an id-only flow map and loads content per step.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@squaredr/eslint-config": "workspace:^",
+    "@squaredr/fieldcraft-scenarios": "workspace:*",
+    "@squaredr/fieldcraft-templates": "workspace:*",
+    "@squaredr/tsconfig": "workspace:*",
+    "eslint": "^9",
+    "prettier": "^3",
+    "tsup": "^8.0",
+    "typescript": "^5.5",
+    "vitest": "^2.0"
+  },
+  "license": "MIT",
+  "author": "SquaredR",
+  "engines": {
+    "node": ">=18"
+  }
+}

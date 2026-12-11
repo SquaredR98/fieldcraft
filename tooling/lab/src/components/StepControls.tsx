@@ -26,6 +26,13 @@ function describe(step: Step): string {
 
 const show = (value: unknown) => (value === undefined ? "undefined" : JSON.stringify(value));
 
+function statusOf(result: StepResult | undefined): "passed" | "failed" | "pending" {
+  if (!result) {
+    return "pending";
+  }
+  return result.passed ? "passed" : "failed";
+}
+
 export function StepControls({ steps, results, actions }: Props) {
   const applied = results.length;
   const atEnd = applied >= steps.length;
@@ -50,7 +57,7 @@ export function StepControls({ steps, results, actions }: Props) {
       <ol className="fc-lab-steps__list">
         {steps.map((step, i) => {
           const result = results[i];
-          const status = result ? (result.passed ? "passed" : "failed") : "pending";
+          const status = statusOf(result);
           return (
             <li key={i} className="fc-lab-step" data-status={status}>
               <button

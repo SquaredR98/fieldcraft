@@ -47,7 +47,10 @@ describe("LabView", () => {
 
     expect(screen.getByText("Beta question")).toBeInTheDocument();
     expect(screen.queryByText("Alpha question")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Title beta" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("button", { name: "Title beta" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
     expect(window.location.search).toBe("?scenario=beta&step=0");
   });
 

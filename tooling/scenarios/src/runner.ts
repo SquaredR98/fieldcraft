@@ -26,7 +26,11 @@ function perform(engine: FormEngine, step: Step): boolean | undefined {
   }
 }
 
-function check(expectation: Expectation, returned: boolean | undefined, engine: FormEngine): Check[] {
+function check(
+  expectation: Expectation,
+  returned: boolean | undefined,
+  engine: FormEngine,
+): Check[] {
   const state = engine.getState();
   const checks: Check[] = [];
 
@@ -43,11 +47,21 @@ function check(expectation: Expectation, returned: boolean | undefined, engine: 
   }
   for (const field of expectation.errorsOn ?? []) {
     const count = state.errors[field]?.length ?? 0;
-    checks.push({ label: `errorsOn.${field}`, passed: count > 0, expected: "≥1 error", actual: count });
+    checks.push({
+      label: `errorsOn.${field}`,
+      passed: count > 0,
+      expected: "≥1 error",
+      actual: count,
+    });
   }
   for (const field of expectation.noErrorsOn ?? []) {
     const count = state.errors[field]?.length ?? 0;
-    checks.push({ label: `noErrorsOn.${field}`, passed: count === 0, expected: "0 errors", actual: count });
+    checks.push({
+      label: `noErrorsOn.${field}`,
+      passed: count === 0,
+      expected: "0 errors",
+      actual: count,
+    });
   }
   return checks;
 }
