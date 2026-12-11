@@ -314,6 +314,9 @@ importers:
 
   tooling/lab:
     dependencies:
+      '@squaredr/fieldcraft':
+        specifier: workspace:^
+        version: link:../../packages/fieldcraft
       '@squaredr/fieldcraft-core':
         specifier: workspace:*
         version: link:../../packages/core

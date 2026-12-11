@@ -3,7 +3,8 @@ import { allTemplates } from "@squaredr/fieldcraft-templates";
 import type { FormEngineSchema } from "../src";
 import { compile, expand, validateFlow } from "../src/flow";
 import { makeSyntheticForm } from "../bench/synthetic";
-import { firstStepContent, measure } from "../bench/measure";
+import { measure } from "../bench/measure";
+import { firstStepContent } from "../src/flow";
 
 // Structural size claims that must always hold. The actual figures live in
 // the size report (pnpm size-report) and are published only from there.

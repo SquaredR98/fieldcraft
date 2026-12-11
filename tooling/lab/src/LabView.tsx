@@ -3,6 +3,8 @@ import { ScenarioList } from "./components/ScenarioList";
 import { FormStage } from "./components/FormStage";
 import { StepControls } from "./components/StepControls";
 import { Inspector } from "./components/Inspector";
+import { SizePanel } from "./components/SizePanel";
+import { browserGzip } from "./sizes";
 import { usePlayer } from "./usePlayer";
 
 type Props = { scenarios?: Scenario[] };
@@ -17,6 +19,7 @@ export function LabView({ scenarios = allScenarios }: Props) {
       <aside className="fc-lab-side">
         <StepControls steps={scenario.steps} results={results} actions={actions} />
         {liveEngine && <Inspector key={runKey} engine={liveEngine} />}
+        <SizePanel schema={scenario.schema} gzip={browserGzip} />
       </aside>
     </div>
   );

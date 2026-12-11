@@ -246,3 +246,37 @@ body {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.fc-lab-sizes {
+  padding: 16px;
+  border-top: 1px solid var(--fc-lab-rule);
+}
+
+.fc-lab-sizes__title {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.fc-lab-sizes__note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fc-lab-muted);
+}
+
+.fc-lab-sizes__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.fc-lab-sizes__table th,
+.fc-lab-sizes__table td {
+  padding: 3px 6px 3px 0;
+  text-align: left;
+  font-weight: normal;
+}
+
+.fc-lab-sizes__table thead th {
+  color: var(--fc-lab-muted);
+}
