@@ -3,26 +3,17 @@ import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../../registry/field-registry";
 import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { resolveAutoAdvance, type AutoAdvance } from "../../utils/auto-advance";
 
-/** Field types that auto-advance in conversational mode after selection. */
-const AUTO_ADVANCE_TYPES = new Set([
-  "single_select",
-  "boolean",
-  "rating",
-  "nps",
-  "opinion_scale",
-  "likert",
-  "dropdown",
-  "country_select",
-]);
 
 export type ConversationalRendererProps = {
   engine: FormEngine;
   theme: FormEngineTheme;
   registry: FieldRegistry;
   autoFocus?: boolean;
-  autoAdvance?: boolean;
+  /** Move on by itself once a choice is made: `true`, `false`, or `{ delay, types }`. */
+  autoAdvance?: AutoAdvance;
   prevLabel?: string;
   nextLabel?: string;
   submitLabel?: string;
@@ -68,7 +59,7 @@ export function ConversationalRenderer({
   insideForm = false,
   hidePrev = false,
 }: ConversationalRendererProps) {
-  const t = useMessages();
+  const t = useText();
   const prevLabel = prevLabelProp ?? t("nav.back");
   const nextLabel = nextLabelProp ?? t("nav.next");
   const submitLabel = submitLabelProp ?? t("nav.submit");
@@ -100,15 +91,16 @@ export function ConversationalRenderer({
     (fieldId: string, value: unknown) => {
       engine.setValue(fieldId, value);
 
-      if (!autoAdvance || !currentQuestion) return;
-      if (!AUTO_ADVANCE_TYPES.has(currentQuestion.type)) return;
+      const advance = resolveAutoAdvance(autoAdvance);
+      if (!advance || !currentQuestion) return;
+      if (!advance.types.includes(currentQuestion.type)) return;
       // Only advance if a value was actually selected (not cleared)
       if (value === undefined || value === null || value === "") return;
 
       if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = setTimeout(() => {
         handleNext();
-      }, 350);
+      }, advance.delay);
     },
     [engine, autoAdvance, currentQuestion, handleNext],
   );

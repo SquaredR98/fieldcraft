@@ -1,4 +1,4 @@
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type ChapterHeaderProps = {
   /** One-based position of the current section among the visible ones. */
@@ -19,7 +19,7 @@ export function ChapterHeader({
   onBack,
   backLabel: backLabelProp,
 }: ChapterHeaderProps) {
-  const t = useMessages();
+  const t = useText();
   const backLabel = backLabelProp ?? t("nav.back");
 
   const part = t("progress.partOf", { current, total });

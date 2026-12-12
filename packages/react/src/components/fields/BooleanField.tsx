@@ -5,10 +5,11 @@ import { Switch } from "../ui/switch";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { cn } from "../../utils/cn";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function BooleanField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as BooleanConfig | undefined;
   const style = config?.style ?? "radio";

@@ -8,7 +8,8 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 const OTHER_VALUE = "__fc_other__";
 
@@ -23,7 +24,7 @@ export function DropdownField({
   onBlur,
   onFocus,
 }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as DropdownConfig | undefined;
   const options = field.options ?? [];
@@ -150,7 +151,7 @@ function MultiDropdown({
   onBlur: FieldProps["onBlur"];
   onFocus: FieldProps["onFocus"];
 }) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const selected = Array.isArray(value) ? (value as string[]) : [];
@@ -286,7 +287,7 @@ function SearchableDropdown({
   onBlur: FieldProps["onBlur"];
   onFocus: FieldProps["onFocus"];
 }) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 

@@ -409,7 +409,7 @@
   }
 
   .fc-form--pinned-header {
-    padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--fc-header-space, 5rem) + env(safe-area-inset-top, 0px));
   }
 
   /* A field scrolled into view (on focus) stops below the header. */
@@ -419,7 +419,7 @@
 
   /* Room for the bar, so the last fields can scroll above it. */
   .fc-form--sticky-nav {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--fc-footer-space, 4.5rem) + env(safe-area-inset-bottom, 0px));
   }
 
   /* A field scrolled into view (on focus) stops above the bar, not under it. */
@@ -500,7 +500,7 @@
 
   /* cqh falls back to the small viewport height when no size container is set. */
   .fc-form--focus .fc-mode-conversational {
-    min-height: calc(100cqh - 11rem);
+    min-height: calc(100cqh - var(--fc-focus-offset, 11rem));
     justify-content: center;
   }
 
@@ -534,17 +534,22 @@
     color: var(--primary-foreground);
   }
 
-  /* On a phone the one button fills the bar, in thumb reach. The container
-     query covers a form inside a phone-sized size container. */
+  /* On a phone the one button fills the bar, in thumb reach. Set
+     --fc-focus-button-grow yourself to change that at any width. The
+     container query covers a form inside a phone-sized size container. */
+  .fc-form--focus .fc-nav--sticky > * {
+    flex: var(--fc-focus-button-grow, 0 1 auto);
+  }
+
   @media (max-width: 640px) {
-    .fc-form--focus .fc-nav--sticky > * {
-      flex: 1;
+    .fc-form--focus {
+      --fc-focus-button-grow: 1;
     }
   }
 
   @container (max-width: 640px) {
-    .fc-form--focus .fc-nav--sticky > * {
-      flex: 1;
+    .fc-form--focus {
+      --fc-focus-button-grow: 1;
     }
   }
 

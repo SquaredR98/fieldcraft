@@ -24,10 +24,11 @@ import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
 import { ProgressBar } from "./ProgressBar";
 import { FormHeader } from "./FormHeader";
-import { MessagesProvider, useMessages } from "../messages/MessagesContext";
+import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
-import { useLetterKeys } from "../hooks/useLetterKeys";
+import { useChoiceKeys } from "../hooks/useChoiceKeys";
+import type { AutoAdvance } from "../utils/auto-advance";
 import { NavigationButtons } from "./NavigationButtons";
 import { ErrorSummary } from "./ErrorSummary";
 import { SubmitErrorNotice } from "./SubmitErrorNotice";
@@ -127,7 +128,7 @@ export type FormEngineRendererProps = {
   autoFocus?: boolean;
 
   // Conversational mode
-  autoAdvance?: boolean;
+  autoAdvance?: AutoAdvance;
 
   /** When true, built-in navigation buttons are hidden. Use `onReady` to get
    *  the engine instance, then call `engine.nextSection()`,
@@ -250,7 +251,7 @@ export function FormRenderer({
   const pinnedHeader = frame.header === "pinned";
   const chapters = frame.header === "chapters";
   const formRef = useRef<HTMLFormElement>(null);
-  useLetterKeys(formRef, frame.keys === "letters");
+  useChoiceKeys(formRef, frame.keys);
   const bodyProgress = pinnedHeader || chapters ? "none" : frame.progress;
   const backLabel = prevLabel ?? schema.settings?.navigation?.backLabel;
 
@@ -591,7 +592,7 @@ function ClassicModeContent({
   submitErrorLabel?: string;
 }) {
   const theme = useTheme();
-  const t = useMessages();
+  const t = useText();
   const submitLabel = submitLabelProp ?? t("nav.submit");
   return (
     <>
@@ -744,7 +745,7 @@ function ConversationalModeContent({
   engine: FormEngine;
   registry: FieldRegistry;
   autoFocus?: boolean;
-  autoAdvance?: boolean;
+  autoAdvance?: AutoAdvance;
   prevLabel?: string;
   nextLabel?: string;
   submitLabel?: string;

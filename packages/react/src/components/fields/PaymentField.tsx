@@ -3,7 +3,8 @@ import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
 import { Badge } from "../ui/badge";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function PaymentField({
   field,
@@ -16,7 +17,7 @@ export function PaymentField({
   onBlur: _onBlur,
   onFocus: _onFocus,
 }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const hasError = !!(touched && error?.length);
   const config = field.config as PaymentConfig | undefined;

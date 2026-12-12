@@ -5,11 +5,12 @@ import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Combobox, type ComboboxItem } from "../ui/combobox";
 import { COUNTRIES } from "@squaredr/fieldcraft";
 import { codeToFlag } from "../../utils/prefixed-value";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 
 export function CountrySelectField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as CountrySelectConfig | undefined;
   const hasError = !!(touched && error?.length);

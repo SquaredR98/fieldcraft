@@ -49,10 +49,10 @@ From highest to lowest:
 
 ## In your own components
 
-A custom field or any component inside the form reads the same text with `useMessages`:
+A custom field or any component inside the form reads the same text with `useMessages`, from `@squaredr/fieldcraft/react/messages`:
 
 ```tsx
-import { useMessages } from '@squaredr/fieldcraft/react'
+import { useMessages } from '@squaredr/fieldcraft/react/messages'
 
 function MyField({ field }: FieldProps) {
   const t = useMessages()
@@ -64,10 +64,10 @@ Outside a `FormRenderer`, wrap your components in `<MessagesProvider messages={â
 
 ## All keys
 
-`defaultMessages` lists every key with its English text:
+`defaultMessages` lists every key with its English text. It and `useMessages` come from the `/react/messages` subpath, so a form that does not use them never downloads the fields' text up front; `coreMessages` (the renderer's own) is on the main entry:
 
 ```ts
-import { defaultMessages } from '@squaredr/fieldcraft/react'
+import { defaultMessages, fieldMessages } from '@squaredr/fieldcraft/react/messages'
 ```
 
 The groups are `nav.*` (Back, Next, Submit, the Enter hint), `progress.*`, `status.*` (loading, errors, completion), `draft.*`, `errors.*`, `choice.*`, `country.*`, `phone.*`, `address.*`, `name.*`, `date.*`, `time.*`, `appointment.*`, `file.*`, `image.*`, `consent.*`, `nps.*`, `rating.*`, `ranking.*`, `repeater.*`, `signature.*`, `payment.*`, `pageBreak.*` and `video.*`.

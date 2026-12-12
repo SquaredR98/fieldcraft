@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import type { Placement } from "./placement";
+import type { ChoiceKeys } from "../utils/choice-keys";
 import { warnLayoutFallback, warnLayoutKept } from "../utils/dev-warnings";
 
 /**
@@ -57,10 +58,11 @@ export type Layout = {
    */
   choices: "vertical" | "horizontal";
   /**
-   * `letters`: choices are labelled A, B, C and those keys pick them. Only
-   * when one question is on screen (conversational); otherwise `none`.
+   * Keys that pick a choice, shown on each option: `letters` (A, B, C),
+   * `numbers` (1–9), your own list (`["q", "w", "e"]`), or `none`. On by
+   * default only in conversational mode; set it to use it elsewhere.
    */
-  keys: "none" | "letters";
+  keys: ChoiceKeys;
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */

@@ -1,7 +1,7 @@
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type DraftResumePromptProps = {
   lastSavedAt?: string;
@@ -16,7 +16,7 @@ export function DraftResumePrompt({
   onDiscard,
   className,
 }: DraftResumePromptProps) {
-  const t = useMessages();
+  const t = useText();
 
   const formattedDate = lastSavedAt
     ? new Date(lastSavedAt).toLocaleString()

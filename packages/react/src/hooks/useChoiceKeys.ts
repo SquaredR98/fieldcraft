@@ -1,23 +1,26 @@
 import { useEffect, type RefObject } from "react";
+import { choiceIndex, type ChoiceKeys } from "../utils/choice-keys";
 
 const TYPING = "input, textarea, select, [contenteditable='true']";
 const KEY = "[data-slot='choice-key']";
 
 /**
- * A, B, C… pick the matching option of a lettered choice question inside
- * `container`: the one that has focus, else the only one on screen. With
- * several and none focused, a letter does nothing.
+ * The layout's choice keys (A, B, C…; 1, 2, 3…; or your own) pick the
+ * matching option of a keyed choice question inside `container`: the one
+ * that has focus, else the only one on screen. With several and none
+ * focused, a key does nothing.
  */
-export function useLetterKeys(container: RefObject<HTMLElement | null>, enabled: boolean): void {
+export function useChoiceKeys(container: RefObject<HTMLElement | null>, keys: ChoiceKeys): void {
   useEffect(() => {
-    if (!enabled) {
+    if (keys === "none") {
       return;
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) {
         return;
       }
-      if (!/^[a-z]$/i.test(event.key)) {
+      const index = choiceIndex(keys, event.key);
+      if (index < 0) {
         return;
       }
       const target = event.target as Element | null;
@@ -29,7 +32,7 @@ export function useLetterKeys(container: RefObject<HTMLElement | null>, enabled:
       );
       const focused = lettered.find((field) => field.contains(document.activeElement));
       const field = focused ?? (lettered.length === 1 ? lettered[0] : undefined);
-      const key = field?.querySelectorAll(KEY)[event.key.toLowerCase().charCodeAt(0) - 97];
+      const key = field?.querySelectorAll(KEY)[index];
       const label = key?.closest("label");
       if (!label) {
         return;
@@ -39,5 +42,5 @@ export function useLetterKeys(container: RefObject<HTMLElement | null>, enabled:
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [container, enabled]);
+  }, [container, keys]);
 }

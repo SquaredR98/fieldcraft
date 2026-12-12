@@ -45,9 +45,14 @@ export {
 } from "./components/FormEngineRenderer";
 export { StepPlaceholder } from "./components/StepPlaceholder";
 
+// ---- Settings ----
+export { defaultAutoAdvanceTypes, type AutoAdvance } from "./utils/auto-advance";
+export { choiceKey, choiceIndex, type ChoiceKeys } from "./utils/choice-keys";
+export { useChoiceKeys } from "./hooks/useChoiceKeys";
+
 // ---- Messages ----
 export {
-  defaultMessages,
+  coreMessages,
   formatMessage,
   type Message,
   type MessageKey,
@@ -55,7 +60,7 @@ export {
   type Messages,
   type MessagesInput,
 } from "./messages/default-messages";
-export { MessagesProvider, useMessages } from "./messages/MessagesContext";
+export { MessagesProvider } from "./messages/MessagesContext";
 
 // ---- Layouts ----
 export {

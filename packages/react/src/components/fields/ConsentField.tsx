@@ -3,12 +3,13 @@ import type { ConsentConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Checkbox } from "../ui/checkbox";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 type ConsentValue = boolean | { agreed: boolean; version?: string; timestamp?: string };
 
 export function ConsentField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as ConsentConfig | undefined;
   const needsEnriched = !!(config?.consentVersion || config?.recordTimestamp);

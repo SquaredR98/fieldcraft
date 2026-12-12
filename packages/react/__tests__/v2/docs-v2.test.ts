@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import * as engine from "@squaredr/fieldcraft";
 import * as react from "../../src";
 import * as fields from "../../src/fields";
+import * as messages from "../../src/messages";
 
 // The 2.0 docs (website/content/docs-v2) are written while 2.0 is built.
 // Every name they import from the package must exist, so a renamed or removed
@@ -19,6 +20,7 @@ const ENTRIES: Record<string, Record<string, unknown>> = {
   "@squaredr/fieldcraft": engine,
   "@squaredr/fieldcraft/react": react,
   "@squaredr/fieldcraft/react/fields": fields,
+  "@squaredr/fieldcraft/react/messages": messages,
 };
 
 /** Value imports only: `import type { … }` names are types and have no runtime value. */

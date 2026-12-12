@@ -45,6 +45,7 @@ const sourceAliases = {
   '@squaredr/fieldcraft': '../packages/fieldcraft/src/index.ts',
   '@squaredr/fieldcraft/react': '../packages/react/src/index.ts',
   '@squaredr/fieldcraft/react/fields': '../packages/react/src/fields.ts',
+  '@squaredr/fieldcraft/react/messages': '../packages/react/src/messages.ts',
   '@squaredr/fieldcraft/react/styles.css': '../packages/react/dist/styles.css',
 };
 

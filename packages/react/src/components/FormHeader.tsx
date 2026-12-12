@@ -1,5 +1,5 @@
 import { ProgressBar } from "./ProgressBar";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type FormHeaderProps = {
   title: string;
@@ -8,7 +8,7 @@ export type FormHeaderProps = {
 };
 
 export function FormHeader({ title, step }: FormHeaderProps) {
-  const t = useMessages();
+  const t = useText();
 
   return (
     <div className="fc-form-header" data-slot="form-header">

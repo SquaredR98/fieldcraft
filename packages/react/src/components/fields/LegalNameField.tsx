@@ -3,10 +3,11 @@ import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria, groupAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function LegalNameField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as LegalNameConfig | undefined;
   const hasError = !!(touched && error?.length);

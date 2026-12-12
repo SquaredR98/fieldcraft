@@ -6,7 +6,8 @@ import { Input } from "../ui/input";
 import { GROUPED_INPUT, InputGroup } from "../ui/input-group";
 import { Combobox, type ComboboxItem } from "../ui/combobox";
 import { codeToFlag } from "../../utils/prefixed-value";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 // One phone field (owner, 2026-12-12): the country's flag and dial code sit
 // inside the field. `country` sets where it starts, `lockCountry` fixes it;
@@ -57,7 +58,7 @@ export function PhoneField({
   onBlur,
   onFocus,
 }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as PhoneSettings | undefined;
   const hasError = !!(touched && error?.length);

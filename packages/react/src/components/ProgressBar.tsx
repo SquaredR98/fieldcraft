@@ -1,5 +1,5 @@
 import { cn } from "../utils/cn";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type ProgressBarProps = {
   percent: number;
@@ -17,7 +17,7 @@ export function ProgressBar({
   className,
   showCount = true,
 }: ProgressBarProps) {
-  const t = useMessages();
+  const t = useText();
 
   return (
     <div

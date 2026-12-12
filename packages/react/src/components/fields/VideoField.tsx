@@ -1,6 +1,7 @@
 import type { VideoConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 /**
  * Extract YouTube video ID from various URL formats
@@ -21,7 +22,7 @@ function extractVimeoId(url: string): string {
 }
 
 export function VideoField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as VideoConfig | undefined;
 

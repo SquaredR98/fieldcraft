@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, type ReactNode } from "react";
 import {
   translate,
+  type Message,
   type MessageKey,
   type MessageVars,
   type MessagesInput,
@@ -19,8 +20,10 @@ export function MessagesProvider({
   return <MessagesContext.Provider value={messages}>{children}</MessagesContext.Provider>;
 }
 
-/** `t(key, vars)`: the text for a message key, from the nearest `messages`, else English. */
-export function useMessages(): (key: MessageKey, vars?: MessageVars) => string {
+/** The renderer's own `t(key, vars)`: the nearest `messages`, then `defaults`, then core English. */
+export function useText(
+  defaults?: Partial<Record<MessageKey, Message>>,
+): (key: MessageKey, vars?: MessageVars) => string {
   const messages = useContext(MessagesContext);
-  return useCallback((key, vars) => translate(messages, key, vars), [messages]);
+  return useCallback((key, vars) => translate(messages, key, vars, defaults), [messages, defaults]);
 }

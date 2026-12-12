@@ -1,5 +1,5 @@
 import { Component } from "react";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 type Props = {
   children: React.ReactNode;
@@ -36,7 +36,7 @@ export class FormErrorBoundary extends Component<Props, State> {
 }
 
 function ErrorFallback() {
-  const t = useMessages();
+  const t = useText();
   return (
     <div role="alert" className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm">
       <p className="font-medium text-destructive">{t("status.renderError")}</p>

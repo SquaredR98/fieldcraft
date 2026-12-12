@@ -1,6 +1,6 @@
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type NavigationButtonsProps = {
   canGoPrev: boolean;
@@ -49,7 +49,7 @@ export function NavigationButtons({
   insideForm = false,
   hidePrev = false,
 }: NavigationButtonsProps) {
-  const t = useMessages();
+  const t = useText();
   const prevLabel = prevLabelProp ?? t("nav.back");
   const nextLabel = nextLabelProp ?? t("nav.next");
   const submitLabel = submitLabelProp ?? t("nav.submit");

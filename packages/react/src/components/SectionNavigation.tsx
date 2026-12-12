@@ -1,6 +1,6 @@
 import type { Section } from "@squaredr/fieldcraft";
 import { cn } from "../utils/cn";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type SectionNavigationProps = {
   sections: Section[];
@@ -17,7 +17,7 @@ export function SectionNavigation({
   onJumpTo,
   className,
 }: SectionNavigationProps) {
-  const t = useMessages();
+  const t = useText();
 
   return (
     <nav className={cn(className)} aria-label={t("sections.label")}>

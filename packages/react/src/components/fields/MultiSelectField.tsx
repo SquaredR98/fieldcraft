@@ -7,7 +7,9 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
 import { useLayout } from "../../layouts/LayoutContext";
-import { useMessages } from "../../messages/MessagesContext";
+import { choiceKey } from "../../utils/choice-keys";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 const LAYOUT_CLASSES: Record<string, string> = {
   vertical: "flex flex-col gap-2",
@@ -26,7 +28,7 @@ export function MultiSelectField({
   onBlur,
   onFocus,
 }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const hasError = !!(touched && error?.length);
   const config = field.config as MultiSelectConfig | undefined;
@@ -91,9 +93,9 @@ export function MultiSelectField({
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
-              {frame.keys === "letters" && (
+              {choiceKey(frame.keys, index) !== undefined && (
                 <span className="fc-choice-key" data-slot="choice-key" aria-hidden="true">
-                  {String.fromCharCode(65 + index)}
+                  {choiceKey(frame.keys, index)}
                 </span>
               )}
               <Checkbox

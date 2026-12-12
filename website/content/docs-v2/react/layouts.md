@@ -42,7 +42,7 @@ type Layout = {
   labels: 'top' | 'side'                 // side: label in its own column
   density: 'comfortable' | 'compact'     // spacing between fields and sections
   choices: 'vertical' | 'horizontal'     // how choice fields lay out their options
-  keys: 'none' | 'letters'               // letters: choices labelled A, B, C, picked by key
+  keys: 'none' | 'letters' | 'numbers' | string[] // keys that pick a choice, shown on each option
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }
@@ -103,6 +103,24 @@ A section can override the layout in the schema:
 ```tsx
 <FormRenderer engine={engine} layout={{ ...layouts.spread, labels: 'side', placement: 'stack' }} />
 ```
+
+### Choice keys
+
+`keys` labels each option of a choice question with the key that picks it: `'letters'` (A, B, C), `'numbers'` (1 to 9), or your own list, such as `['q', 'w', 'e']`; options past the end of the list get no key. `useChoiceKeys(ref, keys)` gives the same keyboard handling to your own components, and `choiceKey(keys, index)` returns the key an option shows.
+
+### Sizes you can change
+
+The layouts read these CSS variables, with the defaults shown. Set them on the form, or anywhere above it, at any breakpoint:
+
+| Variable | Default | What it is |
+|---|---|---|
+| `--fc-header-space` | `5rem` | Room left above the form for a pinned header |
+| `--fc-footer-space` | `4.5rem` | Room left below the form for the sticky bar |
+| `--fc-focus-offset` | `11rem` | In `focus`, how much the question area's height leaves for the bars |
+| `--fc-focus-button-grow` | `0 1 auto`, `1` under 640px | In `focus`, how the bar's button grows (`1` fills the bar) |
+| `--fc-frame-width` | the layout's `maxWidth` | The column the pinned bars line their content up with |
+
+Our rules sit in CSS cascade layers, so any CSS of yours that is not in a layer wins over them, whatever its specificity.
 
 ## Where settings come from
 

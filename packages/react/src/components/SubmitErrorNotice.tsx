@@ -1,4 +1,4 @@
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 /**
  * Fallback notice shown when a submission fails to reach its destination and
@@ -15,7 +15,7 @@ export type SubmitErrorNoticeProps = {
 };
 
 export function SubmitErrorNotice({ message }: SubmitErrorNoticeProps) {
-  const t = useMessages();
+  const t = useText();
 
   return (
     <div

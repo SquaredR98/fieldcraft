@@ -9,7 +9,8 @@ import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "../../utils/cn";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function DateRangeField({
   field,
@@ -22,7 +23,7 @@ export function DateRangeField({
   onBlur,
   onFocus,
 }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as DateRangeConfig | undefined;
   const hasError = !!(touched && error?.length);

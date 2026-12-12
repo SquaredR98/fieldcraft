@@ -26,6 +26,11 @@
       "import": "./dist/react/fields.mjs",
       "require": "./dist/react/fields.js"
     },
+    "./react/messages": {
+      "types": "./dist/react/messages.d.ts",
+      "import": "./dist/react/messages.mjs",
+      "require": "./dist/react/messages.js"
+    },
     "./react/styles.css": "./dist/react/styles.css"
   },
   "files": [

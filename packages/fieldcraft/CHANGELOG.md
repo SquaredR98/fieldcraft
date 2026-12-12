@@ -119,6 +119,16 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Settings instead of constants.** `autoAdvance` takes `{ delay, types }`
+  (`defaultAutoAdvanceTypes` exported to extend). Layout `keys` takes
+  `"letters"`, `"numbers"` or your own list; `useChoiceKeys`, `choiceKey`
+  and `choiceIndex` are exported (`useLetterKeys` became `useChoiceKeys`).
+  The layouts' sizes are CSS variables: `--fc-header-space`,
+  `--fc-footer-space`, `--fc-focus-offset`, `--fc-focus-button-grow`.
+- **New subpath `@squaredr/fieldcraft/react/messages`**: `defaultMessages`,
+  `fieldMessages` and `useMessages` moved here from the main entry, so a
+  form downloads its fields' text with its fields. `coreMessages` (the
+  renderer's own text) stays on the main entry.
 - **Explicit layout settings win.** A layout object is drawn as set even
   when it does not suit the display mode (a dev warning notes it); only a
   preset named by string is corrected to `card`. `keys: "letters"` set

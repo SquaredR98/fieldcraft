@@ -121,7 +121,7 @@ Drafts are on unless the schema sets `settings.allowDraftSave: false`. A draft r
 | `submitErrorLabel` | `string` | Replaces the built-in delivery-failure message (for translation). |
 | `prevLabel` / `nextLabel` / `submitLabel` | `string` | Button labels. Defaults: Back, Next, Submit. |
 | `autoFocus` | `boolean` | Focus the first field of each step. |
-| `autoAdvance` | `boolean` | Conversational mode: move on as soon as a choice is made. |
+| `autoAdvance` | `boolean \| { delay?, types? }` | Conversational mode: move on once a choice is made. Default `true`: 350 ms, on the types in `defaultAutoAdvanceTypes` (single select, yes/no, rating, NPS, opinion scale, Likert, dropdown, country). Set `delay` in milliseconds, or `types` to your own list (`[...defaultAutoAdvanceTypes, 'my_type']`). |
 | `hideNavigation` | `boolean` | Hide the built-in buttons. Same as `layout={{ navigation: "none" }}`. |
 
 ## Display modes

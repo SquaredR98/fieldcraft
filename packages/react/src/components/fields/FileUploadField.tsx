@@ -5,12 +5,13 @@ import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { formatFileSize } from "../../utils/format-helpers";
 import { cn } from "../../utils/cn";
 import { Button } from "../ui/button";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 type FileEntry = { name: string; size: number; type: string };
 
 export function FileUploadField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const hasError = !!(touched && error?.length);
   const config = field.config as FileUploadConfig | undefined;

@@ -4,10 +4,9 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { createEngine, type FormEngineSchema } from "@squaredr/fieldcraft";
+import { defaultMessages, useMessages } from "../../src/messages";
 import {
   FormRenderer,
-  defaultMessages,
-  useMessages,
   type FieldProps,
   type Messages,
   type MessagesInput,

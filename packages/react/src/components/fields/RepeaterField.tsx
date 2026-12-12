@@ -6,12 +6,13 @@ import { Button } from "../ui/button";
 import { FieldRenderer } from "../FieldRenderer";
 import { useFieldRegistry } from "../../registry/FieldRegistryContext";
 import { useTheme } from "../../theme/ThemeProvider";
-import { useMessages } from "../../messages/MessagesContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 type RepeaterEntry = Record<string, unknown>;
 
 export function RepeaterField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const hasError = !!(touched && error?.length);
   const config = field.config as RepeaterConfig | undefined;

@@ -1,5 +1,5 @@
 import { Button } from "./ui/button";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 type Props = {
   status: "loading" | "error";
@@ -21,7 +21,7 @@ export function StepPlaceholder({
   errorLabel: errorLabelProp,
   retryLabel: retryLabelProp,
 }: Props) {
-  const t = useMessages();
+  const t = useText();
   const loadingLabel = loadingLabelProp ?? t("status.loading");
   const errorLabel = errorLabelProp ?? t("status.loadError");
   const retryLabel = retryLabelProp ?? t("status.retry");

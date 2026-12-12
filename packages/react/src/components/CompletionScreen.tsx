@@ -1,7 +1,7 @@
 import type { CompleteAction } from "@squaredr/fieldcraft";
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type CompletionScreenProps = {
   action?: CompleteAction;
@@ -9,7 +9,7 @@ export type CompletionScreenProps = {
 };
 
 export function CompletionScreen({ action, className }: CompletionScreenProps) {
-  const t = useMessages();
+  const t = useText();
 
   const message =
     action?.message ?? t("status.completed");

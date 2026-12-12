@@ -1,6 +1,6 @@
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 import { cn } from "../utils/cn";
-import { useMessages } from "../messages/MessagesContext";
+import { useText } from "../messages/MessagesContext";
 
 export type ErrorSummaryProps = {
   errors: Record<string, string[]>;
@@ -15,7 +15,7 @@ export function ErrorSummary({
   onFieldClick,
   className,
 }: ErrorSummaryProps) {
-  const t = useMessages();
+  const t = useText();
 
   const fieldIds = Object.keys(errors).filter(
     (id) => errors[id] && errors[id].length > 0,

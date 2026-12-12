@@ -7,7 +7,9 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
 import { useLayout } from "../../layouts/LayoutContext";
-import { useMessages } from "../../messages/MessagesContext";
+import { choiceKey } from "../../utils/choice-keys";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 const OTHER_VALUE = "__fc_other__";
 
@@ -28,7 +30,7 @@ export function SingleSelectField({
   onBlur,
   onFocus,
 }: FieldProps) {
-  const t = useMessages();
+  const t = useText(fieldMessages);
 
   const config = field.config as SingleSelectConfig | undefined;
   const options = field.options ?? [];
@@ -76,9 +78,9 @@ export function SingleSelectField({
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
-              {frame.keys === "letters" && (
+              {choiceKey(frame.keys, index) !== undefined && (
                 <span className="fc-choice-key" data-slot="choice-key" aria-hidden="true">
-                  {String.fromCharCode(65 + index)}
+                  {choiceKey(frame.keys, index)}
                 </span>
               )}
               <RadioGroupItem value={String(opt.value)} id={optId} />
