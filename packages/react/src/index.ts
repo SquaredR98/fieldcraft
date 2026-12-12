@@ -44,6 +44,14 @@ export {
   type FormRendererProps,
 } from "./components/FormEngineRenderer";
 export { StepPlaceholder } from "./components/StepPlaceholder";
+
+// ---- Layouts ----
+export {
+  layouts,
+  type Layout,
+  type LayoutName,
+  type LayoutInput,
+} from "./layouts/layout";
 export { SectionRenderer, type SectionRendererProps } from "./components/SectionRenderer";
 export { FieldRenderer, type FieldRendererProps } from "./components/FieldRenderer";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";

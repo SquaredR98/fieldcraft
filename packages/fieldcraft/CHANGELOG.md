@@ -94,6 +94,16 @@ options)` creates the engine once and returns the real object: full or
   Forward walk the path through the same guard. Classic mode is not synced.
   Works with any router via `read` / `write` / `subscribe`.
 - The stylesheet ships separately as `@squaredr/fieldcraft/react/styles.css`.
+- **Layouts: the model.** `<FormRenderer layout>` takes a preset name or
+  part of a layout, a plain object (`layouts.card` is
+  `{ shell: "card", progress: "auto", navigation: "inline" }`). `card` is the
+  default and draws exactly what 1.x drew; seven frozen baselines check it.
+  `progress: "none"` and `navigation: "none"` work in every display mode.
+  `hideNavigation` and `settings.showProgress: false` still work, as those
+  two. More layouts and values arrive as they are built; the type lists only
+  what works. **Behaviour change:** conversational mode used to ignore
+  `settings.showProgress: false` and always showed its counter and bar. It
+  now hides them.
 - **A README for the package**, covering install (with the optional peers), the
   one-liner, holding the engine, the step in the URL, lean loading, engine-only
   use and telemetry. A test keeps it honest: its example schema must validate,

@@ -37,6 +37,7 @@ import {
 import { ClassicModeRenderer } from "./ClassicModeRenderer";
 import { ConversationalRenderer } from "./conversational/ConversationalRenderer";
 import { cn } from "../utils/cn";
+import { resolveLayout, type LayoutInput } from "../layouts/layout";
 
 export type FormEngineRendererProps = {
   schema: FormEngineSchema;
@@ -48,6 +49,9 @@ export type FormEngineRendererProps = {
   // Theme
   theme?: FormEngineTheme;
   className?: string;
+
+  /** How the form is framed: a preset name (`"card"`, the default) or part of a layout. */
+  layout?: LayoutInput;
 
   // Components
   components?: FieldRegistry;
@@ -125,6 +129,7 @@ export type FormRendererProps = { engine: FormEngine } & Pick<
   FormEngineRendererProps,
   | "theme"
   | "className"
+  | "layout"
   | "components"
   | "onUnsupportedField"
   | "onReady"
@@ -201,6 +206,7 @@ export function FormRenderer({
   engine,
   theme,
   className,
+  layout,
   components,
   onUnsupportedField,
   onReady,
@@ -219,6 +225,12 @@ export function FormRenderer({
   const ready = contentStatus === "ready";
   const schema = engine.getSchema();
   const displayMode = schema.settings?.displayMode ?? "stepped";
+  const frame = resolveLayout(layout, {
+    hideNavigation,
+    showProgress: schema.settings?.showProgress,
+  });
+  const noNavigation = frame.navigation === "none";
+  const showProgress = frame.progress !== "none";
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -410,7 +422,7 @@ export function FormRenderer({
                 fieldLabels={fieldLabels}
                 autoFocus={autoFocus}
                 submitLabel={submitLabel}
-                hideNavigation={hideNavigation}
+                hideNavigation={noNavigation}
                 submitError={showSubmitError}
                 submitErrorLabel={submitErrorLabel}
               />
@@ -428,9 +440,9 @@ export function FormRenderer({
                 submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
                 onSubmit={handleSubmit}
                 progressPosition={theme?.layout?.progressPosition}
-                showProgress={schema.settings?.showProgress}
+                showProgress={showProgress}
                 showBack={schema.settings?.navigation?.showBack}
-                hideNavigation={hideNavigation}
+                hideNavigation={noNavigation}
                 submitError={showSubmitError}
                 submitErrorLabel={submitErrorLabel}
               />
@@ -446,7 +458,8 @@ export function FormRenderer({
                 nextLabel={nextLabel}
                 submitLabel={submitLabel}
                 onSubmit={handleSubmit}
-                hideNavigation={hideNavigation}
+                showProgress={showProgress}
+                hideNavigation={noNavigation}
                 submitError={showSubmitError}
                 submitErrorLabel={submitErrorLabel}
               />
@@ -606,6 +619,7 @@ function ConversationalModeContent({
   nextLabel,
   submitLabel,
   onSubmit,
+  showProgress,
   hideNavigation,
   submitError,
   submitErrorLabel,
@@ -618,6 +632,7 @@ function ConversationalModeContent({
   nextLabel?: string;
   submitLabel?: string;
   onSubmit: () => void;
+  showProgress: boolean;
   hideNavigation?: boolean;
   submitError?: boolean;
   submitErrorLabel?: string;
@@ -637,6 +652,7 @@ function ConversationalModeContent({
         nextLabel={nextLabel}
         submitLabel={submitLabel}
         onSubmit={onSubmit}
+        showProgress={showProgress}
         hideNavigation={hideNavigation}
       />
     </>
