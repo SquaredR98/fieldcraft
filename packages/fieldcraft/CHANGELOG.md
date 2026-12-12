@@ -115,6 +115,13 @@ options)` creates the engine once and returns the real object: full or
   blocks (headers, info blocks, images, video, screens…) take a full row
   (`placement: "auto"`); every field fills its column; at most 1920px
   wide; no progress; compact section titles; the buttons in a sticky bar.
+- **`app-shell` layout (L3)**: a header pinned to the top with the form
+  title, "Step x of y" and the progress bar; the form scrolls beneath it;
+  Back and Next pinned to the bottom; a centred 40rem column with both bars
+  spanning the screen. Works in every display mode (classic shows the title
+  alone). New layout setting `header: "none" | "pinned"`; `ProgressBar` takes
+  `showCount` to hide its "2 / 4". The sticky footer's buttons now line up
+  with the form's column when the layout sets `maxWidth`.
 - **`navigation: "sticky"`** pins Back / Next / Submit in a full-width
   bar to the bottom of the screen (`position: fixed`), raised with a
   shadow and clear of the phone's safe area, in every display mode. The

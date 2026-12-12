@@ -18,6 +18,9 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 |---|---|---|
 | `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step. Fields stack one per row unless they ask for less. |
 | `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. The buttons in a sticky bar. At most 1920px wide. |
+| `app-shell` | App screens: mobile checkout, sign-up, booking | A header pinned to the top with the form title, "Step 2 of 4" and the progress bar; the form scrolls beneath it; Back and Next pinned to the bottom. The form sits in a centred column (40rem) while both bars span the screen. |
+
+`app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
 
 `spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the form is drawn as `card`, and in development a console warning says so.
 
@@ -28,6 +31,7 @@ type Layout = {
   shell: 'card' | 'page'                 // sections in cards, or on the page
   progress: 'top' | 'bottom' | 'none'
   navigation: 'inline' | 'sticky' | 'none' // sticky: a bar pinned to the bottom of the screen
+  header: 'none' | 'pinned'              // pinned: title and progress fixed to the top
   placement: 'stack' | 'auto'            // how fields fill the 12-column grid
   sections: 'full' | 'compact' | 'hidden'
   labels: 'top' | 'side'                 // side: label in its own column

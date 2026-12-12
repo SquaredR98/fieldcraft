@@ -24,6 +24,11 @@ export type Layout = {
    */
   navigation: "inline" | "sticky" | "none";
   /**
+   * `pinned`: a bar fixed to the top of the screen with the form title and
+   * progress (which then leaves the body). `none`: no header (1.x).
+   */
+  header: "none" | "pinned";
+  /**
    * How fields fill the section's 12-column grid. `stack`: a full row each
    * unless the field asks for less (1.x). `auto`: by each type's natural size.
    */
@@ -61,6 +66,7 @@ export const layouts = {
     shell: "card",
     progress: "top",
     navigation: "inline",
+    header: "none",
     placement: "stack",
     sections: "full",
     labels: "top",
@@ -72,6 +78,7 @@ export const layouts = {
     shell: "page",
     progress: "none",
     navigation: "sticky",
+    header: "none",
     placement: "auto",
     sections: "compact",
     labels: "top",
@@ -79,6 +86,20 @@ export const layouts = {
     choices: "horizontal",
     // Four columns of fields is the most that reads well; wider only stretches them.
     maxWidth: "1920px",
+  },
+  /** An app screen: pinned header and footer, the form in a centred column (L3). */
+  "app-shell": {
+    shell: "page",
+    progress: "top",
+    navigation: "sticky",
+    header: "pinned",
+    placement: "stack",
+    sections: "full",
+    labels: "top",
+    density: "comfortable",
+    choices: "vertical",
+    maxWidth: "40rem",
+    align: "center",
   },
 } as const satisfies Record<string, Layout>;
 
@@ -112,8 +133,8 @@ export function resolveLayout(
   const preset: Layout = typeof input === "string" ? layouts[input] : layouts.card;
   const explicit = typeof input === "object" ? input : {};
   let chosen: Layout = { ...preset, ...fromTheme(context.theme), ...explicit };
-  // A page of sections has nothing to show one question at a time.
-  if (context.displayMode === "conversational" && chosen.shell === "page") {
+  // A page of fields in columns has nothing to show one question at a time.
+  if (context.displayMode === "conversational" && chosen.shell === "page" && chosen.placement === "auto") {
     warnLayoutFallback(
       typeof input === "string" ? input : "page",
       "conversational",
@@ -133,7 +154,7 @@ export function frameStyle(layout: Layout): CSSProperties | undefined {
   if (!layout.maxWidth) {
     return undefined;
   }
-  return layout.align === "center"
-    ? { maxWidth: layout.maxWidth, marginLeft: "auto", marginRight: "auto" }
-    : { maxWidth: layout.maxWidth };
+  // --fc-frame-width lets the pinned header and footer line up with the form.
+  const width = { maxWidth: layout.maxWidth, "--fc-frame-width": layout.maxWidth } as CSSProperties;
+  return layout.align === "center" ? { ...width, marginLeft: "auto", marginRight: "auto" } : width;
 }

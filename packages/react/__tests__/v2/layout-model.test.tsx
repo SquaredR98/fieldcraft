@@ -37,6 +37,7 @@ describe("layouts.card", () => {
       shell: "card",
       progress: "top",
       navigation: "inline",
+      header: "none",
       placement: "stack",
       sections: "full",
       labels: "top",

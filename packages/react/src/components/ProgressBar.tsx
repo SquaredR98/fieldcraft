@@ -5,6 +5,8 @@ export type ProgressBarProps = {
   currentStep: number;
   totalSteps: number;
   className?: string;
+  /** The "2 / 4" beside the bar. Off where the step is already written out. */
+  showCount?: boolean;
 };
 
 export function ProgressBar({
@@ -12,6 +14,7 @@ export function ProgressBar({
   currentStep,
   totalSteps,
   className,
+  showCount = true,
 }: ProgressBarProps) {
   return (
     <div
@@ -28,9 +31,11 @@ export function ProgressBar({
           style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
         />
       </div>
-      <span className="text-xs text-muted-foreground whitespace-nowrap">
-        {currentStep} / {totalSteps}
-      </span>
+      {showCount && (
+        <span className="text-xs text-muted-foreground whitespace-nowrap">
+          {currentStep} / {totalSteps}
+        </span>
+      )}
     </div>
   );
 }

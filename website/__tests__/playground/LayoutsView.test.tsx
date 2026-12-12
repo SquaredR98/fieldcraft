@@ -30,12 +30,12 @@ describe("the Layouts view", () => {
 
   it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
     const { container } = render(<LayoutsView />);
-    open("App shell");
+    open("Focus");
 
-    expect(screen.getByText(/Wireframe of a planned layout \(L3\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Wireframe of a planned layout \(L4\)/)).toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
-    // The mobile checkout use case's own fields.
-    expect(screen.getByText("Delivery speed")).toBeInTheDocument();
+    // The intake use case's own first question.
+    expect(screen.getByText("Sex assigned at birth")).toBeInTheDocument();
   });
 
   it("shows what the live form stores, as it changes", async () => {

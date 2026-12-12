@@ -23,6 +23,7 @@ import { useFieldComponents } from "../registry/use-field-components";
 import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
 import { ProgressBar } from "./ProgressBar";
+import { FormHeader } from "./FormHeader";
 import { NavigationButtons } from "./NavigationButtons";
 import { ErrorSummary } from "./ErrorSummary";
 import { SubmitErrorNotice } from "./SubmitErrorNotice";
@@ -234,6 +235,7 @@ export function FormRenderer({
   });
   const noNavigation = frame.navigation === "none";
   const stickyNav = frame.navigation === "sticky";
+  const pinnedHeader = frame.header === "pinned";
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -411,6 +413,7 @@ export function FormRenderer({
         className={cn(
           "flex flex-col gap-8",
           stickyNav && "fc-form--sticky-nav",
+          pinnedHeader && "fc-form--pinned-header",
           frame.labels === "side" && "fc-labels--side",
           frame.density === "compact" && "fc-density--compact",
           className,
@@ -424,6 +427,26 @@ export function FormRenderer({
           <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
             <FormActionsProvider actions={formActions}>
               <FormErrorBoundary>
+                {pinnedHeader && (
+                  <FormHeader
+                    title={schema.title}
+                    step={
+                      displayMode === "conversational"
+                        ? {
+                            current: state.currentQuestionIndex + 1,
+                            total: state.totalVisibleQuestions,
+                            percent: state.questionProgressPercent,
+                          }
+                        : displayMode === "stepped"
+                          ? {
+                              current: state.currentSectionIndex + 1,
+                              total: state.totalVisibleSections,
+                              percent: state.progressPercent,
+                            }
+                          : undefined
+                    }
+                  />
+                )}
                 {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
 
                 {ready && displayMode === "classic" && (
@@ -455,7 +478,7 @@ export function FormRenderer({
                     nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
                     submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
                     onSubmit={handleSubmit}
-                    progress={frame.progress}
+                    progress={pinnedHeader ? "none" : frame.progress}
                     placement={frame.placement}
                     shell={frame.shell}
                     sections={frame.sections}
@@ -477,7 +500,7 @@ export function FormRenderer({
                     nextLabel={nextLabel}
                     submitLabel={submitLabel}
                     onSubmit={handleSubmit}
-                    progress={frame.progress}
+                    progress={pinnedHeader ? "none" : frame.progress}
                     hideNavigation={noNavigation}
                     stickyNav={stickyNav}
                     submitError={showSubmitError}

@@ -203,7 +203,7 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "app-shell",
     name: "App shell",
-    status: "planned",
+    status: "built",
     milestone: "L3",
     flow: "stepped",
     summary:

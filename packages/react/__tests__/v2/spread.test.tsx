@@ -43,6 +43,7 @@ describe("layouts.spread", () => {
       shell: "page",
       progress: "none",
       navigation: "sticky",
+      header: "none",
       placement: "auto",
       sections: "compact",
       labels: "top",
