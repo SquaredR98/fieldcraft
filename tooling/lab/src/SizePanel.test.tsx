@@ -106,7 +106,14 @@ describe("SizePanel", () => {
 
 describe("LabView", () => {
   it("shows the size panel for the open scenario", async () => {
-    const scenario: Scenario = { id: "sized", title: "Sized", schema: small, steps: [] };
+    // Scenarios are typed by the 1.x schema (they run on both engines); this
+    // fixture is a 2.0 schema, which holds the same data.
+    const scenario: Scenario = {
+      id: "sized",
+      title: "Sized",
+      schema: small as unknown as Scenario["schema"],
+      steps: [],
+    };
     render(<LabView scenarios={[scenario]} />);
     openDetails("Sizes");
 

@@ -288,7 +288,7 @@ If you write a custom field component, import `FormattedText` so your labels
 honour these options the way the built-in fields do:
 
 ```tsx
-import { FormattedText } from '@squaredr/fieldcraft/react';
+import { FormattedText } from '@squaredr/fieldcraft/react/fields';
 
 <label htmlFor={field.id}>
   <FormattedText text={field.label} format={field.labelFormat} />

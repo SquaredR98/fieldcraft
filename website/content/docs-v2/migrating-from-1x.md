@@ -27,6 +27,16 @@ Then change the imports. Engine types and functions come from `@squaredr/fieldcr
 | `useFormEngine(schema)` | `useEngine(schema)` + `<FormRenderer engine>` | `useEngine` returns the real engine, every method. `useFormEngine` still works. |
 | `onReady` + `onStateChange` to reach the engine | `useEngine`, then `useEngineState(engine, select?)` | Re-renders only when the selected state changes. |
 
+## Field components moved
+
+Field components (`ShortTextField`…), `defaultRegistry`, the UI parts (`Button`, `Input`, `Calendar`…), `FieldWrapper`, `fieldAria` and `FormattedText` now come from `@squaredr/fieldcraft/react/fields`:
+
+```ts
+import { defaultRegistry, FieldWrapper } from '@squaredr/fieldcraft/react/fields'
+```
+
+Forms need nothing: the renderer loads the built-in fields a form uses by itself.
+
 ## Removed
 
 - `DEPRECATED_FIELD_TYPES`, `REPLACED_FIELD_TYPES` and `DEPRECATION_REMOVAL_DATE`. The plan to move field types out of the free package was cancelled; every field type stays.

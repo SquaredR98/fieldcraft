@@ -21,6 +21,11 @@
       "import": "./dist/react/index.mjs",
       "require": "./dist/react/index.js"
     },
+    "./react/fields": {
+      "types": "./dist/react/fields.d.ts",
+      "import": "./dist/react/fields.mjs",
+      "require": "./dist/react/fields.js"
+    },
     "./react/styles.css": "./dist/react/styles.css"
   },
   "files": [

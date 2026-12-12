@@ -30,3 +30,9 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => false,
   }),
 });
+
+// Field components load on demand (REACT-17). Load them all up front so tests
+// render synchronously, as an app does after preloadFields(). The lazy path
+// itself is covered by __tests__/v2/lazy-fields.test.tsx, which starts cold.
+import { preloadFields } from "./src/registry/lazy-fields";
+await preloadFields("all");

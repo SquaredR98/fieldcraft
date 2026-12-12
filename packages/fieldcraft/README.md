@@ -14,6 +14,7 @@ the middle.
 | `@squaredr/fieldcraft` | The engine, the schema validator and the flow-map compiler | `zod` (installed with it) |
 | `@squaredr/fieldcraft/lean` | The engine only, for running a compiled flow map in the browser | nothing |
 | `@squaredr/fieldcraft/react` | Hooks and components that draw an engine | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields` | The field components and UI parts, for wrapping or extending a field (forms load fields by themselves) | as `/react` |
 | `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet | — |
 
 ## Install

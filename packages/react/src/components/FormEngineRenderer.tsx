@@ -19,8 +19,8 @@ import { useEngine } from "../hooks/useEngine";
 import { useContentStatus, useEngineState } from "../hooks/useEngineState";
 import { StepPlaceholder } from "./StepPlaceholder";
 import { FormEngineThemeProvider, useTheme } from "../theme/ThemeProvider";
-import { defaultRegistry } from "../registry/default-registry";
-import { mergeRegistries, type FieldRegistry } from "../registry/field-registry";
+import { useFieldComponents } from "../registry/use-field-components";
+import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
 import { ProgressBar } from "./ProgressBar";
 import { NavigationButtons } from "./NavigationButtons";
@@ -223,7 +223,6 @@ export function FormRenderer({
 }: FormRendererProps) {
   const state = useEngineState(engine);
   const contentStatus = useContentStatus(engine);
-  const ready = contentStatus === "ready";
   const schema = engine.getSchema();
   const displayMode = schema.settings?.displayMode ?? "stepped";
   const frame = resolveLayout(layout, {
@@ -246,7 +245,16 @@ export function FormRenderer({
     if (state.hasDraft) setShowDraftPrompt(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const registry = mergeRegistries(defaultRegistry, components);
+  // Built-in fields load when the form needs them (REACT-17).
+  const fields = useFieldComponents(schema, components);
+  const registry = fields.registry;
+  const ready = contentStatus === "ready" && fields.status === "ready";
+  const waiting =
+    contentStatus !== "ready"
+      ? { status: contentStatus, retry: () => (engine as Partial<LeanEngine>).retryContent?.() }
+      : fields.status !== "ready"
+        ? { status: fields.status, retry: fields.retry }
+        : null;
 
   /**
    * Set when a submission fails for a reason the respondent cannot fix, and
@@ -408,12 +416,7 @@ export function FormRenderer({
         <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
           <FormActionsProvider actions={formActions}>
             <FormErrorBoundary>
-              {contentStatus !== "ready" && (
-                <StepPlaceholder
-                  status={contentStatus}
-                  onRetry={() => (engine as Partial<LeanEngine>).retryContent?.()}
-                />
-              )}
+              {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
 
               {ready && displayMode === "classic" && (
                 <ClassicModeContent

@@ -29,3 +29,8 @@ afterEach(() => {
   cleanup();
   window.history.replaceState(null, "", "/");
 });
+
+// Field components load on demand (REACT-17). Load them all up front so the
+// Lab's tests render synchronously, as an app does after preloadFields().
+import { preloadFields } from "@squaredr/fieldcraft/react";
+await preloadFields("all");

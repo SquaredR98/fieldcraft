@@ -8,7 +8,7 @@ description: Register your own field components alongside the 41 built-ins using
 Every field type maps to a React component via the registry. The default registry contains all 41 built-in field components. You can add your own types or override existing ones.
 
 ```ts
-import { defaultRegistry } from '@squaredr/fieldcraft/react'
+import { defaultRegistry } from '@squaredr/fieldcraft/react/fields'
 
 const registry = {
   ...defaultRegistry,
@@ -166,7 +166,8 @@ function ColorPickerField({ field, value, onChange, onBlur }: FieldProps) {
 You can replace any built-in field type (or pass Pro extension fields):
 
 ```ts
-import { defaultRegistry, mergeRegistries } from '@squaredr/fieldcraft/react'
+import { mergeRegistries } from '@squaredr/fieldcraft/react'
+import { defaultRegistry } from '@squaredr/fieldcraft/react/fields'
 
 // Replace built-in rating or file upload with customized or Pro providers
 const registry = mergeRegistries(

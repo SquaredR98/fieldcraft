@@ -2,7 +2,7 @@
 // Runs after `pnpm build`; any broken promise fails the build.
 //   node scripts/check-dist.mjs
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
@@ -16,8 +16,22 @@ const gz = (path) => gzipSync(readFileSync(join(root, path))).length;
 
 /** Budgets in gzipped bytes. Re-anchor to measurements, never to a published claim. */
 const BUDGETS = {
-  "dist/react/index.mjs": 100 * 1024,
   "dist/react/styles.css": 12 * 1024,
+};
+
+/**
+ * What an app downloads (gzipped), measured by bundling a small app the way
+ * an app's bundler would (tree-shaken, split). Field components load on
+ * demand (REACT-17), so these, not the size of one file, are what users pay.
+ */
+const APP_BUDGETS = {
+  /** Before any field: the renderer, hooks and shared parts. */
+  initial: 21 * 1024,
+  /** A contact form: initial plus the short text, email and long text fields. */
+  contact: 25 * 1024,
+  /** The largest single field chunk (the date picker and its libraries). */
+  // Measured 2026-12-12: initial 18.7, contact 22.2, largest (date range) 33.1.
+  largestField: 37 * 1024,
 };
 
 const REACT_SIDE = ["react", "react-dom", "radix-ui", "dompurify"];
@@ -88,6 +102,96 @@ for (const [file, budget] of Object.entries(BUDGETS)) {
     const size = gz(file);
     console.log(`${file}: ${kb(size)} gz (budget ${kb(budget)})`);
     check(size <= budget, `${file} is ${kb(size)} gz, over its ${kb(budget)} budget`);
+  }
+}
+
+// 8. What an app downloads.
+await measureApp();
+
+async function measureApp() {
+  const { build } = await import("esbuild");
+  const entry = join(root, "dist/react/index.mjs").replaceAll("\\", "/");
+  const result = await build({
+    stdin: {
+      contents: `import { FormRenderer, useEngine } from "${entry}"; console.log(FormRenderer, useEngine);`,
+      resolveDir: root,
+      loader: "js",
+    },
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    minify: true,
+    write: false,
+    outdir: join(root, ".app-probe"),
+    metafile: true,
+    logLevel: "silent",
+    external: ["@squaredr/fieldcraft", "react", "react-dom", "react/jsx-runtime", "radix-ui", "dompurify"],
+    // An app imports the package by name, so its bundler honours the
+    // package's "sideEffects" (only CSS has any). The probe imports by path,
+    // so it says the same thing explicitly.
+    plugins: [
+      {
+        name: "package-side-effects",
+        setup(b) {
+          b.onResolve({ filter: /.*/ }, (args) => {
+            const path = isAbsolute(args.path)
+              ? args.path
+              : args.path.startsWith(".")
+                ? join(args.resolveDir, args.path)
+                : null;
+            return path && /[\/]dist[\/]react[\/]/.test(path)
+              ? { path, sideEffects: false }
+              : undefined;
+          });
+        },
+      },
+    ],
+  });
+  const files = new Map(result.outputFiles.map((f) => [f.path.replaceAll("\\", "/"), f.contents]));
+  const outputs = Object.fromEntries(
+    Object.entries(result.metafile.outputs).map(([path, info]) => [join(root, path).replaceAll("\\", "/"), info]),
+  );
+  const size = (path) => gzipSync(files.get(path)).length;
+  /** A file and every chunk it imports statically: what loads together. */
+  const withStatic = (path, seen = new Set()) => {
+    if (seen.has(path)) return seen;
+    seen.add(path);
+    for (const imp of outputs[path]?.imports ?? []) {
+      if (imp.kind === "import-statement" && !imp.external) {
+        withStatic(join(root, imp.path).replaceAll("\\", "/"), seen);
+      }
+    }
+    return seen;
+  };
+  const sum = (paths) => [...paths].reduce((total, path) => total + size(path), 0);
+  const main = Object.keys(outputs).find((path) => outputs[path].entryPoint === "<stdin>");
+  const initial = withStatic(main);
+  const fieldChunk = (name) =>
+    Object.keys(outputs).find((path) => (outputs[path].entryPoint ?? "").includes(`/${name}-`));
+  const contact = new Set(initial);
+  for (const name of ["ShortTextField", "EmailField", "LongTextField"]) {
+    for (const path of withStatic(fieldChunk(name))) contact.add(path);
+  }
+  const lazy = Object.keys(outputs).filter((path) => /Field-/.test(outputs[path].entryPoint ?? ""));
+  const largest = lazy
+    .map((path) => {
+      const extra = [...withStatic(path)].filter((p) => !initial.has(p));
+      return { name: outputs[path].entryPoint.match(/(\w+Field)-/)?.[1], bytes: sum(extra) };
+    })
+    .sort((a, b) => b.bytes - a.bytes)[0];
+
+  const report = {
+    initial: sum(initial),
+    contact: sum(contact),
+    largestField: largest.bytes,
+  };
+  console.log(`app, initial: ${kb(report.initial)} gz (budget ${kb(APP_BUDGETS.initial)})`);
+  console.log(`app, contact form: ${kb(report.contact)} gz (budget ${kb(APP_BUDGETS.contact)})`);
+  console.log(
+    `app, largest field (${largest.name}): ${kb(report.largestField)} gz (budget ${kb(APP_BUDGETS.largestField)})`,
+  );
+  for (const [key, budget] of Object.entries(APP_BUDGETS)) {
+    check(report[key] <= budget, `app ${key} is ${kb(report[key])} gz, over its ${kb(budget)} budget`);
   }
 }
 

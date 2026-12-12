@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as engine from "@squaredr/fieldcraft";
 import * as react from "../../src";
+import * as fields from "../../src/fields";
 
 // The 2.0 docs (website/content/docs-v2) are written while 2.0 is built.
 // Every name they import from the package must exist, so a renamed or removed
@@ -17,6 +18,7 @@ const pages = readdirSync(DOCS, { recursive: true, encoding: "utf8" })
 const ENTRIES: Record<string, Record<string, unknown>> = {
   "@squaredr/fieldcraft": engine,
   "@squaredr/fieldcraft/react": react,
+  "@squaredr/fieldcraft/react/fields": fields,
 };
 
 /** Value imports only: `import type { … }` names are types and have no runtime value. */

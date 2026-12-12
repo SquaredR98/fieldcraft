@@ -17,4 +17,5 @@ export type {
   StepResult,
   ScenarioRun,
   DeepPartial,
+  ScenarioEngine,
 } from "./types";

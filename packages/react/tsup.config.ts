@@ -25,7 +25,7 @@ async function markClientComponents(): Promise<void> {
 }
 
 export default defineConfig({
-  entry: { index: "src/index.ts" },
+  entry: { index: "src/index.ts", fields: "src/fields.ts" },
   outDir: OUT,
   format: ["esm", "cjs"],
   // The same extensions as the rest of @squaredr/fieldcraft.

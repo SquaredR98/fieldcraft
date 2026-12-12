@@ -237,6 +237,26 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **Field components load on demand (`/react`, REACT-17).** Every app used
+  to download all 44 field components, and with them the date libraries
+  (`date-fns`, `react-day-picker`: 43% of `/react`), whatever its forms
+  contained. Now the renderer loads only the field types a form names, in
+  one batch, before it draws (a fixed-size placeholder meanwhile, Retry on
+  failure); types already loaded render at once. Measured by bundling a
+  small app the way an app's bundler does: before any field 18.7 KB gzipped,
+  a three-field contact form 22.2 KB (previously about 90 to 100 KB either
+  way), and the largest field (date range, with the date libraries) 33.1 KB,
+  only when used. `preloadFields(schema | types | "all")` loads ahead of
+  time, for server rendering or to warm a form. Components passed through
+  `components` are never fetched. The build now checks these three numbers
+  against budgets instead of the size of one file.
+- **Field components moved to `@squaredr/fieldcraft/react/fields`.** The
+  field components, `defaultRegistry`, the UI parts (`Button`, `Input`,
+  `Calendar`…), `FieldWrapper`, `fieldAria` and `FormattedText` are no
+  longer exported from `/react`: exporting them there kept every field in
+  every app's initial download. The new entry is tree-shakeable, so
+  importing one component costs that component.
+
 - **Prefixes inside URL and phone fields (`/react`).** A `url` field shows
   `https://` inside its border and stores it with what was typed (`acme.com`
   becomes `https://acme.com`, so the `url` rule passes); an address typed

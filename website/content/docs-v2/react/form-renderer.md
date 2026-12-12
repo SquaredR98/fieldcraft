@@ -147,6 +147,20 @@ With a lean engine that loads its text as the respondent moves (see [Flow maps](
 
 The placeholder is exported as `StepPlaceholder` for your own UI, and `useContentStatus(engine)` gives the same `"ready" | "loading" | "error"` status.
 
+## Field loading
+
+The renderer loads the built-in field components a form uses, in one batch, before it draws, so an app downloads only the fields its forms contain (a form without a date field never downloads the date picker). While they load, the same fixed-size placeholder stands in, with Retry if loading fails. Field types already loaded render at once.
+
+To load ahead of time, for server rendering or to warm a form before it opens:
+
+```ts
+import { preloadFields } from '@squaredr/fieldcraft/react'
+
+await preloadFields(schema)   // or a list of types, or 'all'
+```
+
+Components you pass through `components` are used as given and never fetched.
+
 ## Your own navigation
 
 Hold the engine, hide the built-in buttons, and drive it from your UI:

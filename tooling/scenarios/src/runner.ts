@@ -1,6 +1,14 @@
-import type { FormEngine, FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
 import { matchSubset } from "./match";
-import type { Check, Expectation, Scenario, ScenarioRun, Step, StepResult } from "./types";
+import type {
+  Check,
+  Expectation,
+  Scenario,
+  ScenarioEngine,
+  ScenarioRun,
+  Step,
+  StepResult,
+} from "./types";
 
 /**
  * Makes the engine a scenario runs on. The runner does not pick one: the 2.0
@@ -10,12 +18,12 @@ import type { Check, Expectation, Scenario, ScenarioRun, Step, StepResult } from
 export type EngineFactory = (
   schema: FormEngineSchema,
   options: { telemetry: false; initialValues?: Record<string, unknown> },
-) => FormEngine;
+) => ScenarioEngine;
 
 /** Draft steps wait on storage, so only the asynchronous runner can apply them. */
 export const isAsyncStep = (step: Step) => step.do === "saveDraft" || step.do === "resumeDraft";
 
-async function performAsync(engine: FormEngine, step: Step): Promise<boolean | undefined> {
+async function performAsync(engine: ScenarioEngine, step: Step): Promise<boolean | undefined> {
   if (step.do === "saveDraft") {
     await engine.saveDraft();
     return undefined;
@@ -27,7 +35,7 @@ async function performAsync(engine: FormEngine, step: Step): Promise<boolean | u
   return perform(engine, step);
 }
 
-function perform(engine: FormEngine, step: Step): boolean | undefined {
+function perform(engine: ScenarioEngine, step: Step): boolean | undefined {
   switch (step.do) {
     case "setValue":
       if (!engine.getQuestionById(step.field)) {
@@ -65,7 +73,7 @@ function perform(engine: FormEngine, step: Step): boolean | undefined {
 function check(
   expectation: Expectation,
   returned: boolean | undefined,
-  engine: FormEngine,
+  engine: ScenarioEngine,
 ): Check[] {
   const state = engine.getState();
   const checks: Check[] = [];
@@ -102,7 +110,7 @@ function check(
   return checks;
 }
 
-function failed(step: Step, err: unknown, engine: FormEngine): StepResult {
+function failed(step: Step, err: unknown, engine: ScenarioEngine): StepResult {
   return {
     step,
     passed: false,
@@ -112,7 +120,7 @@ function failed(step: Step, err: unknown, engine: FormEngine): StepResult {
   };
 }
 
-function settle(step: Step, returned: boolean | undefined, engine: FormEngine): StepResult {
+function settle(step: Step, returned: boolean | undefined, engine: ScenarioEngine): StepResult {
   const checks = step.expect ? check(step.expect, returned, engine) : [];
   return {
     step,
@@ -124,7 +132,7 @@ function settle(step: Step, returned: boolean | undefined, engine: FormEngine): 
 }
 
 /** Apply one step to an existing engine and check its expectation. Never throws. */
-export function applyStep(engine: FormEngine, step: Step): StepResult {
+export function applyStep(engine: ScenarioEngine, step: Step): StepResult {
   try {
     return settle(step, perform(engine, step), engine);
   } catch (err) {
@@ -133,7 +141,7 @@ export function applyStep(engine: FormEngine, step: Step): StepResult {
 }
 
 /** applyStep for any step, draft steps included. Never rejects. */
-export async function applyStepAsync(engine: FormEngine, step: Step): Promise<StepResult> {
+export async function applyStepAsync(engine: ScenarioEngine, step: Step): Promise<StepResult> {
   try {
     return settle(step, await performAsync(engine, step), engine);
   } catch (err) {
@@ -147,7 +155,7 @@ export async function applyStepAsync(engine: FormEngine, step: Step): Promise<St
  * `done` is called before this returns.
  */
 export function applySteps(
-  engine: FormEngine,
+  engine: ScenarioEngine,
   steps: Step[],
   done: (results: StepResult[]) => void,
 ): void {
@@ -168,7 +176,7 @@ export function applySteps(
   from(0);
 }
 
-function start(scenario: Scenario, createEngine: EngineFactory): FormEngine | ScenarioRun {
+function start(scenario: Scenario, createEngine: EngineFactory): ScenarioEngine | ScenarioRun {
   try {
     return createEngine(scenario.schema, {
       telemetry: false,
@@ -184,7 +192,7 @@ function start(scenario: Scenario, createEngine: EngineFactory): FormEngine | Sc
   }
 }
 
-const isRun = (value: FormEngine | ScenarioRun): value is ScenarioRun => "scenarioId" in value;
+const isRun = (value: ScenarioEngine | ScenarioRun): value is ScenarioRun => "scenarioId" in value;
 
 /** Run a whole scenario on a fresh engine. Telemetry is always off. Never throws. */
 export function runScenario(scenario: Scenario, createEngine: EngineFactory): ScenarioRun {

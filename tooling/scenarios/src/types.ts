@@ -1,4 +1,28 @@
-import type { FormEngineSchema, FormState } from "@squaredr/fieldcraft-core";
+import type { FormEngine, FormEngineSchema, FormState } from "@squaredr/fieldcraft-core";
+
+/**
+ * What the runner needs from an engine. Both the 1.x core engine and the 2.0
+ * engine satisfy it, so a scenario runs on either; typing the runner by one
+ * version's full engine broke as soon as the 2.0 types grew.
+ */
+export type ScenarioEngine = Pick<
+  FormEngine,
+  | "getState"
+  | "destroy"
+  | "setValue"
+  | "saveDraft"
+  | "loadDraft"
+  | "clearDraft"
+  | "resetForm"
+  | "nextSection"
+  | "prevSection"
+  | "nextQuestion"
+  | "prevQuestion"
+  | "jumpTo"
+> & {
+  /** Only used to check a field exists, so only that much is promised. */
+  getQuestionById(id: string): { id: string } | undefined;
+};
 
 /** Recursive partial: objects match as subsets, arrays and primitives exactly. */
 export type DeepPartial<T> = T extends readonly unknown[]

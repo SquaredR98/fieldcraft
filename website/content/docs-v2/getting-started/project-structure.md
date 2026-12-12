@@ -57,7 +57,7 @@ Schemas can be TypeScript files (with type checking) or JSON files (for schemas 
 **TypeScript** — recommended for static schemas:
 
 ```ts title="schemas/contact-form.ts"
-import type { FormEngineSchema } from '@squaredr/fieldcraft/react'
+import type { FormEngineSchema } from '@squaredr/fieldcraft'
 
 export const contactFormSchema: FormEngineSchema = {
   id: 'contact-form',
@@ -116,7 +116,7 @@ Multiple adapters run in parallel — if one fails, the others still execute. Ea
 If you have custom field types, create a registry file:
 
 ```ts title="lib/form-registry.ts"
-import { defaultRegistry } from '@squaredr/fieldcraft/react'
+import { defaultRegistry } from '@squaredr/fieldcraft/react/fields'
 import { PainScaleField } from '@/components/forms/custom-fields/PainScaleField'
 import { ColorPickerField } from '@/components/forms/custom-fields/ColorPickerField'
 
