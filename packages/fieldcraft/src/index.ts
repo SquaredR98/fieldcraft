@@ -21,6 +21,8 @@ export type {
   QuestionType,
   QuestionConfig,
   ShortTextConfig,
+  UrlConfig,
+  PhoneConfig,
   LongTextConfig,
   NumberConfig,
   SliderConfig,

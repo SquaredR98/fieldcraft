@@ -237,6 +237,19 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **Prefixes inside URL and phone fields (`/react`).** A `url` field shows
+  `https://` inside its border and stores it with what was typed (`acme.com`
+  becomes `https://acme.com`, so the `url` rule passes); an address typed
+  with its own scheme is stored as it is, and the prefix shows that scheme.
+  `config.prefix` changes it, `false` turns it off. A `phone` field with
+  `config.country` (for example `"GB"`) shows the country's flag and dial
+  code and stores the code with the number (`+44 7700 900123`); a number
+  typed with its own `+` code is stored as typed; without a country the
+  field is plain, as before. Clearing stores an empty value, never a bare
+  prefix. The prefix is announced with the field (`aria-describedby`); the
+  flag is hidden from screen readers. New `UrlConfig` and `PhoneConfig`
+  types; a reusable `InputGroup` part.
+
 - **Country is a searchable combobox (`/react`).** With about 250
   countries, a plain select meant scrolling or typing letters blind. Now the
   field opens a search box: typing filters (names starting with the text

@@ -146,7 +146,7 @@ export const LAYOUTS: LayoutEntry[] = [
             q("last", "short_text", "Last name", { required: true }),
             q("title", "short_text", "Job title"),
             q("email", "email", "Email"),
-            q("phone", "phone", "Phone"),
+            q("phone", "phone", "Phone", { config: { type: "phone", country: "GB" } }),
             q("country", "country_select", "Country"),
           ]),
           section("deal", "Deal", [

@@ -71,6 +71,8 @@ export type QuestionType =
  */
 export type QuestionConfig =
   | ShortTextConfig
+  | UrlConfig
+  | PhoneConfig
   | LongTextConfig
   | NumberConfig
   | SliderConfig
@@ -168,6 +170,30 @@ export type NpsConfig = {
   type: "nps";
   lowLabel?: string;
   highLabel?: string;
+};
+
+/**
+ * Config for `url` fields. The prefix is shown inside the field and stored
+ * with the value: typing `acme.com` stores `https://acme.com`. An address
+ * typed with its own scheme is stored as it is.
+ * @since 2.0.0
+ */
+export type UrlConfig = {
+  type: "url";
+  /** Shown before the input and stored with the value. Default `"https://"`; `false` for none. */
+  prefix?: string | false;
+};
+
+/**
+ * Config for `phone` fields. With a country, the field shows its flag and
+ * dial code and stores the dial code with the number (`+44 7700 900123`).
+ * A number typed with its own `+` code is stored as typed.
+ * @since 2.0.0
+ */
+export type PhoneConfig = {
+  type: "phone";
+  /** ISO 3166-1 alpha-2 code, e.g. `"GB"`. */
+  country?: string;
 };
 
 /** Config for `likert` fields. Agreement scale with custom labels. @since 1.0.0 */

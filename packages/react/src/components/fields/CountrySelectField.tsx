@@ -4,13 +4,8 @@ import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Combobox, type ComboboxItem } from "../ui/combobox";
 import { COUNTRIES } from "@squaredr/fieldcraft";
+import { codeToFlag } from "../../utils/prefixed-value";
 
-/** Convert a 2-letter country code to its flag emoji (regional indicator symbols). */
-function codeToFlag(code: string): string {
-  return String.fromCodePoint(
-    ...[...code.toUpperCase()].map((c) => 0x1f1e6 - 65 + c.charCodeAt(0)),
-  );
-}
 
 export function CountrySelectField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
   const config = field.config as CountrySelectConfig | undefined;
