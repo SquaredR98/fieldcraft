@@ -27,6 +27,8 @@ import { FormHeader } from "./FormHeader";
 import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
+import { SlotsProvider, useSlots, type Slots } from "../slots/SlotsContext";
+import { translate } from "../messages/default-messages";
 import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
 import type { AutoAdvance } from "../utils/auto-advance";
@@ -67,6 +69,9 @@ export type FormEngineRendererProps = {
    * function that returns `undefined` to keep the English default.
    */
   messages?: MessagesInput;
+
+  /** Your own components for the UI around the fields: `Header`, `Navigation`, `ChoiceKey`, `Notice`. */
+  slots?: Partial<Slots>;
 
   // Components
   components?: FieldRegistry;
@@ -146,6 +151,7 @@ export type FormRendererProps = { engine: FormEngine } & Pick<
   | "className"
   | "layout"
   | "messages"
+  | "slots"
   | "components"
   | "onUnsupportedField"
   | "onReady"
@@ -224,6 +230,7 @@ export function FormRenderer({
   className,
   layout,
   messages,
+  slots,
   components,
   onUnsupportedField,
   onReady,
@@ -398,9 +405,11 @@ export function FormRenderer({
     return (
       <FormEngineThemeProvider theme={theme}>
       <MessagesProvider messages={messages}>
+      <SlotsProvider slots={slots}>
         <div className={cn("flex flex-col gap-8", className)}>
           <CompletionScreen action={schema.onComplete} />
         </div>
+      </SlotsProvider>
       </MessagesProvider>
       </FormEngineThemeProvider>
     );
@@ -411,6 +420,7 @@ export function FormRenderer({
     return (
       <FormEngineThemeProvider theme={theme}>
       <MessagesProvider messages={messages}>
+      <SlotsProvider slots={slots}>
         <div className={cn("flex flex-col gap-8", className)}>
           <DraftResumePrompt
             lastSavedAt={state.lastDraftSavedAt}
@@ -418,6 +428,7 @@ export function FormRenderer({
             onDiscard={handleDiscardDraft}
           />
         </div>
+      </SlotsProvider>
       </MessagesProvider>
       </FormEngineThemeProvider>
     );
@@ -426,6 +437,7 @@ export function FormRenderer({
   return (
     <FormEngineThemeProvider theme={theme}>
       <MessagesProvider messages={messages}>
+      <SlotsProvider slots={slots}>
       {/* A real <form>, in every display mode. Password managers detect a form
           submit event, Enter works natively, and screen readers get the form
           landmark — none of which a <div> provides.
@@ -453,6 +465,17 @@ export function FormRenderer({
           <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
             <FormActionsProvider actions={formActions}>
               <FormErrorBoundary>
+                {slots?.Header && (pinnedHeader || (chapters && displayMode !== "classic")) ? (
+                  <slots.Header
+                    kind={chapters ? "chapters" : "pinned"}
+                    title={schema.title}
+                    progress={stepProgress(engine, state)}
+                    chapters={chapterInfo(engine, state)}
+                    navigation={stepNavigation(engine, state)}
+                    backLabel={backLabel ?? translate(messages, "nav.back")}
+                  />
+                ) : (
+                  <>
                 {pinnedHeader && (
                   <FormHeader title={schema.title} step={stepProgress(engine, state) ?? undefined} />
                 )}
@@ -465,6 +488,8 @@ export function FormRenderer({
                     onBack={stepNavigation(engine, state).back}
                     backLabel={backLabel}
                   />
+                )}
+                  </>
                 )}
                 {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
 
@@ -533,7 +558,8 @@ export function FormRenderer({
           </FieldRegistryProvider>
         </LayoutProvider>
       </form>
-    </MessagesProvider>
+    </SlotsProvider>
+      </MessagesProvider>
       </FormEngineThemeProvider>
   );
 }
@@ -571,6 +597,7 @@ function ClassicModeContent({
 }) {
   const theme = useTheme();
   const t = useText();
+  const { Navigation } = useSlots();
   const submitLabel = submitLabelProp ?? t("nav.submit");
   return (
     <>
@@ -587,7 +614,15 @@ function ClassicModeContent({
         shell={shell}
         sections={sections}
       />
-      {!hideNavigation && (
+      {!hideNavigation && Navigation && (
+        <Navigation
+          navigation={stepNavigation(engine, state)}
+          labels={{ back: t("nav.back"), next: t("nav.next"), submit: submitLabel, submitting: t("nav.submitting") }}
+          showBack={false}
+          className={stickyNav ? "fc-nav--sticky" : undefined}
+        />
+      )}
+      {!hideNavigation && !Navigation && (
         <div className={cn("flex justify-end pt-2", stickyNav && "fc-nav--sticky")}>
           <button
             type="submit"
@@ -649,6 +684,8 @@ function SteppedModeContent({
   submitErrorLabel?: string;
 }) {
   const theme = useTheme();
+  const t = useText();
+  const { Navigation } = useSlots();
   const visibleSections = engine.getVisibleSections();
   const currentSection = visibleSections.find((s) => s.id === state.currentSectionId);
   const isLastSection = state.currentSectionIndex === state.totalVisibleSections - 1;
@@ -682,7 +719,20 @@ function SteppedModeContent({
         />
       )}
 
-      {!hideNavigation && (
+      {!hideNavigation && Navigation && (
+        <Navigation
+          navigation={stepNavigation(engine, state)}
+          labels={{
+            back: prevLabel ?? t("nav.back"),
+            next: nextLabel ?? t("nav.next"),
+            submit: submitLabel ?? t("nav.submit"),
+            submitting: t("nav.submitting"),
+          }}
+          showBack={showBack && !hidePrev}
+          className={stickyNav ? "fc-nav--sticky" : undefined}
+        />
+      )}
+      {!hideNavigation && !Navigation && (
         <NavigationButtons
           className={stickyNav ? "fc-nav--sticky" : undefined}
           canGoPrev={showBack ? state.canGoPrev : false}

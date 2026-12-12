@@ -70,7 +70,19 @@ export function chapters(engine: FormEngine, state: FormState): Chapters {
 }
 
 export function stepNavigation(engine: FormEngine, state: FormState): StepNavigation {
-  const conversational = modeOf(engine) === "conversational";
+  const mode = modeOf(engine);
+  if (mode === "classic") {
+    // One screen: nothing to go back to, and forward is submit.
+    return {
+      canGoBack: false,
+      canGoForward: true,
+      isLast: true,
+      isSubmitting: state.isSubmitting,
+      back: () => false,
+      next: () => false,
+    };
+  }
+  const conversational = mode === "conversational";
   const showBack = engine.getSchema().settings?.navigation?.showBack !== false;
   return conversational
     ? {

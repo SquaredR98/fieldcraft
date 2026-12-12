@@ -3,6 +3,7 @@ import type { FieldRegistry } from "../registry/field-registry";
 import { cn } from "../utils/cn";
 import { isDev, warnUnsupportedField } from "../utils/dev-warnings";
 import { useUnsupportedFieldHandler } from "../registry/FieldRegistryContext";
+import { useSlots } from "../slots/SlotsContext";
 
 export type FieldRendererProps = {
   field: Question;
@@ -39,6 +40,7 @@ export function FieldRenderer({
   fieldValues,
   placement,
 }: FieldRendererProps) {
+  const { Notice } = useSlots();
   // Called before any early return — hooks cannot be conditional.
   const onUnsupportedField = useUnsupportedFieldHandler();
 
@@ -91,7 +93,8 @@ export function FieldRenderer({
         customProps={field.customProps}
         fieldValues={fieldValues}
       />
-      {touched && notices && notices.length > 0 && (
+      {touched && notices && notices.length > 0 && Notice && <Notice fieldId={field.id} notices={notices} />}
+      {touched && notices && notices.length > 0 && !Notice && (
         <ul className="fc-field-notices" aria-live="polite">
           {notices.map((notice) => (
             <li key={notice.message} className="fc-field-notice" data-severity={notice.severity}>

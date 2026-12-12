@@ -6,6 +6,7 @@
     "hooks",
     "theming",
     "messages",
+    "slots",
     "custom-field-types",
     "templates"
   ]

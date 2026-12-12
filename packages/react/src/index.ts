@@ -52,6 +52,17 @@ export { useChoiceKeys } from "./hooks/useChoiceKeys";
 export { useChapters, useStepNavigation, useStepProgress } from "./hooks/useSteps";
 export type { ChapterState, Chapters, StepNavigation, StepProgress } from "./utils/steps";
 
+// ---- Slots ----
+export {
+  SlotsProvider,
+  useSlots,
+  type ChoiceKeySlotProps,
+  type HeaderSlotProps,
+  type NavigationSlotProps,
+  type NoticeSlotProps,
+  type Slots,
+} from "./slots/SlotsContext";
+
 // ---- Messages ----
 export {
   coreMessages,

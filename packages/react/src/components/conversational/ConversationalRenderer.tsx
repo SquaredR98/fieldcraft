@@ -4,6 +4,8 @@ import type { FieldRegistry } from "../../registry/field-registry";
 import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
 import { useText } from "../../messages/MessagesContext";
+import { useSlots } from "../../slots/SlotsContext";
+import { stepNavigation } from "../../utils/steps";
 import { resolveAutoAdvance, type AutoAdvance } from "../../utils/auto-advance";
 
 
@@ -60,6 +62,7 @@ export function ConversationalRenderer({
   hidePrev = false,
 }: ConversationalRendererProps) {
   const t = useText();
+  const { Navigation } = useSlots();
   const prevLabel = prevLabelProp ?? t("nav.back");
   const nextLabel = nextLabelProp ?? t("nav.next");
   const submitLabel = submitLabelProp ?? t("nav.submit");
@@ -185,7 +188,15 @@ export function ConversationalRenderer({
       </div>
 
       {/* Navigation */}
-      {!hideNavigation && (
+      {!hideNavigation && Navigation && (
+        <Navigation
+          navigation={stepNavigation(engine, state)}
+          labels={{ back: prevLabel, next: nextLabel, submit: submitLabel, submitting: t("nav.submitting") }}
+          showBack={!hidePrev}
+          className={stickyNavigation ? "fc-nav--sticky" : undefined}
+        />
+      )}
+      {!hideNavigation && !Navigation && (
         <>
           <div
             className={cn(

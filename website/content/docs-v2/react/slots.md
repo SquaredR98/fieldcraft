@@ -1,0 +1,94 @@
+---
+title: Your own UI (slots)
+description: Replace the header, buttons, choice keys or field notes with your own components.
+---
+
+The renderer draws a few things around your fields: a header, the Back / Next / Submit buttons, the key badge on each option, and the notes under a field. Each one can be replaced. Pass your component in `slots`; it gets the same state and actions the built-in one uses, and anything you leave out stays ours.
+
+```tsx
+<FormRenderer engine={engine} layout="focus" slots={{ Header: MyHeader, Navigation: MyButtons }} />
+```
+
+## Header
+
+Drawn when the layout has a header (`header: 'pinned'` in `app-shell`, `'chapters'` in `focus`).
+
+```tsx
+import type { HeaderSlotProps } from '@squaredr/fieldcraft/react'
+
+function MyHeader({ kind, title, progress, chapters, navigation, backLabel }: HeaderSlotProps) {
+  return (
+    <header className="my-header">
+      {kind === 'chapters' && (
+        <button type="button" onClick={navigation.back} disabled={!navigation.canGoBack}>
+          {backLabel}
+        </button>
+      )}
+      <span>{kind === 'chapters' ? chapters.title : title}</span>
+      {progress && <progress value={progress.percent} max={100} />}
+    </header>
+  )
+}
+```
+
+| Prop | What it is |
+|---|---|
+| `kind` | `'pinned'` or `'chapters'`: which header the layout asks for |
+| `title` | The form's title |
+| `progress` | `{ unit, current, total, percent }`, or `null` in classic mode |
+| `chapters` | `{ current, total, title, sections: [{ id, title, state }] }` |
+| `navigation` | `{ canGoBack, canGoForward, isLast, isSubmitting, back, next }` |
+| `backLabel` | The Back text, from `prevLabel` or `messages` |
+
+The built-in header is fixed to the top of the screen. Yours is placed where the header goes; position it as you like. The form still leaves `--fc-header-space` above itself, which you can set.
+
+## Navigation
+
+Replaces the buttons in every display mode.
+
+```tsx
+import type { NavigationSlotProps } from '@squaredr/fieldcraft/react'
+
+function MyButtons({ navigation, labels, showBack, className }: NavigationSlotProps) {
+  return (
+    <div className={className}>
+      {showBack && (
+        <button type="button" onClick={navigation.back} disabled={!navigation.canGoBack}>
+          {labels.back}
+        </button>
+      )}
+      <button type="submit" disabled={navigation.isSubmitting}>
+        {navigation.isSubmitting ? labels.submitting : navigation.isLast ? labels.submit : labels.next}
+      </button>
+    </div>
+  )
+}
+```
+
+Make the forward button `type="submit"`. The form then advances on Next, and on the last step submits with your `onSubmit` and error handling; Enter works too. Calling `navigation.next()` yourself moves a step but never submits.
+
+`showBack` is `false` when Back is drawn elsewhere (the `focus` header) or the schema hides it. `className` carries our positioning class, `fc-nav--sticky`, when the layout pins the bar to the bottom: put it on your outer element to keep that, or leave it off to place the bar yourself.
+
+## ChoiceKey
+
+Replaces the badge on each option when the layout sets `keys`. The keyboard handling stays ours.
+
+```tsx
+function MyKey({ label, index, selected }: ChoiceKeySlotProps) {
+  return <kbd className={selected ? 'my-key my-key--on' : 'my-key'}>{label}</kbd>
+}
+```
+
+## Notice
+
+Replaces the non-blocking notes (`severity: 'warning'` or `'info'`) shown under a field once it is touched.
+
+```tsx
+function MyNotice({ fieldId, notices }: NoticeSlotProps) {
+  return notices.map((n) => <p key={n.message} className={`note note--${n.severity}`}>{n.message}</p>)
+}
+```
+
+## Inside your own components
+
+`useSlots()` returns the slots of the nearest form, and `SlotsProvider` sets them for components outside one. To build a piece from scratch rather than replace it, the same state is available as hooks: see [Your own header and buttons](/docs/react/hooks#your-own-header-and-buttons).

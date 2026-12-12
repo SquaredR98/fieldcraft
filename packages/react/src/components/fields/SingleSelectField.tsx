@@ -8,6 +8,7 @@ import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
 import { useLayout } from "../../layouts/LayoutContext";
 import { choiceKey } from "../../utils/choice-keys";
+import { useSlots } from "../../slots/SlotsContext";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
 
@@ -38,6 +39,7 @@ export function SingleSelectField({
   const hasError = touched && !!error?.length;
   // The field's own layout wins; otherwise the form's (vertical in card).
   const frame = useLayout();
+  const { ChoiceKey } = useSlots();
   const layout = config?.layout ?? frame.choices;
   const allowOther = config?.allowOther === true;
   const otherLabel = config?.otherLabel ?? t("choice.other");
@@ -79,8 +81,16 @@ export function SingleSelectField({
               )}
             >
               {choiceKey(frame.keys, index) !== undefined && (
-                <span className="fc-choice-key" data-slot="choice-key" aria-hidden="true">
-                  {choiceKey(frame.keys, index)}
+                <span
+                  className={ChoiceKey ? undefined : "fc-choice-key"}
+                  data-slot="choice-key"
+                  aria-hidden="true"
+                >
+                  {ChoiceKey ? (
+                    <ChoiceKey label={choiceKey(frame.keys, index)!} index={index} selected={isSelected} />
+                  ) : (
+                    choiceKey(frame.keys, index)
+                  )}
                 </span>
               )}
               <RadioGroupItem value={String(opt.value)} id={optId} />
