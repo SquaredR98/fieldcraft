@@ -33,7 +33,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `core-concepts/validation.md` | todo | Every error shown; a failed submit shows errors on untouched fields |
 | `core-concepts/field-types.md` | todo | No deprecation notices; counts from source |
 | `core-concepts/computed-fields.md` | renamed | Check examples |
-| `core-concepts/conditional-logic.md` | renamed | Check examples |
+| `core-concepts/conditional-logic.md` | partly done | Hidden answers count as unanswered (done); examples still to check |
 | `core-concepts/telemetry.md` | renamed | Check examples |
 | `react/form-renderer.md` | done | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading |
 | `react/hooks.md` | todo | `useEngine`, `useEngineState`, `useContentStatus`, `useStepUrl` |

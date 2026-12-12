@@ -8,8 +8,16 @@
  * @since 1.0.0
  */
 export type FormState = {
-  /** Current field values keyed by field ID. */
+  /**
+   * Current field values keyed by field ID: everything entered, including
+   * answers to questions that are now hidden (changing back restores them).
+   */
   values: Record<string, unknown>;
+  /**
+   * The answers the respondent can see: `values` without hidden questions'
+   * answers. Conditions, calculations, scores and validation read these.
+   */
+  activeValues: Record<string, unknown>;
   /** Validation errors keyed by field ID. Each field can have multiple error messages. */
   errors: Record<string, string[]>;
   /** Warnings keyed by field ID (e.g. calculated field evaluation failures). */

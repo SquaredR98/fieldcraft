@@ -183,6 +183,19 @@ options)` creates the engine once and returns the real object: full or
   that belong to no question (extra prefill keys) pass through unchanged.
   Also in 1.x. Owner decision, 2026-12-12.
 
+- **A hidden answer counts as unanswered for all logic.** After "Car? No",
+  a question shown only when a car model was given stayed on screen, a
+  section shown for that model stayed in the form, a requirement that
+  depended on it still applied, and a total still added the hidden car's
+  cost. Conditions, required / disabled / read-only rules, jump rules,
+  validation, calculations and scores now read the answers the respondent
+  can see; hiding one answer hides what depended on it. Answers are still
+  stored, so changing back restores the whole branch. New
+  `FormState.activeValues` holds the visible answers; `values` keeps
+  everything entered. Settling dependent conditions costs about 0.3 ms per
+  edit on a 300-question chain; conditions that hide each other in a loop
+  stop after a bounded number of rounds. Also in 1.x.
+
 - **A failed submit hid the errors on fields the respondent never
   touched.** The summary at the top listed them, but the fields
   themselves showed no message and no `aria-invalid`, so a screen reader

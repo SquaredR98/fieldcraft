@@ -69,8 +69,13 @@ export function createStateManager(config: StateManagerConfig) {
   if (isStepped && initialSectionId) footprint = [initialSectionId];
   let footprintIndex = footprint.length - 1;
 
+  // Cache for logicValues(); declared before the first recompute below uses it.
+  let activeCache: { from: Record<string, unknown>; active: Record<string, unknown> } | null =
+    null;
+
   let state: FormState = {
     values: initialValues,
+    activeValues: initialValues,
     errors: {},
     warnings: {},
     touched: {},
@@ -119,6 +124,30 @@ export function createStateManager(config: StateManagerConfig) {
 
   // ---- Public methods ----
 
+  /**
+   * The values logic reads: the stored values without hidden questions'
+   * answers (a hidden answer counts as unanswered). Cached on the values
+   * object, which is replaced on every change.
+   */
+  function logicValues(): Record<string, unknown> {
+    if (activeCache?.from !== state.values) {
+      activeCache = { from: state.values, active: navigation.activeValues(state.values) };
+    }
+    return activeCache.active;
+  }
+
+  /** Recompute calculations after `fieldId` changed: all of them if what is visible changed. */
+  function recomputeAfterChange(fieldId: string, activeBefore: Record<string, unknown>): void {
+    const visibleChanged =
+      Object.keys(activeBefore).length !== Object.keys(logicValues()).length ||
+      Object.keys(activeBefore).some((id) => !(id in logicValues()));
+    if (visibleChanged) {
+      recomputeAllCalculatedFields();
+    } else {
+      recomputeCalculatedFields(fieldId);
+    }
+  }
+
   function getState(): FormState {
     return state;
   }
@@ -131,6 +160,7 @@ export function createStateManager(config: StateManagerConfig) {
   function setValue(fieldId: string, value: unknown): void {
     const prevValue = state.values[fieldId];
     if (prevValue === value) return;
+    const activeBefore = logicValues();
 
     state = {
       ...state,
@@ -144,15 +174,15 @@ export function createStateManager(config: StateManagerConfig) {
     // Re-validate this field
     const field = questionMap.get(fieldId);
     if (field) {
-      const fieldErrors = validateField(field, value, state.values, validatorRegistry);
+      const fieldErrors = validateField(field, value, logicValues(), validatorRegistry);
       state = {
         ...state,
         errors: { ...state.errors, [fieldId]: fieldErrors },
       };
     }
 
-    // Recompute calculated fields that depend on this field
-    recomputeCalculatedFields(fieldId);
+    // Recompute calculated fields that depend on this field (all, if visibility changed)
+    recomputeAfterChange(fieldId, activeBefore);
 
     // Recompute scores
     recomputeScores();
@@ -232,7 +262,7 @@ export function createStateManager(config: StateManagerConfig) {
         if (asyncRunId.get(fieldId) !== runId) return;
         const nextValidating = { ...state.validating };
         delete nextValidating[fieldId];
-        const sync = validateField(field, state.values[fieldId], state.values, validatorRegistry);
+        const sync = validateField(field, state.values[fieldId], logicValues(), validatorRegistry);
         asyncVerified.set(fieldId, { value, errors: asyncErrors });
         state = {
           ...state,
@@ -310,7 +340,7 @@ export function createStateManager(config: StateManagerConfig) {
       const fieldErrors = validateField(
         field,
         state.values[fieldId],
-        state.values,
+        logicValues(),
         validatorRegistry,
       );
       state = {
@@ -352,7 +382,7 @@ export function createStateManager(config: StateManagerConfig) {
   }
 
   function nextSection(): boolean {
-    const navState = navigation.computeState(state.currentSectionId, state.values);
+    const navState = navigation.computeState(state.currentSectionId, logicValues());
     if (!navState.canGoNext) return false;
 
     // An async check on this section is still open — the answer is not known
@@ -371,9 +401,9 @@ export function createStateManager(config: StateManagerConfig) {
       const sectionErrors: Record<string, string[]> = {};
       const sectionTouched: Record<string, boolean> = {};
       for (const question of currentSection.questions) {
-        if (question.showIf && !evaluate(question.showIf, state.values)) continue;
+        if (question.showIf && !evaluate(question.showIf, logicValues())) continue;
         if (isStructuralField(question.type)) continue;
-        const errors = validateField(question, state.values[question.id], state.values, validatorRegistry);
+        const errors = validateField(question, state.values[question.id], logicValues(), validatorRegistry);
         if (errors.length > 0) {
           sectionErrors[question.id] = errors;
         }
@@ -392,12 +422,12 @@ export function createStateManager(config: StateManagerConfig) {
       }
     }
 
-    const nextId = navigation.resolveNextSectionId(state.currentSectionId, state.values);
+    const nextId = navigation.resolveNextSectionId(state.currentSectionId, logicValues());
     if (!nextId) return false;
 
     if (isStepped) advanceFootprint(nextId);
     navigation.markVisited(nextId);
-    const newNavState = navigation.computeState(nextId, state.values);
+    const newNavState = navigation.computeState(nextId, logicValues());
 
     state = {
       ...state,
@@ -418,10 +448,10 @@ export function createStateManager(config: StateManagerConfig) {
   function prevSection(): boolean {
     const prevId = isStepped
       ? retraceSectionPath()
-      : navigation.resolvePrevSectionId(state.currentSectionId, state.values);
+      : navigation.resolvePrevSectionId(state.currentSectionId, logicValues());
     if (!prevId) return false;
 
-    const newNavState = navigation.computeState(prevId, state.values);
+    const newNavState = navigation.computeState(prevId, logicValues());
 
     state = {
       ...state,
@@ -440,12 +470,12 @@ export function createStateManager(config: StateManagerConfig) {
   }
 
   function jumpTo(sectionId: string): boolean {
-    const visibleIds = navigation.getVisibleSectionIds(state.values);
+    const visibleIds = navigation.getVisibleSectionIds(logicValues());
     if (!visibleIds.includes(sectionId)) return false;
 
     if (isStepped) moveAlongOrBranch(sectionId);
     navigation.markVisited(sectionId);
-    const newNavState = navigation.computeState(sectionId, state.values);
+    const newNavState = navigation.computeState(sectionId, logicValues());
 
     state = {
       ...state,
@@ -493,12 +523,12 @@ export function createStateManager(config: StateManagerConfig) {
    * visited-history rule and record that section before the current one.
    */
   function retraceSectionPath(): string | null {
-    const k = navigation.previousSectionOnPath(footprint, footprintIndex, state.values);
+    const k = navigation.previousSectionOnPath(footprint, footprintIndex, logicValues());
     if (k >= 0) {
       footprintIndex = k;
       return footprint[k];
     }
-    const prevId = navigation.resolvePrevSectionId(state.currentSectionId, state.values);
+    const prevId = navigation.resolvePrevSectionId(state.currentSectionId, logicValues());
     if (prevId) {
       footprint = [
         ...footprint.slice(0, footprintIndex),
@@ -512,7 +542,7 @@ export function createStateManager(config: StateManagerConfig) {
   /** Copy the stepped path into state. canGoPrev also allows the visited-history fallback. */
   function publishSectionPath(): void {
     if (!isStepped) return;
-    const back = navigation.previousSectionOnPath(footprint, footprintIndex, state.values);
+    const back = navigation.previousSectionOnPath(footprint, footprintIndex, logicValues());
     state = {
       ...state,
       footprint: [...footprint],
@@ -531,8 +561,8 @@ export function createStateManager(config: StateManagerConfig) {
   }
 
   function stepIsShown(id: string): boolean {
-    if (isConversational) return navigation.isVisibleInput(id, state.values);
-    return navigation.getVisibleSectionIds(state.values).includes(id);
+    if (isConversational) return navigation.isVisibleInput(id, logicValues());
+    return navigation.getVisibleSectionIds(logicValues()).includes(id);
   }
 
   /** The step's shown inputs have no errors and nothing is still validating. Read-only. */
@@ -544,8 +574,8 @@ export function createStateManager(config: StateManagerConfig) {
     return ids.every((qid) => {
       const question = questionMap.get(qid);
       if (!question || isStructuralField(question.type)) return true;
-      if (question.showIf && !evaluate(question.showIf, state.values)) return true;
-      return validateField(question, state.values[qid], state.values, validatorRegistry).length === 0;
+      if (question.showIf && !evaluate(question.showIf, logicValues())) return true;
+      return validateField(question, state.values[qid], logicValues(), validatorRegistry).length === 0;
     });
   }
 
@@ -586,7 +616,7 @@ export function createStateManager(config: StateManagerConfig) {
   // ── Question-level navigation ──
 
   function nextQuestion(): boolean {
-    const next = navigation.resolveNextQuestionId(state.currentQuestionId, state.values);
+    const next = navigation.resolveNextQuestionId(state.currentQuestionId, logicValues());
     if (!next) return false;
 
     // Same rule as nextSection: do not advance past an unanswered check.
@@ -598,7 +628,7 @@ export function createStateManager(config: StateManagerConfig) {
       const errors = validateField(
         currentQ,
         state.values[currentQ.id],
-        state.values,
+        logicValues(),
         validatorRegistry,
       );
       if (errors.length > 0) {
@@ -620,7 +650,7 @@ export function createStateManager(config: StateManagerConfig) {
     // If the next question is in a different section, navigate the section too
     if (next.sectionId !== state.currentSectionId) {
       navigation.markVisited(next.sectionId);
-      const navState = navigation.computeState(next.sectionId, state.values);
+      const navState = navigation.computeState(next.sectionId, logicValues());
       state = {
         ...state,
         currentSectionId: navState.currentSectionId,
@@ -640,7 +670,7 @@ export function createStateManager(config: StateManagerConfig) {
 
   function prevQuestion(): boolean {
     // Back retraces the path taken, not schema order.
-    const step = navigation.previousOnFootprint(footprint, footprintIndex, state.values);
+    const step = navigation.previousOnFootprint(footprint, footprintIndex, logicValues());
     if (!step) return false;
     footprintIndex = step.index;
     const prev = { question: step.question, sectionId: step.sectionId };
@@ -649,7 +679,7 @@ export function createStateManager(config: StateManagerConfig) {
 
     // If the prev question is in a different section, navigate the section too
     if (prev.sectionId !== state.currentSectionId) {
-      const navState = navigation.computeState(prev.sectionId, state.values);
+      const navState = navigation.computeState(prev.sectionId, logicValues());
       state = {
         ...state,
         currentSectionId: navState.currentSectionId,
@@ -714,14 +744,14 @@ export function createStateManager(config: StateManagerConfig) {
     };
 
     // Filter visited sections to only those currently visible
-    const visibleIds = navigation.getVisibleSectionIds(state.values);
+    const visibleIds = navigation.getVisibleSectionIds(logicValues());
     const validVisitedIds = visitedSectionIds.filter(id => visibleIds.includes(id));
     navigation.restoreVisited(validVisitedIds);
     const effectiveSectionId = visibleIds.includes(currentSectionId)
       ? currentSectionId
       : (visibleIds[0] ?? schema.sections[0]?.id ?? "");
 
-    const navState = navigation.computeState(effectiveSectionId, state.values);
+    const navState = navigation.computeState(effectiveSectionId, logicValues());
     state = {
       ...state,
       currentSectionId: navState.currentSectionId,
@@ -768,12 +798,12 @@ export function createStateManager(config: StateManagerConfig) {
     const read = readSavedPath(saved, savedIndex);
     if (!read) return false;
     const first = isConversational
-      ? navigation.getInitialQuestionId(state.values)
-      : navigation.getInitialSectionId(state.values);
+      ? navigation.getInitialQuestionId(logicValues())
+      : navigation.getInitialSectionId(logicValues());
     if (read.path[0] !== first) return false;
     const path = isConversational
-      ? navigation.reconcileFootprint(read.path, 0, state.values)
-      : navigation.reconcileSectionPath(read.path, 0, state.values);
+      ? navigation.reconcileFootprint(read.path, 0, logicValues())
+      : navigation.reconcileSectionPath(read.path, 0, logicValues());
     footprint = [...path];
     footprintIndex = Math.min(read.index, footprint.length - 1);
     const step = footprint[footprintIndex];
@@ -786,10 +816,10 @@ export function createStateManager(config: StateManagerConfig) {
   /** No usable path (a 1.x draft): start it at the resumed step. */
   function restoreWithoutPath(sectionId: string): void {
     if (isConversational) {
-      const visible = navigation.getVisibleQuestions(state.values);
+      const visible = navigation.getVisibleQuestions(logicValues());
       const step =
         visible.find((vq) => vq.sectionId === sectionId)?.question.id ??
-        navigation.getInitialQuestionId(state.values);
+        navigation.getInitialQuestionId(logicValues());
       state = { ...state, currentQuestionId: step, currentSectionId: questionSectionMap.get(step) ?? sectionId };
       footprint = step ? [step] : [];
     } else {
@@ -818,19 +848,19 @@ export function createStateManager(config: StateManagerConfig) {
   }
 
   function recomputeDerivedState(): void {
-    const navState = navigation.computeState(state.currentSectionId, state.values);
+    const navState = navigation.computeState(state.currentSectionId, logicValues());
 
     // Check if current section is valid
     const currentSection = schema.sections.find((s) => s.id === navState.currentSectionId);
     let isCurrentSectionValid = true;
     if (currentSection) {
       for (const question of currentSection.questions) {
-        if (question.showIf && !evaluate(question.showIf, state.values)) continue;
+        if (question.showIf && !evaluate(question.showIf, logicValues())) continue;
         if (isStructuralField(question.type)) continue;
         const errors = validateField(
           question,
           state.values[question.id],
-          state.values,
+          logicValues(),
           validatorRegistry,
         );
         if (errors.length > 0) {
@@ -851,10 +881,11 @@ export function createStateManager(config: StateManagerConfig) {
       totalVisibleSections: navState.totalVisibleSections,
       progressPercent: navState.progressPercent,
       isCurrentSectionValid,
+      activeValues: logicValues(),
     };
 
     if (isStepped) {
-      footprint = navigation.reconcileSectionPath(footprint, footprintIndex, state.values);
+      footprint = navigation.reconcileSectionPath(footprint, footprintIndex, logicValues());
       // The current section was hidden and the engine fell back to the first
       // visible one, so the path restarts there.
       if (state.currentSectionId !== footprint[footprintIndex]) {
@@ -867,10 +898,10 @@ export function createStateManager(config: StateManagerConfig) {
     // Compute question-level navigation state only in conversational mode
     // to avoid expensive iteration on every keystroke in stepped/classic modes
     if (schema.settings?.displayMode === "conversational") {
-      footprint = navigation.reconcileFootprint(footprint, footprintIndex, state.values);
+      footprint = navigation.reconcileFootprint(footprint, footprintIndex, logicValues());
       const questionNav = navigation.computeQuestionState(
         state.currentQuestionId,
-        state.values,
+        logicValues(),
       );
       // The current question was hidden and the engine fell back to the first
       // visible one, so the path restarts there.
@@ -886,7 +917,7 @@ export function createStateManager(config: StateManagerConfig) {
         questionProgressPercent: questionNav.questionProgressPercent,
         canGoNextQuestion: questionNav.canGoNextQuestion,
         canGoPrevQuestion:
-          navigation.previousOnFootprint(footprint, footprintIndex, state.values) !== null,
+          navigation.previousOnFootprint(footprint, footprintIndex, logicValues()) !== null,
         footprint: [...footprint],
         footprintIndex,
       };
@@ -977,6 +1008,10 @@ export function createStateManager(config: StateManagerConfig) {
     const nextValues = { ...state.values };
     const nextWarnings = { ...state.warnings };
     let changed = false;
+    // Inputs are what the respondent can see; results computed in this pass
+    // are added as they come, unless the calculated field itself is hidden.
+    const active = logicValues();
+    const inputs = { ...active };
 
     for (const id of sortedIds) {
       const question = questionMap.get(id);
@@ -984,8 +1019,8 @@ export function createStateManager(config: StateManagerConfig) {
       const calcConfig = question.config as CalculatedConfig | undefined;
       if (!calcConfig?.expression) continue;
 
-      // Read from nextValues so later fields see earlier results in the same pass.
-      const { value, warning } = evaluateExpression(calcConfig.expression, nextValues);
+      // Read from inputs so later fields see earlier results in the same pass.
+      const { value, warning } = evaluateExpression(calcConfig.expression, inputs);
 
       if (warning) {
         nextWarnings[id] = warning;
@@ -995,8 +1030,10 @@ export function createStateManager(config: StateManagerConfig) {
 
       if (value !== null) {
         nextValues[id] = value;
+        if (navigation.isVisibleInput(id, active)) inputs[id] = value;
       } else {
         delete nextValues[id];
+        delete inputs[id];
       }
       changed = true;
     }
@@ -1057,7 +1094,7 @@ export function createStateManager(config: StateManagerConfig) {
       if (!scoringConfig?.options) continue;
 
       hasScoring = true;
-      const selectedValue = state.values[id];
+      const selectedValue = logicValues()[id];
       const selectedOption = scoringConfig.options.find((opt) => opt.value === selectedValue);
       if (selectedOption) {
         scores[id] = selectedOption.score;
@@ -1118,7 +1155,7 @@ export function createStateManager(config: StateManagerConfig) {
 
     if (isConversational) {
       // A reset starts the respondent over, so position and path go too.
-      const first = navigation.getInitialQuestionId(state.values);
+      const first = navigation.getInitialQuestionId(logicValues());
       footprint = first ? [first] : [];
       footprintIndex = footprint.length - 1;
       state = {
@@ -1128,7 +1165,7 @@ export function createStateManager(config: StateManagerConfig) {
       };
     }
     if (isStepped) {
-      const first = navigation.getInitialSectionId(state.values);
+      const first = navigation.getInitialSectionId(logicValues());
       navigation.restoreVisited(first ? [first] : []);
       footprint = first ? [first] : [];
       footprintIndex = footprint.length - 1;
@@ -1147,21 +1184,21 @@ export function createStateManager(config: StateManagerConfig) {
       value: state.values[fieldId],
       error: state.errors[fieldId] ?? [],
       touched: state.touched[fieldId] ?? false,
-      visible: question?.showIf ? evaluate(question.showIf, state.values) : true,
+      visible: question?.showIf ? evaluate(question.showIf, logicValues()) : true,
       disabled: question?.disabled
         ? typeof question.disabled === "boolean"
           ? question.disabled
-          : evaluate(question.disabled, state.values)
+          : evaluate(question.disabled, logicValues())
         : false,
       readonly: question?.readonly
         ? typeof question.readonly === "boolean"
           ? question.readonly
-          : evaluate(question.readonly, state.values)
+          : evaluate(question.readonly, logicValues())
         : false,
       required: question?.required
         ? typeof question.required === "boolean"
           ? question.required
-          : evaluate(question.required, state.values)
+          : evaluate(question.required, logicValues())
         : false,
       warning: state.warnings[fieldId],
     };
@@ -1198,15 +1235,15 @@ export function createStateManager(config: StateManagerConfig) {
     const newErrors: Record<string, string[]> = {};
     const newTouched = { ...state.touched };
     for (const section of schema.sections) {
-      if (section.showIf && !evaluate(section.showIf, state.values)) continue;
+      if (section.showIf && !evaluate(section.showIf, logicValues())) continue;
       for (const question of section.questions) {
-        if (question.showIf && !evaluate(question.showIf, state.values)) continue;
+        if (question.showIf && !evaluate(question.showIf, logicValues())) continue;
         if (isStructuralField(question.type)) continue;
         newTouched[question.id] = true;
         const errors = validateField(
           question,
           state.values[question.id],
-          state.values,
+          logicValues(),
           validatorRegistry,
         );
         if (errors.length > 0) {

@@ -159,6 +159,18 @@ Conditions are re-evaluated on every value change. When the user types into a fi
 
 This cascade happens synchronously and is fast — the condition evaluator is a pure function with no side effects.
 
+### A hidden answer counts as unanswered
+
+Conditions, `required` / `disabled` / `readonly` rules, jump rules, validation, calculations and scores read only the answers the respondent can see. Say "Which model?" shows when "Do you have a car?" is "yes", and "Insurer" shows when a model is given:
+
+- The respondent answers yes, gives a model and an insurer, then changes to "no".
+- "Which model?" hides, so its answer counts as unanswered, so "Insurer" hides too.
+- A total that added the car's cost no longer does.
+
+Nothing is deleted. If they change back to "yes", both questions return with their answers, and the total includes the cost again. `state.values` keeps everything entered; `state.activeValues` holds the visible answers. Only the visible answers on the final path are submitted (see [Schema anatomy](/docs/core-concepts/schema-anatomy#only-the-final-path-is-sent)).
+
+Conditions that hide each other in a loop (A shows when B is empty, B shows when A is empty) do not hang the form: the engine stops after a bounded number of rounds. Avoid writing them.
+
 ## Next steps
 
 - [Validation](/docs/core-concepts/validation) — validate field values with 25 built-in rule types

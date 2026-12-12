@@ -44,6 +44,7 @@ Check these if your forms use them:
 - **A failed submit shows each field's error** under the field, not only in the summary at the top, and every message for a field is listed, not just the first.
 - **Warning and success colours follow the theme** (`theme.colors.warning`, `.success`), so they read correctly on dark themes.
 - **Answers the respondent took back are not submitted.** In 1.x, an answer on a branch they left (a question now hidden, or a section a jump rule no longer reaches) was still sent. Now only the final path's answers are; scores follow. If you read such values on your server, they are gone. See [Schema anatomy](/docs/core-concepts/schema-anatomy#only-the-final-path-is-sent).
+- **A hidden answer counts as unanswered for all logic.** In 1.x a question shown because of an answer that was then hidden stayed on screen, and calculations still used the hidden answer. Now conditions, rules, calculations and scores read only visible answers (`state.activeValues`). See [Conditional logic](/docs/core-concepts/conditional-logic#a-hidden-answer-counts-as-unanswered).
 - **Back follows the path the respondent took** in stepped mode, rather than the list of sections visited.
 - **Drafts save the path**, so a resumed form opens at the exact step. Drafts saved by 1.x still load.
 

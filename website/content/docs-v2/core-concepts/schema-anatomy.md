@@ -247,7 +247,8 @@ When the engine processes a schema, it creates a `FormState` — the live snapsh
 ```ts
 type FormState = {
   // Field data
-  values: Record<string, unknown>
+  values: Record<string, unknown>         // Everything entered, including answers now hidden
+  activeValues: Record<string, unknown>   // The answers the respondent can see; logic reads these
   errors: Record<string, string[]>
   touched: Record<string, boolean>
   isDirty: boolean

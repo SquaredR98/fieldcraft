@@ -364,6 +364,44 @@ export function createNavigation(schema: FormEngineSchema) {
     return visibleQs[0]?.question.id ?? "";
   }
 
+  /**
+   * The answers the respondent can see: `values` without the answers of
+   * questions that are hidden. A hidden answer counts as unanswered for
+   * logic, and hiding one answer can hide others that depend on it, so this
+   * repeats until nothing changes. Values that belong to no question pass
+   * through. Conditions that hide each other in a loop stop after a bounded
+   * number of rounds.
+   */
+  function activeValues(values: Record<string, unknown>): Record<string, unknown> {
+    // Each round walks the questions in schema order and updates as it goes,
+    // so a condition on an earlier question sees this round's decision. Most
+    // conditions look backwards, so a chain settles in one round, plus one to
+    // confirm, instead of one round per link.
+    let active = { ...values };
+    for (let round = 0; round <= questionIndex.size; round++) {
+      let changed = false;
+      for (const [id, entry] of questionIndex) {
+        if (!(id in values)) continue;
+        const shown = shownUnder(entry, active);
+        if (shown !== id in active) {
+          changed = true;
+          if (shown) active[id] = values[id];
+          else delete active[id];
+        }
+      }
+      if (!changed) return active;
+    }
+    return active;
+  }
+
+  function shownUnder(
+    entry: { question: Question; section: Section },
+    values: Record<string, unknown>,
+  ): boolean {
+    if (entry.section.showIf && !evaluate(entry.section.showIf, values)) return false;
+    return !entry.question.showIf || evaluate(entry.question.showIf, values);
+  }
+
   /** Whether `id` names a question in the schema (any type). */
   function isQuestion(id: string): boolean {
     return questionIndex.has(id);
@@ -424,5 +462,6 @@ export function createNavigation(schema: FormEngineSchema) {
     isVisibleInput,
     isQuestion,
     pathQuestionIds,
+    activeValues,
   };
 }

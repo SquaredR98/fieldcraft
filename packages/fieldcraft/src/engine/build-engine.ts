@@ -646,7 +646,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
   function onFinalPath(state: FormState) {
     const mode = schema.settings?.displayMode ?? "stepped";
     const keep = stateManager.navigation.pathQuestionIds(
-      state.values,
+      state.activeValues,
       mode,
       state.footprint,
       state.footprintIndex,
@@ -744,19 +744,19 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
 
     getVisibleSections() {
       const state = stateManager.getState();
-      return schema.sections.filter((s) => !s.showIf || evaluate(s.showIf, state.values));
+      return schema.sections.filter((s) => !s.showIf || evaluate(s.showIf, state.activeValues));
     },
 
     getVisibleQuestions() {
       const state = stateManager.getState();
-      return stateManager.navigation.getVisibleQuestions(state.values);
+      return stateManager.navigation.getVisibleQuestions(state.activeValues);
     },
 
     getVisibleFields(sectionId) {
       const section = sectionMap.get(sectionId);
       if (!section) return [];
       const state = stateManager.getState();
-      return section.questions.filter((q) => !q.showIf || evaluate(q.showIf, state.values));
+      return section.questions.filter((q) => !q.showIf || evaluate(q.showIf, state.activeValues));
     },
 
     isFieldRequired(fieldId) {
@@ -765,7 +765,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
       if (typeof question.required === "boolean") return question.required;
       if (question.required) {
         const state = stateManager.getState();
-        return evaluate(question.required as ConditionExpression, state.values);
+        return evaluate(question.required as ConditionExpression, state.activeValues);
       }
       return false;
     },
@@ -775,7 +775,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
       if (!question) return false;
       if (!question.showIf) return true;
       const state = stateManager.getState();
-      return evaluate(question.showIf, state.values);
+      return evaluate(question.showIf, state.activeValues);
     },
 
     isFieldDisabled(fieldId) {
@@ -784,7 +784,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
       if (typeof question.disabled === "boolean") return question.disabled;
       if (question.disabled) {
         const state = stateManager.getState();
-        return evaluate(question.disabled as ConditionExpression, state.values);
+        return evaluate(question.disabled as ConditionExpression, state.activeValues);
       }
       return false;
     },
@@ -795,7 +795,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
       if (typeof question.readonly === "boolean") return question.readonly;
       if (question.readonly) {
         const state = stateManager.getState();
-        return evaluate(question.readonly as ConditionExpression, state.values);
+        return evaluate(question.readonly as ConditionExpression, state.activeValues);
       }
       return false;
     },
@@ -849,7 +849,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
 
     validate() {
       const state = stateManager.getState();
-      const result = validateAll(schema, state.values, validatorRegistry);
+      const result = validateAll(schema, state.activeValues, validatorRegistry);
       options?.onValidationComplete?.(result);
       if (!result.valid) {
         for (const [fieldId, errors] of Object.entries(result.errors)) {
@@ -865,7 +865,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         return { valid: true, errors: {} };
       }
       const state = stateManager.getState();
-      const result = runValidateSection(section, state.values, validatorRegistry);
+      const result = runValidateSection(section, state.activeValues, validatorRegistry);
       options?.onValidationComplete?.(result);
       return result;
     },
