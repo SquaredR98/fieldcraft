@@ -344,6 +344,43 @@ describe("createStateManager", () => {
       // "name" is required and empty, so errors should exist
       expect(sm.getState().errors.name).toBeDefined();
     });
+
+    it("setSubmitAttempted marks every visible input touched, so its error shows", () => {
+      // A renderer shows a field's error once it is touched. A submit that
+      // fails on fields the respondent never visited must show those errors
+      // too, as nextSection does for its section.
+      const sm = createStateManager({
+        schema: makeSchema({
+          sections: [
+            {
+              id: "s1",
+              title: "S1",
+              questions: [
+                { id: "name", type: "short_text", label: "Name", required: true },
+                { id: "note", type: "info_block", label: "Note" },
+                {
+                  id: "why",
+                  type: "short_text",
+                  label: "Why",
+                  required: true,
+                  showIf: { field: "name", operator: "equals", value: "x" },
+                },
+              ],
+            },
+            {
+              id: "s2",
+              title: "S2",
+              questions: [{ id: "age", type: "number", label: "Age", required: true }],
+            },
+          ],
+        } as Partial<FormEngineSchema>),
+        initialValues: {},
+      });
+
+      sm.setSubmitAttempted();
+
+      expect(sm.getState().touched).toEqual({ name: true, age: true });
+    });
   });
 
   describe("calculated fields", () => {

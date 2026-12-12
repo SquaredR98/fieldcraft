@@ -1,6 +1,6 @@
 import type { LegalNameConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { FieldWrapper, fieldAria } from "./FieldWrapper";
+import { FieldWrapper, fieldAria, groupAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 
@@ -16,8 +16,8 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
   };
 
   return (
-    <FieldWrapper field={field} error={error} touched={touched}>
-      <div className="flex gap-3">
+    <FieldWrapper field={field} error={error} touched={touched} composite>
+      <div className="flex gap-3" role="group" {...groupAria(field, hasError)}>
         <div className="flex flex-col gap-1.5 flex-1">
           <Label htmlFor={`${field.id}-first`} className="text-xs">
             First name

@@ -135,3 +135,24 @@ options)` creates the engine once and returns the real object: full or
 - In stepped mode, Back could return to a section on a branch the
   respondent had abandoned, because it used the de-duplicated
   `visitedSectionIds`. It now follows the path actually taken.
+
+- **A failed submit hid the errors on fields the respondent never
+  touched.** The summary at the top listed them, but the fields
+  themselves showed no message and no `aria-invalid`, so a screen reader
+  moving through the form heard nothing wrong. A submit attempt now marks
+  every visible input touched, as a blocked `nextSection` already did for
+  its section. Affects the last step in every mode; also present in 1.x.
+
+- **Accessibility (`/react`), found by a new check that renders all 34
+  input types** and asserts that every label points at a real control,
+  that the label names something a respondent can reach, and that help and
+  errors are linked to it (`__tests__/v2/aria-every-field.test.tsx`):
+  - `boolean` (the default yes/no style) emitted a `<label for>` with no
+    target, and its group carried the raw label text without help, error
+    or required state. Its toggle and checkbox styles had no help or error
+    links.
+  - `slider` put its name and states on the outer element, not on the
+    thumb that takes focus, so the focused control had no name.
+  - `legal_name` emitted a `<label for>` with no target, and its four
+    inputs had no group carrying the field's name.
+  - `consent` had no help or error links on its checkbox.

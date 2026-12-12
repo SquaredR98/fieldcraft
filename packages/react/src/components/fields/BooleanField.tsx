@@ -1,6 +1,6 @@
 import type { BooleanConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { FieldWrapper } from "./FieldWrapper";
+import { FieldWrapper, fieldAria, groupAria } from "./FieldWrapper";
 import { Switch } from "../ui/switch";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
@@ -15,13 +15,14 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
   const falseOpt = field.options?.find((o) => o.value === false);
   const trueLabel = trueOpt?.label ?? config?.trueLabel ?? "Yes";
   const falseLabel = falseOpt?.label ?? config?.falseLabel ?? "No";
+  const hasError = !!(touched && error && error.length > 0);
 
   if (style === "toggle") {
     return (
       <FieldWrapper field={field} error={error} touched={touched}>
         <div className="flex items-center gap-3">
           <Switch
-            id={field.id}
+            {...fieldAria(field, hasError)}
             checked={current === true}
             onCheckedChange={(checked) => { onChange(checked); onBlur(); }}
             disabled={disabled || readonly}
@@ -40,7 +41,7 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
       <FieldWrapper field={field} error={error} touched={touched}>
         <div className="flex items-center gap-2">
           <Checkbox
-            id={field.id}
+            {...fieldAria(field, hasError)}
             checked={current === true}
             onCheckedChange={(checked) => { onChange(checked === true); onBlur(); }}
             disabled={disabled || readonly}
@@ -56,8 +57,8 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
 
   // Default: radio-style button pair
   return (
-    <FieldWrapper field={field} error={error} touched={touched}>
-      <div className="flex gap-2" role="radiogroup" aria-label={field.label} onFocus={onFocus}>
+    <FieldWrapper field={field} error={error} touched={touched} composite>
+      <div className="flex gap-2" role="radiogroup" {...groupAria(field, hasError)} onFocus={onFocus}>
         <button
           type="button"
           role="radio"

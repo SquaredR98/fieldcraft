@@ -1,6 +1,6 @@
 import type { SliderConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { FieldWrapper, fieldAria } from "./FieldWrapper";
+import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Slider } from "../ui/slider";
 
 export function SliderField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
@@ -9,15 +9,14 @@ export function SliderField({ field, value, error, touched, disabled, readonly, 
   const max = config?.max ?? 100;
   const step = config?.step ?? 1;
   const current = (value as number) ?? min;
-  const aria = fieldAria(field, !!(touched && error?.length));
+  // The thumb is what takes focus. ARIA does not allow aria-required on a slider.
+  const thumbAria = { ...groupAria(field, !!(touched && error?.length)), "aria-required": undefined };
 
   return (
-    <FieldWrapper field={field} error={error} touched={touched}>
+    <FieldWrapper field={field} error={error} touched={touched} composite>
       <div className="flex flex-col gap-2 pt-1">
         <Slider
-          aria-label={field.label}
-          aria-describedby={aria["aria-describedby"]}
-          aria-invalid={aria["aria-invalid"]}
+          thumbProps={thumbAria}
           min={min}
           max={max}
           step={step}

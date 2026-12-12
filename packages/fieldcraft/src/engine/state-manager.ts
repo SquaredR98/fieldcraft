@@ -1193,13 +1193,16 @@ export function createStateManager(config: StateManagerConfig) {
     };
   }
 
+  /** Validates every visible input and marks it touched, so its error shows. */
   function revalidateAllVisibleFields(): void {
     const newErrors: Record<string, string[]> = {};
+    const newTouched = { ...state.touched };
     for (const section of schema.sections) {
       if (section.showIf && !evaluate(section.showIf, state.values)) continue;
       for (const question of section.questions) {
         if (question.showIf && !evaluate(question.showIf, state.values)) continue;
         if (isStructuralField(question.type)) continue;
+        newTouched[question.id] = true;
         const errors = validateField(
           question,
           state.values[question.id],
@@ -1211,7 +1214,7 @@ export function createStateManager(config: StateManagerConfig) {
         }
       }
     }
-    state = { ...state, errors: newErrors };
+    state = { ...state, errors: newErrors, touched: newTouched };
   }
 
   function clearSubscribers(): void {

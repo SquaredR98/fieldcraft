@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ConsentConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { FieldWrapper } from "./FieldWrapper";
+import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Checkbox } from "../ui/checkbox";
 
 type ConsentValue = boolean | { agreed: boolean; version?: string; timestamp?: string };
@@ -35,12 +35,11 @@ export function ConsentField({ field, value, error, touched, disabled, readonly,
       <div className="flex flex-col gap-2">
         <label className="flex items-start gap-3 cursor-pointer">
           <Checkbox
-            id={field.id}
+            {...fieldAria(field, !!(touched && error?.length))}
             checked={checked}
             disabled={disabled || readonly}
             onCheckedChange={(val) => handleChange(val === true)}
             onFocus={onFocus}
-            aria-required={field.required ? true : undefined}
             className="mt-0.5"
           />
           <span className="text-sm leading-relaxed">
