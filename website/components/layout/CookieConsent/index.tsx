@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
 import './styles.css';
 
@@ -32,6 +33,7 @@ declare global {
 
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const consent = getCookie(COOKIE_NAME);
@@ -52,7 +54,8 @@ export function CookieConsent() {
     setVisible(false);
   }, []);
 
-  if (!visible) return null;
+  // /playground is a development tool that fills the screen; it asks for no consent.
+  if (!visible || pathname?.startsWith('/playground')) return null;
 
   return (
     <div className="fc-consent" role="dialog" aria-label="Cookie consent">

@@ -58,6 +58,15 @@ describe("one control surface", () => {
 });
 
 describe("a step that appears by answer", () => {
+  it("waits on an answer before anyone has chosen, and is skipped once ruled out", () => {
+    open();
+    expect(chip("Company")).toHaveTextContent(/waiting on an answer/i);
+    type("Full name", "Priya Shah");
+    press("Next");
+    choose("Myself");
+    expect(chip("Company")).toHaveTextContent(/skipped by logic/i);
+  });
+
   function toCompany() {
     open();
     type("Full name", "Priya Shah");

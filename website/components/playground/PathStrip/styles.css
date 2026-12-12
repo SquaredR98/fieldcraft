@@ -85,7 +85,7 @@
   color: var(--pg-teal);
 }
 
-.fc-pg-path__chip:is([data-status="hidden"], [data-status="abandoned"]) {
+.fc-pg-path__chip:is([data-status="hidden"], [data-status="abandoned"], [data-status="waiting"]) {
   border-style: dashed;
 }
 
