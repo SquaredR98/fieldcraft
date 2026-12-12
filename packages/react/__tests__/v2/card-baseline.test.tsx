@@ -21,7 +21,8 @@ function expectBaseline(name: string, html: string) {
     return;
   }
   expect(existsSync(file), `no baseline ${name}.html; record it with UPDATE_BASELINE=1`).toBe(true);
-  expect(html + "\n").toBe(readFileSync(file, "utf8"));
+  // Git may check the file out with CRLF line endings; the HTML is the same.
+  expect(html + "\n").toBe(readFileSync(file, "utf8").replace(/\r\n/g, "\n"));
 }
 
 function schema(displayMode: string): FormEngineSchema {
