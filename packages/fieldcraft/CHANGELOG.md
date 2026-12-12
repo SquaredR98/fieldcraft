@@ -119,6 +119,12 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Explicit layout settings win.** A layout object is drawn as set even
+  when it does not suit the display mode (a dev warning notes it); only a
+  preset named by string is corrected to `card`. `keys: "letters"` set
+  explicitly works in stepped and classic too: a letter goes to the
+  lettered question with focus, or the only one on screen. The letter-key
+  handler moved from `ConversationalRenderer` to the form.
 - **Validation messages for the whole form: `createEngine(schema, { messages })`.**
   Some keys (`{ required: "Pflichtfeld", minLength: "Mindestens {min}
   Zeichen" }`, with placeholders, or a function per key) or one function

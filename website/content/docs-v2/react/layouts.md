@@ -23,9 +23,11 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 
 `app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
 
-`focus` is made for conversational mode. In stepped mode it shows a section per screen with the same header, without letter keys, since several questions share the screen. Classic has no steps, so the form is drawn as `card` with a console warning in development. Letter keys never fire while the respondent is typing in a field, or with Ctrl, Cmd or Alt held.
+`focus` is made for conversational mode. In stepped mode it shows a section per screen with the same header, without letter keys by default, since several questions share the screen. Classic has no steps, so the `focus` preset is drawn as `card` with a console warning in development. Letter keys never fire while the respondent is typing in a field, or with Ctrl, Cmd or Alt held. They are on by default only in conversational mode; set `keys: 'letters'` to use them in stepped or classic too. With several lettered questions on screen, a letter goes to the one that has focus, and does nothing when none has.
 
-`spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the form is drawn as `card`, and in development a console warning says so.
+`spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the `spread` preset is drawn as `card`, and in development a console warning says so.
+
+**Your settings win.** These corrections apply only to a preset named by string. A layout object you write yourself, even one spread from a preset (`{ ...layouts.spread }`), is drawn exactly as set; in development a console warning notes the mismatch.
 
 ## The layout object
 
@@ -40,7 +42,7 @@ type Layout = {
   labels: 'top' | 'side'                 // side: label in its own column
   density: 'comfortable' | 'compact'     // spacing between fields and sections
   choices: 'vertical' | 'horizontal'     // how choice fields lay out their options
-  keys: 'none' | 'letters'               // letters: choices labelled A, B, C, picked by key (conversational only)
+  keys: 'none' | 'letters'               // letters: choices labelled A, B, C, picked by key
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }

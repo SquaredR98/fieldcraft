@@ -3,8 +3,6 @@ import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../../registry/field-registry";
 import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
-import { useLayout } from "../../layouts/LayoutContext";
-import { useLetterKeys } from "../../hooks/useLetterKeys";
 import { useMessages } from "../../messages/MessagesContext";
 
 /** Field types that auto-advance in conversational mode after selection. */
@@ -77,7 +75,6 @@ export function ConversationalRenderer({
 
   const state = engine.getState();
   const containerRef = useRef<HTMLDivElement>(null);
-  useLetterKeys(containerRef, useLayout().keys === "letters");
 
   const currentQuestion = engine.getQuestionById(state.currentQuestionId);
   const isLastQuestion = !state.canGoNextQuestion;

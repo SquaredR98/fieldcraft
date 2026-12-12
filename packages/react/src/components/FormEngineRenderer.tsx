@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   FormEngineSchema,
   FormEngineTheme,
@@ -27,6 +27,7 @@ import { FormHeader } from "./FormHeader";
 import { MessagesProvider, useMessages } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
+import { useLetterKeys } from "../hooks/useLetterKeys";
 import { NavigationButtons } from "./NavigationButtons";
 import { ErrorSummary } from "./ErrorSummary";
 import { SubmitErrorNotice } from "./SubmitErrorNotice";
@@ -248,6 +249,8 @@ export function FormRenderer({
   const stickyNav = frame.navigation === "sticky";
   const pinnedHeader = frame.header === "pinned";
   const chapters = frame.header === "chapters";
+  const formRef = useRef<HTMLFormElement>(null);
+  useLetterKeys(formRef, frame.keys === "letters");
   const bodyProgress = pinnedHeader || chapters ? "none" : frame.progress;
   const backLabel = prevLabel ?? schema.settings?.navigation?.backLabel;
 
@@ -429,6 +432,7 @@ export function FormRenderer({
           their own bubbles on required / type=email inputs alongside the
           engine's messages, so the respondent sees two error systems. */}
       <form
+        ref={formRef}
         className={cn(
           "flex flex-col gap-8",
           stickyNav && "fc-form--sticky-nav",

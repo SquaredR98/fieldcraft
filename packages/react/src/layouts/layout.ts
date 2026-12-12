@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import type { Placement } from "./placement";
-import { warnLayoutFallback } from "../utils/dev-warnings";
+import { warnLayoutFallback, warnLayoutKept } from "../utils/dev-warnings";
 
 /**
  * How the form is framed on screen, separate from how it moves (the engine's
@@ -158,24 +158,26 @@ export function resolveLayout(
 ): Layout {
   const preset: Layout = typeof input === "string" ? layouts[input] : layouts.card;
   const explicit = typeof input === "object" ? input : {};
+  const named = typeof input === "string" ? input : "your layout";
   let chosen: Layout = { ...preset, ...fromTheme(context.theme), ...explicit };
-  // A page of fields in columns has nothing to show one question at a time.
-  if (context.displayMode === "conversational" && chosen.shell === "page" && chosen.placement === "auto") {
-    warnLayoutFallback(
-      typeof input === "string" ? input : "page",
-      "conversational",
-      'use "focus" or "card"',
-    );
-    chosen = { ...layouts.card, ...fromTheme(context.theme) };
-  }
-  // Focus is one step at a time; classic has no steps.
-  if (context.displayMode === "classic" && chosen.shell === "focus") {
-    warnLayoutFallback(typeof input === "string" ? input : "focus", "classic", 'use "card" or "spread"');
-    chosen = { ...layouts.card, ...fromTheme(context.theme) };
+  // A preset that does not suit the display mode is corrected; a layout the
+  // developer spelled out is kept, with a warning.
+  const misfit =
+    (context.displayMode === "conversational" && chosen.shell === "page" && chosen.placement === "auto") ||
+    (context.displayMode === "classic" && chosen.shell === "focus");
+  if (misfit && context.displayMode) {
+    const natural = context.displayMode === "classic" ? 'use "card" or "spread"' : 'use "focus" or "card"';
+    if (typeof input === "object") {
+      warnLayoutKept(context.displayMode, natural);
+    } else {
+      warnLayoutFallback(named, context.displayMode, natural);
+      chosen = { ...layouts.card, ...fromTheme(context.theme) };
+    }
   }
   return {
     ...chosen,
-    keys: context.displayMode === "conversational" ? chosen.keys : "none",
+    // Letter keys default to conversational, where one question is on screen.
+    keys: context.displayMode === "conversational" || explicit.keys ? chosen.keys : "none",
     progress: context.showProgress === false ? "none" : chosen.progress,
     navigation: context.hideNavigation ? "none" : chosen.navigation,
   };

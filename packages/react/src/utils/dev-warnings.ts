@@ -73,3 +73,17 @@ export function __resetDevWarnings(): void {
   unsupportedWarned.clear();
   layoutWarned.clear();
 }
+
+/** Warns once, in development, that an explicit layout does not suit the display mode and is drawn as set. */
+export function warnLayoutKept(displayMode: string, natural: string): void {
+  const key = `kept/${displayMode}`;
+  if (!isDev() || layoutWarned.has(key)) {
+    return;
+  }
+  layoutWarned.add(key);
+
+  console.warn(
+    `[FieldCraft] This layout does not suit ${displayMode} mode; it is drawn as you set it. ` +
+      `For ${displayMode} forms, ${natural}.`,
+  );
+}
