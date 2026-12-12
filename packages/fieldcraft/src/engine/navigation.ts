@@ -364,6 +364,45 @@ export function createNavigation(schema: FormEngineSchema) {
     return visibleQs[0]?.question.id ?? "";
   }
 
+  /** Whether `id` names a question in the schema (any type). */
+  function isQuestion(id: string): boolean {
+    return questionIndex.has(id);
+  }
+
+  /**
+   * The questions whose answers belong to the respondent's final path: the
+   * ones they would be asked now, along the path they took.
+   * - classic: every visible input question;
+   * - stepped: visible questions in the sections on the path;
+   * - conversational: visible questions on the path.
+   * Without a path (nothing recorded yet), every visible input question.
+   */
+  function pathQuestionIds(
+    values: Record<string, unknown>,
+    mode: "classic" | "stepped" | "conversational",
+    footprint: readonly string[],
+    footprintIndex: number,
+  ): Set<string> {
+    const reached = footprint.slice(0, footprintIndex + 1);
+    const keep = new Set<string>();
+    if (mode === "conversational" && reached.length > 0) {
+      for (const id of reached) {
+        if (isVisibleInput(id, values)) keep.add(id);
+      }
+      return keep;
+    }
+    const sections = new Set(
+      mode === "stepped" && reached.length > 0 ? reached : getVisibleSectionIds(values),
+    );
+    for (const section of schema.sections) {
+      if (!sections.has(section.id)) continue;
+      for (const question of section.questions) {
+        if (isVisibleInput(question.id, values)) keep.add(question.id);
+      }
+    }
+    return keep;
+  }
+
   return {
     getVisibleSectionIds,
     getVisibleSections,
@@ -383,5 +422,7 @@ export function createNavigation(schema: FormEngineSchema) {
     reconcileSectionPath,
     previousSectionOnPath,
     isVisibleInput,
+    isQuestion,
+    pathQuestionIds,
   };
 }

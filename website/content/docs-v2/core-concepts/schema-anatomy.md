@@ -301,6 +301,12 @@ type FormResponse = {
 
 `completionTimeMs` is useful for bot detection (a form completed in 500ms wasn't filled out by a human) and analytics.
 
+### Only the final path is sent
+
+`values` holds the answers on the path the respondent finally took. If they answer "Do you have a car? Yes", name a model, then go back and change to "No", the model is not sent. The same goes for a whole section a jump rule no longer leads to. `scores` and `totalScore` count only those answers.
+
+Nothing is deleted while the form is open: if they change back to "Yes", the model they typed reappears, and a saved draft keeps it too. Values that belong to no question in the schema, such as extra keys passed in through prefill, are sent unchanged.
+
 ## Next steps
 
 - [Field types](/docs/core-concepts/field-types) — all 41 types with their configs

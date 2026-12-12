@@ -172,6 +172,17 @@ options)` creates the engine once and returns the real object: full or
   respondent had abandoned, because it used the de-duplicated
   `visitedSectionIds`. It now follows the path actually taken.
 
+- **Answers the respondent took back are no longer submitted.** If they
+  answered "Do you have a car? Yes", named a model, then went back and
+  changed to "No", the response still carried the model. Now the response
+  carries only answers on the final path: visible questions, in the
+  sections (stepped) or questions (conversational) the respondent's path
+  went through, so a whole section left behind by a jump rule is dropped
+  too. Scores and `totalScore` follow. Nothing is deleted while the form is
+  open: changing back restores the answers, and drafts keep them. Values
+  that belong to no question (extra prefill keys) pass through unchanged.
+  Also in 1.x. Owner decision, 2026-12-12.
+
 - **A failed submit hid the errors on fields the respondent never
   touched.** The summary at the top listed them, but the fields
   themselves showed no message and no `aria-invalid`, so a screen reader

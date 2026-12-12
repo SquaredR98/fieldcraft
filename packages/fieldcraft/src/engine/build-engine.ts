@@ -637,6 +637,30 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
     }
   }
 
+  /**
+   * What a submission carries: only answers on the respondent's final path.
+   * Answers on a branch they left stay in state (changing back restores them,
+   * drafts keep them) but are not sent. Values that belong to no question,
+   * such as extra prefill keys, pass through. Scores follow the answers.
+   */
+  function onFinalPath(state: FormState) {
+    const mode = schema.settings?.displayMode ?? "stepped";
+    const keep = stateManager.navigation.pathQuestionIds(
+      state.values,
+      mode,
+      state.footprint,
+      state.footprintIndex,
+    );
+    const sent = (id: string) => keep.has(id) || !stateManager.navigation.isQuestion(id);
+    const values = Object.fromEntries(Object.entries(state.values).filter(([id]) => sent(id)));
+    const scores = Object.fromEntries(Object.entries(state.scores).filter(([id]) => sent(id)));
+    const totalScore =
+      state.totalScore === undefined
+        ? undefined
+        : Object.values(scores).reduce((sum, score) => sum + score, 0);
+    return { values, scores, totalScore };
+  }
+
   const engine: FormEngine = {
     getState() {
       return stateManager.getState();
@@ -914,14 +938,15 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         ...schema.metadata,
         ...options?.metadata,
       };
+      const answers = onFinalPath(state);
       const response: FormResponse = {
         schemaId: schema.id,
         schemaVersion: schema.version,
         submittedAt: new Date().toISOString(),
         sessionToken,
-        values: state.values,
-        scores: Object.keys(state.scores).length > 0 ? state.scores : undefined,
-        totalScore: state.totalScore,
+        values: answers.values,
+        scores: Object.keys(answers.scores).length > 0 ? answers.scores : undefined,
+        totalScore: answers.totalScore,
         completionTimeMs: Date.now() - startedAt,
         metadata: Object.keys(metadata).length > 0 ? metadata : undefined,
       };
