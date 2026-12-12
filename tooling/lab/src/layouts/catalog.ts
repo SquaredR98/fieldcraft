@@ -130,7 +130,7 @@ export const LAYOUTS: LayoutEntry[] = [
     flow: "classic",
     summary: "Full width, every section on one screen, fields placed in a 12-column grid.",
     frame: [
-      "Fields share rows by their natural size",
+      "Fields fill rows in responsive columns (1–4, by width)",
       "Section titles compact or hidden",
       "No progress (a sticky Save bar is next, L2.2)",
     ],
@@ -139,7 +139,7 @@ export const LAYOUTS: LayoutEntry[] = [
         id: "crm",
         title: "CRM: edit a contact",
         context: "Sales staff updating a record between calls, on a wide screen.",
-        why: "Dense data entry: short fields three to a row, notes full width.",
+        why: "Dense data entry: short fields share rows in equal columns, notes full width.",
         schema: form("uc-crm", "Contact", "classic", [
           section("person", "Person", [
             q("first", "short_text", "First name", { required: true }),

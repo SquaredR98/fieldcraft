@@ -45,6 +45,7 @@ describe("layouts.spread", () => {
       navigation: "inline",
       placement: "auto",
       sections: "compact",
+      maxWidth: "1920px",
     });
   });
 
@@ -66,10 +67,11 @@ describe("the page shell", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
-  it("places short fields three to a row", () => {
+  it("gives short fields a responsive column and caps the form at 1920px", () => {
     const container = draw("classic");
     const a = container.querySelector<HTMLElement>('[data-field-id="a"]')!;
-    expect(a.style.getPropertyValue("--fc-span")).toBe("4");
+    expect(a.style.getPropertyValue("--fc-span")).toBe("var(--fc-auto-span)");
+    expect(container.querySelector("form")!.style.maxWidth).toBe("1920px");
   });
 });
 

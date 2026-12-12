@@ -43,6 +43,27 @@
 
   .fc-field-grid > * {
     grid-column: var(--fc-start, auto) / span var(--fc-span, 12);
+    /* The responsive column of placement "auto": its span out of 12, set by
+       the form's width below (1, 2, 3, then 4 fields per row). */
+    --fc-auto-span: 12;
+  }
+
+  @container (min-width: 37.5rem) {
+    .fc-field-grid > * {
+      --fc-auto-span: 6;
+    }
+  }
+
+  @container (min-width: 62.5rem) {
+    .fc-field-grid > * {
+      --fc-auto-span: 4;
+    }
+  }
+
+  @container (min-width: 87.5rem) {
+    .fc-field-grid > * {
+      --fc-auto-span: 3;
+    }
   }
 
   /* A narrow form (not a narrow screen) gets one field per row. */

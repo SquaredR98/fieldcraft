@@ -17,7 +17,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | Preset | For | What it does |
 |---|---|---|
 | `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step. Fields stack one per row unless they ask for less. |
-| `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows by their natural size. Compact section titles. No progress. |
+| `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. At most 1920px wide. |
 
 `spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the form is drawn as `card`, and in development a console warning says so.
 
@@ -56,9 +56,16 @@ import { layouts } from '@squaredr/fieldcraft/react'
 Each section lays its fields on a 12-column grid (see [Schema anatomy](/docs/core-concepts/schema-anatomy#layout)).
 
 - **`stack`**: a field takes a full row unless its `layout` asks for less (`span`, `width` or `columns`).
-- **`auto`**: a field without hints takes a size that suits its type: short fields (text, email, dropdown…) four columns, compact ones (number, date, time, phone…) three, wide ones (long text, file upload, address, matrix…) a full row.
+- **`auto`**: fields without hints fill rows in equal columns, as many as the form's width allows. Wide types (long text, file upload, address, matrix…) take a full row.
 
-A row that is not full keeps its gap, so columns line up from row to row. To fill a row, give the last field a `span` or `width`.
+| Width of the form | Fields per row |
+|---|---|
+| 1400px and wider | 4 |
+| 1000px to 1400px | 3 |
+| 600px to 1000px | 2 |
+| narrower | 1 |
+
+Every field fills its column, and columns line up from row to row. The width is the form's own, not the screen's, so a form in a narrow panel gets fewer columns. A field with `span`, `width` or `columns` keeps its own size.
 
 ### Section presentation
 

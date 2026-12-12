@@ -8,29 +8,6 @@ import { Button, Control, Fields, sample } from "./sketch-parts";
 
 type Props = { schema: FormEngineSchema; variant?: "drawer" };
 
-function SpreadSketch({ schema }: Props) {
-  return (
-    <div className="fc-lab-sk fc-lab-sk--spread">
-      <div className="fc-lab-sk__pagebar">
-        <strong>{schema.title}</strong>
-        <span>Unsaved changes</span>
-      </div>
-      <div className="fc-lab-sk__body">
-        {schema.sections.map((s) => (
-          <div key={s.id} className="fc-lab-sk__group">
-            <span className="fc-lab-sk__compact-title">{s.title}</span>
-            <Fields section={s} grid />
-          </div>
-        ))}
-      </div>
-      <div className="fc-lab-sk__savebar">
-        <Button>Discard</Button>
-        <Button primary>Save</Button>
-      </div>
-    </div>
-  );
-}
-
 function ShellSketch({ schema }: Props) {
   const first = schema.sections[0];
   const share = `${100 / schema.sections.length}%`;
@@ -227,7 +204,6 @@ function ReviewSketch({ schema }: Props) {
 }
 
 const SKETCHES: Record<string, (props: Props) => ReactElement> = {
-  spread: SpreadSketch,
   "app-shell": ShellSketch,
   focus: FocusSketch,
   split: SplitSketch,

@@ -47,6 +47,8 @@ export const layouts = {
     navigation: "inline",
     placement: "auto",
     sections: "compact",
+    // Four columns of fields is the most that reads well; wider only stretches them.
+    maxWidth: "1920px",
   },
 } as const satisfies Record<string, Layout>;
 

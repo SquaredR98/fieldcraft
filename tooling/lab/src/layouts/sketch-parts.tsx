@@ -2,33 +2,7 @@ import type { ReactNode } from "react";
 import type { Question, Section } from "@squaredr/fieldcraft";
 
 // The pieces wireframes are drawn from: a field's label and a stand-in for its
-// control, placed by natural size (react-layouts.md §3a).
-
-type Size = "compact" | "regular" | "wide";
-
-const COMPACT = new Set(["number", "date", "time", "phone", "boolean", "rating", "country_select"]);
-const WIDE = new Set([
-  "long_text",
-  "file_upload",
-  "image_capture",
-  "address",
-  "payment",
-  "signature",
-  "matrix",
-  "repeater",
-  "multi_select",
-  "nps",
-  "consent",
-]);
-/** Spans out of 12: three regular fields share a row, wide ones take it. */
-const SPAN: Record<Size, number> = { compact: 3, regular: 4, wide: 12 };
-
-function sizeOf(type: string): Size {
-  if (COMPACT.has(type)) {
-    return "compact";
-  }
-  return WIDE.has(type) ? "wide" : "regular";
-}
+// control, stacked.
 
 export const optionLabels = (q: Question) => (q.options ?? []).map((o) => o.label);
 
@@ -97,14 +71,9 @@ export function Control({ q, large }: { q: Question; large?: boolean }) {
   return <span className={large ? "fc-lab-sk__box fc-lab-sk__box--large" : "fc-lab-sk__box"} />;
 }
 
-function Field({ q, grid }: { q: Question; grid?: boolean }) {
-  const size = sizeOf(q.type);
+function Field({ q }: { q: Question }) {
   return (
-    <div
-      className="fc-lab-sk__field"
-      style={{ gridColumn: `span ${grid ? SPAN[size] : 12}` }}
-      data-size={grid ? size : undefined}
-    >
+    <div className="fc-lab-sk__field">
       {q.type !== "consent" && (
         <span className="fc-lab-sk__label">
           {q.label}
@@ -116,12 +85,12 @@ function Field({ q, grid }: { q: Question; grid?: boolean }) {
   );
 }
 
-/** A section's fields: stacked, or placed on the 12-column grid. */
-export function Fields({ section, grid }: { section: Section; grid?: boolean }) {
+/** A section's fields, stacked. */
+export function Fields({ section }: { section: Section }) {
   return (
-    <div className={grid ? "fc-lab-sk__grid" : "fc-lab-sk__stack"}>
+    <div className="fc-lab-sk__stack">
       {section.questions.map((q) => (
-        <Field key={q.id} q={q} grid={grid} />
+        <Field key={q.id} q={q} />
       ))}
     </div>
   );

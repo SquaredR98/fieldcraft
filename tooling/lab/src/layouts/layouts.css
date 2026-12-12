@@ -244,12 +244,6 @@
   padding: 18px 20px;
 }
 
-.fc-lab .fc-lab-sk__grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px 16px;
-}
-
 .fc-lab .fc-lab-sk__stack {
   display: flex;
   flex-direction: column;
@@ -393,45 +387,6 @@
   font-family: var(--fc-lab-font-mono);
   font-size: 11px;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* spread */
-.fc-lab .fc-lab-sk__pagebar,
-.fc-lab .fc-lab-sk__savebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--sk-line);
-}
-
-.fc-lab .fc-lab-sk__pagebar span {
-  color: var(--fc-lab-amber-ink);
-  font-size: 12px;
-}
-
-.fc-lab .fc-lab-sk__savebar {
-  justify-content: flex-end;
-  border-top: 1px solid var(--sk-line);
-  border-bottom: 0;
-  background: var(--fc-lab-surface-2);
-}
-
-.fc-lab .fc-lab-sk__group + .fc-lab-sk__group {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--sk-line);
-}
-
-.fc-lab .fc-lab-sk__compact-title {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--fc-lab-muted);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 

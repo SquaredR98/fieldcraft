@@ -108,8 +108,12 @@ options)` creates the engine once and returns the real object: full or
 
 - **The `spread` layout.** `<FormRenderer layout="spread">`: dense data
   entry on one wide screen. Sections sit on the page, separated by a rule,
-  instead of in cards (`shell: "page"`); fields fill rows by their type's
-  natural size (`placement: "auto"`); no progress; compact section titles.
+  instead of in cards (`shell: "page"`); fields without layout hints fill
+  rows in equal columns, as many as the form's width allows (1 below 600px,
+  2 from 600px, 3 from 1000px, 4 from 1400px, measured on the form itself),
+  while wide types (long text, uploads, address, matrix…) take a full row
+  (`placement: "auto"`); every field fills its column; at most 1920px
+  wide; no progress; compact section titles.
   In conversational mode it does not fit, so the form is drawn as `card`
   and a development warning says so once.
 - **Section presentation.** `layout.sections` (`full` / `compact` /

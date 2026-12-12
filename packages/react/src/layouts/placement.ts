@@ -5,8 +5,7 @@ export type Placement = "stack" | "auto";
 
 const GRID = 12;
 
-/** How much room a field type needs when nothing says otherwise. */
-const COMPACT = new Set(["number", "date", "time", "phone", "boolean", "rating", "country_select"]);
+/** Field types that need a full row when nothing says otherwise. */
 const WIDE = new Set([
   "long_text",
   "file_upload",
@@ -25,21 +24,23 @@ const WIDE = new Set([
   "date_range",
 ]);
 
-function naturalSpan(type: string): number {
-  if (COMPACT.has(type)) {
-    return 3;
-  }
-  return WIDE.has(type) ? GRID : 4;
+/**
+ * Under `auto`, a wide type takes a full row; every other type takes one
+ * responsive column, whose width the stylesheet sets from the form's width
+ * (1 to 4 per row), so rows fill and columns line up.
+ */
+function naturalSpan(type: string): number | "auto" {
+  return WIDE.has(type) ? GRID : "auto";
 }
 
 const WIDTH_SPAN: Record<string, number> = { full: 12, half: 6, third: 4 };
 
 /**
  * Columns a field takes on the section's 12-column grid: `span`, then
- * `width`, then 1.x `columns` (12 / N), then the natural size under `auto`,
- * otherwise a full row.
+ * `width`, then 1.x `columns` (12 / N), then the natural size under `auto`
+ * (`"auto"`: one responsive column), otherwise a full row.
  */
-export function spanOf(field: Question, placement: Placement): number {
+export function spanOf(field: Question, placement: Placement): number | "auto" {
   const layout = field.layout;
   if (layout?.span) {
     return layout.span;
@@ -65,7 +66,9 @@ export function inDrawOrder(fields: Question[]): Question[] {
 export function placementStyle(field: Question, placement: Placement): Record<string, string> {
   const style: Record<string, string> = {};
   const span = spanOf(field, placement);
-  if (span !== GRID) {
+  if (span === "auto") {
+    style["--fc-span"] = "var(--fc-auto-span)";
+  } else if (span !== GRID) {
     style["--fc-span"] = String(span);
   }
   if (field.layout?.newRow) {

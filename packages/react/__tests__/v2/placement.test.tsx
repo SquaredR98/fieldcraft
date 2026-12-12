@@ -55,9 +55,11 @@ describe("spanOf", () => {
     expect(spanOf(q("short_text", { span: 5, width: "half", columns: 3 }), "stack")).toBe(5);
   });
 
-  it("auto placement uses the type's natural size", () => {
-    expect(spanOf(q("date"), "auto")).toBe(3);
-    expect(spanOf(q("short_text"), "auto")).toBe(4);
+  it("auto placement: short fields take one responsive column, wide ones a full row", () => {
+    // The column count follows the form's width (see the stylesheet test).
+    expect(spanOf(q("date"), "auto")).toBe("auto");
+    expect(spanOf(q("short_text"), "auto")).toBe("auto");
+    expect(spanOf(q("phone"), "auto")).toBe("auto");
     expect(spanOf(q("long_text"), "auto")).toBe(12);
   });
 
@@ -97,10 +99,13 @@ describe("in the rendered form", () => {
     expect(drawn).toEqual(["c", "b", "a"]);
   });
 
-  it("auto placement puts three short fields on one row", () => {
-    const { item } = draw([text("a"), text("b"), text("c")], { placement: "auto" });
-    for (const id of ["a", "b", "c"]) {
-      expect(item(id).style.getPropertyValue("--fc-span")).toBe("4");
+  it("auto placement gives every short field the same responsive column", () => {
+    const { item } = draw(
+      [text("a"), { id: "p", type: "phone", label: "p" }, { id: "d", type: "date", label: "d" }],
+      { placement: "auto" },
+    );
+    for (const id of ["a", "p", "d"]) {
+      expect(item(id).style.getPropertyValue("--fc-span")).toBe("var(--fc-auto-span)");
     }
   });
 
@@ -122,6 +127,14 @@ describe("the stylesheet", () => {
     expect(css).toMatch(/\.fc-field-grid\s*\{[^}]*grid-template-columns:\s*repeat\(12/);
     expect(css).toMatch(/var\(--fc-span,\s*12\)/);
     expect(css).toMatch(/var\(--fc-start,\s*auto\)/);
+  });
+
+  it("auto columns: 1 per row, then 2 from 600px, 3 from 1000px, 4 from 1400px of form width", () => {
+    // The span a short field takes out of 12, per width of the form itself.
+    expect(css).toMatch(/\.fc-field-grid > \*\s*\{[^}]*--fc-auto-span:\s*12/);
+    expect(css).toMatch(/@container \(min-width: 37\.5rem\)\s*\{[^}]*--fc-auto-span:\s*6/);
+    expect(css).toMatch(/@container \(min-width: 62\.5rem\)\s*\{[^}]*--fc-auto-span:\s*4/);
+    expect(css).toMatch(/@container \(min-width: 87\.5rem\)\s*\{[^}]*--fc-auto-span:\s*3/);
   });
 
   it("goes to one column when the form is narrow (container, not viewport)", () => {
