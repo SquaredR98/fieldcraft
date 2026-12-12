@@ -234,6 +234,12 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **`theme.colors.inputBackground` works (`/react`).** It was emitted as
+  `--input-background` and read by nothing: text inputs, textareas and
+  select triggers were hard-coded transparent, so on a patterned or
+  coloured page the background showed through them. They now use it,
+  falling back to transparent, so forms without it look as before.
+
 - **Warning and success colours follow the theme (`/react`).** The
   `info_block` warning and success variants and the completion screen's
   check used fixed light colours (`bg-yellow-50`, `bg-green-50`,
