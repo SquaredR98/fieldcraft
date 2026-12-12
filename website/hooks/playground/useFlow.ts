@@ -52,11 +52,7 @@ function append(log: LogEntry[], entries: LogEntry[]): LogEntry[] {
   return next.slice(0, MAX_LOG);
 }
 
-export function useFlow(scenarios: Scenario[], initialId?: string) {
-  const [scenarioId, setScenarioId] = useState(
-    () => scenarios.find((s) => s.id === initialId)?.id ?? scenarios[0].id,
-  );
-  const scenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0];
+export function useFlow(scenario: Scenario) {
   const [runKey, setRunKey] = useState(0);
   const [mode, setModeState] = useState<EngineMode>("full");
   const [run, setRun] = useState<Run | null>(null);
@@ -120,10 +116,6 @@ export function useFlow(scenarios: Scenario[], initialId?: string) {
 
   const restart = useCallback(() => setRunKey((k) => k + 1), []);
   const setMode = useCallback((next: EngineMode) => setModeState(next), []);
-  const select = useCallback((id: string) => {
-    setScenarioId(id);
-    setRunKey((k) => k + 1);
-  }, []);
 
   return {
     scenario,
@@ -136,7 +128,6 @@ export function useFlow(scenarios: Scenario[], initialId?: string) {
     sent,
     via,
     restart,
-    select,
   };
 }
 

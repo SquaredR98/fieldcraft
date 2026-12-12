@@ -95,6 +95,7 @@
   background: none;
   color: var(--pg-muted);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background var(--pg-fast) var(--pg-ease),
@@ -107,7 +108,7 @@
   color: var(--pg-ink);
 }
 
-.fc-pg-list__item[aria-current="true"] {
+.fc-pg-list__item[aria-current="page"] {
   padding: 10px 12px;
   border-color: var(--pg-teal-border);
   background: var(--pg-wash);
@@ -118,7 +119,7 @@
   font: 500 13px/1.35 var(--font-body);
 }
 
-.fc-pg-list__item[aria-current="true"] .fc-pg-list__label {
+.fc-pg-list__item[aria-current="page"] .fc-pg-list__label {
   font-weight: 600;
   color: var(--pg-teal);
 }

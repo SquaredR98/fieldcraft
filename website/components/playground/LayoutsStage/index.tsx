@@ -1,44 +1,42 @@
 "use client";
 
+import Link from "next/link";
 import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
 import type { Stage } from "@/lib/playground/stage";
 import type { LayoutPick } from "@/utils/playground/layout-selection";
+import { layoutHref } from "@/utils/playground/route";
 import { LayoutSketch } from "../LayoutSketch";
 import { LiveLayout } from "./LiveLayout";
 import "./styles.css";
 
 type Props = {
   pick: LayoutPick;
-  onCase: (caseId: string) => void;
   theme: FormEngineTheme;
   stage: Stage;
   onEngine: (engine: FormEngine | null) => void;
 };
 
-export function LayoutsStage({ pick, onCase, theme, stage, onEngine }: Props) {
+export function LayoutsStage({ pick, theme, stage, onEngine }: Props) {
   const { layout, useCase } = pick;
   const built = layout.status === "built";
   return (
     <main className="fc-pg-lstage">
-      <div className="fc-pg-lstage__cases" role="tablist" aria-label="Use cases">
+      <nav className="fc-pg-lstage__cases" aria-label="Use cases">
         <span className="fc-pg-lstage__title">{layout.name}</span>
         {layout.useCases.map((u) => (
-          <button
+          <Link
             key={u.id}
-            type="button"
-            role="tab"
-            aria-selected={u.id === useCase.id}
+            href={layoutHref(layout.id, u.id)}
+            aria-current={u.id === useCase.id ? "page" : undefined}
             className="fc-pg-lstage__case"
-            onClick={() => onCase(u.id)}
           >
             {u.title}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
       <div
         key={`${layout.id}/${useCase.id}`}
         className="fc-pg-lstage__canvas fc-pg-enter"
-        role="tabpanel"
         aria-label={useCase.title}
       >
         {built ? (

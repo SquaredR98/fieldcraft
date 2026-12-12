@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { PlaygroundView } from "@/components/playground/PlaygroundView";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { openScenario } from "./harness";
 import { checkout } from "@/lib/playground/showcase";
 
 const form = () => screen.getByRole("region", { name: "Form" });
@@ -14,7 +14,7 @@ function openLink(step: string) {
 
 describe("the Engine tab", () => {
   it("runs the form on the lean engine and shows what it fetched", async () => {
-    render(<PlaygroundView scenarios={[checkout]} />);
+    openScenario(checkout);
     tab("Engine");
     expect(panel().getByText(/runs the full schema/)).toBeInTheDocument();
 
@@ -26,7 +26,7 @@ describe("the Engine tab", () => {
   });
 
   it("a step link goes through the engine's guard, and the log says it came from the URL", () => {
-    render(<PlaygroundView scenarios={[checkout]} />);
+    openScenario(checkout);
     fireEvent.change(within(form()).getByLabelText(/^Full name/), { target: { value: "Priya" } });
     fireEvent.click(within(form()).getByRole("button", { name: "Next" }));
 

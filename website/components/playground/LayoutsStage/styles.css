@@ -33,7 +33,10 @@
   background: transparent;
   color: var(--pg-muted);
   font: 500 13px var(--font-body);
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background var(--pg-fast) var(--pg-ease),
@@ -45,7 +48,7 @@
   color: var(--pg-ink);
 }
 
-.fc-pg-lstage__case[aria-selected="true"] {
+.fc-pg-lstage__case[aria-current="page"] {
   border-color: var(--pg-teal);
   background: var(--pg-wash);
   color: var(--pg-teal);

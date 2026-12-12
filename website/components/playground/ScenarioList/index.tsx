@@ -10,11 +10,13 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import type { Scenario } from "@squaredr/fieldcraft-scenarios";
+import { scenarioHref } from "@/utils/playground/route";
 import { groupScenarios } from "@/utils/playground/scenario-groups";
 import "./styles.css";
 
-type Props = { scenarios: Scenario[]; activeId: string; onSelect: (id: string) => void };
+type Props = { scenarios: Scenario[]; activeId: string };
 
 const GROUP_ICONS: Record<string, LucideIcon> = {
   Showcase: Sparkles,
@@ -26,7 +28,7 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   Drafts: Save,
 };
 
-export function ScenarioList({ scenarios, activeId, onSelect }: Props) {
+export function ScenarioList({ scenarios, activeId }: Props) {
   return (
     <nav className="fc-pg-list" aria-label="Scenarios">
       {groupScenarios(scenarios).map((group) => {
@@ -45,18 +47,17 @@ export function ScenarioList({ scenarios, activeId, onSelect }: Props) {
                 const active = item.id === activeId;
                 return (
                   <li key={item.id}>
-                    <button
-                      type="button"
+                    <Link
+                      href={scenarioHref(item.id)}
                       className="fc-pg-list__item"
-                      aria-current={active ? "true" : undefined}
+                      aria-current={active ? "page" : undefined}
                       aria-label={item.label === item.title ? undefined : item.title}
-                      onClick={() => onSelect(item.id)}
                     >
                       <span className="fc-pg-list__label">{item.label}</span>
                       {active && item.description && (
                         <span className="fc-pg-list__desc">{item.description}</span>
                       )}
-                    </button>
+                    </Link>
                   </li>
                 );
               })}

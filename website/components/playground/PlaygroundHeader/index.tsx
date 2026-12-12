@@ -7,7 +7,7 @@ import "./styles.css";
 
 type Props = {
   view: View;
-  onView: (view: View) => void;
+  links: Record<View, string>;
   scheme: Scheme;
   onScheme: (scheme: Scheme) => void;
   tools: ReactNode;
@@ -23,7 +23,7 @@ const SCHEMES = [
   { id: "dark" as const, label: "Dark", icon: Moon },
 ];
 
-export function PlaygroundHeader({ view, onView, scheme, onScheme, tools }: Props) {
+export function PlaygroundHeader({ view, links, scheme, onScheme, tools }: Props) {
   return (
     <div className="fc-pg-header">
       <div className="fc-pg-header__brand">
@@ -36,7 +36,11 @@ export function PlaygroundHeader({ view, onView, scheme, onScheme, tools }: Prop
         </span>
       </div>
       <div className="fc-pg-header__controls">
-        <Segmented label="View" options={VIEWS} value={view} onPick={onView} />
+        <Segmented
+          label="View"
+          options={VIEWS.map((v) => ({ ...v, href: links[v.id] }))}
+          value={view}
+        />
         <span className="fc-pg-header__divider" aria-hidden="true" />
         {tools}
         <span className="fc-pg-header__divider" aria-hidden="true" />

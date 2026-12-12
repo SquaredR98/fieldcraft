@@ -1,20 +1,21 @@
+import Link from "next/link";
 import { LAYOUTS } from "@/lib/playground/layout-catalog";
+import { layoutHref } from "@/utils/playground/route";
 import "./styles.css";
 
-type Props = { activeId: string; onSelect: (id: string) => void };
+type Props = { activeId: string };
 
-export function LayoutList({ activeId, onSelect }: Props) {
+export function LayoutList({ activeId }: Props) {
   return (
     <nav className="fc-pg-layouts" aria-label="Layouts">
       {LAYOUTS.map((l) => {
         const active = l.id === activeId;
         return (
-          <button
+          <Link
             key={l.id}
-            type="button"
+            href={layoutHref(l.id)}
             className="fc-pg-layouts__item"
-            aria-current={active ? "true" : undefined}
-            onClick={() => onSelect(l.id)}
+            aria-current={active ? "page" : undefined}
           >
             <span className="fc-pg-layouts__row">
               <span className="fc-pg-layouts__name">{l.name}</span>
@@ -23,7 +24,7 @@ export function LayoutList({ activeId, onSelect }: Props) {
               </span>
             </span>
             {active && <span className="fc-pg-layouts__summary">{l.summary}</span>}
-          </button>
+          </Link>
         );
       })}
     </nav>

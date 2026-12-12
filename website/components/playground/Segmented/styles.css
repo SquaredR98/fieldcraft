@@ -17,6 +17,7 @@
   background: none;
   color: var(--pg-muted);
   font: 500 13px var(--font-body);
+  text-decoration: none;
   cursor: pointer;
   transition:
     background var(--pg-fast) var(--pg-ease),
@@ -32,7 +33,8 @@
   color: var(--pg-ink);
 }
 
-.fc-pg-seg__item[aria-pressed="true"] {
+.fc-pg-seg__item[aria-pressed="true"],
+.fc-pg-seg__item[aria-current="page"] {
   background: var(--pg-wash);
   color: var(--pg-teal);
   box-shadow: inset 0 0 0 1px var(--pg-teal-border);

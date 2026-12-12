@@ -1,12 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { PlaygroundView } from "@/components/playground/PlaygroundView";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { openScenario } from "./harness";
 import { checkout } from "@/lib/playground/showcase";
 
 
-function open() {
-  render(<PlaygroundView scenarios={[checkout]} />);
-}
+const open = () => openScenario(checkout);
 
 const pathNav = () => screen.getByRole("navigation", { name: "Path" });
 const chip = (name: string) => within(pathNav()).getByRole("button", { name: new RegExp(`^${name}`) });
@@ -127,10 +125,10 @@ describe("submit", () => {
 
 describe("present", () => {
   it("shows the same form at the same step, and says what just happened", () => {
-    open();
+    const { go } = open();
     type("Full name", "Priya Shah");
     press("Next");
-    fireEvent.click(screen.getByRole("button", { name: "Present" }));
+    go("present");
     expect(screen.queryByRole("navigation", { name: "Path" })).toBeNull();
     expect(within(form()).getByRole("radio", { name: "Myself" })).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "What just happened" })).toHaveTextContent("Moved on to “Buying for”.");
@@ -138,7 +136,7 @@ describe("present", () => {
     choose("Myself");
     expect(screen.getByRole("status", { name: "What just happened" })).toHaveTextContent("Answered “Who is this order for?”.");
 
-    fireEvent.click(screen.getByRole("button", { name: "Studio" }));
+    go("studio");
     expect(chip("Buying for")).toHaveAttribute("aria-current", "step");
   });
 });
@@ -158,5 +156,26 @@ describe("stage controls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Phone" }));
     expect(screen.getByRole("button", { name: "Phone" })).toHaveAttribute("aria-pressed", "true");
     expect(form().closest("[data-device]")).toHaveAttribute("data-device", "phone");
+  });
+});
+
+describe("routes", () => {
+  it("the view switch links each view, keeping this scenario", () => {
+    const { go } = open();
+    const link = (name: string) => screen.getByRole("link", { name });
+    expect(link("Studio")).toHaveAttribute("href", `/playground/${checkout.id}`);
+    expect(link("Studio")).toHaveAttribute("aria-current", "page");
+    expect(link("Present")).toHaveAttribute("href", `/playground/${checkout.id}/present`);
+    expect(link("Layouts")).toHaveAttribute("href", "/playground/layouts");
+    go("present");
+    expect(link("Present")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("each scenario in the list is a link to its own page", () => {
+    open();
+    const list = within(screen.getByRole("navigation", { name: "Scenarios" }));
+    const item = list.getByRole("link", { name: /Checkout/ });
+    expect(item).toHaveAttribute("href", `/playground/${checkout.id}`);
+    expect(item).toHaveAttribute("aria-current", "page");
   });
 });
