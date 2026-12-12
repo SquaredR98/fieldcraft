@@ -279,6 +279,14 @@ options)` creates the engine once and returns the real object: full or
 
 ### Fixed
 
+- **Schema keys the check did not list were dropped before the engine saw
+  them.** `validateSchema` returned a parsed copy, which removed every key
+  it did not know, so `readonly`, `validateOn`, `ariaLabel`,
+  `ariaDescription`, the form's `metadata` (merged into responses),
+  `tags`, `createdAt`, `updatedAt`, `settings.serverUrl` and any unlisted
+  `config` key were silently ignored. It now returns the schema as written
+  once it passes. A test checks the round trip.
+
 - `applyIf` and `severity` on validation rules never worked: the schema
   check dropped both keys before the engine saw them, and the runner did
   not read them. A rule with `applyIf` now runs only while its condition
