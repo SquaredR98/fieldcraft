@@ -22,12 +22,20 @@ describe("the /layouts route", () => {
 
   it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
     const { container } = render(<LayoutsView syncUrl={false} />);
+    open("App shell");
+
+    expect(screen.getByText(/Wireframe of a planned layout \(L3\)/)).toBeInTheDocument();
+    expect(container.querySelector("form")).toBeNull();
+    // The mobile checkout use case's own fields.
+    expect(screen.getByText("Delivery speed")).toBeInTheDocument();
+  });
+
+  it("runs spread on the live renderer once it is built", () => {
+    const { container } = render(<LayoutsView syncUrl={false} />);
     open("Spread");
 
-    expect(screen.getByText(/Wireframe of a planned layout \(L2\)/)).toBeInTheDocument();
-    expect(container.querySelector("form")).toBeNull();
-    // The CRM use case's own fields.
-    expect(screen.getByText("Expected close")).toBeInTheDocument();
+    expect(container.querySelector("form")).not.toBeNull();
+    expect(screen.queryByText(/Not the renderer/)).toBeNull();
   });
 
   it("switches use case within a layout", () => {

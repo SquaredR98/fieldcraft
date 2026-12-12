@@ -38,6 +38,7 @@ describe("layouts.card", () => {
       progress: "top",
       navigation: "inline",
       placement: "stack",
+      sections: "full",
     });
   });
 

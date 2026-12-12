@@ -399,6 +399,9 @@ function encodeSection(ctx: Ctx, src: Section, questionPositions: number[]) {
   if (src.description !== undefined) {
     sc.d = src.description;
   }
+  if (src.presentation !== undefined) {
+    sc.p = src.presentation;
+  }
   const unknown = extras(src as unknown as Loose, SECTION_KEYS);
   if (unknown) {
     sc.x = unknown;

@@ -230,6 +230,7 @@ export function FormRenderer({
     theme: theme?.layout,
     hideNavigation,
     showProgress: schema.settings?.showProgress,
+    displayMode,
   });
   const noNavigation = frame.navigation === "none";
 
@@ -423,6 +424,8 @@ export function FormRenderer({
                   submitLabel={submitLabel}
                   hideNavigation={noNavigation}
                   placement={frame.placement}
+                  shell={frame.shell}
+                  sections={frame.sections}
                   submitError={showSubmitError}
                   submitErrorLabel={submitErrorLabel}
                 />
@@ -441,6 +444,8 @@ export function FormRenderer({
                   onSubmit={handleSubmit}
                   progress={frame.progress}
                   placement={frame.placement}
+                  shell={frame.shell}
+                  sections={frame.sections}
                   showBack={schema.settings?.navigation?.showBack}
                   hideNavigation={noNavigation}
                   submitError={showSubmitError}
@@ -483,6 +488,8 @@ function ClassicModeContent({
   submitLabel = "Submit",
   hideNavigation,
   placement,
+  shell,
+  sections,
   submitError,
   submitErrorLabel,
 }: {
@@ -494,6 +501,8 @@ function ClassicModeContent({
   submitLabel?: string;
   hideNavigation?: boolean;
   placement: Placement;
+  shell: Layout["shell"];
+  sections: Layout["sections"];
   submitError?: boolean;
   submitErrorLabel?: string;
 }) {
@@ -510,6 +519,8 @@ function ClassicModeContent({
         registry={registry}
         autoFocus={autoFocus}
         placement={placement}
+        shell={shell}
+        sections={sections}
       />
       {!hideNavigation && (
         <div className="flex justify-end pt-2">
@@ -543,6 +554,8 @@ function SteppedModeContent({
   onSubmit,
   progress,
   placement,
+  shell,
+  sections,
   showBack = true,
   hideNavigation,
   submitError,
@@ -559,6 +572,8 @@ function SteppedModeContent({
   onSubmit: () => void;
   progress: Layout["progress"];
   placement: Placement;
+  shell: Layout["shell"];
+  sections: Layout["sections"];
   showBack?: boolean;
   hideNavigation?: boolean;
   submitError?: boolean;
@@ -593,6 +608,8 @@ function SteppedModeContent({
           registry={registry}
           autoFocus={autoFocus}
           placement={placement}
+          shell={shell}
+          sections={sections}
         />
       )}
 

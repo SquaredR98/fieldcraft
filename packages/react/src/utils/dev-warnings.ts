@@ -49,7 +49,27 @@ export function warnUnsupportedField(fieldType: string): void {
   );
 }
 
-/** Resets the once-per-session guard. Testing only. */
+const layoutWarned = new Set<string>();
+
+/**
+ * Warns once, in development, that a layout does not suit the display mode
+ * and is drawn as `card` instead. A misfit renders, never errors.
+ */
+export function warnLayoutFallback(layout: string, displayMode: string, natural: string): void {
+  const key = `${layout}/${displayMode}`;
+  if (!isDev() || layoutWarned.has(key)) {
+    return;
+  }
+  layoutWarned.add(key);
+
+  console.warn(
+    `[FieldCraft] The "${layout}" layout does not suit ${displayMode} mode, ` +
+      `so the form is drawn with "card". For ${displayMode} forms, ${natural}.`,
+  );
+}
+
+/** Resets the once-per-session guards. Testing only. */
 export function __resetDevWarnings(): void {
   unsupportedWarned.clear();
+  layoutWarned.clear();
 }

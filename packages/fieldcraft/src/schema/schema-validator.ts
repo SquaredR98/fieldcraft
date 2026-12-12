@@ -183,6 +183,7 @@ const sectionSchema = z.object({
   id: z.string().min(1, "Section ID is required"),
   title: z.string(),
   description: z.string().optional(),
+  presentation: z.enum(["full", "compact", "hidden"]).optional(),
   showIf: conditionExpression.optional(),
   questions: z.array(questionSchema).min(1, "Section must have at least one question"),
   onExit: sectionExitAction.optional(),

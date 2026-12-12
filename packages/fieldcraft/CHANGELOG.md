@@ -106,6 +106,19 @@ options)` creates the engine once and returns the real object: full or
   `settings.showProgress: false` and always showed its counter and bar. It
   now hides them.
 
+- **The `spread` layout.** `<FormRenderer layout="spread">`: dense data
+  entry on one wide screen. Sections sit on the page, separated by a rule,
+  instead of in cards (`shell: "page"`); fields fill rows by their type's
+  natural size (`placement: "auto"`); no progress; compact section titles.
+  In conversational mode it does not fit, so the form is drawn as `card`
+  and a development warning says so once.
+- **Section presentation.** `layout.sections` (`full` / `compact` /
+  `hidden`) sets how sections show their title and description, and
+  `section.presentation` in the schema overrides it for one section. A
+  hidden title stays in the page for screen readers, so the section keeps
+  its name. Presentation is content: it travels in the content pack (`p`),
+  the engine never reads it, and `validateContent` rejects unknown values.
+
 - **Field placement: a 12-column grid per section.** A field's width comes
   from `layout.span` (1–12, new), then `layout.width` (full 12, half 6,
   third 4), then 1.x `layout.columns` (12 / N), then, under the layout's

@@ -94,6 +94,13 @@ export type Section = {
   title: string;
   /** Optional description displayed below the section title. */
   description?: string;
+  /**
+   * How the section presents itself: `full` (title and description),
+   * `compact` (title only, small) or `hidden` (no visible title; screen
+   * readers still get it). Overrides the layout's default. Presentation only:
+   * the engine never reads it.
+   */
+  presentation?: "full" | "compact" | "hidden";
   /** Conditional expression that controls section visibility. When falsy, section is hidden and skipped. */
   showIf?: ConditionExpression;
   /** Ordered array of questions/fields in this section. */

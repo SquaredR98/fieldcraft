@@ -1,0 +1,83 @@
+---
+title: Layouts
+description: How a form is framed on screen — card or a full page, where progress and buttons go, how wide it is, and how fields share rows.
+---
+
+How a form *moves* (all at once, a section per step, a question per step) is the schema's `settings.displayMode`. How it is *framed* is the layout, a prop of the renderer:
+
+```tsx
+<FormRenderer engine={engine} layout="spread" />
+<Form schema={schema} layout={{ progress: 'bottom', maxWidth: '560px', align: 'center' }} />
+```
+
+`layout` takes a preset's name, or part of a layout object; anything left out comes from `card`.
+
+## Presets
+
+| Preset | For | What it does |
+|---|---|---|
+| `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step. Fields stack one per row unless they ask for less. |
+| `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows by their natural size. Compact section titles. No progress. |
+
+`spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the form is drawn as `card`, and in development a console warning says so.
+
+## The layout object
+
+```ts
+type Layout = {
+  shell: 'card' | 'page'                 // sections in cards, or on the page
+  progress: 'top' | 'bottom' | 'none'
+  navigation: 'inline' | 'none'          // 'none': bring your own buttons
+  placement: 'stack' | 'auto'            // how fields fill the 12-column grid
+  sections: 'full' | 'compact' | 'hidden'
+  maxWidth?: string                      // a CSS length; unset fills the container
+  align?: 'left' | 'center'              // where a narrower form sits
+}
+```
+
+Presets are plain objects, so you can start from one and change a value:
+
+```tsx
+import { layouts } from '@squaredr/fieldcraft/react'
+
+<FormRenderer engine={engine} layout={{ ...layouts.spread, sections: 'hidden' }} />
+```
+
+### Progress and navigation
+
+`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
+
+### Width
+
+`maxWidth` limits the form's width; `align: 'center'` centres it in a wider container.
+
+### Placement
+
+Each section lays its fields on a 12-column grid (see [Schema anatomy](/docs/core-concepts/schema-anatomy#layout)).
+
+- **`stack`**: a field takes a full row unless its `layout` asks for less (`span`, `width` or `columns`).
+- **`auto`**: a field without hints takes a size that suits its type: short fields (text, email, dropdown…) four columns, compact ones (number, date, time, phone…) three, wide ones (long text, file upload, address, matrix…) a full row.
+
+A row that is not full keeps its gap, so columns line up from row to row. To fill a row, give the last field a `span` or `width`.
+
+### Section presentation
+
+| Value | Shows |
+|---|---|
+| `full` | The title and the description |
+| `compact` | The title only, as a small label |
+| `hidden` | No visible title. Screen readers still announce it, so the section keeps its name. |
+
+A section can override the layout in the schema:
+
+```json
+{ "id": "contact", "title": "Contact", "presentation": "full", "questions": [] }
+```
+
+## Where settings come from
+
+From lowest to highest: the preset, then the theme's `layout` settings (`maxWidth`, `alignment`, `progressPosition`; see [Theming](/docs/react/theming)), then the `layout` prop. So a theme that sets `progressPosition: 'top'` shows progress even on `spread`, unless the `layout` prop says `progress: 'none'`.
+
+## Coming
+
+`app-shell` (fixed header, main button in a fixed footer), `focus` (one question per screen), `split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. A sticky Save bar and side-by-side labels are coming to `spread`.

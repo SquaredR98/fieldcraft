@@ -259,6 +259,9 @@ function decodeSection(flow: FlowMap, fs: FlowSection, packs: Packs): Section {
   if (sc.d !== undefined) {
     out.description = sc.d;
   }
+  if (sc.p !== undefined) {
+    out.presentation = sc.p;
+  }
   if (fs.c !== undefined) {
     out.showIf = decodeCond(k, fs.c);
   }

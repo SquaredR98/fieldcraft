@@ -46,7 +46,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `pro/*` | renamed | Pro is separate; recheck at release |
 | `migrating-from-1x.md` (was `deprecations.md`) | done | Grows with every 2.0 change |
 | **new** `core-concepts/flow-map.md` | todo | `compile`, flow map / content / runtime, `createFlowEngine`, `/lean` |
-| **new** `react/layouts.md` | todo | The layout model: `card`, progress, navigation, width, placement |
+| `react/layouts.md` (new) | done for L1–L2.1 | Grows with each layout |
 | **new** `react/step-urls.md` | todo | `useStepUrl`, `goToStep` / `canGoToStep` |
 
 States: **todo** (2.0 changes it, not written yet), **renamed** (only

@@ -57,6 +57,7 @@ export const SECTION_KEYS = new Set([
   "showIf",
   "questions",
   "onExit",
+  "presentation",
 ]);
 export const OPTION_KEYS = new Set(["value", "label", "helpText", "icon", "exclusive"]);
 

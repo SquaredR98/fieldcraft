@@ -196,7 +196,8 @@
     var(--fc-lab-surface-2);
 }
 
-.fc-lab .fc-lab-lay__live {
+/* Card is a centred, readable column; other layouts use the stage's width. */
+.fc-lab .fc-lab-lay__live[data-layout="card"] {
   max-width: 560px;
   margin: 0 auto;
 }

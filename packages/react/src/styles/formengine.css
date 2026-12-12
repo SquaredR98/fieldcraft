@@ -52,6 +52,23 @@
     }
   }
 
+  /* ─── Section frames and titles ──────────────────────────────── */
+
+  /* The page shell: sections on the page, separated by a rule, no card. */
+  .fc-section--page + .fc-section--page {
+    border-top: 1px solid var(--border);
+    padding-top: 1.75rem;
+  }
+
+  /* A compact section title: a small label above its fields. */
+  .fc-section-title--compact {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
   /* ─── Selection Options ──────────────────────────────────────── */
 
   /* Active selection option — used by SingleSelect, MultiSelect, Boolean, Scoring */

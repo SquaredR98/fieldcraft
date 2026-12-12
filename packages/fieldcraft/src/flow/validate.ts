@@ -454,6 +454,20 @@ function checkEntries(map: unknown, spec: EntrySpec, known: Set<string>, report:
   }
 }
 
+const PRESENTATIONS = new Set(["full", "compact", "hidden"]);
+
+/** A section's `p`, if present, is one of the known presentations. */
+function checkPresentation(sections: unknown, report: Report): void {
+  if (!isObj(sections)) {
+    return;
+  }
+  for (const [id, entry] of Object.entries(sections)) {
+    if (isObj(entry) && entry.p !== undefined && !PRESENTATIONS.has(entry.p as string)) {
+      report.add(`sections.${id}.p`, "must be full, compact or hidden");
+    }
+  }
+}
+
 /** Check an untrusted content pack (whole or partial) against its flow map. Never throws. */
 export function validateContent(input: unknown, flow: FlowMap): ContentValidation {
   const report = createReport();
@@ -477,6 +491,7 @@ export function validateContent(input: unknown, flow: FlowMap): ContentValidatio
   }
   const known = new Set(flow.k);
   checkEntries(input.sections, { name: "sections", text: "t", label: "title" }, known, report);
+  checkPresentation(input.sections, report);
   checkEntries(input.items, { name: "items", text: "l", label: "label" }, known, report);
   return report.errors.length > 0
     ? { ok: false, errors: report.errors }

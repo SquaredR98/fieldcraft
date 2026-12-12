@@ -125,14 +125,14 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "spread",
     name: "Spread",
-    status: "planned",
+    status: "built",
     milestone: "L2",
     flow: "classic",
     summary: "Full width, every section on one screen, fields placed in a 12-column grid.",
     frame: [
       "Fields share rows by their natural size",
       "Section titles compact or hidden",
-      "No progress; a sticky Save bar",
+      "No progress (a sticky Save bar is next, L2.2)",
     ],
     useCases: [
       {

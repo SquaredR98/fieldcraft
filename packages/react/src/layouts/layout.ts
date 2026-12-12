@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import type { Placement } from "./placement";
+import { warnLayoutFallback } from "../utils/dev-warnings";
 
 /**
  * How the form is framed on screen, separate from how it moves (the engine's
@@ -9,8 +10,11 @@ import type { Placement } from "./placement";
  * Only values that are built are listed; the type grows as layouts land.
  */
 export type Layout = {
-  /** The frame. `card`: the 1.x layout. */
-  shell: "card";
+  /**
+   * The frame. `card`: each section a card (1.x). `page`: sections laid on
+   * the page, separated by rules, full width.
+   */
+  shell: "card" | "page";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
   /** `inline`: Back / Next / Submit under the step. `none`: bring your own. */
@@ -20,6 +24,12 @@ export type Layout = {
    * unless the field asks for less (1.x). `auto`: by each type's natural size.
    */
   placement: Placement;
+  /**
+   * How sections present themselves, unless a section says otherwise
+   * (`section.presentation`): `full` (title and description), `compact`
+   * (title only, small) or `hidden` (no visible title; still announced).
+   */
+  sections: "full" | "compact" | "hidden";
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -29,7 +39,15 @@ export type Layout = {
 export type LayoutName = keyof typeof layouts;
 
 export const layouts = {
-  card: { shell: "card", progress: "top", navigation: "inline", placement: "stack" },
+  card: { shell: "card", progress: "top", navigation: "inline", placement: "stack", sections: "full" },
+  /** Dense data entry on one wide screen: admin edits, settings, back-office entry. */
+  spread: {
+    shell: "page",
+    progress: "none",
+    navigation: "inline",
+    placement: "auto",
+    sections: "compact",
+  },
 } as const satisfies Record<string, Layout>;
 
 /** What `<FormRenderer layout>` accepts: a preset's name, or any part of a layout (the rest from `card`). */
@@ -56,11 +74,21 @@ export function resolveLayout(
     theme?: FormEngineTheme["layout"];
     hideNavigation?: boolean;
     showProgress?: boolean;
+    displayMode?: string;
   },
 ): Layout {
   const preset: Layout = typeof input === "string" ? layouts[input] : layouts.card;
   const explicit = typeof input === "object" ? input : {};
-  const chosen: Layout = { ...preset, ...fromTheme(context.theme), ...explicit };
+  let chosen: Layout = { ...preset, ...fromTheme(context.theme), ...explicit };
+  // A page of sections has nothing to show one question at a time.
+  if (context.displayMode === "conversational" && chosen.shell === "page") {
+    warnLayoutFallback(
+      typeof input === "string" ? input : "page",
+      "conversational",
+      'use "card" (a "focus" layout is planned)',
+    );
+    chosen = { ...layouts.card, ...fromTheme(context.theme) };
+  }
   return {
     ...chosen,
     progress: context.showProgress === false ? "none" : chosen.progress,

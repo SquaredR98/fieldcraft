@@ -84,7 +84,13 @@ export type QuestionContent = {
   x?: Record<string, unknown>;
 };
 
-export type SectionContent = { t: string; d?: string; x?: Record<string, unknown> };
+/** `t` title, `d` description, `p` presentation, `x` unclassified keys. */
+export type SectionContent = {
+  t: string;
+  d?: string;
+  p?: "full" | "compact" | "hidden";
+  x?: Record<string, unknown>;
+};
 
 export type ContentPack = {
   f: 1;

@@ -7,6 +7,7 @@ import type {
 import type { FieldRegistry } from "../registry/field-registry";
 import { FieldRenderer } from "./FieldRenderer";
 import { inDrawOrder, placementStyle, type Placement } from "../layouts/placement";
+import type { Layout } from "../layouts/layout";
 import { cn } from "../utils/cn";
 
 export type SectionRendererProps = {
@@ -17,6 +18,16 @@ export type SectionRendererProps = {
   autoFocus?: boolean;
   /** How fields fill the section's grid. Default `stack` (1.x). */
   placement?: Placement;
+  /** `card` (1.x) or `page`: laid on the page, separated by rules. */
+  shell?: Layout["shell"];
+  /** The layout's default presentation; `section.presentation` wins. */
+  sections?: Layout["sections"];
+};
+
+const TITLE_CLASS: Record<Layout["sections"], string> = {
+  full: "text-lg font-semibold text-foreground",
+  compact: "fc-section-title--compact",
+  hidden: "sr-only",
 };
 
 const sectionVariants: Record<string, string> = {
@@ -32,12 +43,19 @@ export function SectionRenderer({
   registry,
   autoFocus,
   placement = "stack",
+  shell = "card",
+  sections = "full",
 }: SectionRendererProps) {
   const state = engine.getState();
   const visibleFields = engine.getVisibleFields(section.id);
   const sectionRef = useRef<HTMLElement>(null);
 
   const sectionLayout = theme.layout?.sectionLayout ?? "card";
+  const presentation = section.presentation ?? sections;
+  const frameClass =
+    shell === "page"
+      ? "fc-section--page"
+      : (sectionVariants[sectionLayout] ?? sectionVariants.card);
   const fields = inDrawOrder(visibleFields);
 
   useEffect(() => {
@@ -51,21 +69,15 @@ export function SectionRenderer({
   return (
     <section
       ref={sectionRef}
-      className={cn(
-        "flex flex-col gap-6",
-        sectionVariants[sectionLayout] ?? sectionVariants.card,
-      )}
+      className={cn("flex flex-col gap-6", frameClass)}
       aria-labelledby={`fc-section-title-${section.id}`}
     >
       {section.title && (
-        <h2
-          id={`fc-section-title-${section.id}`}
-          className="text-lg font-semibold text-foreground"
-        >
+        <h2 id={`fc-section-title-${section.id}`} className={TITLE_CLASS[presentation]}>
           {section.title}
         </h2>
       )}
-      {section.description && (
+      {section.description && presentation === "full" && (
         <p className="text-sm text-muted-foreground -mt-2">{section.description}</p>
       )}
 

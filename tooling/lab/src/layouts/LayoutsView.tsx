@@ -138,7 +138,7 @@ function Stage({ layout, useCase }: Selection) {
   if (layout.status === "built") {
     return (
       <div className="fc-lab-lay__stage" data-built>
-        <div className="fc-lab-lay__live">
+        <div className="fc-lab-lay__live" data-layout={layout.id}>
           <LiveForm
             key={`${layout.id}/${useCase.id}`}
             schema={useCase.schema}
