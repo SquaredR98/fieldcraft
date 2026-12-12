@@ -17,7 +17,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | Preset | For | What it does |
 |---|---|---|
 | `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step. Fields stack one per row unless they ask for less. |
-| `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. At most 1920px wide. |
+| `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. The buttons in a sticky bar. At most 1920px wide. |
 
 `spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the form is drawn as `card`, and in development a console warning says so.
 
@@ -27,7 +27,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 type Layout = {
   shell: 'card' | 'page'                 // sections in cards, or on the page
   progress: 'top' | 'bottom' | 'none'
-  navigation: 'inline' | 'none'          // 'none': bring your own buttons
+  navigation: 'inline' | 'sticky' | 'none' // sticky: a bar at the bottom of the screen
   placement: 'stack' | 'auto'            // how fields fill the 12-column grid
   sections: 'full' | 'compact' | 'hidden'
   maxWidth?: string                      // a CSS length; unset fills the container
@@ -45,7 +45,7 @@ import { layouts } from '@squaredr/fieldcraft/react'
 
 ### Progress and navigation
 
-`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
+`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` puts the buttons in a bar that stays at the bottom of the screen while the form scrolls; a field scrolled into view by focus stops above it, never under it. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
 
 ### Width
 
@@ -87,4 +87,4 @@ From lowest to highest: the preset, then the theme's `layout` settings (`maxWidt
 
 ## Coming
 
-`app-shell` (fixed header, main button in a fixed footer), `focus` (one question per screen), `split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. A sticky Save bar and side-by-side labels are coming to `spread`.
+`app-shell` (fixed header, main button in a fixed footer), `focus` (one question per screen), `split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. Side-by-side labels are coming to `spread`.

@@ -29,6 +29,8 @@ export type ConversationalRendererProps = {
   /** Where the counter and bar go. Default `top`. */
   progress?: "top" | "bottom" | "none";
   hideNavigation?: boolean;
+  /** The buttons in a bar that stays at the bottom of the screen. */
+  stickyNavigation?: boolean;
   /**
    * Set when rendered inside a `<form>` whose submit handler already advances
    * or submits — as `FormEngineRenderer` does.
@@ -59,6 +61,7 @@ export function ConversationalRenderer({
   onSubmit,
   progress = "top",
   hideNavigation,
+  stickyNavigation,
   insideForm = false,
 }: ConversationalRendererProps) {
   const state = engine.getState();
@@ -175,7 +178,9 @@ export function ConversationalRenderer({
       {/* Navigation */}
       {!hideNavigation && (
         <>
-          <div className="flex justify-between gap-3 pt-4">
+          <div
+            className={cn("flex justify-between gap-3 pt-4", stickyNavigation && "fc-nav--sticky")}
+          >
             <button
               type="button"
               onClick={handlePrev}

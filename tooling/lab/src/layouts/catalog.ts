@@ -132,7 +132,7 @@ export const LAYOUTS: LayoutEntry[] = [
     frame: [
       "Fields fill rows in responsive columns (1–4, by width)",
       "Section titles compact or hidden",
-      "No progress (a sticky Save bar is next, L2.2)",
+      "No progress; a sticky Save bar",
     ],
     useCases: [
       {

@@ -42,7 +42,7 @@ describe("layouts.spread", () => {
     expect(layouts.spread).toEqual({
       shell: "page",
       progress: "none",
-      navigation: "inline",
+      navigation: "sticky",
       placement: "auto",
       sections: "compact",
       maxWidth: "1920px",

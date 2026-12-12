@@ -17,8 +17,12 @@ export type Layout = {
   shell: "card" | "page";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
-  /** `inline`: Back / Next / Submit under the step. `none`: bring your own. */
-  navigation: "inline" | "none";
+  /**
+   * `inline`: Back / Next / Submit under the step. `sticky`: the same, in a
+   * bar that stays at the bottom of the screen while the form scrolls.
+   * `none`: bring your own.
+   */
+  navigation: "inline" | "sticky" | "none";
   /**
    * How fields fill the section's 12-column grid. `stack`: a full row each
    * unless the field asks for less (1.x). `auto`: by each type's natural size.
@@ -44,7 +48,7 @@ export const layouts = {
   spread: {
     shell: "page",
     progress: "none",
-    navigation: "inline",
+    navigation: "sticky",
     placement: "auto",
     sections: "compact",
     // Four columns of fields is the most that reads well; wider only stretches them.

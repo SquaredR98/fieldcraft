@@ -90,6 +90,23 @@
     color: var(--muted-foreground);
   }
 
+  /* ─── Sticky navigation ──────────────────────────────────────── */
+
+  /* navigation: "sticky": the buttons stay at the bottom of the screen. */
+  .fc-nav--sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  /* A field scrolled into view (on focus) stops above the bar, not under it. */
+  .fc-form--sticky-nav .fc-field-grid > * {
+    scroll-margin-bottom: 5rem;
+  }
+
   /* ─── Selection Options ──────────────────────────────────────── */
 
   /* Active selection option — used by SingleSelect, MultiSelect, Boolean, Scoring */

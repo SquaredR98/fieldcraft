@@ -113,7 +113,10 @@ options)` creates the engine once and returns the real object: full or
   2 from 600px, 3 from 1000px, 4 from 1400px, measured on the form itself),
   while wide types (long text, uploads, address, matrix…) take a full row
   (`placement: "auto"`); every field fills its column; at most 1920px
-  wide; no progress; compact section titles.
+  wide; no progress; compact section titles; the buttons in a sticky bar.
+- **`navigation: "sticky"`** keeps Back / Next / Submit in a bar at the
+  bottom of the screen while the form scrolls, in every display mode. A
+  field scrolled into view by focus stops above the bar, not under it.
   In conversational mode it does not fit, so the form is drawn as `card`
   and a development warning says so once.
 - **Section presentation.** `layout.sections` (`full` / `compact` /

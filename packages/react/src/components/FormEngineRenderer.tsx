@@ -233,6 +233,7 @@ export function FormRenderer({
     displayMode,
   });
   const noNavigation = frame.navigation === "none";
+  const stickyNav = frame.navigation === "sticky";
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -398,7 +399,7 @@ export function FormRenderer({
           their own bubbles on required / type=email inputs alongside the
           engine's messages, so the respondent sees two error systems. */}
       <form
-        className={cn("flex flex-col gap-8", className)}
+        className={cn("flex flex-col gap-8", stickyNav && "fc-form--sticky-nav", className)}
         style={frameStyle(frame)}
         data-display-mode={displayMode}
         onSubmit={handleFormSubmit}
@@ -423,6 +424,7 @@ export function FormRenderer({
                   autoFocus={autoFocus}
                   submitLabel={submitLabel}
                   hideNavigation={noNavigation}
+                  stickyNav={stickyNav}
                   placement={frame.placement}
                   shell={frame.shell}
                   sections={frame.sections}
@@ -448,6 +450,7 @@ export function FormRenderer({
                   sections={frame.sections}
                   showBack={schema.settings?.navigation?.showBack}
                   hideNavigation={noNavigation}
+                  stickyNav={stickyNav}
                   submitError={showSubmitError}
                   submitErrorLabel={submitErrorLabel}
                 />
@@ -465,6 +468,7 @@ export function FormRenderer({
                   onSubmit={handleSubmit}
                   progress={frame.progress}
                   hideNavigation={noNavigation}
+                  stickyNav={stickyNav}
                   submitError={showSubmitError}
                   submitErrorLabel={submitErrorLabel}
                 />
@@ -487,6 +491,7 @@ function ClassicModeContent({
   autoFocus,
   submitLabel = "Submit",
   hideNavigation,
+  stickyNav,
   placement,
   shell,
   sections,
@@ -500,6 +505,7 @@ function ClassicModeContent({
   autoFocus?: boolean;
   submitLabel?: string;
   hideNavigation?: boolean;
+  stickyNav?: boolean;
   placement: Placement;
   shell: Layout["shell"];
   sections: Layout["sections"];
@@ -523,7 +529,7 @@ function ClassicModeContent({
         sections={sections}
       />
       {!hideNavigation && (
-        <div className="flex justify-end pt-2">
+        <div className={cn("flex justify-end pt-2", stickyNav && "fc-nav--sticky")}>
           <button
             type="submit"
             disabled={state.isSubmitting}
@@ -558,6 +564,7 @@ function SteppedModeContent({
   sections,
   showBack = true,
   hideNavigation,
+  stickyNav,
   submitError,
   submitErrorLabel,
 }: {
@@ -576,6 +583,7 @@ function SteppedModeContent({
   sections: Layout["sections"];
   showBack?: boolean;
   hideNavigation?: boolean;
+  stickyNav?: boolean;
   submitError?: boolean;
   submitErrorLabel?: string;
 }) {
@@ -615,6 +623,7 @@ function SteppedModeContent({
 
       {!hideNavigation && (
         <NavigationButtons
+          className={stickyNav ? "fc-nav--sticky" : undefined}
           canGoPrev={showBack ? state.canGoPrev : false}
           canGoNext={state.canGoNext}
           isLastSection={isLastSection}
@@ -644,6 +653,7 @@ function ConversationalModeContent({
   onSubmit,
   progress,
   hideNavigation,
+  stickyNav,
   submitError,
   submitErrorLabel,
 }: {
@@ -657,6 +667,7 @@ function ConversationalModeContent({
   onSubmit: () => void;
   progress: Layout["progress"];
   hideNavigation?: boolean;
+  stickyNav?: boolean;
   submitError?: boolean;
   submitErrorLabel?: string;
 }) {
@@ -677,6 +688,7 @@ function ConversationalModeContent({
         onSubmit={onSubmit}
         progress={progress}
         hideNavigation={hideNavigation}
+        stickyNavigation={stickyNav}
       />
     </>
   );
