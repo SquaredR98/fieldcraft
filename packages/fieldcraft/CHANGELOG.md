@@ -115,9 +115,12 @@ options)` creates the engine once and returns the real object: full or
   blocks (headers, info blocks, images, video, screens…) take a full row
   (`placement: "auto"`); every field fills its column; at most 1920px
   wide; no progress; compact section titles; the buttons in a sticky bar.
-- **`navigation: "sticky"`** keeps Back / Next / Submit in a bar at the
-  bottom of the screen while the form scrolls, in every display mode. A
-  field scrolled into view by focus stops above the bar, not under it.
+- **`navigation: "sticky"`** pins Back / Next / Submit in a full-width
+  bar to the bottom of the screen (`position: fixed`), raised with a
+  shadow and clear of the phone's safe area, in every display mode. The
+  form leaves room at its end so the last fields scroll above the bar, and
+  a field scrolled into view by focus stops above it. Inside a container
+  with `transform` or `contain: layout` the bar pins to that container.
   In conversational mode it does not fit, so the form is drawn as `card`
   and a development warning says so once.
 - **Section presentation.** `layout.sections` (`full` / `compact` /
@@ -184,6 +187,30 @@ options)` creates the engine once and returns the real object: full or
   machine, not a banner.
 
 ### Fixed
+
+- `applyIf` and `severity` on validation rules never worked: the schema
+  check dropped both keys before the engine saw them, and the runner did
+  not read them. A rule with `applyIf` now runs only while its condition
+  is true. A rule with `severity: "warning"` or `"info"` no longer blocks
+  Next or Submit; its message goes to the new `state.notices[fieldId]`
+  (`{ message, severity }[]`), and `FormRenderer` shows it under the field
+  once touched. Async rules follow both: no request while `applyIf` is
+  false, and an async warning becomes a notice after blur and never
+  blocks the submit gate.
+
+- Seven validation rules were in the `ValidationRule` type and implemented,
+  but the schema check at `createEngine` rejected them, so a schema
+  TypeScript accepted could not load: `integer`, `positiveNumber`,
+  `alphanumeric`, `noSpecialChars`, `minItems`, `maxItems` and
+  `compareToField` (CORE-12). All 21 now load, run, and travel through the
+  flow map with their own codes. `compareToField` must name a field in the
+  form, checked at load like `showIf`.
+
+- A condition on a question nobody had answered yet logged "Condition
+  references unknown field" in development. Logic reads `activeValues`,
+  which leaves unanswered questions out, so every `showIf` on an open
+  question warned. The runtime warning is removed: a field that really
+  does not exist is still rejected when the engine is created.
 
 - Restoring a conversational draft left `currentQuestionId` on the first
   question while `currentSectionId` moved to the saved section. The

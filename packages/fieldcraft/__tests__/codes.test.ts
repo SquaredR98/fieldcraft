@@ -14,7 +14,7 @@ import {
 const tables = [
   ["types", TYPE_CODES, TYPE_NAMES, 44],
   ["operators", OP_CODES, OP_NAMES, 25],
-  ["rules", RULE_CODES, RULE_NAMES, 14],
+  ["rules", RULE_CODES, RULE_NAMES, 21],
 ] as const;
 
 describe.each(tables)("%s", (_name, codes, names, count) => {

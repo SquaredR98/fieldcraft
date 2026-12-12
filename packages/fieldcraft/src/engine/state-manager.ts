@@ -1,7 +1,7 @@
 import type { FormState } from "../types/state";
 import type { FormEngineSchema, Question } from "../types/schema";
 import { evaluate } from "./condition-evaluator";
-import { validateField, validateFieldAsync } from "./validation-runner";
+import { asyncOutcome, fieldNotices, validateField, type FieldNotice } from "./validation-runner";
 import { evaluateExpression, extractFieldRefs } from "./calculated-resolver";
 import { createNavigation } from "./navigation";
 import type { ValidatorRegistry } from "../validators/registry";
@@ -69,6 +69,14 @@ export function createStateManager(config: StateManagerConfig) {
   if (isStepped && initialSectionId) footprint = [initialSectionId];
   let footprintIndex = footprint.length - 1;
 
+  // Fields with a warning or info rule: the only ones that can have notices.
+  const noticeFields = schema.sections
+    .flatMap((section) => section.questions)
+    .filter((q) => q.validation?.some((r) => r.severity === "warning" || r.severity === "info"));
+
+  // Notices from async rules, with the value they were found for.
+  const asyncNotices = new Map<string, { value: unknown; notices: FieldNotice[] }>();
+
   // Cache for logicValues(); declared before the first recompute below uses it.
   let activeCache: { from: Record<string, unknown>; active: Record<string, unknown> } | null =
     null;
@@ -77,6 +85,7 @@ export function createStateManager(config: StateManagerConfig) {
     values: initialValues,
     activeValues: initialValues,
     errors: {},
+    notices: {},
     warnings: {},
     touched: {},
     validating: {},
@@ -256,19 +265,21 @@ export function createStateManager(config: StateManagerConfig) {
     notify();
 
     const value = state.values[fieldId];
-    const task = validateFieldAsync(field, value, validatorRegistry)
-      .then((asyncErrors) => {
+    const task = asyncOutcome(field, value, validatorRegistry, logicValues())
+      .then(({ errors: asyncErrors, notices: found }) => {
         // A newer run started while this was in flight — discard this result.
         if (asyncRunId.get(fieldId) !== runId) return;
         const nextValidating = { ...state.validating };
         delete nextValidating[fieldId];
         const sync = validateField(field, state.values[fieldId], logicValues(), validatorRegistry);
         asyncVerified.set(fieldId, { value, errors: asyncErrors });
+        asyncNotices.set(fieldId, { value, notices: found });
         state = {
           ...state,
           validating: nextValidating,
           errors: { ...state.errors, [fieldId]: [...sync, ...asyncErrors] },
         };
+        recomputeDerivedState();
         notify();
       })
       .catch(() => {
@@ -870,6 +881,19 @@ export function createStateManager(config: StateManagerConfig) {
       }
     }
 
+    const notices: FormState["notices"] = {};
+    for (const question of noticeFields) {
+      if (question.showIf && !evaluate(question.showIf, logicValues())) continue;
+      const found = fieldNotices(question, state.values[question.id], logicValues(), validatorRegistry);
+      if (found.length > 0) notices[question.id] = found;
+    }
+    for (const [id, entry] of asyncNotices) {
+      if (entry.notices.length === 0 || entry.value !== state.values[id]) continue;
+      const question = questionMap.get(id);
+      if (question?.showIf && !evaluate(question.showIf, logicValues())) continue;
+      notices[id] = [...(notices[id] ?? []), ...entry.notices];
+    }
+
     state = {
       ...state,
       currentSectionId: navState.currentSectionId,
@@ -882,6 +906,7 @@ export function createStateManager(config: StateManagerConfig) {
       progressPercent: navState.progressPercent,
       isCurrentSectionValid,
       activeValues: logicValues(),
+      notices,
     };
 
     if (isStepped) {
@@ -1144,6 +1169,7 @@ export function createStateManager(config: StateManagerConfig) {
       values: { ...config.initialValues },
       errors: {},
       warnings: {},
+      notices: {},
       touched: {},
       validating: {},
       isDirty: false,

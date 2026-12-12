@@ -14,6 +14,13 @@ export const RULE_PARAMS: Record<string, readonly string[]> = {
   date: ["min", "max"],
   fileSize: ["maxMb"],
   fileType: ["accept"],
+  integer: [],
+  positiveNumber: [],
+  alphanumeric: [],
+  noSpecialChars: [],
+  minItems: ["value"],
+  maxItems: ["value"],
+  compareToField: ["fieldId", "operator"],
   custom: ["name", "params"],
   async: ["endpoint", "debounceMs"],
 };

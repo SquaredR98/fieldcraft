@@ -80,11 +80,7 @@ export const OP_CODES = {
   lengthLessThan: "l<",
 } as const satisfies Record<ConditionOperator, string>;
 
-/**
- * The 14 rule types the runtime accepts. Named explicitly: `ValidationRule`
- * also admits an open `string`, and 7 typed rules are not implemented yet
- * (CORE-12), so neither can be derived by subtraction.
- */
+// Every rule type the runtime accepts, named explicitly: `ValidationRule` also admits an open `string`.
 export type RuntimeRuleType =
   | "required"
   | "min"
@@ -98,10 +94,17 @@ export type RuntimeRuleType =
   | "date"
   | "fileSize"
   | "fileType"
+  | "integer"
+  | "positiveNumber"
+  | "alphanumeric"
+  | "noSpecialChars"
+  | "minItems"
+  | "maxItems"
+  | "compareToField"
   | "custom"
   | "async";
 
-// Fails to compile if any of the 14 loses its own variant in ValidationRule.
+// Fails to compile if any of these loses its own variant in ValidationRule.
 // (A plain `extends` check would pass vacuously against the open string.)
 type MissingRule = {
   [R in RuntimeRuleType]: [Extract<ValidationRule, { type: R }>] extends [never] ? R : never;
@@ -122,6 +125,13 @@ export const RULE_CODES = {
   date: "dt",
   fileSize: "fs",
   fileType: "ft",
+  integer: "int",
+  positiveNumber: "pos",
+  alphanumeric: "an",
+  noSpecialChars: "ns",
+  minItems: "ni",
+  maxItems: "xi",
+  compareToField: "cf",
   custom: "cu",
   async: "as",
 } as const satisfies Record<RuntimeRuleType, string>;

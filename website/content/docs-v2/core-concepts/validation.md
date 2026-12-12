@@ -1,6 +1,6 @@
 ---
 title: Validation
-description: 14 built-in validation rule types, custom sync and async validators, and how validation triggers work.
+description: 21 built-in validation rule types, custom sync and async validators, and how validation triggers work.
 ---
 
 ## Validation rules
@@ -35,6 +35,39 @@ Each field can have a `validation` array with one or more rules. Rules are evalu
 | `date` | `min?: string`, `max?: string`, `message?` | Date within range |
 | `fileSize` | `maxMb: number`, `message?` | Maximum file size in MB |
 | `fileType` | `accept: string[]`, `message?` | Allowed MIME types |
+| `integer` | `message?` | A whole number. `2.5` fails, `3` passes |
+| `positiveNumber` | `message?` | Greater than zero. `0` fails |
+| `alphanumeric` | `message?` | Letters and digits only (A–Z, a–z, 0–9), no spaces |
+| `noSpecialChars` | `message?` | Letters, digits and spaces only |
+| `minItems` | `value: number`, `message?` | At least this many items in a list answer (multi-select, ranking, repeater) |
+| `maxItems` | `value: number`, `message?` | At most this many items in a list answer |
+| `compareToField` | `fieldId: string`, `operator: "eq" \| "neq" \| "gt" \| "gte" \| "lt" \| "lte"`, `message?` | Compares this answer with another field's. Numbers and dates compare as values. `fieldId` must name a field in the form, or the schema is rejected when the engine is created |
+
+## Conditional and non-blocking rules
+
+Every rule takes two more keys.
+
+- `applyIf`: a condition, written like `showIf`. The rule runs only while it is true. It reads the same answers as every other condition: those the respondent can see.
+- `severity`: `"error"` (the default) blocks Next and Submit. `"warning"` and `"info"` never block. Their messages go to `state.notices[fieldId]` and the renderer shows them under the field once it is touched, a warning in the theme's warning colour and info muted.
+
+```json
+{
+  "id": "postcode",
+  "type": "short_text",
+  "label": "Postcode",
+  "validation": [
+    {
+      "type": "minLength",
+      "value": 5,
+      "message": "UK postcodes are at least 5 characters",
+      "applyIf": { "field": "country", "operator": "eq", "value": "uk" },
+      "severity": "warning"
+    }
+  ]
+}
+```
+
+They apply to `async` rules too: with `applyIf` false no request is made, and an async warning shows as a notice after blur and never holds up submit.
 
 ## User-defined rule types
 
@@ -76,6 +109,21 @@ validation: [
   { type: 'max', value: 10000, message: 'Maximum amount is 10,000.' },
 ]
 ```
+
+### Comparing two fields
+
+```json
+{
+  "id": "confirm_password",
+  "type": "short_text",
+  "label": "Confirm password",
+  "validation": [
+    { "type": "compareToField", "fieldId": "password", "operator": "eq", "message": "Passwords must match" }
+  ]
+}
+```
+
+The rule reads the other field's current answer when this field is validated.
 
 ### File validation
 

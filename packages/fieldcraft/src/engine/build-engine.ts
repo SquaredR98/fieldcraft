@@ -615,7 +615,10 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
           // rather than asking the server the same question twice.
           const cached = stateManager.getVerifiedAsync(q.id, value);
           if (cached) return { id: q.id, errors: cached };
-          return { id: q.id, errors: await validateFieldAsync(q, value, validatorRegistry) };
+          return {
+            id: q.id,
+            errors: await validateFieldAsync(q, value, validatorRegistry, stateManager.getState().activeValues),
+          };
         }),
       );
       const failed = results.filter((r) => r.errors.length > 0);

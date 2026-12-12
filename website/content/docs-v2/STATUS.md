@@ -38,7 +38,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `core-concepts/schema-anatomy.md` | done | `question.layout`: 12-column grid, `span`, `newRow`, `order`, `className` / `style` now kept |
 | `core-concepts/display-modes.md` | todo | Path (footprint), `goToStep`, progress in conversational |
 | `core-concepts/multi-step-forms.md` | todo | Back retraces the path, deep links, `showProgress: false` in conversational |
-| `core-concepts/validation.md` | todo | Every error shown; a failed submit shows errors on untouched fields |
+| `core-concepts/validation.md` | partial | Done 2026-12-12: 21 rule types (CORE-12), `compareToField` example, `applyIf` and `severity` (notices). Todo: every error shown; a failed submit shows errors on untouched fields |
 | `core-concepts/field-types.md` | todo | No deprecation notices; counts from source |
 | `core-concepts/computed-fields.md` | renamed | Check examples |
 | `core-concepts/conditional-logic.md` | partly done | Hidden answers count as unanswered (done); examples still to check |
