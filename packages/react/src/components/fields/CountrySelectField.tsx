@@ -2,13 +2,7 @@ import { useMemo } from "react";
 import type { CountrySelectConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
+import { Combobox, type ComboboxItem } from "../ui/combobox";
 import { COUNTRIES } from "@squaredr/fieldcraft";
 
 /** Convert a 2-letter country code to its flag emoji (regional indicator symbols). */
@@ -49,37 +43,33 @@ export function CountrySelectField({ field, value, error, touched, disabled, rea
     return { items: list, separatorIndex: -1 };
   }, [options, config?.excludeCountries, config?.priorityCountries]);
 
+  const items: ComboboxItem[] = countries.items.map((c) => ({
+    value: c.code,
+    label: c.name,
+    // The name is read out already; the flag is decoration.
+    leading: showFlags ? <span aria-hidden="true">{codeToFlag(c.code)}</span> : undefined,
+  }));
+
   return (
     <FieldWrapper field={field} error={error} touched={touched}>
-      <Select
+      <Combobox
+        id={aria.id}
+        items={items}
         value={(value as string) || undefined}
-        onValueChange={(val) => onChange(val)}
+        onChange={(code) => {
+          onChange(code);
+          onBlur();
+        }}
+        placeholder={field.placeholder ?? "Select country..."}
+        searchLabel="Search countries"
+        emptyText="No country found."
+        separatorBefore={countries.separatorIndex}
         disabled={disabled || readonly}
-      >
-        <SelectTrigger
-          id={aria.id}
-          aria-describedby={aria["aria-describedby"]}
-          aria-invalid={aria["aria-invalid"]}
-          aria-required={aria["aria-required"]}
-          className="w-full"
-          onBlur={onBlur}
-          onFocus={onFocus}
-        >
-          <SelectValue placeholder={field.placeholder ?? "Select country..."} />
-        </SelectTrigger>
-        <SelectContent>
-          {countries.items.map((c, i) => (
-            <div key={c.code}>
-              {i === countries.separatorIndex && countries.separatorIndex > 0 && (
-                <div className="my-1 h-px bg-border" role="separator" />
-              )}
-              <SelectItem value={c.code}>
-                {showFlags ? `${codeToFlag(c.code)} ${c.name}` : c.name}
-              </SelectItem>
-            </div>
-          ))}
-        </SelectContent>
-      </Select>
+        onFocus={onFocus}
+        aria-describedby={aria["aria-describedby"]}
+        aria-invalid={aria["aria-invalid"]}
+        aria-required={aria["aria-required"]}
+      />
     </FieldWrapper>
   );
 }

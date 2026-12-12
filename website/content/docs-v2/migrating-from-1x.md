@@ -42,6 +42,7 @@ Check these if your forms use them:
 - **`theme.layout` settings now apply.** `maxWidth` and `alignment` did nothing in 1.x, and `progressPosition` worked only as `"none"` in stepped mode. A theme that sets them now gets them. See [Theming](/docs/react/theming).
 - **`settings.showProgress: false` hides progress in conversational mode too.** 1.x always showed the counter and bar there.
 - **A failed submit shows each field's error** under the field, not only in the summary at the top, and every message for a field is listed, not just the first.
+- **Country is a searchable combobox.** Type to filter, arrow keys, Enter to pick. The stored value is still the two-letter code.
 - **Dropdowns and popovers follow the theme**, and long select lists open below the field with a capped, scrolling height. In 1.x they opened light on dark themes and could grow to the height of the page.
 - **`theme.colors.inputBackground` now applies** to text inputs, textareas and select triggers. 1.x ignored it and drew them transparent.
 - **Warning and success colours follow the theme** (`theme.colors.warning`, `.success`), so they read correctly on dark themes.

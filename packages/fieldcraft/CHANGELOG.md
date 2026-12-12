@@ -237,6 +237,16 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **Country is a searchable combobox (`/react`).** With about 250
+  countries, a plain select meant scrolling or typing letters blind. Now the
+  field opens a search box: typing filters (names starting with the text
+  first, then names with a word starting with it, then the rest; an exact
+  code such as "GB" also matches), arrow keys move, Enter picks, Escape
+  closes and returns focus. It follows the ARIA combobox pattern, so a
+  screen reader announces the active option. The combobox is a reusable
+  part (`components/ui/combobox.tsx`). Priority and excluded countries work
+  as before.
+
 - **Dropdowns and popovers follow the theme (`/react`).** They rendered at
   the end of `<body>`, outside the element that carries the theme's colour
   variables, so on a dark theme they still opened light. They now render
