@@ -1,10 +1,10 @@
 import type { ConditionExpression } from "../types/conditions";
 import type { CalculatedConfig } from "../types/question-types";
-import type { FormEngineSchema, Section } from "../types/schema";
+import type { FormEngineSchema, Question, Section } from "../types/schema";
 import { extractFieldRefs } from "./calculated-resolver";
 import { evaluate } from "./condition-evaluator";
 
-/** Never a question step. Must match STRUCTURAL_TYPES in navigation.ts (a test checks). */
+/** Display types: never a step unless marked `step` (see isQuestionStep). */
 export const STRUCTURAL_TYPES = new Set([
   "section_header",
   "info_block",
@@ -84,10 +84,26 @@ function add(walk: Walk, id: string): void {
   }
 }
 
+/** Whether a field type shows something instead of asking (welcome screen, info block, image…). */
+export function isDisplayType(type: string): boolean {
+  return STRUCTURAL_TYPES.has(type);
+}
+
+/**
+ * Whether a field is a step in conversational mode: every question, and a
+ * display field marked `step` (a welcome screen unless it says otherwise).
+ */
+export function isQuestionStep(question: Question): boolean {
+  if (!STRUCTURAL_TYPES.has(question.type)) {
+    return true;
+  }
+  return question.step ?? question.type === "welcome-screen";
+}
+
 /** Question steps in a section from `start`. True when one is certainly reached. */
 function walkQuestions(section: Section, start: number, walk: Walk): boolean {
   for (const question of section.questions.slice(start)) {
-    const shown = STRUCTURAL_TYPES.has(question.type) ? false : check(question.showIf, walk);
+    const shown = isQuestionStep(question) ? check(question.showIf, walk) : false;
     if (shown !== false) {
       add(walk, question.id);
     }

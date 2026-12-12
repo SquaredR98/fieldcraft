@@ -40,6 +40,7 @@ export const QUESTION_LOGIC = new Set([
   "showIf",
   "disabled",
   "readonly",
+  "step",
   "validation",
   "validateOn",
   "prefillKey",

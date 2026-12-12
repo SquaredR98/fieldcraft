@@ -50,6 +50,7 @@ Check these if your forms use them:
 - **`layout.width: "half"` / `"third"` now share a row.** In 1.x a half-width field stayed on its own row. Fields now sit on a 12-column grid. See [Schema anatomy](/docs/core-concepts/schema-anatomy#layout).
 - **`layout.className` and `layout.style` now apply.** 1.x dropped them while reading the schema.
 - **`theme.layout` settings now apply.** `maxWidth` and `alignment` did nothing in 1.x, and `progressPosition` worked only as `"none"` in stepped mode. A theme that sets them now gets them. See [Theming](/docs/react/theming).
+- **Display fields show in conversational mode.** 1.x skipped them silently. A welcome screen is now the first step (set `step: false` to show it above the first question instead), and info blocks, images, video and rich text appear above the question after them. Mark any of them `step: true` to give it its own screen. Progress counts these steps.
 - **`settings.showProgress: false` hides progress in conversational mode too.** 1.x always showed the counter and bar there.
 - **A failed submit shows each field's error** under the field, not only in the summary at the top, and every message for a field is listed, not just the first.
 - **URL fields store `https://` with the address.** The prefix is shown inside the field; typing `acme.com` stores `https://acme.com`. Set `config: { type: "url", prefix: false }` for the 1.x behaviour. Phone fields can show a country's flag and dial code (`config.country`) and store the code with the number.

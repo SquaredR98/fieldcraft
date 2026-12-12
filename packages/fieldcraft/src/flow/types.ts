@@ -33,6 +33,8 @@ export type FlowQuestion = {
   c?: Cond;
   di?: Flag;
   ro?: Flag;
+  /** A display field that is a step of its own (`step`): 1, or 0 when set false. */
+  sp?: 0 | 1;
   v?: FlowRule[];
   vo?: 0 | 1 | 2;
   p?: string;

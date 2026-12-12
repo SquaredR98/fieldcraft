@@ -3,6 +3,8 @@ import type { FieldProps } from "../../registry/field-registry";
 import { Button } from "../ui/button";
 import { cn } from "../../utils/cn";
 import { useFormActions } from "../FormActionsContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function WelcomeScreenField({
   field,
@@ -17,11 +19,12 @@ export function WelcomeScreenField({
 }: FieldProps) {
   const config = field.config as WelcomeScreenConfig | undefined;
   const { advance, atEnd } = useFormActions();
+  const t = useText(fieldMessages);
 
   if (!config) return null;
 
   const alignment = config.alignment ?? "center";
-  const buttonText = config.buttonText ?? "Start";
+  const buttonText = config.buttonText ?? t("welcome.start");
 
   return (
     <div

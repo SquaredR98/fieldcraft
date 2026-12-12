@@ -133,6 +133,7 @@ export type { FormAdapter } from "./adapters/adapter-interface";
 
 // Validator Registry
 export { createValidatorRegistry } from "./validators/registry";
+export { isDisplayType, isQuestionStep } from "./engine/next-candidates";
 export {
   defaultValidationMessages,
   formatMessage,

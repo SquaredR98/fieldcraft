@@ -292,14 +292,10 @@ describe("every scenario: where the respondent goes is among the candidates", ()
 });
 
 describe("the structural type list", () => {
-  it("matches the one navigation.ts uses, so both agree on what a question step is", async () => {
+  it("lives in one place: navigation.ts asks isQuestionStep instead of keeping its own", async () => {
     const { readFileSync } = await import("node:fs");
-    const { STRUCTURAL_TYPES } = await import("../src/engine/next-candidates");
     const source = readFileSync(new URL("../src/engine/navigation.ts", import.meta.url), "utf8");
-    const block = /STRUCTURAL_TYPES = new Set\(\[([^\]]*)\]/.exec(source)?.[1] ?? "";
-    const listed = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-
-    expect(listed.length).toBeGreaterThan(0);
-    expect(new Set(listed)).toEqual(STRUCTURAL_TYPES);
+    expect(source).not.toMatch(/STRUCTURAL_TYPES = new Set/);
+    expect(source).toContain("isQuestionStep");
   });
 });

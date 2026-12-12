@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
+import { isDisplayType, type FormEngine, type FormEngineTheme, type Question } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../../registry/field-registry";
 import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
 import { useText } from "../../messages/MessagesContext";
 import { useSlots } from "../../slots/SlotsContext";
 import { StepFrame } from "../StepFrame";
-import { stepNavigation } from "../../utils/steps";
+import { stepCompanions, stepNavigation } from "../../utils/steps";
 import { resolveAutoAdvance, type AutoAdvance } from "../../utils/auto-advance";
 
 
@@ -73,6 +73,25 @@ export function ConversationalRenderer({
 
   const currentQuestion = engine.getQuestionById(state.currentQuestionId);
   const isLastQuestion = !state.canGoNextQuestion;
+  const isPresentation = !!currentQuestion && isDisplayType(currentQuestion.type);
+  const forwardLabel = isLastQuestion ? submitLabel : isPresentation ? t("nav.continue") : nextLabel;
+  const companions = stepCompanions(engine.getVisibleFields(state.currentSectionId), state.currentQuestionId);
+  const renderDisplay = (field: Question) => (
+    <FieldRenderer
+      key={field.id}
+      field={field}
+      value={undefined}
+      touched={false}
+      disabled={false}
+      readonly={false}
+      onChange={() => {}}
+      onBlur={() => {}}
+      onFocus={() => {}}
+      theme={theme}
+      registry={registry}
+      fieldValues={state.values}
+    />
+  );
   const [hintBefore, hintAfter = ""] = t("nav.enterHint", { key: "{key}" }).split("{key}");
 
   const handleNext = useCallback(() => {
@@ -170,6 +189,7 @@ export function ConversationalRenderer({
       {progress === "top" && progressBlock}
 
       <StepFrame engine={engine}>
+        {companions.before.map(renderDisplay)}
         <FieldRenderer
           field={currentQuestion}
           value={state.values[currentQuestion.id]}
@@ -185,13 +205,19 @@ export function ConversationalRenderer({
           registry={registry}
           fieldValues={state.values}
         />
+        {companions.after.map(renderDisplay)}
       </StepFrame>
 
       {/* Navigation */}
       {!hideNavigation && Navigation && (
         <Navigation
           navigation={stepNavigation(engine, state)}
-          labels={{ back: prevLabel, next: nextLabel, submit: submitLabel, submitting: t("nav.submitting") }}
+          labels={{
+            back: prevLabel,
+            next: isPresentation ? t("nav.continue") : nextLabel,
+            submit: submitLabel,
+            submitting: t("nav.submitting"),
+          }}
           showBack={!hidePrev}
           className={stickyNavigation ? "fc-nav--sticky" : undefined}
         />
@@ -232,9 +258,9 @@ export function ConversationalRenderer({
                 "hover:bg-primary/90 transition-colors",
                 state.isSubmitting && "opacity-50 cursor-not-allowed",
               )}
-              aria-label={isLastQuestion ? submitLabel : nextLabel}
+              aria-label={forwardLabel}
             >
-              {state.isSubmitting ? t("nav.submitting") : isLastQuestion ? submitLabel : nextLabel}
+              {state.isSubmitting ? t("nav.submitting") : forwardLabel}
             </button>
           </div>
 

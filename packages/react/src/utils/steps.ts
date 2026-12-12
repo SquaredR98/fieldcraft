@@ -1,4 +1,4 @@
-import type { FormEngine, FormState } from "@squaredr/fieldcraft";
+import { isQuestionStep, type FormEngine, type FormState, type Question } from "@squaredr/fieldcraft";
 
 /** Where the respondent is: questions in conversational mode, sections in stepped. */
 export type StepProgress = {
@@ -101,4 +101,24 @@ export function stepNavigation(engine: FormEngine, state: FormState): StepNaviga
         back: () => engine.prevSection(),
         next: () => engine.nextSection(),
       };
+}
+
+/**
+ * The display fields shown with a conversational step: those just before it
+ * that are not steps themselves, and, on a section's last step, those after.
+ */
+export function stepCompanions(
+  fields: readonly Question[],
+  stepId: string,
+): { before: Question[]; after: Question[] } {
+  const at = fields.findIndex((f) => f.id === stepId);
+  if (at < 0) {
+    return { before: [], after: [] };
+  }
+  let start = at;
+  while (start > 0 && !isQuestionStep(fields[start - 1])) {
+    start--;
+  }
+  const rest = fields.slice(at + 1);
+  return { before: fields.slice(start, at), after: rest.some(isQuestionStep) ? [] : rest };
 }

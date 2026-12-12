@@ -242,7 +242,7 @@ describe("createNavigation", () => {
       expect(questions[1].question.id).toBe("q2");
     });
 
-    it("excludes all non-input types", () => {
+    it("excludes display types, except a welcome screen, which is a step (2.0)", () => {
       const nav = createNavigation(
         makeSchema({
           sections: [
@@ -266,8 +266,7 @@ describe("createNavigation", () => {
       );
 
       const questions = nav.getVisibleQuestions({});
-      expect(questions).toHaveLength(1);
-      expect(questions[0].question.id).toBe("q1");
+      expect(questions.map((q) => q.question.id)).toEqual(["ws", "q1"]);
     });
 
     it("excludes questions hidden by showIf", () => {
@@ -446,7 +445,7 @@ describe("createNavigation", () => {
               id: "s1",
               title: "S1",
               questions: [
-                { id: "ws", type: "welcome-screen", label: "Welcome" },
+                { id: "ib", type: "info_block", label: "Note" },
                 { id: "q1", type: "short_text", label: "Name" },
               ],
             },

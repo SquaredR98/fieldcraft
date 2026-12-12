@@ -78,14 +78,14 @@ settings: {
 
 ### Question-level navigation
 
-Conversational mode uses question-level navigation that flattens all visible input questions across all sections into a single sequence. Structural fields (headers, dividers, page breaks, info blocks, etc.) are automatically skipped.
+Conversational mode uses question-level navigation that flattens all visible steps across all sections into a single sequence: every question, plus display fields that are steps of their own (see [Screens that ask nothing](#screens-that-ask-nothing)).
 
 #### Engine methods
 
 ```ts
 engine.nextQuestion()          // Validate current question, advance to next
 engine.prevQuestion()          // Go back to previous question (no validation)
-engine.getVisibleQuestions()   // Get all visible input questions in order
+engine.getVisibleQuestions()   // Get all visible steps in order
 ```
 
 `nextQuestion()` validates the current question before advancing. If validation fails, the user stays on the current question and the error is displayed. It returns `true` on success, `false` if blocked.
@@ -101,7 +101,7 @@ const state = engine.getState()
 
 state.currentQuestionId         // ID of the active question
 state.currentQuestionIndex      // 0-based index among all visible questions
-state.totalVisibleQuestions     // Total visible input questions
+state.totalVisibleQuestions     // Total visible steps (questions and screens)
 state.questionProgressPercent   // 0–100 (question-level)
 state.canGoNextQuestion         // Can advance to next question
 state.canGoPrevQuestion         // Can go back to previous question
@@ -128,13 +128,23 @@ In the React renderer, conversational mode supports:
 - **Enter** — advance to next question (or submit on the last question)
 - Enter is not intercepted inside `<textarea>` fields (where Enter creates a new line)
 
-### What gets skipped
+### Screens that ask nothing
 
-Structural field types are excluded from question-level navigation. These types are never shown as standalone questions:
+Display fields (`section_header`, `info_block`, `page_break`, `welcome-screen`, `thank-you-screen`, `rich-text`, `image`, `video`, `divider`, `spacer`) never hold an answer. In conversational mode each one is either a step of its own or shown with a question:
 
-`section_header`, `info_block`, `page_break`, `welcome-screen`, `thank-you-screen`, `rich-text`, `image`, `video`, `divider`, `spacer`
+- **A step of its own**: a welcome screen, and any display field with `step: true`. It gets its own screen, its place on the respondent's path (Back returns to it), and counts in progress. It is never validated, and the forward button reads **Continue**. Use it for chapter cards, explainers, a video, or a result.
+- **Shown with a question**: every other display field appears above the question after it in the same section. One at the end of a section, with no question after it, appears below the section's last question. Nothing is dropped.
 
-Questions hidden by `showIf` conditions are also excluded. If a question becomes visible after the user answers a previous question, it is dynamically inserted into the sequence.
+```json
+{ "id": "part2", "type": "info_block", "label": "Part 2", "step": true,
+  "config": { "type": "info_block", "content": "Now, a few questions about your symptoms." } }
+```
+
+`step` is for display fields only: on a question the schema check rejects it, since every question is already a step. A welcome screen that should sit above the first question instead of on its own screen says `step: false`. In classic and stepped mode `step` changes nothing: there, sections are the steps and display fields show in place.
+
+`isDisplayType(type)` and `isQuestionStep(field)` from `@squaredr/fieldcraft` apply the same rules in your own code. In the React renderer the step frame carries `data-kind="presentation"` on such a step, and `useStepTransition` and the `StepTransition` slot get `kind`.
+
+Steps hidden by `showIf` are excluded. If one becomes visible after the respondent answers a previous question, it is inserted into the sequence.
 
 ## Switching modes at runtime
 

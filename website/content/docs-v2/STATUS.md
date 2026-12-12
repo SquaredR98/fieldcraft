@@ -36,7 +36,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `getting-started/your-first-form.md` | todo | `<Form>`, stylesheet import |
 | `getting-started/project-structure.md` | todo | Package layout |
 | `core-concepts/schema-anatomy.md` | done | `question.layout`: 12-column grid, `span`, `newRow`, `order`, `className` / `style` now kept |
-| `core-concepts/display-modes.md` | todo | Path (footprint), `goToStep`, progress in conversational |
+| `core-concepts/display-modes.md` | partial | Done 2026-12-12: screens that ask nothing (`step`, L4.3). Todo: path (footprint), `goToStep` |
 | `core-concepts/multi-step-forms.md` | todo | Back retraces the path, deep links, `showProgress: false` in conversational |
 | `core-concepts/validation.md` | partial | Done 2026-12-12: 21 rule types (CORE-12), `compareToField` example, `applyIf` and `severity` (notices); engine `messages` for every rule (C1b). Todo: every error shown; a failed submit shows errors on untouched fields |
 | `core-concepts/field-types.md` | todo | No deprecation notices; counts from source |

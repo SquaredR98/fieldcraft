@@ -176,6 +176,14 @@ export type Question = {
   /** Whether the field is disabled. Can be a boolean or a conditional expression. */
   disabled?: boolean | ConditionExpression;
   /**
+   * Display fields only: `true` makes the field a step of its own in
+   * conversational mode (a chapter card, an explainer, a result), with its
+   * own screen, place on the path and progress. Otherwise it is shown with
+   * the question after it. Default: `true` for `welcome-screen`, else `false`.
+   * @since 2.0.0
+   */
+  step?: boolean;
+  /**
    * Whether the field is read-only. Read-only fields are submitted but cannot be edited by the user.
    * `setValue()` still works programmatically (only the UI is locked).
    * Can be a boolean or a conditional expression.

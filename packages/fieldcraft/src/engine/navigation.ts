@@ -1,19 +1,6 @@
 import type { FormEngineSchema, Question, Section } from "../types/schema";
 import { evaluate } from "./condition-evaluator";
-
-/** Structural field types that are not user-input questions. */
-const STRUCTURAL_TYPES = new Set([
-  "section_header",
-  "info_block",
-  "page_break",
-  "welcome-screen",
-  "thank-you-screen",
-  "rich-text",
-  "image",
-  "video",
-  "divider",
-  "spacer",
-]);
+import { isQuestionStep } from "./next-candidates";
 
 export type NavigationState = {
   currentSectionId: string;
@@ -47,7 +34,7 @@ export function createNavigation(schema: FormEngineSchema) {
   /** Same rule as getVisibleQuestions(), for one question, without scanning the form. */
   function isVisibleInput(questionId: string, values: Record<string, unknown>): boolean {
     const entry = questionIndex.get(questionId);
-    if (!entry || STRUCTURAL_TYPES.has(entry.question.type)) return false;
+    if (!entry || !isQuestionStep(entry.question)) return false;
     if (entry.section.showIf && !evaluate(entry.section.showIf, values)) return false;
     return !entry.question.showIf || evaluate(entry.question.showIf, values);
   }
@@ -202,7 +189,7 @@ export function createNavigation(schema: FormEngineSchema) {
 
     for (const section of visibleSections) {
       for (const question of section.questions) {
-        if (STRUCTURAL_TYPES.has(question.type)) continue;
+        if (!isQuestionStep(question)) continue;
         if (question.showIf && !evaluate(question.showIf, values)) continue;
         result.push({ question, sectionId: section.id, globalIndex });
         globalIndex++;

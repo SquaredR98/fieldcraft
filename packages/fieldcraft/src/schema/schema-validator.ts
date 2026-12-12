@@ -176,6 +176,7 @@ const questionSchema = z.object({
   required: z.union([z.boolean(), conditionExpression]).optional(),
   showIf: conditionExpression.optional(),
   disabled: z.union([z.boolean(), conditionExpression]).optional(),
+  step: z.boolean().optional(),
   validation: z.array(validationRule).optional(),
   prefillKey: z.string().optional(),
   config: questionConfig.optional(),
@@ -421,6 +422,12 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
             `questions[${question.id}]: type "rich-text" requires config.format ("markdown" or "html")`,
           );
         }
+      }
+
+      if (!NON_INPUT_TYPES.includes(question.type) && question.step !== undefined) {
+        errors.push(
+          `questions[${question.id}]: 'step' is for display fields; "${question.type}" is a question and is always a step`,
+        );
       }
 
       // Warn if non-input type has 'required' field (doesn't make sense for content blocks)

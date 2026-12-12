@@ -122,6 +122,9 @@ function decodeLogic(k: string[], fq: FlowQuestion, qc: QuestionContent, out: Lo
   if (fq.ro !== undefined) {
     out.readonly = decodeFlag(k, fq.ro);
   }
+  if (fq.sp !== undefined) {
+    out.step = fq.sp === 1;
+  }
   if (fq.v !== undefined) {
     out.validation = fq.v.map((r, i) => decodeRule(k, r, qc.m?.[i]));
   }

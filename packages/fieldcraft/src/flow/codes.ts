@@ -80,7 +80,7 @@ export const OP_CODES = {
   lengthLessThan: "l<",
 } as const satisfies Record<ConditionOperator, string>;
 
-// Every rule type the runtime accepts, named explicitly: `ValidationRule` also admits an open `string`.
+// Every rule type the runtime accepts, by name: `ValidationRule` also admits an open `string`.
 export type RuntimeRuleType =
   | "required"
   | "min"

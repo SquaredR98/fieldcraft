@@ -6,6 +6,7 @@ import { evaluateExpression, extractFieldRefs } from "./calculated-resolver";
 import { createNavigation } from "./navigation";
 import type { ValidatorRegistry } from "../validators/registry";
 import type { CalculatedConfig, ScoringConfig } from "../types/question-types";
+import { isQuestionStep } from "./next-candidates";
 
 export type StateManagerConfig = {
   schema: FormEngineSchema;
@@ -795,7 +796,7 @@ export function createStateManager(config: StateManagerConfig) {
       if (typeof id !== "string") return false;
       if (!isConversational) return schema.sections.some((s) => s.id === id);
       const question = questionMap.get(id);
-      return question !== undefined && !isStructuralField(question.type);
+      return question !== undefined && isQuestionStep(question);
     };
     return saved.every(isStep) ? { path: saved as string[], index: savedIndex } : null;
   }

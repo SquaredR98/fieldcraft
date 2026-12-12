@@ -174,6 +174,9 @@ function encodeLogic(ctx: Ctx, src: Question, fq: FlowQuestion, x: Loose): void 
   if (src.readonly !== undefined) {
     fq.ro = encodeFlag(ctx, src.readonly);
   }
+  if (src.step !== undefined) {
+    fq.sp = src.step ? 1 : 0;
+  }
   if (src.prefillKey !== undefined) {
     fq.p = src.prefillKey;
   }

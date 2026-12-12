@@ -43,6 +43,8 @@ export type StepTransitionSlotProps = {
   stepId: string | null;
   direction: "forward" | "back" | null;
   isFirst: boolean;
+  /** `section`, `question`, or `presentation` (a step that asks nothing). */
+  kind: "question" | "presentation" | "section" | null;
   /** The layout's style for this entrance; `none` when nothing should move. */
   motion: MotionStyle;
   /** True when the person's system asks for less motion. */

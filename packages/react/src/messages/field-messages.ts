@@ -70,6 +70,7 @@ export const fieldMessages = {
   "signature.pad": "{label} signature pad",
   "payment.title": "Payment Checkout",
   "pageBreak.label": "Page break",
+  "welcome.start": "Start",
   "video.youtube": "YouTube video",
   "video.vimeo": "Vimeo video",
   "video.unsupported": "Your browser does not support the video tag.",

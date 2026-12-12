@@ -7,6 +7,7 @@ export type { Message, MessageVars };
 export const coreMessages = {
   "nav.back": "Back",
   "nav.next": "Next",
+  "nav.continue": "Continue",
   "nav.submit": "Submit",
   "nav.submitting": "Submitting…",
   "nav.enterHint": "Press {key} to continue",

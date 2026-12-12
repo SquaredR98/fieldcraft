@@ -21,6 +21,7 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
         stepId={transition.stepId}
         direction={transition.direction}
         isFirst={transition.isFirst}
+        kind={transition.kind}
         motion={animate ? style : "none"}
         reducedMotion={reducedMotion}
       >
@@ -39,6 +40,7 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
       className="fc-step"
       data-motion={animate ? style : undefined}
       data-direction={transition.direction ?? undefined}
+      data-kind={transition.kind ?? undefined}
       data-first={transition.isFirst && animate ? "" : undefined}
       data-stagger={motion.stagger ? "" : undefined}
       style={vars}

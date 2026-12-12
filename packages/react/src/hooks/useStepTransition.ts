@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft";
+import { isDisplayType, type FormEngine } from "@squaredr/fieldcraft";
 import { useEngineState } from "./useEngineState";
 
 /** The step on screen and how it got there. */
@@ -11,6 +11,8 @@ export type StepTransition = {
   direction: "forward" | "back" | null;
   /** True until the respondent first moves. */
   isFirst: boolean;
+  /** `section` in stepped mode; in conversational, `question` or `presentation` (a display step). */
+  kind: "question" | "presentation" | "section" | null;
 };
 
 /** Which step is on screen and which way the respondent moved to reach it. */
@@ -19,7 +21,15 @@ export function useStepTransition(engine: FormEngine): StepTransition {
   const state = useEngineState(engine);
   const stepId =
     mode === "conversational" ? state.currentQuestionId : mode === "stepped" ? state.currentSectionId : null;
-  const [seen, setSeen] = useState<StepTransition & { index: number }>({
+  const kind: StepTransition["kind"] =
+    mode === "stepped"
+      ? "section"
+      : mode === "conversational"
+        ? isDisplayType(engine.getQuestionById(stepId ?? "")?.type ?? "")
+          ? "presentation"
+          : "question"
+        : null;
+  const [seen, setSeen] = useState<Omit<StepTransition, "kind"> & { index: number }>({
     stepId,
     previousStepId: null,
     direction: null,
@@ -35,7 +45,7 @@ export function useStepTransition(engine: FormEngine): StepTransition {
       index: state.footprintIndex,
     };
     setSeen(next);
-    return { stepId, previousStepId: next.previousStepId, direction: next.direction, isFirst: false };
+    return { stepId, previousStepId: next.previousStepId, direction: next.direction, isFirst: false, kind };
   }
-  return { stepId, previousStepId: seen.previousStepId, direction: seen.direction, isFirst: seen.isFirst };
+  return { stepId, previousStepId: seen.previousStepId, direction: seen.direction, isFirst: seen.isFirst, kind };
 }

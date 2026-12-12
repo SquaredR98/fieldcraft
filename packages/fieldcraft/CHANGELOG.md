@@ -119,6 +119,19 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Screens that ask nothing (L4.3; fixes display fields vanishing in
+  conversational mode).** A display field with `step: true` is a step of
+  its own in conversational mode: its own screen, on the path, counted in
+  progress, never validated, with a **Continue** button (`nav.continue`).
+  Welcome screens are steps unless `step: false`. Other display fields show
+  above the question after them (or below the section's last question);
+  before, they did not render at all. `step` on a question is a schema
+  error. It survives the flow map (`sp`). `isDisplayType` and
+  `isQuestionStep` exported; `navigation.ts` no longer keeps its own list.
+  The welcome screen's "Start" is a message (`welcome.start`). Step frames
+  carry `data-kind`; `useStepTransition` and the `StepTransition` slot get
+  `kind`. **Behaviour change:** conversational forms with a welcome screen
+  now open on it, and `totalVisibleQuestions` counts it.
 - **Step transitions (L4.2).** In stepped and conversational mode each
   step comes in animated by direction: forward from the right, back from
   the left, read from the respondent's path. Layout `motion`: `slide`
