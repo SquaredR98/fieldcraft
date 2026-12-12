@@ -302,7 +302,7 @@ payload is available.
    - **classic** — all visible sections rendered at once with a Submit button at the bottom
    - **conversational** — one question at a time with Enter key support and question-level progress
 4. Handles navigation, validation, and submission
-5. Manages draft persistence if `settings.allowDraftSave` is `true`
+5. Manages draft persistence unless `settings.allowDraftSave` is `false` (drafts are on by default)
 
 See [Display modes](/docs/core-concepts/display-modes) for details on each mode.
 

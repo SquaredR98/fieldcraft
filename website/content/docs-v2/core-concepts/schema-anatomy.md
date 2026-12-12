@@ -208,16 +208,37 @@ type BrandingConfig = {
 
 ## Layout
 
+Each section lays its fields on a 12-column grid. A question's `layout` says how much of a row it takes:
+
 ```ts
 type QuestionLayout = {
-  width?: 'full' | 'half' | 'third'
-  columns?: number                     // For option groups (2/3/4 columns)
-  className?: string                   // Custom CSS class (use fc- prefix)
-  style?: Record<string, string>       // Inline styles
+  span?: number                        // Columns of 12 this field takes (1–12)
+  width?: 'full' | 'half' | 'third'    // Shorthand: 12, 6 or 4 columns
+  columns?: number                     // This field and its neighbours share a row in N columns (12 / N each)
+  newRow?: boolean                     // Start a new row here
+  order?: number                       // Draw order within the section
+  className?: string                   // Extra class on the field's wrapper
+  style?: Record<string, string>       // Inline styles on the field's wrapper
 }
 ```
 
-`width: 'half'` puts two fields side by side. `width: 'third'` fits three across. The renderer maps these to CSS grid classes.
+Fields flow left to right and wrap when a row is full. When a field says nothing, it takes a full row, so a form without layout hints stacks its fields one per row. `span` wins over `width`, which wins over `columns`.
+
+```json
+[
+  { "id": "first", "type": "short_text", "label": "First name", "layout": { "width": "half" } },
+  { "id": "last",  "type": "short_text", "label": "Last name",  "layout": { "width": "half" } },
+  { "id": "notes", "type": "long_text",  "label": "Notes" }
+]
+```
+
+First and last name share a row; the notes take the next one.
+
+- **Narrow forms.** When the form itself is narrower than 24rem (measured on the form, not the screen), every field takes a full row.
+- **`order`** draws fields in ascending order (unset counts as 0; ties keep schema order). The page order changes too, so keyboard and screen-reader order match what is seen. Conditions and calculations are not affected.
+- **Layouts can place fields for you.** A layout with `placement: "auto"` gives fields without hints a size that suits their type. See [Layouts](/docs/react/layouts).
+
+Layout is presentation only: the engine never reads it.
 
 ## FormState — the runtime snapshot
 

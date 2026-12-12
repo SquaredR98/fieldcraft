@@ -1,228 +1,189 @@
 ---
-title: FormEngineRenderer
-description: The main component. It creates the engine, renders fields, handles navigation, validation, drafts and submission.
+title: Form and FormRenderer
+description: Draw a form in one line with <Form>, or hold the engine yourself with useEngine and draw it with <FormRenderer>.
 ---
 
-## Basic usage
+There are two ways to put a form on the page:
+
+- **`<Form schema>`** creates the engine and draws it. Use it when the form looks after itself.
+- **`useEngine` + `<FormRenderer engine>`**: you create the engine, keep it, and pass it in. Use it when your code needs the engine: to read its state, drive navigation, put the step in the URL, or load text step by step.
+
+## `<Form>`
 
 ```tsx
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
+'use client'
+
+import { Form } from '@squaredr/fieldcraft/react'
 import schema from './contact-form.json'
 
 export default function ContactPage() {
   return (
-    <FormEngineRenderer
+    <Form
       schema={schema}
       onSubmit={async (response) => {
-        await fetch('/api/submit', {
-          method: 'POST',
-          body: JSON.stringify(response),
-        })
+        await fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })
       }}
     />
   )
 }
 ```
 
-## Props
+`<Form>` takes the engine options (below) and every `<FormRenderer>` prop except `engine`. `<FormEngineRenderer>`, its 1.x name, still works.
 
-### Required
+## `useEngine` + `<FormRenderer>`
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `schema` | `FormEngineSchema` | The form schema. Validated at mount time — invalid schemas throw `FormEngineSchemaError`. |
+```tsx
+'use client'
+
+import { FormRenderer, useEngine, useEngineState } from '@squaredr/fieldcraft/react'
+
+export function ContactForm() {
+  const engine = useEngine(schema, { onSubmit: save })
+  const name = useEngineState(engine, (state) => state.values.name)
+
+  return (
+    <>
+      {name ? <p>Thanks, {String(name)}</p> : null}
+      <FormRenderer engine={engine} />
+    </>
+  )
+}
+```
+
+- **`useEngine(schema, options?)`** creates the engine once and returns it as it is: every method, no wrapper. Later changes to its arguments are ignored; to start a different form, change the component's `key`. The engine is not destroyed on unmount, so React Strict Mode's double mount is safe.
+- **`useEngine({ flow, content? }, options?)`** creates the lean engine from a compiled flow map instead. See [Flow maps](/docs/core-concepts/flow-map).
+- **`<FormRenderer engine>`** draws an engine it is given and never owns it. It also accepts an engine from `createEngine` or `createFlowEngine`.
+
+See [Hooks](/docs/react/hooks) for `useEngineState` and the rest.
+
+## Engine options
+
+Passed to `useEngine` as its second argument, or to `<Form>` as props.
 
 ### Submission
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `onSubmit` | `(response: FormResponse) => void \| Promise<void>` | Called when the form is submitted successfully. Receives the full `FormResponse` with values, metadata, scores. |
-| `adapters` | `SubmitAdapter \| SubmitAdapter[]` | One or more submission adapters (HTTP, Supabase, Postgres, webhook). Run in parallel on submit. |
-| `onSubmitError` | `(detail: SubmitErrorDetail) => void \| false` | Called when a submission fails for a reason the respondent cannot fix — a delivery failure, or a `beforeSubmit` hook that returned `false`. Validation failures go to `onValidationError` instead. Return `false` to suppress the built-in message and show your own. **Since 1.12.0** |
-| `submitErrorLabel` | `string` | Overrides the built-in delivery-failure message. Provided for translation — it must stay safe to show a respondent, so never pass raw adapter text. **Since 1.12.0** |
-
-### Theming
-
-| Prop | Type | Description |
-|------|------|-------------|
-| `theme` | `FormEngineTheme` | Theme object or preset. Controls colours, typography, spacing, and shape. |
-| `className` | `string` | CSS class added to the root form element. |
-
-### Field registry
-
-| Prop | Type | Description |
-|------|------|-------------|
-| `components` | `FieldRegistry` | Custom field component map. Merged with the default registry — your components override built-in ones for matching types. |
+| Option | Type | Description |
+|---|---|---|
+| `onSubmit` | `(response: FormResponse) => void \| Promise<void>` | Called with the full response when the form is submitted. |
+| `adapters` | `SubmitAdapter \| SubmitAdapter[]` | Submission adapters (HTTP, Supabase, Postgres, webhook), run in parallel on submit. |
+| `beforeSubmit` | `(response) => FormResponse \| false \| Promise<…>` | Change the response before it reaches the adapters, or return `false` to cancel. |
 
 ### Data
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `prefill` | `Record<string, unknown>` | Initial values to prefill into the form. Keys are field IDs. |
-| `initialValues` | `Record<string, unknown>` | Same as `prefill` — alternative prop name. |
+| Option | Type | Description |
+|---|---|---|
+| `prefill` (`<Form>`) / `prefillValues` (`useEngine`) | `Record<string, unknown>` | Values to start with, keyed by field id. |
+| `initialValues` | `Record<string, unknown>` | Starting values. See [Drafts and prefill](/docs/submission/drafts-and-prefill) for how they combine with prefill. |
 
 ### Validators
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `validators` | `Record<string, CustomValidator>` | Custom sync validators keyed by name. Referenced in schema via `{ type: 'custom', name: '...' }`. |
-| `asyncValidators` | `Record<string, AsyncValidator>` | Custom async validators keyed by name. Referenced in schema via `{ type: 'async', endpoint: '...' }`. |
+| Option | Type | Description |
+|---|---|---|
+| `validators` | `Record<string, CustomValidator>` | Custom sync validators, referenced as `{ type: 'custom', name }`. |
+| `asyncValidators` | `Record<string, AsyncValidator>` | Custom async validators, referenced as `{ type: 'async', … }`. |
 
 ### Drafts
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `sessionToken` | `string` | Custom session token. If not provided, a UUID is generated. Used to scope drafts per user/session. |
-| `draftAdapter` | `DraftAdapter` | Server-side draft adapter (Supabase, Postgres, or custom). Enables cross-device draft persistence. |
-| `autoSaveIntervalMs` | `number` | Auto-save interval in milliseconds. When set, the engine saves drafts automatically at this interval. |
-| `draftMigrations` | `Record<string, (draft: DraftSnapshot) => DraftSnapshot>` | Migration functions keyed by schema version. Applied when loading a draft saved against an older schema version. |
+| Option | Type | Description |
+|---|---|---|
+| `sessionToken` | `string` | Scopes drafts to a user or session. A UUID is generated if omitted. |
+| `draftAdapter` | `DraftAdapter` | Server-side draft storage, for drafts that follow a respondent across devices. |
+| `autoSaveIntervalMs` | `number` | Save a draft at this interval. |
+| `draftMigrations` | `Record<string, (draft) => DraftSnapshot>` | Upgrade drafts saved against an older schema version. |
 
-### Labels
+Drafts are on unless the schema sets `settings.allowDraftSave: false`. A draft records the respondent's path, so it resumes at the exact step. See [Drafts and prefill](/docs/submission/drafts-and-prefill).
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `prevLabel` | `string` | Label for the "Back" button. Default: `"Back"`. |
-| `nextLabel` | `string` | Label for the "Next" button. Default: `"Next"`. |
-| `submitLabel` | `string` | Label for the "Submit" button. Default: `"Submit"`. |
+### Events and analytics
 
-### Callbacks
+| Option | Type | Description |
+|---|---|---|
+| `onSectionChange` | `(sectionId, index) => void` | The current section changed. |
+| `onFieldChange` | `(fieldId, value) => void` | A value changed. |
+| `onStateChange` | `(state: FormState) => void` | Any state change. Fires often; prefer `useEngineState`. |
+| `onEvent` | `(event: FieldCraftEvent) => void` | Every engine event, for logging. |
+| `analytics` | `AnalyticsAdapter` | Views, starts, field interactions, submissions, abandonment. |
+| `metadata` | `Record<string, unknown>` | Attached to responses and analytics events. |
+| `telemetry` | `boolean` | Anonymous usage data, outside the browser only. Default on; see [Telemetry](/docs/core-concepts/telemetry). |
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `onSectionChange` | `(sectionId: string, index: number) => void` | Called when the active section changes. |
-| `onFieldChange` | `(fieldId: string, value: unknown) => void` | Called when any field value changes. |
-| `onReady` | `(engine: FormEngine) => void` | Called after the engine is initialised. Receives the engine instance — use it to call `engine.loadDraft()`, `engine.submit()`, or read state programmatically. |
-| `onValidationError` | `(errors: Record<string, string[]>) => void` | Called when validation fails (on section change or submit). |
-| `onUnsupportedField` | `(fieldType: string, fieldId: string) => void` | Called when the schema names a field type with no registered component. The field renders nothing in production, so this is how you learn about it. Fires in every environment. **Since 1.14.0** |
-| `onStateChange` | `(state: FormState) => void` | Called on every state change. Use sparingly — this fires frequently. |
-| `onEvent` | `(event: FieldCraftEvent) => void` | Called on every engine event (field interaction, section change, submit, etc.). Useful for custom logging. |
-| `beforeSubmit` | `(response: FormResponse) => FormResponse \| false \| Promise<FormResponse \| false>` | Intercept submissions before they reach adapters. Return a modified response, or `false` to cancel the submission. |
-
-`onValidationError` and `onSubmitError` are deliberately separate. One means
-*the respondent can fix this*; the other means *they cannot*. Before 1.12.0
-every failure went to `onValidationError`, so a network error arrived as an
-empty error object and the respondent saw nothing at all.
-
-### Analytics
+## `<FormRenderer>` props
 
 | Prop | Type | Description |
-|------|------|-------------|
-| `analytics` | `AnalyticsAdapter` | Analytics adapter for tracking form views, starts, field interactions, submissions, and abandonment. |
-| `metadata` | `Record<string, unknown>` | Arbitrary metadata attached to form responses and analytics events. Useful for tracking source, campaign, or user context. |
+|---|---|---|
+| `engine` | `FormEngine` | The engine to draw. Required. |
+| `layout` | `"card" \| Partial<Layout>` | How the form is framed: progress, navigation, width and field placement. Default `"card"`. See [Layouts](/docs/react/layouts). |
+| `theme` | `FormEngineTheme` | Colours, typography, spacing, shape and layout settings. See [Theming](/docs/react/theming). |
+| `className` | `string` | A class on the `<form>` element. |
+| `components` | `FieldRegistry` | Your field components, merged over the built-in ones. |
+| `onUnsupportedField` | `(fieldType, fieldId) => void` | The schema names a type with no component. That field renders nothing in production, so this is how you find out. |
+| `onReady` | `(engine) => void` | Called once, with the engine. |
+| `onValidationError` | `(errors: Record<string, string[]>) => void` | A submit failed validation. |
+| `onSubmitError` | `(detail: SubmitErrorDetail) => void \| false` | A submit failed for a reason the respondent cannot fix. See below. |
+| `submitErrorLabel` | `string` | Replaces the built-in delivery-failure message (for translation). |
+| `prevLabel` / `nextLabel` / `submitLabel` | `string` | Button labels. Defaults: Back, Next, Submit. |
+| `autoFocus` | `boolean` | Focus the first field of each step. |
+| `autoAdvance` | `boolean` | Conversational mode: move on as soon as a choice is made. |
+| `hideNavigation` | `boolean` | Hide the built-in buttons. Same as `layout={{ navigation: "none" }}`. |
 
-### Behaviour
+## Display modes
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `autoFocus` | `boolean` | When `true`, the first field in each section receives focus automatically on mount and section change. |
-| `autoAdvance` | `boolean` | Conversational mode only. When `true`, the form advances to the next question automatically after the user answers. |
-| `hideNavigation` | `boolean` | When `true`, built-in navigation buttons (Back, Next, Submit) are hidden across all display modes. Use `onReady` to get the engine instance, then call `engine.nextSection()`, `engine.prevSection()`, `engine.submit()` from your own UI. Pair with `onStateChange` to read `canGoNext`, `canGoPrev`, `isSubmitting`, and other state. |
+The engine's `settings.displayMode` decides how the form moves; `<FormRenderer>` draws each:
 
-## Full example
+- **stepped** (default): one section per step, Back / Next, a progress bar.
+- **classic**: every visible section at once, Submit at the end.
+- **conversational**: one question per step, Enter to continue, question progress.
+
+See [Display modes](/docs/core-concepts/display-modes).
+
+## Errors
+
+When a field fails validation, every message for it is listed under the field, not only the first. A failed submit marks every visible field, so each one in error shows its message and is announced to screen readers, as well as appearing in the summary at the top.
+
+## Loading text step by step
+
+With a lean engine that loads its text as the respondent moves (see [Flow maps](/docs/core-concepts/flow-map)), `<FormRenderer>` handles the wait:
+
+- While a step's text loads, a fixed-height placeholder stands in, marked busy for assistive technology, so nothing jumps when the text arrives.
+- If loading fails, the placeholder becomes an alert with a Retry button.
+
+The placeholder is exported as `StepPlaceholder` for your own UI, and `useContentStatus(engine)` gives the same `"ready" | "loading" | "error"` status.
+
+## Your own navigation
+
+Hold the engine, hide the built-in buttons, and drive it from your UI:
 
 ```tsx
-import {
-  FormEngineRenderer,
-  defaultRegistry,
-} from '@squaredr/fieldcraft/react'
-import { createSupabaseAdapter } from '@squaredr/fieldcraft-adapters'
-import { PainScaleField } from './custom-fields/PainScaleField'
-import { validators } from '@/lib/validators'
-import schema from './patient-intake.json'
-import { supabase } from '@/lib/supabase'
-import type { FormEngine } from '@squaredr/fieldcraft'
+'use client'
 
-const adapter = createSupabaseAdapter({
-  client: supabase,
-  table: 'intake_submissions',
-})
+import { FormRenderer, useEngine, useEngineState } from '@squaredr/fieldcraft/react'
 
-export default function IntakePage() {
-  return (
-    <FormEngineRenderer
-      schema={schema}
-      adapters={adapter}
-      components={{ ...defaultRegistry, pain_scale: PainScaleField }}
-      validators={validators}
-      prefill={{ referral_source: 'website' }}
-      onSubmit={async (response) => {
-        console.log('Submitted:', response.schemaId, response.values)
-      }}
-      onReady={(engine: FormEngine) => {
-        console.log('Form ready:', engine.getSchema().title)
-      }}
-      onSectionChange={(id, idx) => {
-        console.log(`Section ${idx + 1}: ${id}`)
-      }}
-      submitLabel="Submit Intake Form"
-      autoFocus
-    />
-  )
-}
-```
-
-## Headless / custom navigation
-
-Use `hideNavigation` with `onReady` and `onStateChange` to replace the built-in buttons with your own UI:
-
-Your own buttons live **outside** the renderer's `<form>`, so give them
-`type="button"` and drive them from the engine. Calling `engine.nextSection()`
-from a button that also submits a surrounding form would advance twice —
-`nextSection()` is not idempotent.
-
-If you reuse the exported `NavigationButtons` component standalone, leave its
-`insideForm` prop unset: it then renders plain buttons driven by `onNext` and
-`onSubmit`. The renderer passes `insideForm` so that, inside its form, Enter
-and a click take one path instead of both firing.
-
-```tsx
-import { useState, useCallback } from 'react'
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
-import type { FormEngine, FormState } from '@squaredr/fieldcraft'
-
-export default function CustomNavForm({ schema }) {
-  const [engine, setEngine] = useState<FormEngine | null>(null)
-  const [formState, setFormState] = useState<FormState | null>(null)
+export function CustomNavForm({ schema }) {
+  const engine = useEngine(schema, { onSubmit: save })
+  const state = useEngineState(engine)
+  const last = state.currentSectionIndex === state.totalVisibleSections - 1
 
   return (
-    <div>
-      <FormEngineRenderer
-        schema={schema}
-        hideNavigation
-        onReady={setEngine}
-        onStateChange={setFormState}
-        onSubmit={(response) => console.log(response)}
-      />
-
-      {engine && formState && (
-        <div className="flex gap-2 mt-4">
-          <button
-            onClick={() => engine.prevSection()}
-            disabled={!formState.canGoPrev}
-          >
-            Back
+    <>
+      <FormRenderer engine={engine} layout={{ navigation: 'none' }} />
+      <div className="my-buttons">
+        <button type="button" onClick={() => engine.prevSection()} disabled={!state.canGoPrev}>
+          Back
+        </button>
+        {last ? (
+          <button type="button" onClick={() => engine.submit()} disabled={state.isSubmitting}>
+            {state.isSubmitting ? 'Sending…' : 'Send'}
           </button>
-          {formState.currentSectionIndex < formState.totalVisibleSections - 1 ? (
-            <button
-              onClick={() => engine.nextSection()}
-              disabled={!formState.canGoNext}
-            >
-              Continue
-            </button>
-          ) : (
-            <button
-              onClick={() => engine.submit()}
-              disabled={formState.isSubmitting}
-            >
-              {formState.isSubmitting ? 'Sending…' : 'Send'}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+        ) : (
+          <button type="button" onClick={() => engine.nextSection()}>
+            Continue
+          </button>
+        )}
+      </div>
+    </>
   )
 }
 ```
+
+Your buttons sit outside the renderer's `<form>`, so give them `type="button"`: a button that also submits the form would move twice.
 
 ## Handling submission failures
 
@@ -231,109 +192,44 @@ A submission can fail three ways, and they are not the same problem.
 | Cause | Where it goes | Can the respondent fix it? |
 |---|---|---|
 | A field is invalid | `onValidationError` | Yes |
-| The adapter failed — network, 5xx, timeout | `onSubmitError`, `kind: "delivery"` | No |
-| Your `beforeSubmit` returned `false` | `onSubmitError`, `kind: "cancelled"` | Not a failure — you stopped it |
-
-`onSubmitError` receives a `SubmitErrorDetail`:
+| The adapter failed: network, 5xx, timeout | `onSubmitError`, `kind: "delivery"` | No |
+| Your `beforeSubmit` returned `false` | `onSubmitError`, `kind: "cancelled"` | Not a failure: you stopped it |
 
 ```ts
 type SubmitErrorDetail = {
-  kind: 'delivery' | 'cancelled';
-  message: string;                              // joined adapter messages
-  adapterResults: { adapterName: string; success: boolean; error?: string }[];
-  response?: FormResponse;                      // see note below
-};
-```
-
-### The three behaviours
-
-```tsx
-// 1. Pass nothing. The respondent sees the built-in message.
-<FormEngineRenderer schema={schema} adapters={adapters} />
-
-// 2. Log it and keep the built-in message. Return nothing.
-<FormEngineRenderer
-  schema={schema}
-  adapters={adapters}
-  onSubmitError={(detail) => {
-    Sentry.captureMessage(detail.message, { extra: detail.adapterResults });
-  }}
-/>
-
-// 3. Take over completely. Return false.
-<FormEngineRenderer
-  schema={schema}
-  adapters={adapters}
-  onSubmitError={(detail) => {
-    if (detail.kind === 'cancelled') return false;   // you stopped it; say nothing
-    toast.error('Could not save. Retrying shortly.');
-    return false;                                     // suppress the built-in notice
-  }}
-/>
-```
-
-Returning nothing gives you the detail *and* the default message, which is the
-common case — you usually want to know, and the respondent still needs telling.
-
-### Why the built-in message is generic
-
-It says "We couldn't send your response. Please try again." and never shows
-`detail.message`. Raw adapter text can contain hostnames, ports and driver
-errors — information a respondent cannot act on and should not see. The detail
-goes to you; the reassurance goes to them.
-
-Override the wording with `submitErrorLabel` for translation, but keep it safe
-to display.
-
-**`detail.response` is currently always `undefined`.** `SubmitResult` does not
-carry the response, and the renderer cannot reconstruct it faithfully — the
-engine builds it with a session token, a completion time and merged metadata
-the component does not hold. Handle `undefined` rather than assuming a retry
-payload is available.
-
-## How it works internally
-
-`FormEngineRenderer` is a wrapper that:
-
-1. Creates a `FormEngine` instance via `useFormEngine(schema, options)`
-2. Subscribes to state changes via `useSyncExternalStore`
-3. Selects the rendering strategy based on `schema.settings.displayMode`:
-   - **stepped** (default) — one section at a time with Back/Next/Submit buttons and a progress bar
-   - **classic** — all visible sections rendered at once with a Submit button at the bottom
-   - **conversational** — one question at a time with Enter key support and question-level progress
-4. Handles navigation, validation, and submission
-5. Manages draft persistence if `settings.allowDraftSave` is `true`
-
-See [Display modes](/docs/core-concepts/display-modes) for details on each mode.
-
-The engine lives in a `useRef` and is created once. React Strict Mode double-mounts don't create multiple engines.
-
-## Using the engine directly
-
-If `FormEngineRenderer` doesn't fit your layout, use `useFormEngine` to get the engine and build your own UI:
-
-```tsx
-import { useFormEngine } from '@squaredr/fieldcraft/react'
-
-function CustomForm({ schema }) {
-  const engine = useFormEngine(schema, {
-    onSubmit: async (response) => { /* ... */ },
-  })
-
-  return (
-    <div>
-      <h1>{engine.getSchema().title}</h1>
-      <p>Progress: {engine.state.progressPercent}%</p>
-      {/* Render fields manually */}
-    </div>
-  )
+  kind: 'delivery' | 'cancelled'
+  message: string // the adapters' messages, joined
+  adapterResults: { adapterName: string; success: boolean; error?: string }[]
+  response?: FormResponse // currently always undefined
 }
 ```
 
-See [Hooks](/docs/react/hooks) for the full hook API.
+```tsx
+// 1. Nothing: the respondent sees the built-in message.
+<Form schema={schema} adapters={adapters} />
+
+// 2. Log it and keep the built-in message: return nothing.
+<Form schema={schema} adapters={adapters} onSubmitError={(detail) => report(detail)} />
+
+// 3. Take over: return false.
+<Form
+  schema={schema}
+  adapters={adapters}
+  onSubmitError={(detail) => {
+    if (detail.kind === 'cancelled') return false
+    toast.error('Could not save. Retrying shortly.')
+    return false
+  }}
+/>
+```
+
+The built-in message is deliberately generic ("We couldn't send your response. Please try again.") and never shows `detail.message`: raw adapter text can contain hostnames, ports and driver errors. The detail goes to you; the reassurance goes to the respondent. Change the wording with `submitErrorLabel`, but keep it safe to display.
+
+`detail.response` is always `undefined` for now: the renderer cannot rebuild the response faithfully (the engine adds a session token, a completion time and merged metadata). Handle `undefined`.
 
 ## Next steps
 
-- [Hooks](/docs/react/hooks) — useFormEngine, useFieldValue, useFieldError, useSectionProgress
-- [Theming](/docs/react/theming) — customise the visual appearance
-- [Custom field types](/docs/react/custom-field-types) — register your own field components
+- [Layouts](/docs/react/layouts): progress, navigation, width and field placement
+- [Hooks](/docs/react/hooks): `useEngine`, `useEngineState`, `useStepUrl` and the field hooks
+- [Theming](/docs/react/theming): colours, type, shape and layout settings
+- [Custom field types](/docs/react/custom-field-types): your own field components

@@ -1,0 +1,53 @@
+---
+title: Migrating from 1.x
+description: What changes when you move from @squaredr/fieldcraft-core and -react 1.x to @squaredr/fieldcraft 2.0, and what to check.
+---
+
+## Packages
+
+| 1.x | 2.0 |
+|---|---|
+| `@squaredr/fieldcraft-core` | `@squaredr/fieldcraft` |
+| `@squaredr/fieldcraft-react` | `@squaredr/fieldcraft/react` |
+| `@squaredr/fieldcraft-react/styles.css` | `@squaredr/fieldcraft/react/styles.css` |
+| `@squaredr/fieldcraft-adapters`, `-templates` | unchanged for now |
+
+```bash
+npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
+npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
+```
+
+Then change the imports. Engine types and functions come from `@squaredr/fieldcraft`; components and hooks from `@squaredr/fieldcraft/react`.
+
+## Components and hooks
+
+| 1.x | 2.0 | Notes |
+|---|---|---|
+| `<FormEngineRenderer schema>` | `<Form schema>` | The old name still works. |
+| `useFormEngine(schema)` | `useEngine(schema)` + `<FormRenderer engine>` | `useEngine` returns the real engine, every method. `useFormEngine` still works. |
+| `onReady` + `onStateChange` to reach the engine | `useEngine`, then `useEngineState(engine, select?)` | Re-renders only when the selected state changes. |
+
+## Removed
+
+- `DEPRECATED_FIELD_TYPES`, `REPLACED_FIELD_TYPES` and `DEPRECATION_REMOVAL_DATE`. The plan to move field types out of the free package was cancelled; every field type stays.
+- The deprecation warnings 1.x printed for those field types.
+- The console banner printed on import.
+
+## Behaviour that changes
+
+Check these if your forms use them:
+
+- **`layout.width: "half"` / `"third"` now share a row.** In 1.x a half-width field stayed on its own row. Fields now sit on a 12-column grid. See [Schema anatomy](/docs/core-concepts/schema-anatomy#layout).
+- **`layout.className` and `layout.style` now apply.** 1.x dropped them while reading the schema.
+- **`theme.layout` settings now apply.** `maxWidth` and `alignment` did nothing in 1.x, and `progressPosition` worked only as `"none"` in stepped mode. A theme that sets them now gets them. See [Theming](/docs/react/theming).
+- **`settings.showProgress: false` hides progress in conversational mode too.** 1.x always showed the counter and bar there.
+- **A failed submit shows each field's error** under the field, not only in the summary at the top, and every message for a field is listed, not just the first.
+- **Warning and success colours follow the theme** (`theme.colors.warning`, `.success`), so they read correctly on dark themes.
+- **Back follows the path the respondent took** in stepped mode, rather than the list of sections visited.
+- **Drafts save the path**, so a resumed form opens at the exact step. Drafts saved by 1.x still load.
+
+## New in 2.0
+
+- [Layouts](/docs/react/layouts): `<FormRenderer layout>`.
+- [Step URLs](/docs/react/step-urls): the current step in the URL, guarded by `engine.goToStep`.
+- [Flow maps](/docs/core-concepts/flow-map): run a form from a compiled flow map and load its text step by step.

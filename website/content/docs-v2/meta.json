@@ -9,6 +9,6 @@
     "---React---",
     "react/...",
     "---Reference---",
-    "deprecations"
+    "migrating-from-1x"
   ]
 }

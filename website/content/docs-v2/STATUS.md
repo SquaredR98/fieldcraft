@@ -27,7 +27,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `getting-started/installation.md` | done | One package, optional peers, stylesheet import, engine-only install, `/lean` |
 | `getting-started/your-first-form.md` | todo | `<Form>`, stylesheet import |
 | `getting-started/project-structure.md` | todo | Package layout |
-| `core-concepts/schema-anatomy.md` | todo | `question.layout`: 12-column grid, `span`, `newRow`, `order`, `className` / `style` now kept |
+| `core-concepts/schema-anatomy.md` | done | `question.layout`: 12-column grid, `span`, `newRow`, `order`, `className` / `style` now kept |
 | `core-concepts/display-modes.md` | todo | Path (footprint), `goToStep`, progress in conversational |
 | `core-concepts/multi-step-forms.md` | todo | Back retraces the path, deep links, `showProgress: false` in conversational |
 | `core-concepts/validation.md` | todo | Every error shown; a failed submit shows errors on untouched fields |
@@ -35,7 +35,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `core-concepts/computed-fields.md` | renamed | Check examples |
 | `core-concepts/conditional-logic.md` | renamed | Check examples |
 | `core-concepts/telemetry.md` | renamed | Check examples |
-| `react/form-renderer.md` | todo | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading |
+| `react/form-renderer.md` | done | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading |
 | `react/hooks.md` | todo | `useEngine`, `useEngineState`, `useContentStatus`, `useStepUrl` |
 | `react/theming.md` | todo | `theme.layout` all four work; warning / success colours |
 | `react/custom-field-types.md` | renamed | Check examples |
@@ -44,7 +44,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `submission/adapters-overview.md` | renamed | Adapters still a separate package |
 | `submission/server-validation.md` | renamed | Check examples |
 | `pro/*` | renamed | Pro is separate; recheck at release |
-| `deprecations.md` | todo | The field split's notices are gone in 2.0: becomes "Migrating from 1.x" |
+| `migrating-from-1x.md` (was `deprecations.md`) | done | Grows with every 2.0 change |
 | **new** `core-concepts/flow-map.md` | todo | `compile`, flow map / content / runtime, `createFlowEngine`, `/lean` |
 | **new** `react/layouts.md` | todo | The layout model: `card`, progress, navigation, width, placement |
 | **new** `react/step-urls.md` | todo | `useStepUrl`, `goToStep` / `canGoToStep` |
