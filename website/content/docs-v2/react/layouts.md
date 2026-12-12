@@ -43,6 +43,7 @@ type Layout = {
   density: 'comfortable' | 'compact'     // spacing between fields and sections
   choices: 'vertical' | 'horizontal'     // how choice fields lay out their options
   keys: 'none' | 'letters' | 'numbers' | string[] // keys that pick a choice, shown on each option
+  motion: Motion                         // how each step comes in: see Transitions
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }
@@ -107,6 +108,33 @@ A section can override the layout in the schema:
 ### Choice keys
 
 `keys` labels each option of a choice question with the key that picks it: `'letters'` (A, B, C), `'numbers'` (1 to 9), or your own list, such as `['q', 'w', 'e']`; options past the end of the list get no key. `useChoiceKeys(ref, keys)` gives the same keyboard handling to your own components, and `choiceKey(keys, index)` returns the key an option shows.
+
+### Transitions
+
+In stepped and conversational mode each step comes in with an animation: from the right when the respondent moves forward, from the left when they go back (also when logic sends them back along their path). Every preset uses `slide`; the first screen does not animate.
+
+```tsx
+layout={{ ...layouts.focus, motion: 'fade' }}
+layout={{ ...layouts.focus, motion: { enter: 'rise', first: 'fade', duration: '300ms', stagger: '40ms' } }}
+```
+
+| `motion` | What it does |
+|---|---|
+| `'slide'`, `'fade'`, `'rise'` | Our styles. `rise` comes up from below (down from above when going back) |
+| `'none'` | Steps change at once |
+| any other name | Yours: style `.fc-step[data-motion="your-name"]` in CSS |
+| `{ enter, first, stagger, duration, distance }` | `enter` for every step after the first; `first` for the first screen (default `'none'`); `stagger` brings the fields of a step in one after another, this far apart; `duration` (default `220ms`) and `distance` (default `24px`) as CSS values |
+
+The step that comes in is a `<div class="fc-step">` carrying `data-motion` (its style), `data-direction` (`forward` or `back`) and `data-first` on the first screen, so your CSS can do anything with it:
+
+```css
+.fc-step[data-motion='zoom'] { animation: my-zoom 250ms ease-out backwards; }
+.fc-step[data-motion='zoom'][data-direction='back'] { animation-name: my-zoom-back; }
+```
+
+Only the step coming in animates; the one leaving is removed at once, so the same fields never exist twice on the page. When the respondent's system asks for reduced motion, our styles become a short fade. Use `animation-fill-mode: backwards` (not `both` or `forwards`) in your own styles: a transform left in place after the animation would make the step the containing block for any fixed-position overlay inside it.
+
+For an animation library, or to animate the step leaving, replace the frame with the `StepTransition` slot, which gets `stepId`, `direction`, `isFirst`, `motion` and `reducedMotion` (see [Slots](/docs/react/slots#steptransition)). `useStepTransition(engine)` gives the same values anywhere, and `useReducedMotion()` reads the system setting.
 
 ### Sizes you can change
 

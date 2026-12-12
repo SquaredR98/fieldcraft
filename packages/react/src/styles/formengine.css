@@ -597,3 +597,78 @@
     gap: 0.25rem;
   }
 }
+
+/* ─── Step transitions ─────────────────────────────────────────
+   The step coming in carries data-motion (its style) and data-direction.
+   Your own style: .fc-step[data-motion="name"] { animation: … }. Fill mode
+   is backwards only, so no transform outlives the animation: a lingering
+   one makes the step a containing block for fixed overlays inside it. */
+@layer components {
+  .fc-step[data-motion] {
+    --fc-motion-dir: 1;
+    animation-duration: var(--fc-motion-duration, 220ms);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation-fill-mode: backwards;
+  }
+
+  .fc-step[data-direction="back"] {
+    --fc-motion-dir: -1;
+  }
+
+  .fc-step[data-motion="slide"] {
+    animation-name: fc-step-slide;
+  }
+
+  .fc-step[data-motion="fade"] {
+    animation-name: fc-step-fade;
+  }
+
+  .fc-step[data-motion="rise"] {
+    animation-name: fc-step-rise;
+  }
+
+  /* stagger: each field comes in after the one before it. */
+  .fc-step[data-stagger] .fc-field-grid > * {
+    animation: fc-step-fade var(--fc-motion-duration, 220ms) ease-out backwards;
+  }
+
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(2) { animation-delay: calc(var(--fc-motion-stagger) * 1); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(3) { animation-delay: calc(var(--fc-motion-stagger) * 2); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(4) { animation-delay: calc(var(--fc-motion-stagger) * 3); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(5) { animation-delay: calc(var(--fc-motion-stagger) * 4); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(6) { animation-delay: calc(var(--fc-motion-stagger) * 5); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(7) { animation-delay: calc(var(--fc-motion-stagger) * 6); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(8) { animation-delay: calc(var(--fc-motion-stagger) * 7); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(n + 9) { animation-delay: calc(var(--fc-motion-stagger) * 8); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc-step[data-motion="slide"],
+    .fc-step[data-motion="rise"] {
+      animation-name: fc-step-fade;
+    }
+
+    .fc-step[data-stagger] .fc-field-grid > * {
+      animation-delay: 0s;
+    }
+  }
+}
+
+@keyframes fc-step-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--fc-motion-dir, 1) * var(--fc-motion-distance, 24px)));
+  }
+}
+
+@keyframes fc-step-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--fc-motion-dir, 1) * var(--fc-motion-distance, 24px)));
+  }
+}
+
+@keyframes fc-step-fade {
+  from {
+    opacity: 0;
+  }
+}

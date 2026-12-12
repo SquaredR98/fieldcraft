@@ -61,7 +61,11 @@ export {
   type NavigationSlotProps,
   type NoticeSlotProps,
   type Slots,
+  type StepTransitionSlotProps,
 } from "./slots/SlotsContext";
+export { useStepTransition, type StepTransition } from "./hooks/useStepTransition";
+export { useReducedMotion } from "./hooks/useReducedMotion";
+export type { Motion, MotionStyle } from "./utils/motion";
 
 // ---- Messages ----
 export {

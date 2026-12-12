@@ -1,6 +1,7 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 import type { FormState } from "@squaredr/fieldcraft";
 import type { Chapters, StepNavigation, StepProgress } from "../utils/steps";
+import type { MotionStyle } from "../utils/motion";
 
 /** What a `Header` slot gets: the same state the built-in headers draw. */
 export type HeaderSlotProps = {
@@ -34,12 +35,28 @@ export type ChoiceKeySlotProps = { label: string; index: number; selected: boole
 /** What a `Notice` slot gets: a field's non-blocking messages, once it is touched. */
 export type NoticeSlotProps = { fieldId: string; notices: FormState["notices"][string] };
 
+/**
+ * What a `StepTransition` slot gets, wrapped around each step. It owns the
+ * animation, including any exit: key your own element by `stepId`.
+ */
+export type StepTransitionSlotProps = {
+  stepId: string | null;
+  direction: "forward" | "back" | null;
+  isFirst: boolean;
+  /** The layout's style for this entrance; `none` when nothing should move. */
+  motion: MotionStyle;
+  /** True when the person's system asks for less motion. */
+  reducedMotion: boolean;
+  children: ReactNode;
+};
+
 /** The pieces of UI around the fields that you can replace. */
 export type Slots = {
   Header: ComponentType<HeaderSlotProps>;
   Navigation: ComponentType<NavigationSlotProps>;
   ChoiceKey: ComponentType<ChoiceKeySlotProps>;
   Notice: ComponentType<NoticeSlotProps>;
+  StepTransition: ComponentType<StepTransitionSlotProps>;
 };
 
 const SlotsContext = createContext<Partial<Slots>>({});

@@ -119,6 +119,16 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Step transitions (L4.2).** In stepped and conversational mode each
+  step comes in animated by direction: forward from the right, back from
+  the left, read from the respondent's path. Layout `motion`: `slide`
+  (every preset), `fade`, `rise`, `none`, your own CSS name, or
+  `{ enter, first, stagger, duration, distance }`. The step is a
+  `div.fc-step` with `data-motion`, `data-direction` and `data-first`.
+  Reduced motion turns ours into a fade. Only the incoming step animates,
+  and no transform outlives it. `useStepTransition`, `useReducedMotion`
+  and a `StepTransition` slot (for animation libraries and exit
+  animations). The card baseline gains the `.fc-step` wrapper.
 - **`slots`: replace the UI around the fields.** `<FormRenderer slots>`
   takes `Header`, `Navigation`, `ChoiceKey` and `Notice` components; each
   gets the state and actions the built-in one uses (`HeaderSlotProps`,

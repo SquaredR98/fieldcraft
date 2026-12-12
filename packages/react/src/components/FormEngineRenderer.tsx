@@ -27,6 +27,7 @@ import { FormHeader } from "./FormHeader";
 import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
+import { StepFrame } from "./StepFrame";
 import { SlotsProvider, useSlots, type Slots } from "../slots/SlotsContext";
 import { translate } from "../messages/default-messages";
 import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
@@ -706,18 +707,20 @@ function SteppedModeContent({
       )}
       {submitError && <SubmitErrorNotice message={submitErrorLabel} />}
 
-      {currentSection && (
-        <SectionRenderer
-          section={currentSection}
-          engine={engine}
-          theme={theme}
-          registry={registry}
-          autoFocus={autoFocus}
-          placement={placement}
-          shell={shell}
-          sections={sections}
-        />
-      )}
+      <StepFrame engine={engine}>
+        {currentSection && (
+          <SectionRenderer
+            section={currentSection}
+            engine={engine}
+            theme={theme}
+            registry={registry}
+            autoFocus={autoFocus}
+            placement={placement}
+            shell={shell}
+            sections={sections}
+          />
+        )}
+      </StepFrame>
 
       {!hideNavigation && Navigation && (
         <Navigation

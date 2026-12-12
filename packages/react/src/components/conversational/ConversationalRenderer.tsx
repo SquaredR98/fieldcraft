@@ -5,6 +5,7 @@ import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
 import { useText } from "../../messages/MessagesContext";
 import { useSlots } from "../../slots/SlotsContext";
+import { StepFrame } from "../StepFrame";
 import { stepNavigation } from "../../utils/steps";
 import { resolveAutoAdvance, type AutoAdvance } from "../../utils/auto-advance";
 
@@ -168,8 +169,7 @@ export function ConversationalRenderer({
     <div ref={containerRef} className="fc-mode-conversational flex flex-col gap-6">
       {progress === "top" && progressBlock}
 
-      {/* Single question */}
-      <div className={cn("transition-opacity duration-200")}>
+      <StepFrame engine={engine}>
         <FieldRenderer
           field={currentQuestion}
           value={state.values[currentQuestion.id]}
@@ -185,7 +185,7 @@ export function ConversationalRenderer({
           registry={registry}
           fieldValues={state.values}
         />
-      </div>
+      </StepFrame>
 
       {/* Navigation */}
       {!hideNavigation && Navigation && (

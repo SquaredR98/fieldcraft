@@ -50,6 +50,7 @@ describe("layouts.spread", () => {
       density: "compact",
       choices: "horizontal",
       keys: "none",
+      motion: "slide",
       maxWidth: "1920px",
     });
   });

@@ -44,6 +44,7 @@ describe("layouts.card", () => {
       density: "comfortable",
       choices: "vertical",
       keys: "none",
+      motion: "slide",
     });
   });
 

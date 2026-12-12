@@ -89,6 +89,36 @@ function MyNotice({ fieldId, notices }: NoticeSlotProps) {
 }
 ```
 
+## StepTransition
+
+Wraps each step in stepped and conversational mode, in place of our animated frame. Use it for an animation library, or to animate the step that leaves:
+
+```tsx
+import { AnimatePresence, motion } from 'motion/react'
+import type { StepTransitionSlotProps } from '@squaredr/fieldcraft/react'
+
+function Slide({ stepId, direction, motion: style, reducedMotion, children }: StepTransitionSlotProps) {
+  const x = style === 'none' || reducedMotion ? 0 : direction === 'back' ? -40 : 40
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={stepId} initial={{ opacity: 0, x }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -x }}>
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+```
+
+| Prop | What it is |
+|---|---|
+| `stepId` | The question (conversational) or section (stepped) on screen |
+| `direction` | `'forward'`, `'back'`, or `null` before the first move |
+| `isFirst` | True on the first screen |
+| `motion` | The layout's style for this entrance, or `'none'` when nothing should move |
+| `reducedMotion` | True when the person's system asks for less motion |
+
+Key your own element by `stepId`. If you animate the leaving step, wait for it to leave before the new one mounts (`mode="wait"` above): two copies of the same fields on the page at once would share ids, so labels and screen readers would point at the wrong one.
+
 ## Inside your own components
 
 `useSlots()` returns the slots of the nearest form, and `SlotsProvider` sets them for components outside one. To build a piece from scratch rather than replace it, the same state is available as hooks: see [Your own header and buttons](/docs/react/hooks#your-own-header-and-buttons).

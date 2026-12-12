@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import type { Placement } from "./placement";
 import type { ChoiceKeys } from "../utils/choice-keys";
+import type { Motion } from "../utils/motion";
 import { warnLayoutFallback, warnLayoutKept } from "../utils/dev-warnings";
 
 /**
@@ -63,6 +64,12 @@ export type Layout = {
    * default only in conversational mode; set it to use it elsewhere.
    */
   keys: ChoiceKeys;
+  /**
+   * How each step comes in: `slide`, `fade`, `rise`, `none`, a name your CSS
+   * styles (`.fc-step[data-motion="zoom"]`), or `{ enter, first, stagger,
+   * duration, distance }`. Under reduced motion ours only fade.
+   */
+  motion: Motion;
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -83,6 +90,7 @@ export const layouts = {
     density: "comfortable",
     choices: "vertical",
     keys: "none",
+    motion: "slide",
   },
   /** Dense data entry on one wide screen: admin edits, settings, back-office entry. */
   spread: {
@@ -96,6 +104,7 @@ export const layouts = {
     density: "compact",
     choices: "horizontal",
     keys: "none",
+    motion: "slide",
     // Four columns of fields is the most that reads well; wider only stretches them.
     maxWidth: "1920px",
   },
@@ -111,6 +120,7 @@ export const layouts = {
     density: "comfortable",
     choices: "vertical",
     keys: "none",
+    motion: "slide",
     maxWidth: "40rem",
     align: "center",
   },
@@ -126,6 +136,7 @@ export const layouts = {
     density: "comfortable",
     choices: "vertical",
     keys: "letters",
+    motion: "slide",
     maxWidth: "40rem",
     align: "center",
   },
