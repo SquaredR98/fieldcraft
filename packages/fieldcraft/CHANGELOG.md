@@ -156,3 +156,16 @@ options)` creates the engine once and returns the real object: full or
   - `legal_name` emitted a `<label for>` with no target, and its four
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
+
+- **Warning and success colours follow the theme (`/react`).** The
+  `info_block` warning and success variants and the completion screen's
+  check used fixed light colours (`bg-yellow-50`, `bg-green-50`,
+  `text-green-500`), so on a dark theme the blocks stayed pale behind
+  light text, and `theme.colors.warning` / `.success` changed nothing.
+  They are now theme colours (`--warning`, `--success`, with defaults in
+  the stylesheet) that `theme.colors` sets, like `error`. A test fails if
+  any component uses a fixed palette colour again.
+
+- **A field shows every error it has (`/react`).** Only the first failing
+  rule was shown, so a respondent fixed one problem and then met the next.
+  All are listed now.

@@ -64,7 +64,15 @@ export function FieldWrapper({
       {children}
       {showError && (
         <div className="text-sm text-destructive font-medium" role="alert" id={`${field.id}-error`}>
-          {error![0]}
+          {error!.length === 1 ? (
+            error![0]
+          ) : (
+            <ul className="flex flex-col gap-0.5">
+              {error!.map((message) => (
+                <li key={message}>{message}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

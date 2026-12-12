@@ -24,6 +24,8 @@ export function themeToCssVars(
     if (c.secondaryForeground) vars["--secondary-foreground"] = c.secondaryForeground;
     if (c.error) vars["--destructive"] = c.error;
     if (c.errorForeground) vars["--destructive-foreground"] = c.errorForeground;
+    if (c.warning) vars["--warning"] = c.warning;
+    if (c.success) vars["--success"] = c.success;
     if (c.surface) {
       vars["--card"] = c.surface;
       vars["--popover"] = c.surface;

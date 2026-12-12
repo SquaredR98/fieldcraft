@@ -4,6 +4,19 @@
 @source "../components/**/*.tsx";
 @source "../components/**/*.ts";
 
+/* Warning and success, as theme colours like --destructive. theme.colors.warning
+   and .success set them (themeToCssVars). Defaults are mid-tone, so the tints
+   (bg-warning/5, border-warning/30) read on light and dark grounds alike. */
+@theme inline {
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+}
+
+:root {
+  --warning: oklch(0.666 0.179 58.318);
+  --success: oklch(0.627 0.194 149.214);
+}
+
 /*
  * FieldCraft CSS Component Classes
  *

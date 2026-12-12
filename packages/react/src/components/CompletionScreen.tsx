@@ -22,7 +22,7 @@ export function CompletionScreen({ action, className }: CompletionScreenProps) {
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="text-green-500"
+          className="text-success"
           width={48}
           height={48}
         >
