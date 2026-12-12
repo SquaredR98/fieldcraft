@@ -10,7 +10,9 @@ import { defaultRegistry } from "../../src/registry/default-registry";
 // the registry's.
 
 // Vitest runs from this package's root; jsdom makes import.meta.url non-file.
-const readme = readFileSync(resolve(process.cwd(), "../fieldcraft/README.md"), "utf8");
+const readme = readFileSync(resolve(process.cwd(), "../fieldcraft/README.md"), "utf8")
+  // A Windows checkout (autocrlf) has CRLF line endings.
+  .replace(/\r\n/g, "\n");
 
 const exampleSchema = (): FormEngineSchema => {
   const block = /```json\n([\s\S]*?)```/.exec(readme);
