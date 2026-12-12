@@ -19,5 +19,6 @@ describe("importing @squaredr/fieldcraft/react", () => {
     await import("../../src");
 
     expect(calls.flatMap((spy) => spy.mock.calls)).toEqual([]);
-  });
+    // A cold import of the whole package: about 3.5 s alone, more under load.
+  }, 20_000);
 });

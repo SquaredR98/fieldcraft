@@ -33,7 +33,7 @@ const navButtons = () => screen.queryAllByRole("button", { name: /next|back|subm
 describe("layouts.card", () => {
   it("is the 1.x layout, as a plain object", () => {
     const card: Layout = layouts.card;
-    expect(card).toEqual({ shell: "card", progress: "auto", navigation: "inline" });
+    expect(card).toEqual({ shell: "card", progress: "top", navigation: "inline" });
   });
 
   it.each(MODES)("%s: layout=\"card\", layout={card} and no layout draw the same HTML", (mode) => {
@@ -59,8 +59,8 @@ describe("progress", () => {
     expect(progress()).toBeNull();
   });
 
-  it.each(["stepped", "conversational"])("%s: progress \"auto\" keeps the mode's own progress", (mode) => {
-    html(mode, { layout: { progress: "auto" } });
+  it.each(["stepped", "conversational"])("%s: progress \"top\" keeps the mode's own progress", (mode) => {
+    html(mode, { layout: { progress: "top" } });
     expect(progress()).not.toBeNull();
   });
 });

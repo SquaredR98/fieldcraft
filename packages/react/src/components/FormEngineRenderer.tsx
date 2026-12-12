@@ -37,7 +37,7 @@ import {
 import { ClassicModeRenderer } from "./ClassicModeRenderer";
 import { ConversationalRenderer } from "./conversational/ConversationalRenderer";
 import { cn } from "../utils/cn";
-import { resolveLayout, type LayoutInput } from "../layouts/layout";
+import { frameStyle, resolveLayout, type Layout, type LayoutInput } from "../layouts/layout";
 
 export type FormEngineRendererProps = {
   schema: FormEngineSchema;
@@ -226,11 +226,11 @@ export function FormRenderer({
   const schema = engine.getSchema();
   const displayMode = schema.settings?.displayMode ?? "stepped";
   const frame = resolveLayout(layout, {
+    theme: theme?.layout,
     hideNavigation,
     showProgress: schema.settings?.showProgress,
   });
   const noNavigation = frame.navigation === "none";
-  const showProgress = frame.progress !== "none";
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -397,74 +397,71 @@ export function FormRenderer({
           engine's messages, so the respondent sees two error systems. */}
       <form
         className={cn("flex flex-col gap-8", className)}
+        style={frameStyle(frame)}
         data-display-mode={displayMode}
         onSubmit={handleFormSubmit}
         noValidate
       >
-        <FieldRegistryProvider
-          registry={registry}
-          onUnsupportedField={onUnsupportedField}
-        >
+        <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
           <FormActionsProvider actions={formActions}>
-          <FormErrorBoundary>
-            {contentStatus !== "ready" && (
-              <StepPlaceholder
-                status={contentStatus}
-                onRetry={() => (engine as Partial<LeanEngine>).retryContent?.()}
-              />
-            )}
+            <FormErrorBoundary>
+              {contentStatus !== "ready" && (
+                <StepPlaceholder
+                  status={contentStatus}
+                  onRetry={() => (engine as Partial<LeanEngine>).retryContent?.()}
+                />
+              )}
 
-            {ready && displayMode === "classic" && (
-              <ClassicModeContent
-                engine={engine}
-                state={state}
-                registry={registry}
-                fieldLabels={fieldLabels}
-                autoFocus={autoFocus}
-                submitLabel={submitLabel}
-                hideNavigation={noNavigation}
-                submitError={showSubmitError}
-                submitErrorLabel={submitErrorLabel}
-              />
-            )}
+              {ready && displayMode === "classic" && (
+                <ClassicModeContent
+                  engine={engine}
+                  state={state}
+                  registry={registry}
+                  fieldLabels={fieldLabels}
+                  autoFocus={autoFocus}
+                  submitLabel={submitLabel}
+                  hideNavigation={noNavigation}
+                  submitError={showSubmitError}
+                  submitErrorLabel={submitErrorLabel}
+                />
+              )}
 
-            {ready && displayMode === "stepped" && (
-              <SteppedModeContent
-                engine={engine}
-                state={state}
-                registry={registry}
-                fieldLabels={fieldLabels}
-                autoFocus={autoFocus}
-                prevLabel={prevLabel ?? schema.settings?.navigation?.backLabel}
-                nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
-                submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
-                onSubmit={handleSubmit}
-                progressPosition={theme?.layout?.progressPosition}
-                showProgress={showProgress}
-                showBack={schema.settings?.navigation?.showBack}
-                hideNavigation={noNavigation}
-                submitError={showSubmitError}
-                submitErrorLabel={submitErrorLabel}
-              />
-            )}
+              {ready && displayMode === "stepped" && (
+                <SteppedModeContent
+                  engine={engine}
+                  state={state}
+                  registry={registry}
+                  fieldLabels={fieldLabels}
+                  autoFocus={autoFocus}
+                  prevLabel={prevLabel ?? schema.settings?.navigation?.backLabel}
+                  nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
+                  submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
+                  onSubmit={handleSubmit}
+                  progress={frame.progress}
+                  showBack={schema.settings?.navigation?.showBack}
+                  hideNavigation={noNavigation}
+                  submitError={showSubmitError}
+                  submitErrorLabel={submitErrorLabel}
+                />
+              )}
 
-            {ready && displayMode === "conversational" && (
-              <ConversationalModeContent
-                engine={engine}
-                registry={registry}
-                autoFocus={autoFocus}
-                autoAdvance={autoAdvance}
-                prevLabel={prevLabel}
-                nextLabel={nextLabel}
-                submitLabel={submitLabel}
-                onSubmit={handleSubmit}
-                showProgress={showProgress}
-                hideNavigation={noNavigation}
-                submitError={showSubmitError}
-                submitErrorLabel={submitErrorLabel}
-              />
-            )}
-          </FormErrorBoundary>
+              {ready && displayMode === "conversational" && (
+                <ConversationalModeContent
+                  engine={engine}
+                  registry={registry}
+                  autoFocus={autoFocus}
+                  autoAdvance={autoAdvance}
+                  prevLabel={prevLabel}
+                  nextLabel={nextLabel}
+                  submitLabel={submitLabel}
+                  onSubmit={handleSubmit}
+                  progress={frame.progress}
+                  hideNavigation={noNavigation}
+                  submitError={showSubmitError}
+                  submitErrorLabel={submitErrorLabel}
+                />
+              )}
+            </FormErrorBoundary>
           </FormActionsProvider>
         </FieldRegistryProvider>
       </form>
@@ -538,8 +535,7 @@ function SteppedModeContent({
   nextLabel,
   submitLabel,
   onSubmit,
-  progressPosition,
-  showProgress = true,
+  progress,
   showBack = true,
   hideNavigation,
   submitError,
@@ -554,8 +550,7 @@ function SteppedModeContent({
   nextLabel?: string;
   submitLabel?: string;
   onSubmit: () => void;
-  progressPosition?: string;
-  showProgress?: boolean;
+  progress: Layout["progress"];
   showBack?: boolean;
   hideNavigation?: boolean;
   submitError?: boolean;
@@ -565,16 +560,17 @@ function SteppedModeContent({
   const visibleSections = engine.getVisibleSections();
   const currentSection = visibleSections.find((s) => s.id === state.currentSectionId);
   const isLastSection = state.currentSectionIndex === state.totalVisibleSections - 1;
+  const progressBar = (
+    <ProgressBar
+      percent={state.progressPercent}
+      currentStep={state.currentSectionIndex + 1}
+      totalSteps={state.totalVisibleSections}
+    />
+  );
 
   return (
     <div className="fc-mode-stepped flex flex-col gap-6">
-      {showProgress && progressPosition !== "none" && (
-        <ProgressBar
-          percent={state.progressPercent}
-          currentStep={state.currentSectionIndex + 1}
-          totalSteps={state.totalVisibleSections}
-        />
-      )}
+      {progress === "top" && progressBar}
 
       {state.submitAttempted && !state.isSubmitted && (
         <ErrorSummary errors={state.errors} fieldLabels={fieldLabels} />
@@ -606,6 +602,7 @@ function SteppedModeContent({
           submitLabel={submitLabel}
         />
       )}
+      {progress === "bottom" && progressBar}
     </div>
   );
 }
@@ -619,7 +616,7 @@ function ConversationalModeContent({
   nextLabel,
   submitLabel,
   onSubmit,
-  showProgress,
+  progress,
   hideNavigation,
   submitError,
   submitErrorLabel,
@@ -632,7 +629,7 @@ function ConversationalModeContent({
   nextLabel?: string;
   submitLabel?: string;
   onSubmit: () => void;
-  showProgress: boolean;
+  progress: Layout["progress"];
   hideNavigation?: boolean;
   submitError?: boolean;
   submitErrorLabel?: string;
@@ -652,7 +649,7 @@ function ConversationalModeContent({
         nextLabel={nextLabel}
         submitLabel={submitLabel}
         onSubmit={onSubmit}
-        showProgress={showProgress}
+        progress={progress}
         hideNavigation={hideNavigation}
       />
     </>

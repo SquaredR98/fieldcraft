@@ -26,8 +26,8 @@ export type ConversationalRendererProps = {
   nextLabel?: string;
   submitLabel?: string;
   onSubmit: () => void;
-  /** The counter and bar. Default true. */
-  showProgress?: boolean;
+  /** Where the counter and bar go. Default `top`. */
+  progress?: "top" | "bottom" | "none";
   hideNavigation?: boolean;
   /**
    * Set when rendered inside a `<form>` whose submit handler already advances
@@ -57,7 +57,7 @@ export function ConversationalRenderer({
   nextLabel = "Next",
   submitLabel = "Submit",
   onSubmit,
-  showProgress = true,
+  progress = "top",
   hideNavigation,
   insideForm = false,
 }: ConversationalRendererProps) {
@@ -126,31 +126,33 @@ export function ConversationalRenderer({
     return null;
   }
 
+  const progressBlock = (
+    <>
+      {/* Question counter */}
+      <div className="text-sm text-muted-foreground">
+        {state.currentQuestionIndex + 1} / {state.totalVisibleQuestions}
+      </div>
+
+      {/* Progress bar */}
+      <div
+        className="h-1 bg-border rounded-full overflow-hidden"
+        role="progressbar"
+        aria-valuenow={state.questionProgressPercent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`Question ${state.currentQuestionIndex + 1} of ${state.totalVisibleQuestions}`}
+      >
+        <div
+          className="h-full bg-primary rounded-full transition-[width] duration-300 ease-in-out"
+          style={{ width: `${state.questionProgressPercent}%` }}
+        />
+      </div>
+    </>
+  );
+
   return (
     <div ref={containerRef} className="fc-mode-conversational flex flex-col gap-6">
-      {showProgress && (
-        <>
-          {/* Question counter */}
-          <div className="text-sm text-muted-foreground">
-            {state.currentQuestionIndex + 1} / {state.totalVisibleQuestions}
-          </div>
-
-          {/* Progress bar */}
-          <div
-            className="h-1 bg-border rounded-full overflow-hidden"
-            role="progressbar"
-            aria-valuenow={state.questionProgressPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Question ${state.currentQuestionIndex + 1} of ${state.totalVisibleQuestions}`}
-          >
-            <div
-              className="h-full bg-primary rounded-full transition-[width] duration-300 ease-in-out"
-              style={{ width: `${state.questionProgressPercent}%` }}
-            />
-          </div>
-        </>
-      )}
+      {progress === "top" && progressBlock}
 
       {/* Single question */}
       <div className={cn("transition-opacity duration-200")}>
@@ -202,20 +204,18 @@ export function ConversationalRenderer({
               )}
               aria-label={isLastQuestion ? submitLabel : nextLabel}
             >
-              {state.isSubmitting
-                ? "Submitting\u2026"
-                : isLastQuestion
-                  ? submitLabel
-                  : nextLabel}
+              {state.isSubmitting ? "Submitting\u2026" : isLastQuestion ? submitLabel : nextLabel}
             </button>
           </div>
 
           {/* Keyboard hint */}
           <p className="text-xs text-muted-foreground text-center">
-            Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">Enter</kbd> to continue
+            Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">Enter</kbd>{" "}
+            to continue
           </p>
         </>
       )}
+      {progress === "bottom" && progressBlock}
     </div>
   );
 }

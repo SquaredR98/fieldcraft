@@ -96,14 +96,22 @@ options)` creates the engine once and returns the real object: full or
 - The stylesheet ships separately as `@squaredr/fieldcraft/react/styles.css`.
 - **Layouts: the model.** `<FormRenderer layout>` takes a preset name or
   part of a layout, a plain object (`layouts.card` is
-  `{ shell: "card", progress: "auto", navigation: "inline" }`). `card` is the
+  `{ shell: "card", progress: "top", navigation: "inline" }`). `card` is the
   default and draws exactly what 1.x drew; seven frozen baselines check it.
-  `progress: "none"` and `navigation: "none"` work in every display mode.
-  `hideNavigation` and `settings.showProgress: false` still work, as those
-  two. More layouts and values arrive as they are built; the type lists only
+  `progress` (`top` / `bottom` / `none`) and `navigation` (`inline` / `none`)
+  work in every display mode, and `maxWidth` / `align` size and place the
+  form. `hideNavigation` and `settings.showProgress: false` still work, and
+  win. More layouts and values arrive as they are built; the type lists only
   what works. **Behaviour change:** conversational mode used to ignore
   `settings.showProgress: false` and always showed its counter and bar. It
   now hides them.
+
+- **`theme.layout` works.** In 1.x, `maxWidth` and `alignment` did nothing,
+  and `progressPosition` worked only as `"none"` in stepped mode
+  (`"bottom"` was ignored, and conversational ignored it entirely). All
+  three now apply, as layout values: a preset, then the theme, then an
+  explicit `layout` prop. `sectionLayout` already worked and is unchanged.
+  Themes that set a width, like the site's demo themes, will now get it.
 - **A README for the package**, covering install (with the optional peers), the
   one-liner, holding the engine, the step in the URL, lean loading, engine-only
   use and telemetry. A test keeps it honest: its example schema must validate,

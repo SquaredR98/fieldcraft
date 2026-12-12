@@ -1,3 +1,6 @@
+import type { CSSProperties } from "react";
+import type { FormEngineTheme } from "@squaredr/fieldcraft";
+
 /**
  * How the form is framed on screen, separate from how it moves (the engine's
  * display mode). A plain object, so a preset can be spread and adjusted.
@@ -7,34 +10,64 @@
 export type Layout = {
   /** The frame. `card`: the 1.x layout. */
   shell: "card";
-  /** `auto`: the display mode's own progress. `none`: no progress. */
-  progress: "auto" | "none";
+  /** Where the display mode's progress goes: above the step, below it, or nowhere. */
+  progress: "top" | "bottom" | "none";
   /** `inline`: Back / Next / Submit under the step. `none`: bring your own. */
   navigation: "inline" | "none";
+  /** The form's widest (a CSS length). Unset: it fills its container. */
+  maxWidth?: string;
+  /** Where a form narrower than its container sits. Default `left`. */
+  align?: "left" | "center";
 };
 
 export type LayoutName = keyof typeof layouts;
 
 export const layouts = {
-  card: { shell: "card", progress: "auto", navigation: "inline" },
+  card: { shell: "card", progress: "top", navigation: "inline" },
 } as const satisfies Record<string, Layout>;
 
 /** What `<FormRenderer layout>` accepts: a preset's name, or any part of a layout (the rest from `card`). */
 export type LayoutInput = LayoutName | Partial<Layout>;
 
+/** The 1.x `theme.layout` settings, as layout values. Unset ones stay unset. */
+function fromTheme(theme: FormEngineTheme["layout"]): Partial<Layout> {
+  const values: Partial<Layout> = {
+    progress: theme?.progressPosition,
+    maxWidth: theme?.maxWidth,
+    align: theme?.alignment,
+  };
+  return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined));
+}
+
 /**
- * The layout to draw with. Older settings still work and win when they turn
+ * The layout to draw with: the preset, then the theme's `layout` settings,
+ * then an explicit layout object. Older switches still win when they turn
  * something off: `hideNavigation` and `settings.showProgress: false`.
  */
 export function resolveLayout(
   input: LayoutInput | undefined,
-  legacy: { hideNavigation?: boolean; showProgress?: boolean },
+  context: {
+    theme?: FormEngineTheme["layout"];
+    hideNavigation?: boolean;
+    showProgress?: boolean;
+  },
 ): Layout {
-  const chosen: Layout =
-    typeof input === "string" ? layouts[input] : { ...layouts.card, ...input };
+  const preset: Layout = typeof input === "string" ? layouts[input] : layouts.card;
+  const explicit = typeof input === "object" ? input : {};
+  const chosen: Layout = { ...preset, ...fromTheme(context.theme), ...explicit };
   return {
     ...chosen,
-    progress: legacy.showProgress === false ? "none" : chosen.progress,
-    navigation: legacy.hideNavigation ? "none" : chosen.navigation,
+    progress: context.showProgress === false ? "none" : chosen.progress,
+    navigation: context.hideNavigation ? "none" : chosen.navigation,
   };
+}
+
+/** The form element's inline style for a layout; none when it fills its container. */
+export function frameStyle(layout: Layout): CSSProperties | undefined {
+  if (!layout.maxWidth) {
+    return undefined;
+  }
+  return layout.align === "center"
+    ? { maxWidth: layout.maxWidth, marginLeft: "auto", marginRight: "auto" }
+    : { maxWidth: layout.maxWidth };
 }
