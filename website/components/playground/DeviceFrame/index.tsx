@@ -31,38 +31,40 @@ export function DeviceFrame({ engine, runId, theme, stage, override }: Props) {
           className="fc-pg-device__shell"
           style={fixed ? { width: size.width, height: size.height, transform: `scale(${scale})` } : undefined}
         >
-          {stage.device === "desktop" && (
-            <div className="fc-pg-device__bar" aria-hidden="true">
-              <span className="fc-pg-device__dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="fc-pg-device__url">forms.example.com</span>
+          <div className="fc-pg-device__glass">
+            {stage.device === "desktop" && (
+              <div className="fc-pg-device__bar" aria-hidden="true">
+                <span className="fc-pg-device__dots">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="fc-pg-device__url">forms.example.com</span>
+              </div>
+            )}
+            {stage.device === "phone" && (
+              <div className="fc-pg-device__status" aria-hidden="true">
+                <span className="fc-pg-device__island" />
+              </div>
+            )}
+            <div className="fc-pg-device__viewport">
+              <section className="fc-pg-device__screen" aria-label="Form">
+                {engine && (
+                  <FormRenderer
+                    key={runId}
+                    engine={engine}
+                    theme={theme}
+                    layout={override?.layout ?? stage.layout}
+                  />
+                )}
+              </section>
             </div>
-          )}
-          {stage.device === "phone" && (
-            <div className="fc-pg-device__status" aria-hidden="true">
-              <span className="fc-pg-device__island" />
-            </div>
-          )}
-          <div className="fc-pg-device__viewport">
-            <section className="fc-pg-device__screen" aria-label="Form">
-              {engine && (
-                <FormRenderer
-                  key={runId}
-                  engine={engine}
-                  theme={theme}
-                  layout={override?.layout ?? stage.layout}
-                />
-              )}
-            </section>
+            {stage.device === "phone" && (
+              <div className="fc-pg-device__homebar" aria-hidden="true">
+                <span className="fc-pg-device__home" />
+              </div>
+            )}
           </div>
-          {stage.device === "phone" && (
-            <div className="fc-pg-device__homebar" aria-hidden="true">
-              <span className="fc-pg-device__home" />
-            </div>
-          )}
         </div>
       </div>
     </div>

@@ -26,6 +26,21 @@
   overflow: hidden;
 }
 
+.fc-pg-device__glass {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pg-surface);
+}
+
+/* Inside a frame, the pinned bar overlaps the screen edge by a pixel so scaling never leaves a seam. */
+.fc-pg-device__viewport .fc-nav--sticky {
+  bottom: -1px;
+  padding-bottom: calc(0.75rem + 1px);
+}
+
 .fc-pg-device__viewport {
   display: flex;
   flex: 1;
@@ -119,8 +134,12 @@
   border-radius: 38px;
 }
 
-.fc-pg-device[data-device="tablet"] .fc-pg-device__viewport {
+.fc-pg-device[data-device="tablet"] .fc-pg-device__glass {
   border-radius: 26px;
+}
+
+.fc-pg-device[data-device="phone"] .fc-pg-device__glass {
+  border-radius: 46px;
 }
 
 .fc-pg-device[data-device="tablet"] .fc-pg-device__screen {
@@ -146,12 +165,10 @@
 
 .fc-pg-device__status {
   height: 56px;
-  border-radius: 46px 46px 0 0;
 }
 
 .fc-pg-device__homebar {
   height: 30px;
-  border-radius: 0 0 46px 46px;
 }
 
 .fc-pg-device__island {
