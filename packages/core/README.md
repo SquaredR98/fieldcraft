@@ -7,6 +7,19 @@ Headless TypeScript form engine with zero UI dependencies. Define multi-section 
 
 > **Website:** [fieldcraft.squaredr.tech](https://fieldcraft.squaredr.tech) · **Docs:** [fieldcraft.squaredr.tech/docs](https://fieldcraft.squaredr.tech/docs) · **GitHub:** [github.com/SquaredR98/fieldcraft](https://github.com/SquaredR98/fieldcraft)
 
+> **1.x is finished: this is its final release.** FieldCraft 2.0 replaces this package with `@squaredr/fieldcraft`. 1.x keeps working, but gets no more fixes or features.
+
+## Moving to 2.0
+
+```bash
+npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
+npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
+```
+
+Then import engine functions and types from `@squaredr/fieldcraft` instead of `@squaredr/fieldcraft-core`.
+
+Most schemas work unchanged. A few behaviours change (answers on a branch the respondent left are no longer submitted, section cards get a border, phone values become one string); the guide lists every one: [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x).
+
 ## Install
 
 ```bash
@@ -270,7 +283,7 @@ Conditional: `IF(condition, trueVal, falseVal)`.
 
 Built-in validators: `required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `email`, `phone`, `url`, `date`, `fileSize`, `fileType`, `integer`, `positiveNumber`, `alphanumeric`, `noSpecialChars`, `minItems`, `maxItems`, `compareToField`.
 
-All rules support optional `message` overrides, conditional application via `applyIf`, and severity levels (`error`, `warning`, `info`).
+All rules support optional `message` overrides, conditional application via `applyIf`, and severity levels (`error`, `warning`, `info`). Warning and info messages never block; they appear in `state.notices` (since 1.14.0).
 
 ```typescript
 {

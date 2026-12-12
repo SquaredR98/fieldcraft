@@ -5,6 +5,20 @@ All notable changes to `@squaredr/fieldcraft-react` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-12
+
+> **The final 1.x release.** FieldCraft 2.0 replaces this package with
+> `@squaredr/fieldcraft/react` (and the engine with `@squaredr/fieldcraft`).
+> 1.x gets no further releases. How to move: https://fieldcraft.squaredr.tech/docs/migrating-from-1x
+
+This release also carries 1.14.0, which was never published on its own.
+
+### Added
+
+- Messages from validation rules with `severity: "warning"` or `"info"` show
+  under the field once it is touched, and never block Submit. Needs
+  `@squaredr/fieldcraft-core` 1.14.0; with an older core nothing is shown.
+
 ## [1.14.0] - 2026-10-23
 
 ### Changed

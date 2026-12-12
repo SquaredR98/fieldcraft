@@ -9,9 +9,66 @@ import type { ValidatorRegistry } from "../validators/registry";
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 const __DEV__ = typeof globalThis !== "undefined" && typeof (globalThis as any).process !== "undefined" && (globalThis as any).process.env?.NODE_ENV !== "production";
 
+/** A rule message that does not block: `severity: "warning"` or `"info"`. */
+export type FieldNotice = { message: string; severity: "warning" | "info" };
+
+type RuleOutcome = { errors: string[]; notices: FieldNotice[] };
+
+function runRules(
+  field: Question,
+  value: unknown,
+  allValues: Record<string, unknown>,
+  registry?: ValidatorRegistry,
+): RuleOutcome {
+  const outcome: RuleOutcome = { errors: [], notices: [] };
+  for (const rule of field.validation ?? []) {
+    if (rule.type === "required") continue;
+    // The engine runs async rules itself: on blur, and as the submit gate.
+    if (rule.type === "async") continue;
+    if (rule.applyIf && !evaluate(rule.applyIf, allValues)) continue;
+
+    let message: string | null = null;
+    if (rule.type === "custom") {
+      const customFn = registry?.getCustom(rule.name);
+      if (customFn) {
+        try {
+          const error = customFn(value, allValues, rule.params);
+          if (error) message = rule.message ?? error;
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : String(err);
+          message = `Custom validator '${rule.name}' threw: ${errorMessage}`;
+        }
+      } else if (registry && __DEV__) {
+        console.warn(`[FieldCraft] Custom validator "${rule.name}" not found in registry. Skipping.`);
+      }
+    } else {
+      message = runBuiltInRule(rule, value, allValues);
+    }
+
+    if (!message) continue;
+    if (rule.severity === "warning" || rule.severity === "info") {
+      outcome.notices.push({ message, severity: rule.severity });
+    } else {
+      outcome.errors.push(message);
+    }
+  }
+  return outcome;
+}
+
+/** The messages that do not block, for a field with a value. Empty when it has none. */
+export function fieldNotices(
+  field: Question,
+  value: unknown,
+  allValues: Record<string, unknown>,
+  registry?: ValidatorRegistry,
+): FieldNotice[] {
+  if (value === undefined || value === null || value === "") return [];
+  return runRules(field, value, allValues, registry).notices;
+}
+
 /**
  * Validate a single field's value against its validation rules.
- * Returns an array of error message strings (empty array = valid).
+ * Returns the blocking error messages (empty array = valid).
  */
 export function validateField(
   field: Question,
@@ -21,7 +78,6 @@ export function validateField(
 ): string[] {
   const errors: string[] = [];
 
-  // Check required (which can be boolean or conditional)
   if (field.required) {
     const isRequired =
       typeof field.required === "boolean"
@@ -37,61 +93,11 @@ export function validateField(
     }
   }
 
-  // If value is empty and not required, skip remaining validations
   if (value === undefined || value === null || value === "") {
     return errors;
   }
 
-  // Run explicit validation rules
-  if (field.validation) {
-    for (const rule of field.validation) {
-      if (rule.type === "required") {
-        // Already handled above
-        continue;
-      }
-
-      if (rule.type === "custom") {
-        // Run custom validator from registry
-        if (registry) {
-          const customFn = registry.getCustom(rule.name);
-          if (customFn) {
-            try {
-              const error = customFn(value, allValues, rule.params);
-              if (error) {
-                errors.push(rule.message ?? error);
-              }
-            } catch (err) {
-              const errorMessage = err instanceof Error ? err.message : String(err);
-              errors.push(`Custom validator '${rule.name}' threw: ${errorMessage}`);
-            }
-          } else if (__DEV__) {
-            console.warn(`[FieldCraft] Custom validator "${rule.name}" not found in registry. Skipping.`);
-          }
-        }
-        continue;
-      }
-
-      if (rule.type === "async") {
-        // Skipped here by design — this function is synchronous. The engine
-        // runs async rules via `validateFieldAsync`: on blur (state-manager's
-        // `runAsyncValidation`, failing open) and as the submit gate
-        // (create-engine's `runAllAsyncValidators`, failing closed).
-        //
-        // This comment used to claim they were "run separately by the engine
-        // when needed" while no call site existed, so every async rule was
-        // silently ignored. Both call sites now exist and are tested in
-        // `__tests__/async-validation-wiring.test.ts` — if that file is ever
-        // deleted, this comment becomes a lie again.
-        continue;
-      }
-
-      // Run built-in rule
-      const error = runBuiltInRule(rule, value, allValues);
-      if (error) {
-        errors.push(error);
-      }
-    }
-  }
+  errors.push(...runRules(field, value, allValues, registry).errors);
 
   // ── Config-driven validation (derived from field config, not explicit rules) ──
 
@@ -135,34 +141,43 @@ export function validateField(
   return errors;
 }
 
-/**
- * Validate a single field asynchronously (runs async validators).
- * Call this after synchronous validation passes.
- */
+/** Async rules: blocking errors and non-blocking notices. `allValues` lets `applyIf` run. */
+export async function asyncOutcome(
+  field: Question,
+  value: unknown,
+  registry?: ValidatorRegistry,
+  allValues?: Record<string, unknown>,
+): Promise<RuleOutcome> {
+  const outcome: RuleOutcome = { errors: [], notices: [] };
+  if (!field.validation || !registry) return outcome;
+
+  for (const rule of field.validation) {
+    if (rule.type !== "async") continue;
+    if (rule.applyIf && allValues && !evaluate(rule.applyIf, allValues)) continue;
+    const asyncFn = registry.getAsync(rule.endpoint);
+    if (!asyncFn) {
+      if (__DEV__) console.warn(`[FieldCraft] Async validator "${rule.endpoint}" not found in registry. Skipping.`);
+      continue;
+    }
+    const error = await asyncFn(value, undefined);
+    if (!error) continue;
+    const message = rule.message ?? error;
+    if (rule.severity === "warning" || rule.severity === "info") {
+      outcome.notices.push({ message, severity: rule.severity });
+    } else {
+      outcome.errors.push(message);
+    }
+  }
+  return outcome;
+}
+
 export async function validateFieldAsync(
   field: Question,
   value: unknown,
   registry?: ValidatorRegistry,
+  allValues?: Record<string, unknown>,
 ): Promise<string[]> {
-  const errors: string[] = [];
-
-  if (!field.validation || !registry) return errors;
-
-  for (const rule of field.validation) {
-    if (rule.type === "async") {
-      const asyncFn = registry.getAsync(rule.endpoint);
-      if (asyncFn) {
-        const error = await asyncFn(value, undefined);
-        if (error) {
-          errors.push(rule.message ?? error);
-        }
-      } else if (__DEV__) {
-        console.warn(`[FieldCraft] Async validator "${rule.endpoint}" not found in registry. Skipping.`);
-      }
-    }
-  }
-
-  return errors;
+  return (await asyncOutcome(field, value, registry, allValues)).errors;
 }
 
 /**

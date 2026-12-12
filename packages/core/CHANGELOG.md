@@ -5,7 +5,40 @@ All notable changes to `@squaredr/fieldcraft-core` will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.14.0] - 2026-12-12
+
+> **The final 1.x release.** FieldCraft 2.0 replaces this package with
+> `@squaredr/fieldcraft` (engine) and `@squaredr/fieldcraft/react` (renderer).
+> 1.x gets no further releases. How to move: https://fieldcraft.squaredr.tech/docs/migrating-from-1x
+
+This release also carries 1.12.0 and 1.13.0, which were never published on
+their own. **Read 1.12.0 below: telemetry is on by default on Node and edge
+runtimes** (still off in browsers). Set `FIELDCRAFT_TELEMETRY_ENABLED=false` to
+turn it off.
+
+### Fixed
+
+- Seven validation rules were in the `ValidationRule` type and implemented, but
+  the schema check rejected them, so a schema TypeScript accepted could not
+  load: `integer`, `positiveNumber`, `alphanumeric`, `noSpecialChars`,
+  `minItems`, `maxItems` and `compareToField`. All 21 now load and run;
+  `compareToField` must name a field in the form.
+- `applyIf` and `severity` on validation rules never worked: the schema check
+  dropped both and the runner did not read them. `applyIf` now runs a rule only
+  while its condition holds (sync and async rules); `severity: "warning"` or
+  `"info"` no longer blocks Next or Submit, and its message goes to the new
+  `state.notices`.
+- A condition on a question nobody had answered yet logged "Condition
+  references unknown field" in development. Removed: a field that really does
+  not exist is still rejected when the engine is created.
+
+### Added
+
+- `FormState.notices`: `{ message, severity }[]` per field, from warning and
+  info rules. `@squaredr/fieldcraft-react` 1.15.0 shows them under the field.
+
+### Also in this release (previously unreleased)
+
 
 ### Added
 - **The footprint.** `FormState.footprint` is the path the respondent actually took through a conversational form — question ids in order, no answers — and `FormState.footprintIndex` is where they are on it. A successful Next records the question it lands on; going back keeps the path ahead, so Next follows it again. Changing an earlier answer cuts the path after that question when the route changes, and keeps it when it does not; questions already behind the respondent are never rewritten, and answers to cut questions are kept. A deliberate backward jump revisits, so ids can repeat. Empty in stepped and classic modes.

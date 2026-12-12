@@ -69,44 +69,63 @@ const conditionExpression: z.ZodType<unknown> = z.lazy(() =>
 
 // ---- Validation Rules ----
 
+// Every rule carries these. Declared here, not inferred, because the parsed schema is what the engine runs.
+const ruleMeta = {
+  message: z.string().optional(),
+  applyIf: conditionExpression.optional(),
+  severity: z.enum(["error", "warning", "info"]).optional(),
+};
+
 const validationRule = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("required"), message: z.string().optional() }),
-  z.object({ type: z.literal("min"), value: z.number(), message: z.string().optional() }),
-  z.object({ type: z.literal("max"), value: z.number(), message: z.string().optional() }),
-  z.object({ type: z.literal("minLength"), value: z.number(), message: z.string().optional() }),
-  z.object({ type: z.literal("maxLength"), value: z.number(), message: z.string().optional() }),
+  z.object({ type: z.literal("required"), ...ruleMeta }),
+  z.object({ type: z.literal("min"), value: z.number(), ...ruleMeta }),
+  z.object({ type: z.literal("max"), value: z.number(), ...ruleMeta }),
+  z.object({ type: z.literal("minLength"), value: z.number(), ...ruleMeta }),
+  z.object({ type: z.literal("maxLength"), value: z.number(), ...ruleMeta }),
   z.object({
     type: z.literal("pattern"),
     regex: z.string(),
     flags: z.string().optional(),
-    message: z.string().optional(),
+    ...ruleMeta,
   }),
-  z.object({ type: z.literal("email"), message: z.string().optional() }),
-  z.object({ type: z.literal("phone"), message: z.string().optional() }),
-  z.object({ type: z.literal("url"), message: z.string().optional() }),
+  z.object({ type: z.literal("email"), ...ruleMeta }),
+  z.object({ type: z.literal("phone"), ...ruleMeta }),
+  z.object({ type: z.literal("url"), ...ruleMeta }),
   z.object({
     type: z.literal("date"),
     min: z.string().optional(),
     max: z.string().optional(),
-    message: z.string().optional(),
+    ...ruleMeta,
   }),
-  z.object({ type: z.literal("fileSize"), maxMb: z.number(), message: z.string().optional() }),
+  z.object({ type: z.literal("fileSize"), maxMb: z.number(), ...ruleMeta }),
   z.object({
     type: z.literal("fileType"),
     accept: z.array(z.string()),
-    message: z.string().optional(),
+    ...ruleMeta,
+  }),
+  z.object({ type: z.literal("integer"), ...ruleMeta }),
+  z.object({ type: z.literal("positiveNumber"), ...ruleMeta }),
+  z.object({ type: z.literal("alphanumeric"), ...ruleMeta }),
+  z.object({ type: z.literal("noSpecialChars"), ...ruleMeta }),
+  z.object({ type: z.literal("minItems"), value: z.number(), ...ruleMeta }),
+  z.object({ type: z.literal("maxItems"), value: z.number(), ...ruleMeta }),
+  z.object({
+    type: z.literal("compareToField"),
+    fieldId: z.string(),
+    operator: z.enum(["eq", "neq", "gt", "gte", "lt", "lte"]),
+    ...ruleMeta,
   }),
   z.object({
     type: z.literal("custom"),
     name: z.string(),
     params: z.record(z.unknown()).optional(),
-    message: z.string().optional(),
+    ...ruleMeta,
   }),
   z.object({
     type: z.literal("async"),
     endpoint: z.string(),
     debounceMs: z.number().optional(),
-    message: z.string().optional(),
+    ...ruleMeta,
   }),
 ]);
 
@@ -335,6 +354,14 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
           question.showIf,
           `sections[${section.id}].questions[${question.id}].showIf`,
         );
+      }
+
+      for (const rule of question.validation ?? []) {
+        if (rule.type === "compareToField" && !questionIds.has(rule.fieldId)) {
+          errors.push(
+            `questions[${question.id}].validation: compareToField references unknown field "${rule.fieldId}"`,
+          );
+        }
       }
 
       // Validate select-type questions have options

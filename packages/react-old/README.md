@@ -7,6 +7,19 @@ React renderer for `@squaredr/fieldcraft-core` — 34 pre-built input field type
 
 > **Website:** [fieldcraft.squaredr.tech](https://fieldcraft.squaredr.tech) · **Docs:** [fieldcraft.squaredr.tech/docs](https://fieldcraft.squaredr.tech/docs) · **GitHub:** [github.com/SquaredR98/fieldcraft](https://github.com/SquaredR98/fieldcraft)
 
+> **1.x is finished: this is its final release.** FieldCraft 2.0 replaces this package with `@squaredr/fieldcraft/react`. 1.x keeps working, but gets no more fixes or features.
+
+## Moving to 2.0
+
+```bash
+npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
+npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
+```
+
+Then import components and hooks from `@squaredr/fieldcraft/react` (and the stylesheet from `@squaredr/fieldcraft/react/styles.css`). `<FormEngineRenderer schema>` is `<Form schema>` in 2.0; the old name still works.
+
+Most schemas work unchanged. A few behaviours change (answers on a branch the respondent left are no longer submitted, section cards get a border, phone values become one string); the guide lists every one: [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x).
+
 ## Install
 
 ```bash

@@ -21,6 +21,8 @@ I built this to learn how to publish and maintain npm packages. It works and I u
 
 **2.0 is in development** as one package, [`@squaredr/fieldcraft`](packages/fieldcraft), with the React renderer at `@squaredr/fieldcraft/react`. It is not published yet; install the packages above until it is.
 
+**1.x is in maintenance.** One final 1.x release (core 1.14.0, react 1.15.0) ships alongside 2.0, with the last fixes and a guide to moving across. After that, 1.x gets no further releases.
+
 ## Install
 
 ```bash

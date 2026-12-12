@@ -12,6 +12,13 @@ export type FormState = {
   values: Record<string, unknown>;
   /** Validation errors keyed by field ID. Each field can have multiple error messages. */
   errors: Record<string, string[]>;
+  /**
+   * Messages from rules with `severity: "warning"` or `"info"`, keyed by field
+   * ID. They never block Next or Submit. Show them like errors, once touched.
+   *
+   * @since 1.14.0
+   */
+  notices: Record<string, { message: string; severity: "warning" | "info" }[]>;
   /** Warnings keyed by field ID (e.g. calculated field evaluation failures). */
   warnings: Record<string, string>;
   /** Tracks which fields the user has interacted with (focused then blurred). */

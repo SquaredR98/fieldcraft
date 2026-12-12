@@ -151,6 +151,7 @@ export function ConversationalRenderer({
           field={currentQuestion}
           value={state.values[currentQuestion.id]}
           error={state.errors[currentQuestion.id]}
+          notices={state.notices?.[currentQuestion.id]}
           touched={!!state.touched[currentQuestion.id]}
           disabled={engine.isFieldDisabled(currentQuestion.id)}
           readonly={engine.isFieldReadonly(currentQuestion.id)}
