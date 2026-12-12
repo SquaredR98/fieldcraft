@@ -1,6 +1,7 @@
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
+import { useMessages } from "../messages/MessagesContext";
 
 export type DraftResumePromptProps = {
   lastSavedAt?: string;
@@ -15,23 +16,24 @@ export function DraftResumePrompt({
   onDiscard,
   className,
 }: DraftResumePromptProps) {
+  const t = useMessages();
+
   const formattedDate = lastSavedAt
     ? new Date(lastSavedAt).toLocaleString()
     : undefined;
 
   return (
     <Card className={cn("text-center", className)}>
-      <CardContent className="flex flex-col items-center gap-4 pt-6" role="dialog" aria-label="Resume draft">
+      <CardContent className="flex flex-col items-center gap-4 pt-6" role="dialog" aria-label={t("draft.title")}>
         <p className="text-base">
-          You have a saved draft
-          {formattedDate ? ` from ${formattedDate}` : ""}.
+          {formattedDate ? t("draft.foundAt", { date: formattedDate }) : t("draft.found")}
         </p>
         <div className="flex justify-center gap-3">
           <Button onClick={onResume}>
-            Resume
+            {t("draft.resume")}
           </Button>
           <Button variant="outline" onClick={onDiscard}>
-            Start over
+            {t("draft.startOver")}
           </Button>
         </div>
       </CardContent>

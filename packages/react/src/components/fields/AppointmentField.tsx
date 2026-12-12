@@ -5,6 +5,7 @@ import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { cn } from "../../utils/cn";
+import { useMessages } from "../../messages/MessagesContext";
 
 type AppointmentValue = {
   date?: string;
@@ -42,6 +43,8 @@ export function AppointmentField({
   customProps,
   fieldValues,
 }: FieldProps) {
+  const t = useMessages();
+
   const hasError = !!(touched && error?.length);
   const config = field.config as AppointmentConfig | undefined;
   const selected = value as AppointmentValue | undefined;
@@ -118,7 +121,7 @@ export function AppointmentField({
         </div>
 
         {/* Date Selection Buttons */}
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Available appointment dates">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("appointment.dates")}>
           {slots.map((slot) => {
             const isSelected = activeDate === slot.date;
             return (
@@ -140,8 +143,8 @@ export function AppointmentField({
         {/* Time Selection Buttons for Active Date */}
         {currentSlot && currentSlot.times.length > 0 && (
           <div className="flex flex-col gap-1.5 pt-1">
-            <span className="text-xs text-muted-foreground font-medium">Available Times</span>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2" role="group" aria-label="Available appointment times">
+            <span className="text-xs text-muted-foreground font-medium">{t("appointment.timesTitle")}</span>
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2" role="group" aria-label={t("appointment.times")}>
               {currentSlot.times.map((time: string) => {
                 const isSelected = selected?.date === activeDate && selected?.time === time;
                 return (
@@ -166,10 +169,10 @@ export function AppointmentField({
         {selected?.date && selected?.time && (
           <div className="rounded-md border border-input bg-muted/40 px-3 py-2 text-xs flex items-center justify-between">
             <span className="text-foreground font-medium">
-              Selected: {formatDateLabel(selected.date, timezone)} at {selected.time}
+              {t("appointment.selected", { date: formatDateLabel(selected.date, timezone), time: selected.time })}
             </span>
             <Badge variant="default" className="text-[10px] uppercase">
-              Confirmed
+              {t("appointment.confirmed")}
             </Badge>
           </div>
         )}

@@ -2,6 +2,7 @@ import type { AddressConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
+import { useMessages } from "../../messages/MessagesContext";
 
 type AddressValue = {
   street?: string;
@@ -15,6 +16,8 @@ type AddressValue = {
 const DEFAULT_FIELDS: AddressConfig["fields"] = ["street", "city", "state", "zip", "country"];
 
 export function AddressField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const hasError = !!(touched && error?.length);
   const config = field.config as AddressConfig | undefined;
   const addr = (value as AddressValue) ?? {};
@@ -31,7 +34,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
           <Input
             id={`${field.id}-street`}
             type="text"
-            placeholder="Street address"
+            placeholder={t("address.street")}
             value={addr.street ?? ""}
             disabled={disabled}
             readOnly={readonly}
@@ -45,7 +48,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
           <Input
             id={`${field.id}-street2`}
             type="text"
-            placeholder="Apt, suite, etc. (optional)"
+            placeholder={t("address.line2")}
             value={addr.street2 ?? ""}
             disabled={disabled}
             readOnly={readonly}
@@ -60,7 +63,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
               id={`${field.id}-city`}
               type="text"
               className="flex-1"
-              placeholder="City"
+              placeholder={t("address.city")}
               value={addr.city ?? ""}
               disabled={disabled}
               readOnly={readonly}
@@ -74,7 +77,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
               id={`${field.id}-state`}
               type="text"
               className="flex-1"
-              placeholder="State / Province"
+              placeholder={t("address.state")}
               value={addr.state ?? ""}
               disabled={disabled}
               readOnly={readonly}
@@ -88,7 +91,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
               id={`${field.id}-zip`}
               type="text"
               className="w-32 shrink-0"
-              placeholder="ZIP / Postal"
+              placeholder={t("address.postal")}
               value={addr.zip ?? ""}
               disabled={disabled}
               readOnly={readonly}
@@ -102,7 +105,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
           <Input
             id={`${field.id}-country`}
             type="text"
-            placeholder="Country"
+            placeholder={t("address.country")}
             value={addr.country ?? config?.defaultCountry ?? ""}
             disabled={disabled}
             readOnly={readonly}

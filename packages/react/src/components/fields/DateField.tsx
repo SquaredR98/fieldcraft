@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "../../utils/cn";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function DateField({
   field,
@@ -20,6 +21,8 @@ export function DateField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as DateConfig | undefined;
   const hasError = !!(touched && error?.length);
   const [open, setOpen] = useState(false);
@@ -69,7 +72,7 @@ export function DateField({
             <CalendarIcon className="mr-2 size-4" />
             {validSelected
               ? format(validSelected, config?.format || "PPP")
-              : (field.placeholder ?? "Pick a date")}
+              : (field.placeholder ?? t("date.pick"))}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

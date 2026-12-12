@@ -1,4 +1,12 @@
 {
   "title": "React",
-  "pages": ["form-renderer", "hooks", "theming", "custom-field-types", "templates"]
+  "pages": [
+    "form-renderer",
+    "layouts",
+    "hooks",
+    "theming",
+    "messages",
+    "custom-field-types",
+    "templates"
+  ]
 }

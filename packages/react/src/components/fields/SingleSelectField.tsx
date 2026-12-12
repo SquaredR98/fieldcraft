@@ -7,6 +7,7 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
 import { useLayout } from "../../layouts/LayoutContext";
+import { useMessages } from "../../messages/MessagesContext";
 
 const OTHER_VALUE = "__fc_other__";
 
@@ -27,6 +28,8 @@ export function SingleSelectField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as SingleSelectConfig | undefined;
   const options = field.options ?? [];
   const current = value !== undefined && value !== null && value !== "" ? String(value) : undefined;
@@ -35,7 +38,7 @@ export function SingleSelectField({
   const frame = useLayout();
   const layout = config?.layout ?? frame.choices;
   const allowOther = config?.allowOther === true;
-  const otherLabel = config?.otherLabel ?? "Other";
+  const otherLabel = config?.otherLabel ?? t("choice.other");
 
   const isOtherSelected =
     allowOther && current != null && !options.some((opt) => String(opt.value) === current);
@@ -106,7 +109,7 @@ export function SingleSelectField({
               <Input
                 type="text"
                 value={otherText}
-                placeholder="Please specify..."
+                placeholder={t("choice.otherPlaceholder")}
                 className="ml-2 h-7 text-sm flex-1"
                 disabled={disabled || readonly}
                 onClick={(e) => e.stopPropagation()}

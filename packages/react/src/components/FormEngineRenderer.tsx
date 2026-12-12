@@ -24,6 +24,8 @@ import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
 import { ProgressBar } from "./ProgressBar";
 import { FormHeader } from "./FormHeader";
+import { MessagesProvider, useMessages } from "../messages/MessagesContext";
+import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
 import { NavigationButtons } from "./NavigationButtons";
 import { ErrorSummary } from "./ErrorSummary";
@@ -56,6 +58,12 @@ export type FormEngineRendererProps = {
 
   /** How the form is framed: a preset name (`"card"`, the default) or part of a layout. */
   layout?: LayoutInput;
+
+  /**
+   * Text the renderer shows: some keys (`{ "nav.next": "Weiter" }`), or a
+   * function that returns `undefined` to keep the English default.
+   */
+  messages?: MessagesInput;
 
   // Components
   components?: FieldRegistry;
@@ -134,6 +142,7 @@ export type FormRendererProps = { engine: FormEngine } & Pick<
   | "theme"
   | "className"
   | "layout"
+  | "messages"
   | "components"
   | "onUnsupportedField"
   | "onReady"
@@ -211,6 +220,7 @@ export function FormRenderer({
   theme,
   className,
   layout,
+  messages,
   components,
   onUnsupportedField,
   onReady,
@@ -382,9 +392,11 @@ export function FormRenderer({
   if (state.isSubmitted) {
     return (
       <FormEngineThemeProvider theme={theme}>
+      <MessagesProvider messages={messages}>
         <div className={cn("flex flex-col gap-8", className)}>
           <CompletionScreen action={schema.onComplete} />
         </div>
+      </MessagesProvider>
       </FormEngineThemeProvider>
     );
   }
@@ -393,6 +405,7 @@ export function FormRenderer({
   if (showDraftPrompt) {
     return (
       <FormEngineThemeProvider theme={theme}>
+      <MessagesProvider messages={messages}>
         <div className={cn("flex flex-col gap-8", className)}>
           <DraftResumePrompt
             lastSavedAt={state.lastDraftSavedAt}
@@ -400,12 +413,14 @@ export function FormRenderer({
             onDiscard={handleDiscardDraft}
           />
         </div>
+      </MessagesProvider>
       </FormEngineThemeProvider>
     );
   }
 
   return (
     <FormEngineThemeProvider theme={theme}>
+      <MessagesProvider messages={messages}>
       {/* A real <form>, in every display mode. Password managers detect a form
           submit event, Enter works natively, and screen readers get the form
           landmark — none of which a <div> provides.
@@ -535,7 +550,8 @@ export function FormRenderer({
           </FieldRegistryProvider>
         </LayoutProvider>
       </form>
-    </FormEngineThemeProvider>
+    </MessagesProvider>
+      </FormEngineThemeProvider>
   );
 }
 
@@ -547,7 +563,7 @@ function ClassicModeContent({
   registry,
   fieldLabels,
   autoFocus,
-  submitLabel = "Submit",
+  submitLabel: submitLabelProp,
   hideNavigation,
   stickyNav,
   placement,
@@ -571,6 +587,8 @@ function ClassicModeContent({
   submitErrorLabel?: string;
 }) {
   const theme = useTheme();
+  const t = useMessages();
+  const submitLabel = submitLabelProp ?? t("nav.submit");
   return (
     <>
       {state.submitAttempted && !state.isSubmitted && (
@@ -598,7 +616,7 @@ function ClassicModeContent({
               state.isSubmitting && "opacity-50 cursor-not-allowed",
             )}
           >
-            {state.isSubmitting ? "Submitting\u2026" : submitLabel}
+            {state.isSubmitting ? t("nav.submitting") : submitLabel}
           </button>
         </div>
       )}

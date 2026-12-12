@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 import type { ThankYouScreenConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function ThankYouScreenField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as ThankYouScreenConfig | undefined;
   const redirectUrl = config?.redirectUrl;
   const redirectDelay = config?.redirectDelay;
@@ -48,7 +51,7 @@ export function ThankYouScreenField({ field, value: _value, error: _error, touch
 
       {config.showSummary && (
         <div className="fc-screen__summary">
-          <p>Your response has been recorded.</p>
+          <p>{t("status.recorded")}</p>
         </div>
       )}
     </div>

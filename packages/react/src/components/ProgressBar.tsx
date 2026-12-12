@@ -1,4 +1,5 @@
 import { cn } from "../utils/cn";
+import { useMessages } from "../messages/MessagesContext";
 
 export type ProgressBarProps = {
   percent: number;
@@ -16,6 +17,8 @@ export function ProgressBar({
   className,
   showCount = true,
 }: ProgressBarProps) {
+  const t = useMessages();
+
   return (
     <div
       className={cn("flex items-center gap-3", className)}
@@ -23,7 +26,7 @@ export function ProgressBar({
       aria-valuenow={percent}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={`Section ${currentStep} of ${totalSteps}`}
+      aria-label={t("progress.sectionOf", { current: currentStep, total: totalSteps })}
     >
       <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden">
         <div

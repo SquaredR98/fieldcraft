@@ -1,4 +1,5 @@
 import { ProgressBar } from "./ProgressBar";
+import { useMessages } from "../messages/MessagesContext";
 
 export type FormHeaderProps = {
   title: string;
@@ -7,6 +8,8 @@ export type FormHeaderProps = {
 };
 
 export function FormHeader({ title, step }: FormHeaderProps) {
+  const t = useMessages();
+
   return (
     <div className="fc-form-header" data-slot="form-header">
       <div className="fc-form-header__inner">
@@ -14,7 +17,7 @@ export function FormHeader({ title, step }: FormHeaderProps) {
           <span className="fc-form-header__title">{title}</span>
           {step && (
             <span className="fc-form-header__step">
-              Step {step.current} of {step.total}
+              {t("progress.stepOf", { current: step.current, total: step.total })}
             </span>
           )}
         </div>

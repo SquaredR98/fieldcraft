@@ -3,8 +3,11 @@ import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
 import { cn } from "../../utils/cn";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function NpsField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as NpsConfig | undefined;
   const hasError = !!(touched && error?.length);
   const current = value as number | undefined;
@@ -36,8 +39,8 @@ export function NpsField({ field, value, error, touched, disabled, readonly, onC
           })}
         </div>
         <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{config?.lowLabel ?? "Not likely"}</span>
-          <span>{config?.highLabel ?? "Very likely"}</span>
+          <span>{config?.lowLabel ?? t("nps.low")}</span>
+          <span>{config?.highLabel ?? t("nps.high")}</span>
         </div>
       </div>
     </FieldWrapper>

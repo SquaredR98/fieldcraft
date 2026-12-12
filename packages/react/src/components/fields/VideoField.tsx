@@ -1,5 +1,6 @@
 import type { VideoConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
+import { useMessages } from "../../messages/MessagesContext";
 
 /**
  * Extract YouTube video ID from various URL formats
@@ -20,6 +21,8 @@ function extractVimeoId(url: string): string {
 }
 
 export function VideoField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as VideoConfig | undefined;
 
   if (!config?.src || !config?.provider) return null;
@@ -38,7 +41,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
         <div className="fc-video__aspect">
           <iframe
             src={embedUrl}
-            title={field.label || "YouTube video"}
+            title={field.label || t("video.youtube")}
             className="fc-video__iframe"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -60,7 +63,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
         <div className="fc-video__aspect">
           <iframe
             src={embedUrl}
-            title={field.label || "Vimeo video"}
+            title={field.label || t("video.vimeo")}
             className="fc-video__iframe"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
@@ -83,7 +86,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
           className="fc-video__native"
           style={config.height ? { height: config.height } : undefined}
         >
-          Your browser does not support the video tag.
+          {t("video.unsupported")}
         </video>
       </div>
     );

@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { useMessages } from "../../messages/MessagesContext";
 
 function generateTimeOptions(step: number, format: "12h" | "24h"): { value: string; label: string }[] {
   const options: { value: string; label: string }[] = [];
@@ -34,6 +35,8 @@ function generateTimeOptions(step: number, format: "12h" | "24h"): { value: stri
 }
 
 export function TimeField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as TimeConfig | undefined;
   const hasError = !!(touched && error?.length);
   const minuteStep = config?.minuteStep ?? 15;
@@ -64,7 +67,7 @@ export function TimeField({ field, value, error, touched, disabled, readonly, on
         >
           <div className="flex items-center gap-2">
             <ClockIcon className="size-4 text-muted-foreground" />
-            <SelectValue placeholder={field.placeholder ?? "Select time"} />
+            <SelectValue placeholder={field.placeholder ?? t("time.select")} />
           </div>
         </SelectTrigger>
         <SelectContent>

@@ -5,9 +5,12 @@ import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Combobox, type ComboboxItem } from "../ui/combobox";
 import { COUNTRIES } from "@squaredr/fieldcraft";
 import { codeToFlag } from "../../utils/prefixed-value";
+import { useMessages } from "../../messages/MessagesContext";
 
 
 export function CountrySelectField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as CountrySelectConfig | undefined;
   const hasError = !!(touched && error?.length);
   const options = field.options;
@@ -55,9 +58,9 @@ export function CountrySelectField({ field, value, error, touched, disabled, rea
           onChange(code);
           onBlur();
         }}
-        placeholder={field.placeholder ?? "Select country..."}
-        searchLabel="Search countries"
-        emptyText="No country found."
+        placeholder={field.placeholder ?? t("country.placeholder")}
+        searchLabel={t("country.search")}
+        emptyText={t("country.empty")}
         separatorBefore={countries.separatorIndex}
         disabled={disabled || readonly}
         onFocus={onFocus}

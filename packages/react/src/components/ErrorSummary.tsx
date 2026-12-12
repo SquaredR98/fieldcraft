@@ -1,5 +1,6 @@
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 import { cn } from "../utils/cn";
+import { useMessages } from "../messages/MessagesContext";
 
 export type ErrorSummaryProps = {
   errors: Record<string, string[]>;
@@ -14,6 +15,8 @@ export function ErrorSummary({
   onFieldClick,
   className,
 }: ErrorSummaryProps) {
+  const t = useMessages();
+
   const fieldIds = Object.keys(errors).filter(
     (id) => errors[id] && errors[id].length > 0,
   );
@@ -24,7 +27,7 @@ export function ErrorSummary({
     <Alert
       variant="destructive"
       className={cn("fc-error-bg", className)}
-      aria-label="Validation errors"
+      aria-label={t("errors.summary")}
     >
       <AlertTitle>
         Please fix {fieldIds.length} error{fieldIds.length > 1 ? "s" : ""} before

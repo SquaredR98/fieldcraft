@@ -3,8 +3,11 @@ import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria, groupAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function LegalNameField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as LegalNameConfig | undefined;
   const hasError = !!(touched && error?.length);
   const nameValue = (value as { first?: string; middle?: string; last?: string; suffix?: string }) ?? {};
@@ -20,7 +23,7 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
       <div className="flex gap-3" role="group" {...groupAria(field, hasError)}>
         <div className="flex flex-col gap-1.5 flex-1">
           <Label htmlFor={`${field.id}-first`} className="text-xs">
-            First name
+            {t("name.first")}
           </Label>
           <Input
             {...fieldAria(field, hasError)}
@@ -38,7 +41,7 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
         {showMiddle && (
           <div className="flex flex-col gap-1.5 flex-1">
             <Label htmlFor={`${field.id}-middle`} className="text-xs">
-              Middle name
+              {t("name.middle")}
             </Label>
             <Input
               {...fieldAria(field, hasError)}
@@ -56,7 +59,7 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
         )}
         <div className="flex flex-col gap-1.5 flex-1">
           <Label htmlFor={`${field.id}-last`} className="text-xs">
-            Last name
+            {t("name.last")}
           </Label>
           <Input
             {...fieldAria(field, hasError)}
@@ -74,13 +77,13 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
         {showSuffix && (
           <div className="flex flex-col gap-1.5 w-24">
             <Label htmlFor={`${field.id}-suffix`} className="text-xs">
-              Suffix
+              {t("name.suffix")}
             </Label>
             <Input
               {...fieldAria(field, hasError)}
               id={`${field.id}-suffix`}
               type="text"
-              placeholder="Jr., Sr., III"
+              placeholder={t("name.suffixPlaceholder")}
               value={nameValue.suffix ?? ""}
               disabled={disabled}
               readOnly={readonly}

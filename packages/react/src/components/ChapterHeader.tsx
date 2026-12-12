@@ -1,3 +1,5 @@
+import { useMessages } from "../messages/MessagesContext";
+
 export type ChapterHeaderProps = {
   /** One-based position of the current section among the visible ones. */
   current: number;
@@ -15,9 +17,12 @@ export function ChapterHeader({
   title,
   canGoBack,
   onBack,
-  backLabel = "Back",
+  backLabel: backLabelProp,
 }: ChapterHeaderProps) {
-  const part = `Part ${current} of ${total}`;
+  const t = useMessages();
+  const backLabel = backLabelProp ?? t("nav.back");
+
+  const part = t("progress.partOf", { current, total });
   return (
     <div className="fc-form-header fc-form-header--chapters" data-slot="form-header">
       <div className="fc-form-header__inner">
@@ -52,7 +57,7 @@ export function ChapterHeader({
           aria-valuemax={total}
           aria-valuenow={current}
           aria-valuetext={part}
-          aria-label="Progress"
+          aria-label={t("progress.label")}
         >
           {Array.from({ length: total }, (_, i) => (
             <span

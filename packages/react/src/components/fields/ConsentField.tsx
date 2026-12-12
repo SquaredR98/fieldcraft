@@ -3,10 +3,13 @@ import type { ConsentConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Checkbox } from "../ui/checkbox";
+import { useMessages } from "../../messages/MessagesContext";
 
 type ConsentValue = boolean | { agreed: boolean; version?: string; timestamp?: string };
 
 export function ConsentField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as ConsentConfig | undefined;
   const needsEnriched = !!(config?.consentVersion || config?.recordTimestamp);
 
@@ -55,7 +58,7 @@ export function ConsentField({ field, value, error, touched, disabled, readonly,
               onClick={() => setExpanded(!expanded)}
               aria-expanded={expanded}
             >
-              {expanded ? "Show less" : "Read more"}
+              {expanded ? t("consent.showLess") : t("consent.readMore")}
             </button>
             {expanded && (
               <div className="text-xs text-muted-foreground rounded-md bg-muted/50 p-3 leading-relaxed">

@@ -5,6 +5,7 @@ import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
 import { useLayout } from "../../layouts/LayoutContext";
 import { useLetterKeys } from "../../hooks/useLetterKeys";
+import { useMessages } from "../../messages/MessagesContext";
 
 /** Field types that auto-advance in conversational mode after selection. */
 const AUTO_ADVANCE_TYPES = new Set([
@@ -59,9 +60,9 @@ export function ConversationalRenderer({
   registry,
   autoFocus = true,
   autoAdvance = true,
-  prevLabel = "Back",
-  nextLabel = "Next",
-  submitLabel = "Submit",
+  prevLabel: prevLabelProp,
+  nextLabel: nextLabelProp,
+  submitLabel: submitLabelProp,
   onSubmit,
   progress = "top",
   hideNavigation,
@@ -69,12 +70,18 @@ export function ConversationalRenderer({
   insideForm = false,
   hidePrev = false,
 }: ConversationalRendererProps) {
+  const t = useMessages();
+  const prevLabel = prevLabelProp ?? t("nav.back");
+  const nextLabel = nextLabelProp ?? t("nav.next");
+  const submitLabel = submitLabelProp ?? t("nav.submit");
+
   const state = engine.getState();
   const containerRef = useRef<HTMLDivElement>(null);
   useLetterKeys(containerRef, useLayout().keys === "letters");
 
   const currentQuestion = engine.getQuestionById(state.currentQuestionId);
   const isLastQuestion = !state.canGoNextQuestion;
+  const [hintBefore, hintAfter = ""] = t("nav.enterHint", { key: "{key}" }).split("{key}");
 
   const handleNext = useCallback(() => {
     if (isLastQuestion) {
@@ -139,7 +146,10 @@ export function ConversationalRenderer({
     <>
       {/* Question counter */}
       <div className="text-sm text-muted-foreground">
-        {state.currentQuestionIndex + 1} / {state.totalVisibleQuestions}
+        {t("progress.questionCount", {
+          current: state.currentQuestionIndex + 1,
+          total: state.totalVisibleQuestions,
+        })}
       </div>
 
       {/* Progress bar */}
@@ -149,7 +159,10 @@ export function ConversationalRenderer({
         aria-valuenow={state.questionProgressPercent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Question ${state.currentQuestionIndex + 1} of ${state.totalVisibleQuestions}`}
+        aria-label={t("progress.questionOf", {
+          current: state.currentQuestionIndex + 1,
+          total: state.totalVisibleQuestions,
+        })}
       >
         <div
           className="h-full bg-primary rounded-full transition-[width] duration-300 ease-in-out"
@@ -221,14 +234,15 @@ export function ConversationalRenderer({
               )}
               aria-label={isLastQuestion ? submitLabel : nextLabel}
             >
-              {state.isSubmitting ? "Submitting\u2026" : isLastQuestion ? submitLabel : nextLabel}
+              {state.isSubmitting ? t("nav.submitting") : isLastQuestion ? submitLabel : nextLabel}
             </button>
           </div>
 
           {/* Keyboard hint */}
           <p className="text-xs text-muted-foreground text-center">
-            Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">Enter</kbd>{" "}
-            to continue
+            {hintBefore}
+            <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">{t("nav.enterKey")}</kbd>
+            {hintAfter}
           </p>
         </>
       )}

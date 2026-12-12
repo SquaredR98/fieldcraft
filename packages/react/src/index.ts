@@ -45,6 +45,18 @@ export {
 } from "./components/FormEngineRenderer";
 export { StepPlaceholder } from "./components/StepPlaceholder";
 
+// ---- Messages ----
+export {
+  defaultMessages,
+  formatMessage,
+  type Message,
+  type MessageKey,
+  type MessageVars,
+  type Messages,
+  type MessagesInput,
+} from "./messages/default-messages";
+export { MessagesProvider, useMessages } from "./messages/MessagesContext";
+
 // ---- Layouts ----
 export {
   layouts,

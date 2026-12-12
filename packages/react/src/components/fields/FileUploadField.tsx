@@ -5,10 +5,13 @@ import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { formatFileSize } from "../../utils/format-helpers";
 import { cn } from "../../utils/cn";
 import { Button } from "../ui/button";
+import { useMessages } from "../../messages/MessagesContext";
 
 type FileEntry = { name: string; size: number; type: string };
 
 export function FileUploadField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const hasError = !!(touched && error?.length);
   const config = field.config as FileUploadConfig | undefined;
   const files = (value as FileEntry[]) ?? [];
@@ -90,11 +93,11 @@ export function FileUploadField({ field, value, error, touched, disabled, readon
           disabled={disabled || readonly || files.length >= maxFiles}
           onClick={() => inputRef.current?.click()}
         >
-          Choose file{maxFiles > 1 ? "s" : ""}
+          {maxFiles > 1 ? t("file.chooseMany") : t("file.choose")}
         </Button>
         <p className="text-xs text-muted-foreground">
-          or drag and drop
-          {config?.maxSizeMb ? ` (max ${config.maxSizeMb}MB)` : ""}
+          {t("file.dropHint")}
+          {config?.maxSizeMb ? ` ${t("file.maxSize", { max: config.maxSizeMb })}` : ""}
         </p>
       </div>
 
@@ -114,7 +117,7 @@ export function FileUploadField({ field, value, error, touched, disabled, readon
                 type="button"
                 className="text-muted-foreground hover:text-destructive transition-colors shrink-0 p-0.5"
                 onClick={() => removeFile(i)}
-                aria-label={`Remove ${f.name}`}
+                aria-label={t("file.remove", { name: f.name })}
                 disabled={disabled || readonly}
               >
                 &times;

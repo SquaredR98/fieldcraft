@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "../../utils/cn";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function DateRangeField({
   field,
@@ -21,6 +22,8 @@ export function DateRangeField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as DateRangeConfig | undefined;
   const hasError = !!(touched && error?.length);
   const [open, setOpen] = useState(false);
@@ -55,7 +58,7 @@ export function DateRangeField({
     if (validStart) {
       return `${format(validStart, "PPP")} – ...`;
     }
-    return field.placeholder ?? "Pick a date range";
+    return field.placeholder ?? t("date.pickRange");
   };
 
   return (
@@ -93,7 +96,7 @@ export function DateRangeField({
                 const diff = differenceInCalendarDays(to, from);
                 if (diff > config.maxRangeDays) {
                   to = addDays(from, config.maxRangeDays);
-                  setRangeClampedMsg(`Range limited to ${config.maxRangeDays} days`);
+                  setRangeClampedMsg(t("date.rangeLimit", { days: config.maxRangeDays }));
                 }
               }
               onChange({

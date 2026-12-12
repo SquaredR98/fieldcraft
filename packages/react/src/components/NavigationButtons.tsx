@@ -1,5 +1,6 @@
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
+import { useMessages } from "../messages/MessagesContext";
 
 export type NavigationButtonsProps = {
   canGoPrev: boolean;
@@ -42,12 +43,17 @@ export function NavigationButtons({
   onNext,
   onSubmit,
   className,
-  prevLabel = "Back",
-  nextLabel = "Next",
-  submitLabel = "Submit",
+  prevLabel: prevLabelProp,
+  nextLabel: nextLabelProp,
+  submitLabel: submitLabelProp,
   insideForm = false,
   hidePrev = false,
 }: NavigationButtonsProps) {
+  const t = useMessages();
+  const prevLabel = prevLabelProp ?? t("nav.back");
+  const nextLabel = nextLabelProp ?? t("nav.next");
+  const submitLabel = submitLabelProp ?? t("nav.submit");
+
   return (
     <div
       className={cn(
@@ -79,7 +85,7 @@ export function NavigationButtons({
           disabled={isSubmitting}
           aria-label={submitLabel}
         >
-          {isSubmitting ? "Submitting\u2026" : submitLabel}
+          {isSubmitting ? t("nav.submitting") : submitLabel}
         </Button>
       ) : (
         <Button

@@ -6,10 +6,13 @@ import { Button } from "../ui/button";
 import { FieldRenderer } from "../FieldRenderer";
 import { useFieldRegistry } from "../../registry/FieldRegistryContext";
 import { useTheme } from "../../theme/ThemeProvider";
+import { useMessages } from "../../messages/MessagesContext";
 
 type RepeaterEntry = Record<string, unknown>;
 
 export function RepeaterField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const hasError = !!(touched && error?.length);
   const config = field.config as RepeaterConfig | undefined;
   const entries = (value as RepeaterEntry[]) ?? [];
@@ -62,9 +65,9 @@ export function RepeaterField({ field, value, error, touched, disabled, readonly
                   className="text-xs text-muted-foreground hover:text-destructive transition-colors"
                   onClick={() => removeEntry(index)}
                   disabled={disabled || readonly}
-                  aria-label={config?.removeLabel ?? `Remove entry ${index + 1}`}
+                  aria-label={config?.removeLabel ?? t("repeater.remove", { index: index + 1 })}
                 >
-                  {config?.removeLabel ?? "Remove"}
+                  {config?.removeLabel ?? t("repeater.removeShort")}
                 </button>
               )}
             </div>
@@ -96,7 +99,7 @@ export function RepeaterField({ field, value, error, touched, disabled, readonly
           onClick={addEntry}
           disabled={disabled || readonly || entries.length >= maxEntries}
         >
-          {config?.addLabel ?? "+ Add entry"}
+          {config?.addLabel ?? t("repeater.add")}
         </Button>
       </div>
     </FieldWrapper>

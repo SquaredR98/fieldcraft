@@ -5,16 +5,19 @@ import { Switch } from "../ui/switch";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { cn } from "../../utils/cn";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function BooleanField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as BooleanConfig | undefined;
   const style = config?.style ?? "radio";
   const current = value as boolean | undefined;
   // Resolve labels: field.options takes precedence (backward compat), then config, then defaults
   const trueOpt = field.options?.find((o) => o.value === true);
   const falseOpt = field.options?.find((o) => o.value === false);
-  const trueLabel = trueOpt?.label ?? config?.trueLabel ?? "Yes";
-  const falseLabel = falseOpt?.label ?? config?.falseLabel ?? "No";
+  const trueLabel = trueOpt?.label ?? config?.trueLabel ?? t("choice.yes");
+  const falseLabel = falseOpt?.label ?? config?.falseLabel ?? t("choice.no");
   const hasError = !!(touched && error && error.length > 0);
 
   if (style === "toggle") {

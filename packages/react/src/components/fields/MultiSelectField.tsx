@@ -7,6 +7,7 @@ import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
 import { useLayout } from "../../layouts/LayoutContext";
+import { useMessages } from "../../messages/MessagesContext";
 
 const LAYOUT_CLASSES: Record<string, string> = {
   vertical: "flex flex-col gap-2",
@@ -25,6 +26,8 @@ export function MultiSelectField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useMessages();
+
   const hasError = !!(touched && error?.length);
   const config = field.config as MultiSelectConfig | undefined;
   const options = field.options ?? [];
@@ -34,7 +37,7 @@ export function MultiSelectField({
   const frame = useLayout();
   const layout = config?.layout ?? frame.choices;
   const allowOther = config?.allowOther === true;
-  const otherLabel = config?.otherLabel ?? "Other";
+  const otherLabel = config?.otherLabel ?? t("choice.other");
 
   const optionValues = new Set(options.map((o) => String(o.value)));
   const otherValues = selected.filter((v) => !optionValues.has(String(v)));
@@ -131,7 +134,7 @@ export function MultiSelectField({
               <Input
                 type="text"
                 value={otherText}
-                placeholder="Please specify..."
+                placeholder={t("choice.otherPlaceholder")}
                 className="ml-2 h-7 text-sm flex-1"
                 disabled={disabled || readonly}
                 onClick={(e) => e.stopPropagation()}

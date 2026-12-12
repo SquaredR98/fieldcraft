@@ -3,8 +3,11 @@ import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
 import { cn } from "../../utils/cn";
+import { useMessages } from "../../messages/MessagesContext";
 
 export function RankingField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useMessages();
+
   const hasError = !!(touched && error?.length);
   const options = field.options ?? [];
   const ranked = (value as (string | number | boolean)[]) ?? options.map((o) => o.value);
@@ -55,7 +58,7 @@ export function RankingField({ field, value, error, touched, disabled, readonly,
                   disabled={disabled || readonly || index === 0}
                   onClick={() => moveItem(index, index - 1)}
                   onFocus={onFocus}
-                  aria-label={`Move ${opt?.label ?? val} up`}
+                  aria-label={t("ranking.up", { label: String(opt?.label ?? val) })}
                 >
                   &#x25B2;
                 </Button>
@@ -67,7 +70,7 @@ export function RankingField({ field, value, error, touched, disabled, readonly,
                   disabled={disabled || readonly || index === ranked.length - 1}
                   onClick={() => moveItem(index, index + 1)}
                   onFocus={onFocus}
-                  aria-label={`Move ${opt?.label ?? val} down`}
+                  aria-label={t("ranking.down", { label: String(opt?.label ?? val) })}
                 >
                   &#x25BC;
                 </Button>

@@ -1,6 +1,7 @@
 import type { CompleteAction } from "@squaredr/fieldcraft";
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
+import { useMessages } from "../messages/MessagesContext";
 
 export type CompletionScreenProps = {
   action?: CompleteAction;
@@ -8,8 +9,10 @@ export type CompletionScreenProps = {
 };
 
 export function CompletionScreen({ action, className }: CompletionScreenProps) {
+  const t = useMessages();
+
   const message =
-    action?.message ?? "Thank you! Your response has been submitted.";
+    action?.message ?? t("status.completed");
 
   return (
     <div className={cn("flex flex-col items-center gap-4 px-6 py-12 text-center", className)} role="status" aria-live="polite">
@@ -33,7 +36,7 @@ export function CompletionScreen({ action, className }: CompletionScreenProps) {
       <p className="text-lg text-foreground">{message}</p>
       {action?.type === "redirect" && action.url && (
         <Button asChild>
-          <a href={action.url}>Continue</a>
+          <a href={action.url}>{t("status.continue")}</a>
         </Button>
       )}
     </div>

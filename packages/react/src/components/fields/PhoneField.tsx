@@ -6,6 +6,7 @@ import { Input } from "../ui/input";
 import { GROUPED_INPUT, InputGroup } from "../ui/input-group";
 import { Combobox, type ComboboxItem } from "../ui/combobox";
 import { codeToFlag } from "../../utils/prefixed-value";
+import { useMessages } from "../../messages/MessagesContext";
 
 // One phone field (owner, 2026-12-12): the country's flag and dial code sit
 // inside the field. `country` sets where it starts, `lockCountry` fixes it;
@@ -56,6 +57,8 @@ export function PhoneField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useMessages();
+
   const config = field.config as PhoneSettings | undefined;
   const hasError = !!(touched && error?.length);
   const aria = fieldAria(field, hasError);
@@ -91,7 +94,7 @@ export function PhoneField({
   ) : (
     <Combobox
       id={`${field.id}-country`}
-      aria-label="Country code"
+      aria-label={t("phone.countryCode")}
       items={items}
       value={country?.code}
       onChange={(code) => {
@@ -100,8 +103,8 @@ export function PhoneField({
         onChange(join(next, parsed.rest));
       }}
       placeholder="+"
-      searchLabel="Search countries"
-      emptyText="No country found."
+      searchLabel={t("country.search")}
+      emptyText={t("country.empty")}
       separatorBefore={config?.priorityCountries?.length}
       disabled={disabled || readonly}
       renderSelected={() => dialOf(country)}
