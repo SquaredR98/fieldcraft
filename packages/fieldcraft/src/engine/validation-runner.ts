@@ -5,6 +5,7 @@ import type { MatrixConfig, MultiSelectConfig } from "../types/question-types";
 import { runBuiltInRule } from "../validators/built-in";
 import { evaluate } from "./condition-evaluator";
 import type { ValidatorRegistry } from "../validators/registry";
+import { validationMessage, type MessageVars, type ValidationMessageKey } from "../validators/messages";
 
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 const __DEV__ = typeof globalThis !== "undefined" && typeof (globalThis as any).process !== "undefined" && (globalThis as any).process.env?.NODE_ENV !== "production";
@@ -13,6 +14,10 @@ const __DEV__ = typeof globalThis !== "undefined" && typeof (globalThis as any).
 export type FieldNotice = { message: string; severity: "warning" | "info" };
 
 type RuleOutcome = { errors: string[]; notices: FieldNotice[] };
+
+function say(registry: ValidatorRegistry | undefined, key: ValidationMessageKey, vars?: MessageVars): string {
+  return registry?.message?.(key, vars) ?? validationMessage(undefined, key, vars);
+}
 
 function runRules(
   field: Question,
@@ -42,7 +47,7 @@ function runRules(
         console.warn(`[FieldCraft] Custom validator "${rule.name}" not found in registry. Skipping.`);
       }
     } else {
-      message = runBuiltInRule(rule, value, allValues);
+      message = runBuiltInRule(rule, value, allValues, registry);
     }
 
     if (!message) continue;
@@ -85,7 +90,7 @@ export function validateField(
         : evaluate(field.required as ConditionExpression, allValues);
 
     if (isRequired) {
-      const requiredError = runBuiltInRule({ type: "required" }, value);
+      const requiredError = runBuiltInRule({ type: "required" }, value, allValues, registry);
       if (requiredError) {
         errors.push(requiredError);
         return errors; // If required fails, don't run other rules
@@ -113,14 +118,14 @@ export function validateField(
           (row) => matrixValue[row.value] === undefined || matrixValue[row.value] === null || matrixValue[row.value] === "",
         );
         if (emptyRows.length > 0) {
-          errors.push(`All rows must be answered (${emptyRows.length} remaining)`);
+          errors.push(say(registry, "matrixAll", { remaining: emptyRows.length }));
         }
       } else if (requiredMode === "any") {
         const hasAny = rows.some(
           (row) => matrixValue[row.value] !== undefined && matrixValue[row.value] !== null && matrixValue[row.value] !== "",
         );
         if (!hasAny) {
-          errors.push("At least one row must be answered");
+          errors.push(say(registry, "matrixAny"));
         }
       }
     }
@@ -133,7 +138,7 @@ export function validateField(
     if (min != null && min > 0) {
       const count = Array.isArray(value) ? value.length : 0;
       if (count < min) {
-        errors.push(`Select at least ${min} option${min === 1 ? "" : "s"}`);
+        errors.push(say(registry, "minSelections", { min }));
       }
     }
   }

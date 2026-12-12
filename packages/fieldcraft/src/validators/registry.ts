@@ -1,4 +1,5 @@
 import type { CustomValidator, AsyncValidator } from "../types/validation";
+import { validationMessage, type MessageVars, type ValidationMessageKey, type ValidationMessagesInput } from "./messages";
 
 /**
  * Metadata about a registered validator.
@@ -24,11 +25,14 @@ export type ValidatorRegistry = {
   listAll(): string[];
   /** Returns metadata for a registered validator by name. @since 1.4.0 */
   getMetadata(name: string): ValidatorMetadata | undefined;
+  /** The text for a validation message key, from the engine's `messages`. @since 2.0.0 */
+  message?(key: ValidationMessageKey, vars?: MessageVars): string;
 };
 
 export function createValidatorRegistry(
   customValidators?: Record<string, CustomValidator>,
   asyncValidators?: Record<string, AsyncValidator>,
+  messages?: ValidationMessagesInput,
 ): ValidatorRegistry {
   const customs = new Map<string, CustomValidator>(
     customValidators ? Object.entries(customValidators) : [],
@@ -55,6 +59,9 @@ export function createValidatorRegistry(
       for (const name of customs.keys()) names.add(name);
       for (const name of asyncs.keys()) names.add(name);
       return [...names].sort();
+    },
+    message(key, vars) {
+      return validationMessage(messages, key, vars);
     },
     getMetadata(name) {
       if (customs.has(name)) return { name, kind: "custom" };

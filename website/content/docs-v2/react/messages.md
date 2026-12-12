@@ -72,4 +72,4 @@ import { defaultMessages } from '@squaredr/fieldcraft/react'
 
 The groups are `nav.*` (Back, Next, Submit, the Enter hint), `progress.*`, `status.*` (loading, errors, completion), `draft.*`, `errors.*`, `choice.*`, `country.*`, `phone.*`, `address.*`, `name.*`, `date.*`, `time.*`, `appointment.*`, `file.*`, `image.*`, `consent.*`, `nps.*`, `rating.*`, `ranking.*`, `repeater.*`, `signature.*`, `payment.*`, `pageBreak.*` and `video.*`.
 
-Validation messages ("This field is required") come from the engine, not the renderer.
+Validation messages ("This field is required") come from the engine, not the renderer: pass `messages` to `createEngine` or `useEngine` (see [Validation](/docs/core-concepts/validation#changing-or-translating-the-messages)).

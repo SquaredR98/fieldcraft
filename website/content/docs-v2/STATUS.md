@@ -38,7 +38,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `core-concepts/schema-anatomy.md` | done | `question.layout`: 12-column grid, `span`, `newRow`, `order`, `className` / `style` now kept |
 | `core-concepts/display-modes.md` | todo | Path (footprint), `goToStep`, progress in conversational |
 | `core-concepts/multi-step-forms.md` | todo | Back retraces the path, deep links, `showProgress: false` in conversational |
-| `core-concepts/validation.md` | partial | Done 2026-12-12: 21 rule types (CORE-12), `compareToField` example, `applyIf` and `severity` (notices). Todo: every error shown; a failed submit shows errors on untouched fields |
+| `core-concepts/validation.md` | partial | Done 2026-12-12: 21 rule types (CORE-12), `compareToField` example, `applyIf` and `severity` (notices); engine `messages` for every rule (C1b). Todo: every error shown; a failed submit shows errors on untouched fields |
 | `core-concepts/field-types.md` | todo | No deprecation notices; counts from source |
 | `core-concepts/computed-fields.md` | renamed | Check examples |
 | `core-concepts/conditional-logic.md` | partly done | Hidden answers count as unanswered (done); examples still to check |
@@ -55,7 +55,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `migrating-from-1x.md` (was `deprecations.md`) | done | Grows with every 2.0 change |
 | **new** `core-concepts/flow-map.md` | todo | `compile`, flow map / content / runtime, `createFlowEngine`, `/lean` |
 | `react/layouts.md` (new) | done for L1–L4.1 | Grows with each layout. L3 app-shell and `header` added 2026-12-12; L4.1 `focus`, `header: "chapters"`, `keys` added 2026-12-12 |
-| **new** `react/messages.md` | done | `messages` prop (keys or a function), placeholders, `useMessages`, `MessagesProvider`, `defaultMessages`. Control pass C1, 2026-12-12. Engine validation messages to follow |
+| **new** `react/messages.md` | done | `messages` prop (keys or a function), placeholders, `useMessages`, `MessagesProvider`, `defaultMessages`. Control pass C1, 2026-12-12. Points to the engine `messages` on the validation page (C1b) |
 | **new** `react/step-urls.md` | todo | `useStepUrl`, `goToStep` / `canGoToStep` |
 
 States: **todo** (2.0 changes it, not written yet), **renamed** (only

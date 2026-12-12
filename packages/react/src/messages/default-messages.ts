@@ -1,7 +1,6 @@
-export type MessageVars = Record<string, string | number>;
+import { formatMessage, type Message, type MessageVars } from "@squaredr/fieldcraft";
 
-/** A message: text with `{name}` placeholders, or a function of the same values. */
-export type Message = string | ((vars: MessageVars) => string);
+export type { Message, MessageVars };
 
 /** Every string the renderer shows, in English. Keys are stable; spread and override. */
 export const defaultMessages = {
@@ -120,15 +119,7 @@ export type MessagesInput =
   | Partial<Messages>
   | ((key: MessageKey, vars?: MessageVars) => string | undefined);
 
-/** A message's text, its placeholders filled. */
-export function formatMessage(message: Message, vars: MessageVars = {}): string {
-  if (typeof message === "function") {
-    return message(vars);
-  }
-  return message.replace(/\{(\w+)\}/g, (whole, name: string) =>
-    name in vars ? String(vars[name]) : whole,
-  );
-}
+export { formatMessage };
 
 /** Looks up a key: the developer's messages first, then the default. */
 export function translate(

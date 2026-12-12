@@ -1,4 +1,8 @@
 import type { ValidationRule } from "../types/validation";
+import type { ValidatorRegistry } from "./registry";
+import { validationMessage, type MessageVars, type ValidationMessageKey } from "./messages";
+
+type Say = (key: ValidationMessageKey, vars?: MessageVars) => string;
 
 /**
  * Executes a single built-in validation rule against a field value.
@@ -15,14 +19,15 @@ import type { ValidationRule } from "../types/validation";
  * @param rule - The validation rule from the schema (e.g., `{ type: "email" }` or `{ type: "min", value: 0 }`).
  * @param value - The current field value to validate.
  * @param _allValues - All form values (reserved for cross-field validation; unused by built-in rules).
+ * @param registry - Supplies the engine's `messages`; a rule's own `message` wins.
  * @returns An error message string if validation fails, or `null` if it passes.
  *
  * @example
  * ```typescript
- * runBuiltInRule({ type: "required" }, "");          // "This field is required"
+ * runBuiltInRule({ type: "required" }, "");          // the "required" message
  * runBuiltInRule({ type: "required" }, "hello");     // null
- * runBuiltInRule({ type: "email" }, "bad");          // "Please enter a valid email address"
- * runBuiltInRule({ type: "min", value: 5 }, 3);      // "Must be at least 5"
+ * runBuiltInRule({ type: "email" }, "bad");          // the "email" message
+ * runBuiltInRule({ type: "min", value: 5 }, 3);      // the "min" message, {min} = 5
  * runBuiltInRule({ type: "custom", name: "x" }, ""); // null (handled elsewhere)
  * ```
  *
@@ -32,64 +37,66 @@ export function runBuiltInRule(
   rule: ValidationRule,
   value: unknown,
   allValues?: Record<string, unknown>,
+  registry?: Pick<ValidatorRegistry, "message">,
 ): string | null {
+  const say: Say = (key, vars) => rule.message ?? registry?.message?.(key, vars) ?? validationMessage(undefined, key, vars);
   switch (rule.type) {
     case "required":
-      return validateRequired(value, rule.message);
+      return validateRequired(value, say);
 
     case "min":
-      return validateMin(value, rule.value, rule.message);
+      return validateMin(value, rule.value, say);
 
     case "max":
-      return validateMax(value, rule.value, rule.message);
+      return validateMax(value, rule.value, say);
 
     case "minLength":
-      return validateMinLength(value, rule.value, rule.message);
+      return validateMinLength(value, rule.value, say);
 
     case "maxLength":
-      return validateMaxLength(value, rule.value, rule.message);
+      return validateMaxLength(value, rule.value, say);
 
     case "pattern":
-      return validatePattern(value, rule.regex, rule.flags, rule.message);
+      return validatePattern(value, rule.regex, rule.flags, say);
 
     case "email":
-      return validateEmail(value, rule.message);
+      return validateEmail(value, say);
 
     case "phone":
-      return validatePhone(value, rule.message);
+      return validatePhone(value, say);
 
     case "url":
-      return validateUrl(value, rule.message);
+      return validateUrl(value, say);
 
     case "date":
-      return validateDate(value, rule.min, rule.max, rule.message);
+      return validateDate(value, rule.min, rule.max, say);
 
     case "fileSize":
-      return validateFileSize(value, rule.maxMb, rule.message);
+      return validateFileSize(value, rule.maxMb, say);
 
     case "fileType":
-      return validateFileType(value, rule.accept, rule.message);
+      return validateFileType(value, rule.accept, say);
 
     case "integer":
-      return validateInteger(value, rule.message);
+      return validateInteger(value, say);
 
     case "positiveNumber":
-      return validatePositiveNumber(value, rule.message);
+      return validatePositiveNumber(value, say);
 
     case "alphanumeric":
-      return validateAlphanumeric(value, rule.message);
+      return validateAlphanumeric(value, say);
 
     case "noSpecialChars":
-      return validateNoSpecialChars(value, rule.message);
+      return validateNoSpecialChars(value, say);
 
     case "minItems":
-      return validateMinItems(value, rule.value, rule.message);
+      return validateMinItems(value, rule.value, say);
 
     case "maxItems":
-      return validateMaxItems(value, rule.value, rule.message);
+      return validateMaxItems(value, rule.value, say);
 
     case "compareToField":
-      return validateCompareToField(value, rule.fieldId, rule.operator, allValues ?? {}, rule.message);
+      return validateCompareToField(value, rule.fieldId, rule.operator, allValues ?? {}, say);
 
     // Custom and async validators are handled by the validation runner, not here
     case "custom":
@@ -123,12 +130,12 @@ function isEmpty(value: unknown): boolean {
  * Schema usage: `{ type: "required" }`
  *
  * @param value - The field value.
- * @param message - Custom error message. Defaults to `"This field is required"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateRequired(value: unknown, message?: string): string | null {
+function validateRequired(value: unknown, say: Say): string | null {
   if (isEmpty(value)) {
-    return message ?? "This field is required";
+    return say("required");
   }
   if (typeof value === "boolean") return null; // false is a valid boolean answer
   return null;
@@ -142,15 +149,15 @@ function validateRequired(value: unknown, message?: string): string | null {
  *
  * @param value - The field value (coerced to number via `Number()`).
  * @param min - The minimum allowed value (inclusive).
- * @param message - Custom error message. Defaults to `"Must be at least {min}"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateMin(value: unknown, min: number, message?: string): string | null {
+function validateMin(value: unknown, min: number, say: Say): string | null {
   if (isEmpty(value)) return null; // Don't validate empty (use "required" for that)
   const num = Number(value);
   if (isNaN(num)) return null;
   if (num < min) {
-    return message ?? `Must be at least ${min}`;
+    return say("min", { min });
   }
   return null;
 }
@@ -163,15 +170,15 @@ function validateMin(value: unknown, min: number, message?: string): string | nu
  *
  * @param value - The field value (coerced to number via `Number()`).
  * @param max - The maximum allowed value (inclusive).
- * @param message - Custom error message. Defaults to `"Must be at most {max}"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateMax(value: unknown, max: number, message?: string): string | null {
+function validateMax(value: unknown, max: number, say: Say): string | null {
   if (isEmpty(value)) return null;
   const num = Number(value);
   if (isNaN(num)) return null;
   if (num > max) {
-    return message ?? `Must be at most ${max}`;
+    return say("max", { max });
   }
   return null;
 }
@@ -184,14 +191,14 @@ function validateMax(value: unknown, max: number, message?: string): string | nu
  *
  * @param value - The field value (coerced to string via `String()`).
  * @param minLen - The minimum number of characters required.
- * @param message - Custom error message. Defaults to `"Must be at least {minLen} characters"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateMinLength(value: unknown, minLen: number, message?: string): string | null {
+function validateMinLength(value: unknown, minLen: number, say: Say): string | null {
   if (isEmpty(value)) return null;
   const str = String(value);
   if (str.length < minLen) {
-    return message ?? `Must be at least ${minLen} characters`;
+    return say("minLength", { min: minLen });
   }
   return null;
 }
@@ -204,14 +211,14 @@ function validateMinLength(value: unknown, minLen: number, message?: string): st
  *
  * @param value - The field value (coerced to string via `String()`).
  * @param maxLen - The maximum number of characters allowed.
- * @param message - Custom error message. Defaults to `"Must be at most {maxLen} characters"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateMaxLength(value: unknown, maxLen: number, message?: string): string | null {
+function validateMaxLength(value: unknown, maxLen: number, say: Say): string | null {
   if (isEmpty(value)) return null;
   const str = String(value);
   if (str.length > maxLen) {
-    return message ?? `Must be at most ${maxLen} characters`;
+    return say("maxLength", { max: maxLen });
   }
   return null;
 }
@@ -225,23 +232,23 @@ function validateMaxLength(value: unknown, maxLen: number, message?: string): st
  * @param value - The field value (coerced to string via `String()`).
  * @param regex - The regular expression pattern string.
  * @param flags - Optional regex flags (e.g., `"i"` for case-insensitive).
- * @param message - Custom error message. Defaults to `"Invalid format"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
 function validatePattern(
   value: unknown,
   regex: string,
-  flags?: string,
-  message?: string,
+  flags: string | undefined,
+  say: Say,
 ): string | null {
   if (isEmpty(value)) return null;
   try {
     const re = new RegExp(regex, flags);
     if (!re.test(String(value))) {
-      return message ?? "Invalid format";
+      return say("pattern");
     }
   } catch {
-    return message ?? "Invalid format";
+    return say("pattern");
   }
   return null;
 }
@@ -262,13 +269,13 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * Schema usage: `{ type: "email" }`
  *
  * @param value - The field value (coerced to string).
- * @param message - Custom error message. Defaults to `"Please enter a valid email address"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateEmail(value: unknown, message?: string): string | null {
+function validateEmail(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   if (!EMAIL_REGEX.test(String(value))) {
-    return message ?? "Please enter a valid email address";
+    return say("email");
   }
   return null;
 }
@@ -287,13 +294,13 @@ const PHONE_REGEX = /^\+?[\d\s\-().]{7,20}$/;
  * Schema usage: `{ type: "phone" }`
  *
  * @param value - The field value (coerced to string).
- * @param message - Custom error message. Defaults to `"Please enter a valid phone number"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validatePhone(value: unknown, message?: string): string | null {
+function validatePhone(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   if (!PHONE_REGEX.test(String(value))) {
-    return message ?? "Please enter a valid phone number";
+    return say("phone");
   }
   return null;
 }
@@ -305,15 +312,15 @@ function validatePhone(value: unknown, message?: string): string | null {
  * Schema usage: `{ type: "url" }`
  *
  * @param value - The field value (coerced to string).
- * @param message - Custom error message. Defaults to `"Please enter a valid URL"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateUrl(value: unknown, message?: string): string | null {
+function validateUrl(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   try {
     new URL(String(value));
   } catch {
-    return message ?? "Please enter a valid URL";
+    return say("url");
   }
   return null;
 }
@@ -327,30 +334,30 @@ function validateUrl(value: unknown, message?: string): string | null {
  * @param value - The field value (coerced to string, then parsed as a Date).
  * @param min - Optional earliest allowed date (ISO string, inclusive).
  * @param max - Optional latest allowed date (ISO string, inclusive).
- * @param message - Custom error message.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
 function validateDate(
   value: unknown,
-  min?: string,
-  max?: string,
-  message?: string,
+  min: string | undefined,
+  max: string | undefined,
+  say: Say,
 ): string | null {
   if (isEmpty(value)) return null;
   const date = new Date(String(value));
   if (isNaN(date.getTime())) {
-    return message ?? "Please enter a valid date";
+    return say("date");
   }
   if (min) {
     const minDate = new Date(min);
     if (date < minDate) {
-      return message ?? `Date must be after ${min}`;
+      return say("dateAfter", { min });
     }
   }
   if (max) {
     const maxDate = new Date(max);
     if (date > maxDate) {
-      return message ?? `Date must be before ${max}`;
+      return say("dateBefore", { max });
     }
   }
   return null;
@@ -364,16 +371,16 @@ function validateDate(
  *
  * @param value - A File object or `{ size: number }`.
  * @param maxMb - Maximum file size in megabytes.
- * @param message - Custom error message. Defaults to `"File must be smaller than {maxMb}MB"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateFileSize(value: unknown, maxMb: number, message?: string): string | null {
+function validateFileSize(value: unknown, maxMb: number, say: Say): string | null {
   if (isEmpty(value)) return null;
   const file = value as { size?: number };
   if (file.size !== undefined) {
     const mb = file.size / (1024 * 1024);
     if (mb > maxMb) {
-      return message ?? `File must be smaller than ${maxMb}MB`;
+      return say("fileSize", { max: maxMb });
     }
   }
   return null;
@@ -388,10 +395,10 @@ function validateFileSize(value: unknown, maxMb: number, message?: string): stri
  *
  * @param value - A File object or `{ type: string }`.
  * @param accept - Array of accepted MIME types or wildcard patterns.
- * @param message - Custom error message. Defaults to `"File type must be one of: {accept}"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.0.0
  */
-function validateFileType(value: unknown, accept: string[], message?: string): string | null {
+function validateFileType(value: unknown, accept: string[], say: Say): string | null {
   if (isEmpty(value)) return null;
   const file = value as { type?: string; name?: string };
   if (file.type) {
@@ -404,7 +411,7 @@ function validateFileType(value: unknown, accept: string[], message?: string): s
       return file.type === pattern;
     });
     if (!matches) {
-      return message ?? `File type must be one of: ${accept.join(", ")}`;
+      return say("fileType", { types: accept.join(", ") });
     }
   }
   return null;
@@ -417,15 +424,15 @@ function validateFileType(value: unknown, accept: string[], message?: string): s
  * Schema usage: `{ type: "integer" }`
  *
  * @param value - The field value (coerced to number via `Number()`).
- * @param message - Custom error message. Defaults to `"Must be a whole number"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
-function validateInteger(value: unknown, message?: string): string | null {
+function validateInteger(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   const num = Number(value);
   if (isNaN(num)) return null;
   if (!Number.isInteger(num)) {
-    return message ?? "Must be a whole number";
+    return say("integer");
   }
   return null;
 }
@@ -437,15 +444,15 @@ function validateInteger(value: unknown, message?: string): string | null {
  * Schema usage: `{ type: "positiveNumber" }`
  *
  * @param value - The field value (coerced to number via `Number()`).
- * @param message - Custom error message. Defaults to `"Must be a positive number"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
-function validatePositiveNumber(value: unknown, message?: string): string | null {
+function validatePositiveNumber(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   const num = Number(value);
   if (isNaN(num)) return null;
   if (num <= 0) {
-    return message ?? "Must be a positive number";
+    return say("positiveNumber");
   }
   return null;
 }
@@ -457,13 +464,13 @@ function validatePositiveNumber(value: unknown, message?: string): string | null
  * Schema usage: `{ type: "alphanumeric" }`
  *
  * @param value - The field value (coerced to string via `String()`).
- * @param message - Custom error message. Defaults to `"Must contain only letters and numbers"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
-function validateAlphanumeric(value: unknown, message?: string): string | null {
+function validateAlphanumeric(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   if (!/^[a-zA-Z0-9]+$/.test(String(value))) {
-    return message ?? "Must contain only letters and numbers";
+    return say("alphanumeric");
   }
   return null;
 }
@@ -475,13 +482,13 @@ function validateAlphanumeric(value: unknown, message?: string): string | null {
  * Schema usage: `{ type: "noSpecialChars" }`
  *
  * @param value - The field value (coerced to string via `String()`).
- * @param message - Custom error message. Defaults to `"Must not contain special characters"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
-function validateNoSpecialChars(value: unknown, message?: string): string | null {
+function validateNoSpecialChars(value: unknown, say: Say): string | null {
   if (isEmpty(value)) return null;
   if (!/^[a-zA-Z0-9\s]+$/.test(String(value))) {
-    return message ?? "Must not contain special characters";
+    return say("noSpecialChars");
   }
   return null;
 }
@@ -494,14 +501,14 @@ function validateNoSpecialChars(value: unknown, message?: string): string | null
  *
  * @param value - The field value (expected to be an array).
  * @param min - The minimum number of items required.
- * @param message - Custom error message. Defaults to `"Must have at least {min} item(s)"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
-function validateMinItems(value: unknown, min: number, message?: string): string | null {
+function validateMinItems(value: unknown, min: number, say: Say): string | null {
   if (isEmpty(value)) return null;
   if (!Array.isArray(value)) return null;
   if (value.length < min) {
-    return message ?? `Must have at least ${min} item(s)`;
+    return say("minItems", { min });
   }
   return null;
 }
@@ -514,14 +521,14 @@ function validateMinItems(value: unknown, min: number, message?: string): string
  *
  * @param value - The field value (expected to be an array).
  * @param max - The maximum number of items allowed.
- * @param message - Custom error message. Defaults to `"Must have at most {max} item(s)"`.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
-function validateMaxItems(value: unknown, max: number, message?: string): string | null {
+function validateMaxItems(value: unknown, max: number, say: Say): string | null {
   if (isEmpty(value)) return null;
   if (!Array.isArray(value)) return null;
   if (value.length > max) {
-    return message ?? `Must have at most ${max} item(s)`;
+    return say("maxItems", { max });
   }
   return null;
 }
@@ -536,7 +543,7 @@ function validateMaxItems(value: unknown, max: number, message?: string): string
  * @param fieldId - The ID of the field to compare against.
  * @param operator - Comparison operator: eq, neq, gt, gte, lt, lte.
  * @param allValues - All form values for cross-field lookup.
- * @param message - Custom error message.
+ * @param say - The text for a message key: the rule's own `message`, else the engine's.
  * @since 1.4.0
  */
 function toComparable(val: unknown): number | string {
@@ -560,7 +567,7 @@ function validateCompareToField(
   fieldId: string,
   operator: "eq" | "neq" | "gt" | "gte" | "lt" | "lte",
   allValues: Record<string, unknown>,
-  message?: string,
+  say: Say,
 ): string | null {
   if (isEmpty(value)) return null;
   const otherValue = allValues[fieldId];
@@ -588,7 +595,7 @@ function validateCompareToField(
   }
 
   if (!passes) {
-    return message ?? `Must be ${operatorLabels[operator]} the value of ${fieldId}`;
+    return say("compareToField", { operator: operatorLabels[operator], op: operator, field: fieldId });
   }
   return null;
 }

@@ -119,6 +119,15 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Validation messages for the whole form: `createEngine(schema, { messages })`.**
+  Some keys (`{ required: "Pflichtfeld", minLength: "Mindestens {min}
+  Zeichen" }`, with placeholders, or a function per key) or one function
+  for a translation library. A rule's own `message` still wins. Covers all
+  21 rule types plus `dateAfter`/`dateBefore`, the matrix and
+  `minSelections` messages (24 keys, `defaultValidationMessages`).
+  `formatMessage` is exported, and the React package uses the same one.
+  `ValidatorRegistry` gains an optional `message(key, vars)`;
+  `createValidatorRegistry` takes `messages` as a third argument.
 - **`messages`: every string the renderer shows can be changed or
   translated.** `<FormRenderer messages>` takes some keys
   (`{ "nav.next": "Weiter" }`, with `{name}` placeholders, or a function

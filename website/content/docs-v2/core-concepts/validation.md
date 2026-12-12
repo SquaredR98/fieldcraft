@@ -69,6 +69,32 @@ Every rule takes two more keys.
 
 They apply to `async` rules too: with `applyIf` false no request is made, and an async warning shows as a notice after blur and never holds up submit.
 
+## Changing or translating the messages
+
+A rule's own `message` sets the text for that rule. To change the text of every rule at once, or to translate it, pass `messages` when you create the engine:
+
+```ts
+const engine = createEngine(schema, {
+  messages: {
+    required: 'Pflichtfeld',
+    minLength: 'Mindestens {min} Zeichen',
+    minSelections: ({ min }) => (min === 1 ? 'Wählen Sie eine Option' : `Wählen Sie mindestens ${min}`),
+  },
+})
+```
+
+`{name}` placeholders are filled from the rule: `{min}` and `{max}` for the bounds, `{types}` for `fileType`, `{remaining}` for an unanswered matrix. `compareToField` gets `{operator}` (the English phrase, such as "greater than"), `{op}` (the code, such as `gt`) and `{field}` (the other field's id). A function gets the same values.
+
+Or pass one function to use your translation library; return `undefined` to keep the English default:
+
+```ts
+createEngine(schema, { messages: (key, vars) => i18n.t(`validation.${key}`, vars) })
+```
+
+Order, highest first: the rule's own `message`, then `messages`, then English. `defaultValidationMessages` lists every key: `required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `email`, `phone`, `url`, `date`, `dateAfter`, `dateBefore`, `fileSize`, `fileType`, `integer`, `positiveNumber`, `alphanumeric`, `noSpecialChars`, `minItems`, `maxItems`, `compareToField`, `matrixAll`, `matrixAny`, `minSelections`.
+
+The renderer's own text (buttons, progress, placeholders) is set separately, with the renderer's `messages` prop: see [Messages and translation](/docs/react/messages).
+
 ## User-defined rule types
 
 These are not built-in — they delegate to validator functions you provide.

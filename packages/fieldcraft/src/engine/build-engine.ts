@@ -16,6 +16,7 @@ import { generateSessionToken } from "../utils/session-token";
 import { isTelemetryEnabled, collectTelemetryData, sendTelemetryEvent } from "./telemetry";
 import { createAnalyticsEmitter } from "./analytics-emitter";
 import type { FieldCraftEvent } from "./analytics-emitter";
+import type { ValidationMessagesInput } from "../validators/messages";
 
 /**
  * Configuration options for creating a form engine instance via {@link createEngine}.
@@ -71,6 +72,12 @@ export type EngineOptions = {
   validators?: Record<string, CustomValidator>;
   /** Named async validators referenced by `{ type: "async", endpoint: "..." }` validation rules. */
   asyncValidators?: Record<string, AsyncValidator>;
+  /**
+   * Validation text: some keys (`{ required: "Pflichtfeld" }`, with `{name}`
+   * placeholders), or a function that returns `undefined` to keep English.
+   * A rule's own `message` in the schema wins. @since 2.0.0
+   */
+  messages?: ValidationMessagesInput;
   /** Explicit session token for draft storage. Auto-generated if omitted. */
   sessionToken?: string;
   /** Arbitrary metadata to attach to the form response. Merged with schema-level metadata on submit. @since 1.4.0 */
@@ -513,7 +520,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
   }
 
   // Create validator registry
-  const validatorRegistry = createValidatorRegistry(options?.validators, options?.asyncValidators);
+  const validatorRegistry = createValidatorRegistry(options?.validators, options?.asyncValidators, options?.messages);
 
   // Resolve prefill values
   const prefilled = resolvePrefill(schema, options?.prefillValues, schema.settings?.prefill);

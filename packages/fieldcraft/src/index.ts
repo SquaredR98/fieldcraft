@@ -133,6 +133,15 @@ export type { FormAdapter } from "./adapters/adapter-interface";
 
 // Validator Registry
 export { createValidatorRegistry } from "./validators/registry";
+export {
+  defaultValidationMessages,
+  formatMessage,
+  validationMessage,
+  type Message,
+  type MessageVars,
+  type ValidationMessageKey,
+  type ValidationMessagesInput,
+} from "./validators/messages";
 export type { ValidatorRegistry, ValidatorMetadata } from "./validators/registry";
 
 // Schema Validation
