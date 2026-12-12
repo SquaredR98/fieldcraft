@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import { themeToCssVars } from "./theme-to-css-vars";
 
@@ -6,6 +6,17 @@ const ThemeContext = createContext<FormEngineTheme>({});
 
 export function useTheme(): FormEngineTheme {
   return useContext(ThemeContext);
+}
+
+const PortalContainerContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Where dropdowns and popovers render: inside the themed element, so they
+ * inherit the theme's colours. Portalled to the end of <body>, they fell
+ * outside it and always drew in the default light colours.
+ */
+export function usePortalContainer(): HTMLElement | undefined {
+  return useContext(PortalContainerContext) ?? undefined;
 }
 
 export function FormEngineThemeProvider({
@@ -17,10 +28,15 @@ export function FormEngineThemeProvider({
 }) {
   const resolved = theme ?? {};
   const cssVars = useMemo(() => themeToCssVars(resolved), [resolved]);
+  const [container, setContainer] = useState<HTMLElement | null>(null);
 
   return (
-    <div style={cssVars} className="w-full">
-      <ThemeContext.Provider value={resolved}>{children}</ThemeContext.Provider>
+    <div ref={setContainer} style={cssVars} className="w-full">
+      <ThemeContext.Provider value={resolved}>
+        <PortalContainerContext.Provider value={container}>
+          {children}
+        </PortalContainerContext.Provider>
+      </ThemeContext.Provider>
     </div>
   );
 }

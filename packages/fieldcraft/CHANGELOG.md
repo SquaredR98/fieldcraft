@@ -237,6 +237,13 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **Dropdowns and popovers follow the theme (`/react`).** They rendered at
+  the end of `<body>`, outside the element that carries the theme's colour
+  variables, so on a dark theme they still opened light. They now render
+  inside the themed form. Select lists also open below their field, capped
+  at 18rem with a scroll, instead of growing to the height of the page (the
+  country list has about 250 entries).
+
 - **`theme.colors.inputBackground` works (`/react`).** It was emitted as
   `--input-background` and read by nothing: text inputs, textareas and
   select triggers were hard-coded transparent, so on a patterned or
