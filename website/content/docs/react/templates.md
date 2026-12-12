@@ -1,6 +1,6 @@
 ---
 title: Templates
-description: 16 production-ready form schemas included with the free templates package, covering 7 categories.
+description: 16 production-ready form schemas included with the free templates package, covering 5 categories.
 ---
 
 ## Free templates

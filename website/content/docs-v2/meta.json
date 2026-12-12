@@ -1,0 +1,14 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "getting-started/...",
+    "---Core concepts---",
+    "core-concepts/...",
+    "---React---",
+    "react/...",
+    "---Reference---",
+    "deprecations"
+  ]
+}
