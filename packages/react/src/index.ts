@@ -52,6 +52,7 @@ export {
   type LayoutName,
   type LayoutInput,
 } from "./layouts/layout";
+export type { Placement } from "./layouts/placement";
 export { SectionRenderer, type SectionRendererProps } from "./components/SectionRenderer";
 export { FieldRenderer, type FieldRendererProps } from "./components/FieldRenderer";
 export { ProgressBar, type ProgressBarProps } from "./components/ProgressBar";

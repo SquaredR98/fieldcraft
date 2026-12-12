@@ -38,6 +38,7 @@ import { ClassicModeRenderer } from "./ClassicModeRenderer";
 import { ConversationalRenderer } from "./conversational/ConversationalRenderer";
 import { cn } from "../utils/cn";
 import { frameStyle, resolveLayout, type Layout, type LayoutInput } from "../layouts/layout";
+import type { Placement } from "../layouts/placement";
 
 export type FormEngineRendererProps = {
   schema: FormEngineSchema;
@@ -421,6 +422,7 @@ export function FormRenderer({
                   autoFocus={autoFocus}
                   submitLabel={submitLabel}
                   hideNavigation={noNavigation}
+                  placement={frame.placement}
                   submitError={showSubmitError}
                   submitErrorLabel={submitErrorLabel}
                 />
@@ -438,6 +440,7 @@ export function FormRenderer({
                   submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
                   onSubmit={handleSubmit}
                   progress={frame.progress}
+                  placement={frame.placement}
                   showBack={schema.settings?.navigation?.showBack}
                   hideNavigation={noNavigation}
                   submitError={showSubmitError}
@@ -479,6 +482,7 @@ function ClassicModeContent({
   autoFocus,
   submitLabel = "Submit",
   hideNavigation,
+  placement,
   submitError,
   submitErrorLabel,
 }: {
@@ -489,6 +493,7 @@ function ClassicModeContent({
   autoFocus?: boolean;
   submitLabel?: string;
   hideNavigation?: boolean;
+  placement: Placement;
   submitError?: boolean;
   submitErrorLabel?: string;
 }) {
@@ -504,6 +509,7 @@ function ClassicModeContent({
         theme={theme}
         registry={registry}
         autoFocus={autoFocus}
+        placement={placement}
       />
       {!hideNavigation && (
         <div className="flex justify-end pt-2">
@@ -536,6 +542,7 @@ function SteppedModeContent({
   submitLabel,
   onSubmit,
   progress,
+  placement,
   showBack = true,
   hideNavigation,
   submitError,
@@ -551,6 +558,7 @@ function SteppedModeContent({
   submitLabel?: string;
   onSubmit: () => void;
   progress: Layout["progress"];
+  placement: Placement;
   showBack?: boolean;
   hideNavigation?: boolean;
   submitError?: boolean;
@@ -584,6 +592,7 @@ function SteppedModeContent({
           theme={theme}
           registry={registry}
           autoFocus={autoFocus}
+          placement={placement}
         />
       )}
 

@@ -28,6 +28,30 @@
  */
 @layer components {
 
+  /* ─── Field placement ────────────────────────────────────────── */
+
+  /* A section's fields on a 12-column grid. Each field spans --fc-span
+     columns (default a full row) and starts at --fc-start (default: next to
+     the previous one). Set by the renderer from question.layout. */
+  .fc-field-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1rem;
+    row-gap: 1.5rem;
+    container-type: inline-size;
+  }
+
+  .fc-field-grid > * {
+    grid-column: var(--fc-start, auto) / span var(--fc-span, 12);
+  }
+
+  /* A narrow form (not a narrow screen) gets one field per row. */
+  @container (max-width: 24rem) {
+    .fc-field-grid > * {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* ─── Selection Options ──────────────────────────────────────── */
 
   /* Active selection option — used by SingleSelect, MultiSelect, Boolean, Scoring */

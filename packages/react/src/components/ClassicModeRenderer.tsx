@@ -1,12 +1,14 @@
 import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
+import type { Placement } from "../layouts/placement";
 
 export type ClassicModeRendererProps = {
   engine: FormEngine;
   theme: FormEngineTheme;
   registry: FieldRegistry;
   autoFocus?: boolean;
+  placement?: Placement;
 };
 
 /**
@@ -19,6 +21,7 @@ export function ClassicModeRenderer({
   theme,
   registry,
   autoFocus,
+  placement,
 }: ClassicModeRendererProps) {
   const visibleSections = engine.getVisibleSections();
 
@@ -32,6 +35,7 @@ export function ClassicModeRenderer({
           theme={theme}
           registry={registry}
           autoFocus={autoFocus && section.id === visibleSections[0]?.id}
+          placement={placement}
         />
       ))}
     </div>

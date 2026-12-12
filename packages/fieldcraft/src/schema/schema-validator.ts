@@ -134,6 +134,12 @@ const optionSchema = z.object({
 const questionLayout = z.object({
   width: z.enum(["full", "half", "third"]).optional(),
   columns: z.number().optional(),
+  span: z.number().int().min(1).max(12).optional(),
+  newRow: z.boolean().optional(),
+  order: z.number().int().optional(),
+  // Listed so parsing keeps them: zod drops keys a schema does not name.
+  className: z.string().optional(),
+  style: z.record(z.string()).optional(),
 });
 
 // ---- Question ----

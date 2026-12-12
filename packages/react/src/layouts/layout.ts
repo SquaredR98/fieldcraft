@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
+import type { Placement } from "./placement";
 
 /**
  * How the form is framed on screen, separate from how it moves (the engine's
@@ -14,6 +15,11 @@ export type Layout = {
   progress: "top" | "bottom" | "none";
   /** `inline`: Back / Next / Submit under the step. `none`: bring your own. */
   navigation: "inline" | "none";
+  /**
+   * How fields fill the section's 12-column grid. `stack`: a full row each
+   * unless the field asks for less (1.x). `auto`: by each type's natural size.
+   */
+  placement: Placement;
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -23,7 +29,7 @@ export type Layout = {
 export type LayoutName = keyof typeof layouts;
 
 export const layouts = {
-  card: { shell: "card", progress: "top", navigation: "inline" },
+  card: { shell: "card", progress: "top", navigation: "inline", placement: "stack" },
 } as const satisfies Record<string, Layout>;
 
 /** What `<FormRenderer layout>` accepts: a preset's name, or any part of a layout (the rest from `card`). */

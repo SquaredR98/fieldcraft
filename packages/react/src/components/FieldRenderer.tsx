@@ -17,11 +17,8 @@ export type FieldRendererProps = {
   theme: FormEngineTheme;
   registry: FieldRegistry;
   fieldValues?: Record<string, unknown>;
-};
-
-const widthMap: Record<string, string> = {
-  half: "w-1/2",
-  third: "w-1/3",
+  /** Grid variables from the section (`placementStyle`). */
+  placement?: Record<string, string>;
 };
 
 export function FieldRenderer({
@@ -37,6 +34,7 @@ export function FieldRenderer({
   theme,
   registry,
   fieldValues,
+  placement,
 }: FieldRendererProps) {
   // Called before any early return — hooks cannot be conditional.
   const onUnsupportedField = useUnsupportedFieldHandler();
@@ -67,12 +65,13 @@ export function FieldRenderer({
     );
   }
 
-  const widthClass = widthMap[field.layout?.width as string] ?? "w-full";
+  // Width comes from the section's grid (placementStyle), not from here.
+  const style = { ...placement, ...field.layout?.style } as React.CSSProperties;
 
   return (
     <div
-      className={cn(widthClass, field.layout?.className)}
-      style={field.layout?.style as React.CSSProperties | undefined}
+      className={cn("w-full", field.layout?.className)}
+      style={Object.keys(style).length > 0 ? style : undefined}
       data-field-id={field.id}
     >
       <Component

@@ -235,10 +235,23 @@ export type Option = {
  * @since 1.0.0
  */
 export type QuestionLayout = {
-  /** Width of the field: "full" (100%), "half" (50%), or "third" (33%). */
+  /** Width of the field on the section's 12-column grid: full (12), half (6) or third (4). */
   width?: "full" | "half" | "third";
-  /** Number of columns for option-based fields (e.g., radio groups). */
+  /**
+   * Shares a row with the adjacent fields in N equal columns (span 12 / N),
+   * as 1.x grouped them. Not option columns.
+   */
   columns?: number;
+  /** Columns this field takes on the 12-column grid (1–12). Wins over `width` and `columns`. */
+  span?: number;
+  /** Starts this field on a new row. */
+  newRow?: boolean;
+  /**
+   * Where the field is drawn within its section: fields are drawn in
+   * ascending `order` (unset counts as 0; ties keep schema order). The DOM
+   * follows, so tab and reading order match what is seen. Logic is unaffected.
+   */
+  order?: number;
   /** Custom CSS class name applied to the field wrapper. Must use `fc-` prefix. */
   className?: string;
   /** Inline styles applied to the field wrapper. */

@@ -106,6 +106,24 @@ options)` creates the engine once and returns the real object: full or
   `settings.showProgress: false` and always showed its counter and bar. It
   now hides them.
 
+- **Field placement: a 12-column grid per section.** A field's width comes
+  from `layout.span` (1–12, new), then `layout.width` (full 12, half 6,
+  third 4), then 1.x `layout.columns` (12 / N), then, under the layout's
+  `placement: "auto"`, its type's natural size (short fields three to a
+  row, compact ones four, wide ones a full row); otherwise a full row.
+  `layout.newRow` (new) starts a row; `layout.order` (new) draws fields in
+  that order, moving the DOM too so tab and reading order match the
+  screen. A narrow form (under 24rem, measured on the form, not the
+  screen) shows one field per row. `card` stacks as before; with no hints
+  its output is unchanged apart from the field container's class.
+  **Behaviour change:** in 1.x `width: "half"` made a field half as wide
+  but kept it on its own row, so two "half" fields never shared one, as
+  the docs said they would. They do now.
+
+- **`layout.className` and `layout.style` are kept.** The schema parser did
+  not list them, so the engine silently dropped both; neither ever
+  reached the page. Also in 1.x.
+
 - **`theme.layout` works.** In 1.x, `maxWidth` and `alignment` did nothing,
   and `progressPosition` worked only as `"none"` in stepped mode
   (`"bottom"` was ignored, and conversational ignored it entirely). All
