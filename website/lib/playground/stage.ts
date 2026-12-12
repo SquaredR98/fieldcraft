@@ -1,5 +1,8 @@
+import type { LayoutName } from "@squaredr/fieldcraft/react";
+
 export type Device = "desktop" | "tablet" | "phone";
-export type StageLayout = "card" | "spread";
+// Every preset the renderer ships: a new one without a label here fails to compile.
+export type StageLayout = LayoutName;
 export type Stage = { device: Device; layout: StageLayout };
 export type View = "studio" | "present" | "layouts";
 
@@ -9,10 +12,16 @@ export const DEVICES: { id: Device; label: string }[] = [
   { id: "phone", label: "Phone" },
 ];
 
-export const STAGE_LAYOUTS: { id: StageLayout; label: string }[] = [
-  { id: "card", label: "Card" },
-  { id: "spread", label: "Spread" },
-];
+const LAYOUT_LABELS: Record<StageLayout, string> = {
+  card: "Card",
+  spread: "Spread",
+  "app-shell": "App shell",
+};
+
+export const STAGE_LAYOUTS = (Object.keys(LAYOUT_LABELS) as StageLayout[]).map((id) => ({
+  id,
+  label: LAYOUT_LABELS[id],
+}));
 
 export const DEFAULT_STAGE: Stage = { device: "desktop", layout: "card" };
 
