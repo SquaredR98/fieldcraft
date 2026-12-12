@@ -31,7 +31,7 @@ const TITLE_CLASS: Record<Layout["sections"], string> = {
 };
 
 const sectionVariants: Record<string, string> = {
-  card: "bg-card text-card-foreground rounded-xl px-6 py-7 shadow-sm",
+  card: "bg-card text-card-foreground rounded-xl border border-border px-6 py-7 shadow-sm",
   bordered: "border border-border rounded-xl px-6 py-7",
   flat: "p-0",
 };

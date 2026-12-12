@@ -9,6 +9,7 @@ import { FormRenderer } from "../../src/components/FormEngineRenderer";
 // card-baseline/ were taken from the renderer BEFORE the layout model existed,
 // so any change to the default output fails here. Rewrite them only on purpose:
 // UPDATE_BASELINE=1 npx vitest run __tests__/v2/card-baseline.test.tsx
+// Deliberate change: section cards gained a hairline border (owner, 2026-12-12).
 // (Plain files rather than toMatchSnapshot, which throws in this package's setup.)
 
 const DIR = resolve(process.cwd(), "__tests__/v2/card-baseline");

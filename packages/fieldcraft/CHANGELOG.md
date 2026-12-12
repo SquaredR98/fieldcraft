@@ -115,6 +115,10 @@ options)` creates the engine once and returns the real object: full or
   blocks (headers, info blocks, images, video, screens…) take a full row
   (`placement: "auto"`); every field fills its column; at most 1920px
   wide; no progress; compact section titles; the buttons in a sticky bar.
+- **Section cards have a hairline border** (`border-border`, the theme's
+  border colour) on all four sides, so a card shows on a page the same
+  colour as the card. A deliberate change from 1.x; the frozen card
+  baseline was re-recorded for it (owner, 2026-12-12).
 - **`app-shell` layout (L3)**: a header pinned to the top with the form
   title, "Step x of y" and the progress bar; the form scrolls beneath it;
   Back and Next pinned to the bottom; a centred 40rem column with both bars
