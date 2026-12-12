@@ -83,8 +83,8 @@ export const LAYOUTS: LayoutEntry[] = [
         why: "Three fields need no frame; a card keeps them together and readable.",
         schema: form("uc-newsletter", "Newsletter", "classic", [
           section("signup", "Get the weekly issue", [
-            q("name", "short_text", "First name"),
-            q("email", "email", "Email", { required: true }),
+            q("name", "short_text", "First name", { layout: { width: "half" } }),
+            q("email", "email", "Email", { required: true, layout: { width: "half" } }),
             q("consent", "consent", "I agree to receive the newsletter", { required: true }),
           ]),
         ]),
@@ -111,8 +111,8 @@ export const LAYOUTS: LayoutEntry[] = [
         schema: form("uc-job", "Apply", "stepped", [
           section("you", "About you", [
             q("name", "short_text", "Full name", { required: true }),
-            q("email", "email", "Email", { required: true }),
-            q("phone", "phone", "Phone"),
+            q("email", "email", "Email", { required: true, layout: { width: "half" } }),
+            q("phone", "phone", "Phone", { layout: { width: "half" } }),
           ]),
           section("work", "Your work", [
             q("cv", "file_upload", "CV", { required: true }),
