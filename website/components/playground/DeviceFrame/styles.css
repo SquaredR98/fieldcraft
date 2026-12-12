@@ -33,7 +33,7 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  background: var(--pg-surface);
+  background: var(--pg-bg);
 }
 
 /* Inside a frame, the pinned bar overlaps the screen edge by a pixel so scaling never leaves a seam. */
@@ -55,7 +55,7 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--pg-surface);
+  background: var(--pg-bg);
   scrollbar-width: thin;
   scrollbar-color: var(--pg-rule) transparent;
 }
@@ -71,7 +71,7 @@
 .fc-pg-device[data-device="desktop"] .fc-pg-device__shell {
   border: 1px solid var(--pg-rule);
   border-radius: 12px;
-  background: var(--pg-surface);
+  background: var(--pg-bg);
   box-shadow: var(--pg-shadow);
 }
 
@@ -161,7 +161,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  background: var(--pg-surface);
+  background: var(--pg-bg);
 }
 
 .fc-pg-device__status {
@@ -190,7 +190,7 @@
   inset: auto 0 0;
   z-index: 2;
   height: 2px;
-  background: var(--pg-surface);
+  background: var(--pg-bg);
 }
 
 .fc-pg-device__island {

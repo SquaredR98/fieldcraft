@@ -10,7 +10,7 @@ const light: FormEngineTheme = {
     warning: "#C98A2E",
     success: "#1F6B6E",
     surface: "#FFFFFF",
-    background: "#FFFFFF",
+    background: "#F4F7F8",
     text: "#12222A",
     textMuted: "#6A7B85",
     textDisabled: "#A8B5BC",
