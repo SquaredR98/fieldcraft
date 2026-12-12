@@ -27,7 +27,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 type Layout = {
   shell: 'card' | 'page'                 // sections in cards, or on the page
   progress: 'top' | 'bottom' | 'none'
-  navigation: 'inline' | 'sticky' | 'none' // sticky: a bar at the bottom of the screen
+  navigation: 'inline' | 'sticky' | 'none' // sticky: a bar pinned to the bottom of the screen
   placement: 'stack' | 'auto'            // how fields fill the 12-column grid
   sections: 'full' | 'compact' | 'hidden'
   labels: 'top' | 'side'                 // side: label in its own column
@@ -48,7 +48,7 @@ import { layouts } from '@squaredr/fieldcraft/react'
 
 ### Progress and navigation
 
-`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` puts the buttons in a bar that stays at the bottom of the screen while the form scrolls; a field scrolled into view by focus stops above it, never under it. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
+`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` pins the buttons in a full-width bar to the bottom of the screen, clear of the phone's safe area. The form leaves room at its end so its last fields scroll above the bar, and a field scrolled into view by focus stops above it, never under it. The bar uses `position: fixed`, so inside a container with `transform` or `contain: layout` (a modal, a preview frame) it pins to that container instead. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
 
 ### Width
 

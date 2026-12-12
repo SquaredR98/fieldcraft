@@ -1,4 +1,4 @@
-import type { Question, FormEngineTheme } from "@squaredr/fieldcraft";
+import type { FormEngineTheme, FormState, Question } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../registry/field-registry";
 import { cn } from "../utils/cn";
 import { isDev, warnUnsupportedField } from "../utils/dev-warnings";
@@ -8,6 +8,8 @@ export type FieldRendererProps = {
   field: Question;
   value: unknown;
   error?: string[];
+  /** Messages from warning / info rules: shown, never blocking. */
+  notices?: FormState["notices"][string];
   touched: boolean;
   disabled: boolean;
   readonly: boolean;
@@ -25,6 +27,7 @@ export function FieldRenderer({
   field,
   value,
   error,
+  notices,
   touched,
   disabled,
   readonly,
@@ -88,6 +91,15 @@ export function FieldRenderer({
         customProps={field.customProps}
         fieldValues={fieldValues}
       />
+      {touched && notices && notices.length > 0 && (
+        <ul className="fc-field-notices" aria-live="polite">
+          {notices.map((notice) => (
+            <li key={notice.message} className="fc-field-notice" data-severity={notice.severity}>
+              {notice.message}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

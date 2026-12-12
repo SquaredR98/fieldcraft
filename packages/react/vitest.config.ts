@@ -1,6 +1,9 @@
 import { defineConfig } from "vitest/config";
 import path from "path";
 
+// Windows: a lower-case drive letter loads React twice (vitest-dev/vitest#5251).
+if (/^[a-z]:/.test(process.cwd())) process.chdir(process.cwd()[0].toUpperCase() + process.cwd().slice(1));
+
 export default defineConfig({
   resolve: {
     alias: {

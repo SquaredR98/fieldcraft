@@ -61,9 +61,18 @@ describe("navigation: sticky", () => {
 describe("the stylesheet", () => {
   const css = readFileSync(resolve(process.cwd(), "src/styles/formengine.css"), "utf8");
 
-  it("sticks the bar to the bottom, on a surface", () => {
-    expect(css).toMatch(/\.fc-nav--sticky\s*\{[^}]*position:\s*sticky[^}]*bottom:\s*0/);
-    expect(css).toMatch(/\.fc-nav--sticky\s*\{[^}]*background/);
+  // Owner, 2026-12-12 (react-layouts.md 7a): pinned to the screen, edge to edge.
+  it("pins the bar to the bottom of the screen, full width, on a surface", () => {
+    const bar = css.match(/\.fc-nav--sticky\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(bar).toMatch(/position:\s*fixed/);
+    expect(bar).toMatch(/inset-inline:\s*0/);
+    expect(bar).toMatch(/bottom:\s*0/);
+    expect(bar).toMatch(/background/);
+    expect(bar).toMatch(/safe-area-inset-bottom/);
+  });
+
+  it("leaves room at the end of the form, so the last fields scroll above the bar", () => {
+    expect(css).toMatch(/\.fc-form--sticky-nav\s*\{[^}]*padding-bottom/);
   });
 
   it("keeps a focused field from scrolling under the bar", () => {

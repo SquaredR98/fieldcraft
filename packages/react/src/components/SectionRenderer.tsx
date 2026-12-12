@@ -88,6 +88,7 @@ export function SectionRenderer({
             field={field}
             value={state.values[field.id]}
             error={state.errors[field.id]}
+            notices={state.notices[field.id]}
             touched={!!state.touched[field.id]}
             disabled={engine.isFieldDisabled(field.id)}
             readonly={engine.isFieldReadonly(field.id)}
