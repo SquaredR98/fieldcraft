@@ -27,6 +27,7 @@ import { FormHeader } from "./FormHeader";
 import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
+import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
 import type { AutoAdvance } from "../utils/auto-advance";
 import { NavigationButtons } from "./NavigationButtons";
@@ -453,38 +454,15 @@ export function FormRenderer({
             <FormActionsProvider actions={formActions}>
               <FormErrorBoundary>
                 {pinnedHeader && (
-                  <FormHeader
-                    title={schema.title}
-                    step={
-                      displayMode === "conversational"
-                        ? {
-                            current: state.currentQuestionIndex + 1,
-                            total: state.totalVisibleQuestions,
-                            percent: state.questionProgressPercent,
-                          }
-                        : displayMode === "stepped"
-                          ? {
-                              current: state.currentSectionIndex + 1,
-                              total: state.totalVisibleSections,
-                              percent: state.progressPercent,
-                            }
-                          : undefined
-                    }
-                  />
+                  <FormHeader title={schema.title} step={stepProgress(engine, state) ?? undefined} />
                 )}
                 {chapters && displayMode !== "classic" && (
                   <ChapterHeader
-                    current={state.currentSectionIndex + 1}
-                    total={state.totalVisibleSections}
-                    title={schema.sections.find((s) => s.id === state.currentSectionId)?.title}
-                    canGoBack={
-                      displayMode === "conversational"
-                        ? state.canGoPrevQuestion
-                        : schema.settings?.navigation?.showBack !== false && state.canGoPrev
-                    }
-                    onBack={() =>
-                      displayMode === "conversational" ? engine.prevQuestion() : engine.prevSection()
-                    }
+                    current={chapterInfo(engine, state).current}
+                    total={chapterInfo(engine, state).total}
+                    title={chapterInfo(engine, state).title}
+                    canGoBack={stepNavigation(engine, state).canGoBack}
+                    onBack={stepNavigation(engine, state).back}
                     backLabel={backLabel}
                   />
                 )}

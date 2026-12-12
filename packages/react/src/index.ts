@@ -49,6 +49,8 @@ export { StepPlaceholder } from "./components/StepPlaceholder";
 export { defaultAutoAdvanceTypes, type AutoAdvance } from "./utils/auto-advance";
 export { choiceKey, choiceIndex, type ChoiceKeys } from "./utils/choice-keys";
 export { useChoiceKeys } from "./hooks/useChoiceKeys";
+export { useChapters, useStepNavigation, useStepProgress } from "./hooks/useSteps";
+export type { ChapterState, Chapters, StepNavigation, StepProgress } from "./utils/steps";
 
 // ---- Messages ----
 export {

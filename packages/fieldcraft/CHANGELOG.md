@@ -119,6 +119,11 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Hooks for your own header and buttons**: `useStepProgress` (questions
+  or sections, by display mode; `null` in classic), `useChapters` (every
+  section marked done / current / upcoming) and `useStepNavigation` (back,
+  next, `isLast`, `isSubmitting`, by display mode). The built-in pinned and
+  chapter headers use the same functions.
 - **Settings instead of constants.** `autoAdvance` takes `{ delay, types }`
   (`defaultAutoAdvanceTypes` exported to extend). Layout `keys` takes
   `"letters"`, `"numbers"` or your own list; `useChoiceKeys`, `choiceKey`

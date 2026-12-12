@@ -1,0 +1,92 @@
+import type { FormEngine, FormState } from "@squaredr/fieldcraft";
+
+/** Where the respondent is: questions in conversational mode, sections in stepped. */
+export type StepProgress = {
+  unit: "question" | "section";
+  /** One-based. */
+  current: number;
+  total: number;
+  percent: number;
+};
+
+export type ChapterState = "done" | "current" | "upcoming";
+
+/** The sections as chapters: the current one, its title, and every visible one marked. */
+export type Chapters = {
+  current: number;
+  total: number;
+  title?: string;
+  sections: { id: string; title?: string; state: ChapterState }[];
+};
+
+/** Back and forward for the display mode, as the built-in buttons use them. */
+export type StepNavigation = {
+  canGoBack: boolean;
+  canGoForward: boolean;
+  /** On the last step forward means submit. */
+  isLast: boolean;
+  isSubmitting: boolean;
+  back: () => boolean;
+  /** Moves forward a step; does not submit (a submit button inside the form does). */
+  next: () => boolean;
+};
+
+const modeOf = (engine: FormEngine) => engine.getSchema().settings?.displayMode ?? "stepped";
+
+export function stepProgress(engine: FormEngine, state: FormState): StepProgress | null {
+  const mode = modeOf(engine);
+  if (mode === "conversational") {
+    return {
+      unit: "question",
+      current: state.currentQuestionIndex + 1,
+      total: state.totalVisibleQuestions,
+      percent: state.questionProgressPercent,
+    };
+  }
+  if (mode === "stepped") {
+    return {
+      unit: "section",
+      current: state.currentSectionIndex + 1,
+      total: state.totalVisibleSections,
+      percent: state.progressPercent,
+    };
+  }
+  return null;
+}
+
+export function chapters(engine: FormEngine, state: FormState): Chapters {
+  const titles = new Map(engine.getSchema().sections.map((s) => [s.id, s.title]));
+  const index = state.currentSectionIndex;
+  return {
+    current: index + 1,
+    total: state.totalVisibleSections,
+    title: titles.get(state.currentSectionId),
+    sections: state.visibleSectionIds.map((id, i) => ({
+      id,
+      title: titles.get(id),
+      state: i < index ? "done" : i === index ? "current" : "upcoming",
+    })),
+  };
+}
+
+export function stepNavigation(engine: FormEngine, state: FormState): StepNavigation {
+  const conversational = modeOf(engine) === "conversational";
+  const showBack = engine.getSchema().settings?.navigation?.showBack !== false;
+  return conversational
+    ? {
+        canGoBack: state.canGoPrevQuestion,
+        canGoForward: state.canGoNextQuestion,
+        isLast: !state.canGoNextQuestion,
+        isSubmitting: state.isSubmitting,
+        back: () => engine.prevQuestion(),
+        next: () => engine.nextQuestion(),
+      }
+    : {
+        canGoBack: showBack && state.canGoPrev,
+        canGoForward: state.canGoNext,
+        isLast: state.currentSectionIndex >= state.totalVisibleSections - 1,
+        isSubmitting: state.isSubmitting,
+        back: () => engine.prevSection(),
+        next: () => engine.nextSection(),
+      };
+}

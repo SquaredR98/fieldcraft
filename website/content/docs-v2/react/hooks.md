@@ -180,6 +180,32 @@ function StepIndicator({ engine }) {
 }
 ```
 
+## Your own header and buttons
+
+The state the built-in headers and buttons use is available as hooks, so you can draw your own with the same logic. They work in every display mode.
+
+```tsx
+import { useChapters, useStepNavigation, useStepProgress } from '@squaredr/fieldcraft/react'
+
+function MyHeader({ engine }) {
+  const step = useStepProgress(engine)    // { unit, current, total, percent }, or null in classic
+  const parts = useChapters(engine)       // { current, total, title, sections: [{ id, title, state }] }
+  const nav = useStepNavigation(engine)   // { canGoBack, canGoForward, isLast, isSubmitting, back, next }
+  return (
+    <header>
+      <button type="button" onClick={nav.back} disabled={!nav.canGoBack}>Back</button>
+      Part {parts.current} of {parts.total}: {parts.title}
+      {step && <progress value={step.percent} max={100} />}
+    </header>
+  )
+}
+```
+
+- `useStepProgress` counts questions in conversational mode (`unit: 'question'`) and sections in stepped mode (`unit: 'section'`). Classic has no steps, so it returns `null`.
+- `useChapters` marks each visible section `done`, `current` or `upcoming`, as the `focus` layout's segmented bar does.
+- `useStepNavigation` moves by question or by section to match the display mode. `next()` never submits: on the last step (`isLast`), render a `type="submit"` button inside the form and the renderer submits, with your `onSubmit` and error handling.
+- `useChoiceKeys(ref, keys)` gives your own components the choice-key handling (see [Layouts](/docs/react/layouts#choice-keys)).
+
 ## Next steps
 
 - [Theming](/docs/react/theming) — customise colours, typography, and spacing
