@@ -1,0 +1,54 @@
+.fc-pg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 56px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--pg-rule);
+  background: var(--pg-surface);
+}
+
+.fc-pg-header__brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.fc-pg-header__mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--pg-teal);
+}
+
+.fc-pg-header__name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font: 600 15px/1.15 var(--font-display);
+}
+
+.fc-pg-header__tool {
+  color: var(--pg-muted);
+  font-weight: 500;
+}
+
+.fc-pg-header__tag {
+  font: 500 10.5px var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--pg-muted);
+}
+
+.fc-pg-header__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fc-pg-header__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--pg-rule);
+}

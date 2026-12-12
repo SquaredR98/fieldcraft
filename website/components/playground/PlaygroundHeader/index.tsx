@@ -1,0 +1,47 @@
+import type { ReactNode } from "react";
+import { LayoutTemplate, Moon, PanelsTopLeft, Presentation, Sun } from "lucide-react";
+import type { Scheme } from "@/lib/playground/theme";
+import type { View } from "@/lib/playground/stage";
+import { Segmented } from "../Segmented";
+import "./styles.css";
+
+type Props = {
+  view: View;
+  onView: (view: View) => void;
+  scheme: Scheme;
+  onScheme: (scheme: Scheme) => void;
+  tools: ReactNode;
+};
+
+const VIEWS = [
+  { id: "studio" as const, label: "Studio", icon: PanelsTopLeft },
+  { id: "present" as const, label: "Present", icon: Presentation },
+  { id: "layouts" as const, label: "Layouts", icon: LayoutTemplate },
+];
+const SCHEMES = [
+  { id: "light" as const, label: "Light", icon: Sun },
+  { id: "dark" as const, label: "Dark", icon: Moon },
+];
+
+export function PlaygroundHeader({ view, onView, scheme, onScheme, tools }: Props) {
+  return (
+    <div className="fc-pg-header">
+      <div className="fc-pg-header__brand">
+        <span className="fc-pg-header__mark" aria-hidden="true" />
+        <span className="fc-pg-header__name">
+          <span>
+            FieldCraft <span className="fc-pg-header__tool">Playground</span>
+          </span>
+          <span className="fc-pg-header__tag">2.0 · development only</span>
+        </span>
+      </div>
+      <div className="fc-pg-header__controls">
+        <Segmented label="View" options={VIEWS} value={view} onPick={onView} />
+        <span className="fc-pg-header__divider" aria-hidden="true" />
+        {tools}
+        <span className="fc-pg-header__divider" aria-hidden="true" />
+        <Segmented label="Colour scheme" options={SCHEMES} value={scheme} onPick={onScheme} />
+      </div>
+    </div>
+  );
+}

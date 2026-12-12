@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import { FormEngineRenderer } from '@squaredr/fieldcraft-react';
 import type { FormResponse } from '@squaredr/fieldcraft-core';
 import { homepageConditionalSchema } from '@/schemas/homepage-conditional';
-import { useSiteTheme } from '@/lib/use-site-theme';
+import { useSiteTheme } from '@/hooks/site/useSiteTheme';
 
 export function ConditionalDemo() {
   const theme = useSiteTheme();

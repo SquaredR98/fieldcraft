@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { draftingTealTheme, draftingTealDarkTheme } from './drafting-teal-theme';
+import { draftingTealTheme, draftingTealDarkTheme } from '@/lib/drafting-teal-theme';
 import type { FormEngineTheme } from '@squaredr/fieldcraft-core';
 
 function subscribe(callback: () => void): () => void {

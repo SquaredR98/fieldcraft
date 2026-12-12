@@ -1,0 +1,171 @@
+.fc-pg-device {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+@keyframes fc-pg-device-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.fc-pg-device__fit {
+  position: relative;
+  flex: none;
+  animation: fc-pg-device-in var(--pg-slow) var(--pg-ease);
+}
+
+.fc-pg-device__shell {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fc-pg-device__viewport {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  contain: layout;
+}
+
+.fc-pg-device__screen {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--pg-surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--pg-rule) transparent;
+}
+
+/* Desktop: a browser window that fills the canvas. */
+
+.fc-pg-device[data-device="desktop"] .fc-pg-device__fit,
+.fc-pg-device[data-device="desktop"] .fc-pg-device__shell {
+  width: 100%;
+  height: 100%;
+}
+
+.fc-pg-device[data-device="desktop"] .fc-pg-device__shell {
+  border: 1px solid var(--pg-rule);
+  border-radius: 12px;
+  background: var(--pg-surface);
+  box-shadow: var(--pg-shadow);
+}
+
+.fc-pg-device__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--pg-rule);
+  background: var(--pg-surface-2);
+}
+
+.fc-pg-device__dots {
+  display: flex;
+  gap: 7px;
+}
+
+.fc-pg-device__dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--pg-rule);
+}
+
+.fc-pg-device__url {
+  min-width: 240px;
+  padding: 4px 14px;
+  border-radius: 7px;
+  background: var(--pg-bg);
+  font: 500 12px var(--font-mono);
+  color: var(--pg-muted);
+  text-align: center;
+}
+
+.fc-pg-device[data-device="desktop"] .fc-pg-device__screen {
+  padding: 32px 40px 0;
+}
+
+.fc-pg-device[data-device="desktop"][data-layout="card"] .fc-pg-device__screen > * {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+/* Tablet and phone: real proportions, scaled to fit. */
+
+.fc-pg-device:is([data-device="tablet"], [data-device="phone"]) .fc-pg-device__shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 12px;
+  background: #0b1418;
+  box-shadow:
+    0 0 0 1px var(--pg-rule),
+    var(--pg-shadow);
+  transform-origin: top left;
+}
+
+.fc-pg-device[data-device="tablet"] .fc-pg-device__shell {
+  border-radius: 38px;
+}
+
+.fc-pg-device[data-device="tablet"] .fc-pg-device__viewport {
+  border-radius: 26px;
+}
+
+.fc-pg-device[data-device="tablet"] .fc-pg-device__screen {
+  padding: 32px 28px 0;
+}
+
+.fc-pg-device[data-device="phone"] .fc-pg-device__shell {
+  border-radius: 58px;
+}
+
+.fc-pg-device[data-device="phone"] .fc-pg-device__screen {
+  padding: 8px 18px 0;
+}
+
+.fc-pg-device__status,
+.fc-pg-device__homebar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--pg-surface);
+}
+
+.fc-pg-device__status {
+  height: 56px;
+  border-radius: 46px 46px 0 0;
+}
+
+.fc-pg-device__homebar {
+  height: 30px;
+  border-radius: 0 0 46px 46px;
+}
+
+.fc-pg-device__island {
+  margin-top: 6px;
+  width: 120px;
+  height: 34px;
+  border-radius: 20px;
+  background: #000;
+}
+
+.fc-pg-device__home {
+  width: 134px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--pg-muted);
+  opacity: 0.5;
+}

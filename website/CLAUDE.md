@@ -94,9 +94,10 @@ app/
 ## Rule W3: CSS Organisation
 
 - All CSS classes use the `fc-` prefix (inherited from workspace Rule 4)
-- Blog CSS: `components/blog/styles.css` (one file, not split across route directories)
-- Homepage CSS: each section component owns its own `styles.css` in its directory
-- Docs CSS: `components/docs/docs.css`
+- **Every component is a folder**: `components/{feature}/{Component}/index.tsx` with its own `styles.css` beside it, imported by that `index.tsx` (`import './styles.css'`). This is the blog and homepage pattern; new code follows it.
+- A component's `styles.css` holds only the classes that component renders. No shared feature-wide stylesheet; the view's `styles.css` holds the feature's tokens and base rules.
+- Sub-components used by one component only may sit in its folder as `Name.tsx` (e.g. `Hero/HeroForm.tsx`).
+- Legacy: `components/docs/` is still flat with one `docs.css`. Do not copy it; migrate it when it is next reworked.
 - Global CSS: `app/globals.css`
 - No CSS file in `app/` route directories — CSS belongs with its component in `components/`
 
@@ -115,6 +116,18 @@ page.tsx (fetches data)
 - Never import `lib/blog.ts` or `lib/source.ts` from a component — only from `page.tsx`
 
 ---
+
+## Rule W4a: One Kind of File per Directory
+
+| Directory | Holds | Never |
+|-----------|-------|-------|
+| `components/{feature}/{Component}/` | `index.tsx` and its `styles.css` (Rule W3) | hooks, pure logic, data, tests |
+| `hooks/{feature}/` | React hooks (`use*.ts`) | components, pure logic, tests |
+| `utils/{feature}/` | Pure functions with no React | hooks, components, data, tests |
+| `lib/` | Data loaders, static data, themes, config | components, hooks, tests |
+| `__tests__/{feature}/` | Tests, mirroring the folder they test | anything else |
+
+A hook written inside a component folder, or a pure function inside a hook file, is in the wrong place: move it before the task ends.
 
 ## Rule W5: Blog-Specific Rules
 

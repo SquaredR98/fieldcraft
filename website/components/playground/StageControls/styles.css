@@ -1,0 +1,31 @@
+.fc-pg-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fc-pg-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--pg-rule);
+  border-radius: 9px;
+  background: var(--pg-surface-2);
+  color: var(--pg-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--pg-fast) var(--pg-ease),
+    color var(--pg-fast) var(--pg-ease);
+}
+
+.fc-pg-icon-btn:hover {
+  border-color: var(--pg-teal);
+  color: var(--pg-teal);
+}
+
+.fc-pg-icon-btn:active svg {
+  transform: rotate(-90deg);
+  transition: transform var(--pg-fast) var(--pg-ease);
+}

@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { FormEngineRenderer } from '@squaredr/fieldcraft-react';
-import { useSiteTheme } from '@/lib/use-site-theme';
+import { useSiteTheme } from '@/hooks/site/useSiteTheme';
 import type { FormEngineSchema, FormResponse } from '@squaredr/fieldcraft-core';
 import '../shared.css';
 import './styles.css';

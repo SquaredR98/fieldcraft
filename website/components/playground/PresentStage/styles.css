@@ -1,0 +1,56 @@
+.fc-pg-present {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 56px;
+  min-height: 0;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px max(24px, 4vw);
+}
+
+.fc-pg-present__copy {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  gap: 20px;
+  max-width: 34rem;
+}
+
+.fc-pg-present__title {
+  font: 700 clamp(34px, 4vw, 52px) / 1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.fc-pg-present__lede {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--pg-muted);
+}
+
+.fc-pg-present__device {
+  min-width: 0;
+  min-height: 0;
+}
+
+.fc-pg-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--pg-rule);
+  border-radius: 14px;
+  background: var(--pg-surface);
+}
+
+.fc-pg-caption__label {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-muted);
+}
+
+.fc-pg-caption__text {
+  font-size: 17px;
+}

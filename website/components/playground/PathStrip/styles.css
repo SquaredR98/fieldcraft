@@ -1,0 +1,99 @@
+.fc-pg-path {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--pg-rule);
+  background: var(--pg-surface);
+}
+
+.fc-pg-path__title {
+  flex: none;
+  font: 600 15px var(--font-display);
+}
+
+.fc-pg-path__note {
+  font-size: 12.5px;
+  color: var(--pg-muted);
+}
+
+.fc-pg-path__list {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fc-pg-path__list > li {
+  flex: none;
+}
+
+.fc-pg-path__chip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--pg-rule);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pg-ink);
+  font: inherit;
+  white-space: nowrap;
+  transition:
+    background var(--pg-fast) var(--pg-ease),
+    border-color var(--pg-fast) var(--pg-ease),
+    box-shadow var(--pg-fast) var(--pg-ease),
+    color var(--pg-fast) var(--pg-ease);
+}
+
+.fc-pg-path__chip:disabled {
+  cursor: default;
+}
+
+.fc-pg-path__chip:not(:disabled) {
+  cursor: pointer;
+  border-color: var(--pg-teal-border);
+}
+
+.fc-pg-path__chip:not(:disabled):hover {
+  background: var(--pg-wash);
+}
+
+.fc-pg-path__label {
+  align-self: center;
+  font: 600 13px var(--font-display);
+}
+
+.fc-pg-path__status {
+  align-self: center;
+  font: 500 10.5px var(--font-mono);
+  color: var(--pg-muted);
+}
+
+.fc-pg-path__chip[data-status="current"] {
+  background: var(--pg-wash);
+  border-color: var(--pg-teal);
+  box-shadow: inset 0 0 0 1px var(--pg-teal);
+}
+
+.fc-pg-path__chip:is([data-status="current"], [data-status="visited"], [data-status="ahead"])
+  .fc-pg-path__status {
+  color: var(--pg-teal);
+}
+
+.fc-pg-path__chip:is([data-status="hidden"], [data-status="abandoned"]) {
+  border-style: dashed;
+}
+
+.fc-pg-path__chip:is([data-status="hidden"], [data-status="abandoned"]) .fc-pg-path__label {
+  color: var(--pg-muted);
+  text-decoration: line-through;
+}
+
+.fc-pg-path__chip:is([data-status="hidden"], [data-status="abandoned"]) .fc-pg-path__status {
+  color: var(--pg-amber);
+}

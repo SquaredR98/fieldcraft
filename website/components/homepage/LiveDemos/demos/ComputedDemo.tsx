@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import { FormEngineRenderer } from '@squaredr/fieldcraft-react';
 import type { FormResponse } from '@squaredr/fieldcraft-core';
 import { homepageComputedSchema } from '@/schemas/homepage-computed';
-import { useSiteTheme } from '@/lib/use-site-theme';
+import { useSiteTheme } from '@/hooks/site/useSiteTheme';
 
 export function ComputedDemo() {
   const theme = useSiteTheme();

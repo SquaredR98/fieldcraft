@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
 // Core's real event builder, so these tests break if the wire format moves.
-import { collectTelemetryData } from "../../packages/core/src/engine/telemetry";
-import { isPlausibleTelemetry, toGa4Payload } from "./telemetry-ga4";
+import { collectTelemetryData } from "../../../packages/core/src/engine/telemetry";
+import { isPlausibleTelemetry, toGa4Payload } from "../../lib/telemetry-ga4";
 
 const plain = {
   id: "plain",

@@ -1,0 +1,16 @@
+.fc-pg-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fc-pg-stage__canvas {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  background-color: var(--pg-bg);
+  background-image: radial-gradient(var(--pg-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

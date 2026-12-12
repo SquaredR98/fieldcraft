@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { allDocPagesV2 } from '../components/docs/docs-nav-v2';
-import { docsPreviewEnabled } from './docs-preview';
+import { allDocPagesV2 } from '../../components/docs/docs-nav-v2';
+import { docsPreviewEnabled } from '../../lib/docs-preview';
 
 // The /docs-v2 sidebar is written by hand (like the published one), so it
 // must list every page in content/docs-v2, and only pages that exist.
