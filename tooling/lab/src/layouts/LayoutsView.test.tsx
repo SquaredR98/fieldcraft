@@ -30,6 +30,17 @@ describe("the /layouts route", () => {
     expect(screen.getByText("Delivery speed")).toBeInTheDocument();
   });
 
+  it("shows what the live form stores, as it changes", async () => {
+    render(<LayoutsView syncUrl={false} />);
+    open("Spread");
+    fireEvent.click(screen.getByRole("tab", { name: "Every field" }));
+    const field = await screen.findByLabelText("Short text");
+    fireEvent.change(field, { target: { value: "hello" } });
+
+    const panel = screen.getByRole("region", { name: "Stored values" });
+    expect(panel).toHaveTextContent('"short_text": "hello"');
+  });
+
   it("runs spread on the live renderer once it is built", () => {
     const { container } = render(<LayoutsView syncUrl={false} />);
     open("Spread");

@@ -22,6 +22,17 @@ const WIDE = new Set([
   "consent",
   "appointment",
   "date_range",
+  // Display types present a block of content, never a field in a row.
+  "section_header",
+  "info_block",
+  "rich-text",
+  "image",
+  "video",
+  "divider",
+  "spacer",
+  "page_break",
+  "welcome-screen",
+  "thank-you-screen",
 ]);
 
 /**

@@ -111,7 +111,8 @@ options)` creates the engine once and returns the real object: full or
   instead of in cards (`shell: "page"`); fields without layout hints fill
   rows in equal columns, as many as the form's width allows (1 below 600px,
   2 from 600px, 3 from 1000px, 4 from 1400px, measured on the form itself),
-  while wide types (long text, uploads, address, matrix…) take a full row
+  while wide types (long text, uploads, address, matrix…) and display
+  blocks (headers, info blocks, images, video, screens…) take a full row
   (`placement: "auto"`); every field fills its column; at most 1920px
   wide; no progress; compact section titles; the buttons in a sticky bar.
 - **`navigation: "sticky"`** keeps Back / Next / Submit in a bar at the

@@ -1,5 +1,6 @@
 import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import type { Layout } from "@squaredr/fieldcraft/react";
+import { playgroundSchema } from "./playground";
 
 // The layouts route: every planned layout, what it is for, and real forms to
 // judge it by. Each use case is a valid schema, so it is also the fixture the
@@ -197,6 +198,13 @@ export const LAYOUTS: LayoutEntry[] = [
             q("desc", "long_text", "What happened"),
           ]),
         ]),
+      },
+      {
+        id: "every-field",
+        title: "Every field",
+        context: "A developer checking every field type, live, in one form.",
+        why: "One wide screen shows them all side by side; the panel shows what each stores.",
+        schema: playgroundSchema,
       },
     ],
   },

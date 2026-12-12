@@ -63,6 +63,13 @@ describe("spanOf", () => {
     expect(spanOf(q("long_text"), "auto")).toBe(12);
   });
 
+  it.each([
+    "section_header", "info_block", "rich-text", "image", "video", "divider", "spacer",
+    "page_break", "welcome-screen", "thank-you-screen",
+  ])("auto placement gives the display type %s a full row", (type) => {
+    expect(spanOf(q(type), "auto")).toBe(12);
+  });
+
   it("a hint still beats the natural size", () => {
     expect(spanOf(q("long_text", { width: "half" }), "auto")).toBe(6);
   });

@@ -1,7 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { validateSchema } from "@squaredr/fieldcraft";
 import { layouts } from "@squaredr/fieldcraft/react";
+import { defaultRegistry } from "@squaredr/fieldcraft/react/fields";
 import { LAYOUTS } from "./catalog";
+import { playgroundSchema } from "./playground";
+
+describe("the field playground", () => {
+  it("contains every registered field type", () => {
+    const types = new Set(playgroundSchema.sections.flatMap((s) => s.questions.map((q) => q.type)));
+    expect(Object.keys(defaultRegistry).filter((type) => !types.has(type as never))).toEqual([]);
+  });
+});
 
 describe("the layouts catalog", () => {
   it("marks as built exactly the layouts the renderer ships", () => {

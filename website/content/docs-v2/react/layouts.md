@@ -58,7 +58,7 @@ import { layouts } from '@squaredr/fieldcraft/react'
 Each section lays its fields on a 12-column grid (see [Schema anatomy](/docs/core-concepts/schema-anatomy#layout)).
 
 - **`stack`**: a field takes a full row unless its `layout` asks for less (`span`, `width` or `columns`).
-- **`auto`**: fields without hints fill rows in equal columns, as many as the form's width allows. Wide types (long text, file upload, address, matrix…) take a full row.
+- **`auto`**: fields without hints fill rows in equal columns, as many as the form's width allows. Wide types (long text, file upload, address, matrix…) and display blocks (section headers, info blocks, rich text, images, video, welcome and thank-you screens) take a full row.
 
 | Width of the form | Fields per row |
 |---|---|

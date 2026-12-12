@@ -1,12 +1,13 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   FormRenderer,
   layouts,
   useEngine,
+  useEngineState,
   type Layout,
   type LayoutName,
 } from "@squaredr/fieldcraft/react";
-import type { FormEngineSchema } from "@squaredr/fieldcraft";
+import type { FormEngine, FormEngineSchema } from "@squaredr/fieldcraft";
 import { BrandMark } from "../present/BrandMark";
 import { labThemes } from "../labTheme";
 import { useColorScheme } from "../useColorScheme";
@@ -131,8 +132,15 @@ function CaseNote({ useCase }: { useCase: UseCase }) {
   );
 }
 
-function LiveForm({ schema, layout }: { schema: FormEngineSchema; layout: Layout }) {
+type LiveFormProps = {
+  schema: FormEngineSchema;
+  layout: Layout;
+  onEngine: (engine: FormEngine) => void;
+};
+
+function LiveForm({ schema, layout, onEngine }: LiveFormProps) {
   const engine = useEngine(schema, { telemetry: false });
+  useEffect(() => onEngine(engine), [engine, onEngine]);
   const scheme = useColorScheme();
   // The Lab's own theme draws sections flat; here the card is the point.
   const base = labThemes[scheme];
@@ -140,7 +148,18 @@ function LiveForm({ schema, layout }: { schema: FormEngineSchema; layout: Layout
   return <FormRenderer engine={engine} layout={layout} theme={theme} />;
 }
 
-function Stage({ layout, useCase }: Selection) {
+/** What the live form stores, as it changes: the panel for testing fields. */
+function StoredValues({ engine }: { engine: FormEngine }) {
+  const values = useEngineState(engine, (state) => state.values);
+  return (
+    <section className="fc-lab-lay__values" aria-label="Stored values">
+      <h2>Stored values</h2>
+      <pre>{JSON.stringify(values, null, 2)}</pre>
+    </section>
+  );
+}
+
+function Stage({ layout, useCase, onEngine }: Selection & { onEngine: (e: FormEngine) => void }) {
   if (layout.status === "built") {
     return (
       <div className="fc-lab-lay__stage" data-built>
@@ -149,6 +168,7 @@ function Stage({ layout, useCase }: Selection) {
             key={`${layout.id}/${useCase.id}`}
             schema={useCase.schema}
             layout={{ ...layouts[layout.id as LayoutName], ...useCase.layout }}
+            onEngine={onEngine}
           />
         </div>
       </div>
@@ -167,6 +187,7 @@ function Stage({ layout, useCase }: Selection) {
 
 export function LayoutsView({ syncUrl = true }: { syncUrl?: boolean }) {
   const scheme = useColorScheme();
+  const [engine, setEngine] = useState<FormEngine | null>(null);
   const [selection, setSelection] = useState<Selection>(() =>
     syncUrl ? fromUrl() : select(null, null),
   );
@@ -200,12 +221,13 @@ export function LayoutsView({ syncUrl = true }: { syncUrl?: boolean }) {
       <main className="fc-lab-lay__main">
         <CaseTabs layout={layout} current={useCase} onChoose={(id) => choose(layout.id, id)} />
         <div className="fc-lab-lay__panel" role="tabpanel" aria-label={useCase.title}>
-          <Stage layout={layout} useCase={useCase} />
+          <Stage layout={layout} useCase={useCase} onEngine={setEngine} />
         </div>
       </main>
       <aside className="fc-lab-lay__aside" aria-label="About this layout">
         <Intro layout={layout} />
         <CaseNote useCase={useCase} />
+        {engine && layout.status === "built" && <StoredValues engine={engine} />}
       </aside>
     </div>
   );
