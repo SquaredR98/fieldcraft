@@ -1,10 +1,18 @@
+---
+title: Docs status
+description: Which 2.0 pages are written, and what each one still needs. Preview only; deleted at release.
+---
+
 # docs-v2 — status
 
-The 2.0 documentation, written while 2.0 is built. **Not published:** this
-folder is not registered in `website/source.config.ts`, so the site never
-builds or serves it (workspace Rule 9: no public docs for an unpublished
-package). The live docs in `content/docs` describe 1.x and stay accurate to
-1.x.
+The 2.0 documentation, written while 2.0 is built. **Not published:** the
+live docs in `content/docs` describe 1.x and stay accurate to 1.x. These pages
+can be read in development only, at `/docs-v2` (run the website's dev
+server): a production build makes those routes 404 and generates none of
+them (`lib/docs-preview.ts`, workspace Rule 9). In the preview, links to
+`/docs/...` are rewritten to stay inside it; the files keep their final
+`/docs` links. The sidebar is `components/docs/docs-nav-v2.ts`; a test keeps
+it in step with these files.
 
 **At release:** register this folder as the `docs` collection (served at
 `/docs`), move 1.x to `/docs/v1` with a version switcher, and delete this

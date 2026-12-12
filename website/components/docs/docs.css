@@ -672,6 +672,16 @@
   }
 }
 
+/* The /docs-v2 preview: says plainly that these docs are not published. */
+.fc-docs__notice {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px dashed var(--amber-border);
+  border-radius: 6px;
+  color: var(--amber-ink);
+  font-size: 13.5px;
+}
+
 .fc-docs__description {
   font-size: 16.5px;
   color: var(--muted);

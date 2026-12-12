@@ -67,10 +67,10 @@ export const docsNav: DocNavSection[] = [
 export const allDocPages: DocNavItem[] = docsNav.flatMap((s) => s.items);
 
 /** Get prev and next page relative to current path */
-export function getDocPagination(currentPath: string) {
-  const idx = allDocPages.findIndex((p) => p.href === currentPath);
+export function getDocPagination(currentPath: string, pages: DocNavItem[] = allDocPages) {
+  const idx = pages.findIndex((p) => p.href === currentPath);
   return {
-    prev: idx > 0 ? allDocPages[idx - 1] : null,
-    next: idx < allDocPages.length - 1 ? allDocPages[idx + 1] : null,
+    prev: idx > 0 ? pages[idx - 1] : null,
+    next: idx >= 0 && idx < pages.length - 1 ? pages[idx + 1] : null,
   };
 }
