@@ -257,14 +257,14 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "focus",
     name: "Focus",
-    status: "planned",
+    status: "built",
     milestone: "L4",
     flow: "conversational",
-    summary: "One question fills the screen; the section stays pinned above while questions move.",
+    summary: "One question at a time, large and centred; Back and the chapter stay pinned above it.",
     frame: [
-      "Large tap targets, auto-advance on choices",
-      "Chapter progress (Part 1 of 3)",
-      "Screens that ask nothing: chapter cards, results",
+      "Choices lettered A, B, C; the keys pick them",
+      "Chapter progress: Part 1 of 3 · section, one bar segment per section",
+      "Back top-left; the one button pinned to the bottom",
     ],
     useCases: [
       {

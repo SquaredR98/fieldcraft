@@ -75,7 +75,7 @@ export function MultiSelectField({
         {...groupAria(field, hasError)}
         onFocus={onFocus}
       >
-        {options.map((opt) => {
+        {options.map((opt, index) => {
           const checked = selected.includes(opt.value);
           const optId = `${field.id}-${opt.value}`;
           return (
@@ -88,6 +88,11 @@ export function MultiSelectField({
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
+              {frame.keys === "letters" && (
+                <span className="fc-choice-key" data-slot="choice-key" aria-hidden="true">
+                  {String.fromCharCode(65 + index)}
+                </span>
+              )}
               <Checkbox
                 id={optId}
                 checked={checked}

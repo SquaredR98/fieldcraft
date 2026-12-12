@@ -54,7 +54,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `pro/*` | renamed | Pro is separate; recheck at release |
 | `migrating-from-1x.md` (was `deprecations.md`) | done | Grows with every 2.0 change |
 | **new** `core-concepts/flow-map.md` | todo | `compile`, flow map / content / runtime, `createFlowEngine`, `/lean` |
-| `react/layouts.md` (new) | done for L1–L3 | Grows with each layout. L3 app-shell and `header` added 2026-12-12 |
+| `react/layouts.md` (new) | done for L1–L4.1 | Grows with each layout. L3 app-shell and `header` added 2026-12-12; L4.1 `focus`, `header: "chapters"`, `keys` added 2026-12-12 |
 | **new** `react/step-urls.md` | todo | `useStepUrl`, `goToStep` / `canGoToStep` |
 
 States: **todo** (2.0 changes it, not written yet), **renamed** (only

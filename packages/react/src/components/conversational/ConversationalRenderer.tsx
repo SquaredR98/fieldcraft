@@ -3,6 +3,8 @@ import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../../registry/field-registry";
 import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
+import { useLayout } from "../../layouts/LayoutContext";
+import { useLetterKeys } from "../../hooks/useLetterKeys";
 
 /** Field types that auto-advance in conversational mode after selection. */
 const AUTO_ADVANCE_TYPES = new Set([
@@ -43,6 +45,8 @@ export type ConversationalRendererProps = {
    * @since 1.12.0
    */
   insideForm?: boolean;
+  /** No Back in the footer: the form shows it elsewhere. @since 2.0.0 */
+  hidePrev?: boolean;
 };
 
 /**
@@ -63,9 +67,11 @@ export function ConversationalRenderer({
   hideNavigation,
   stickyNavigation,
   insideForm = false,
+  hidePrev = false,
 }: ConversationalRendererProps) {
   const state = engine.getState();
   const containerRef = useRef<HTMLDivElement>(null);
+  useLetterKeys(containerRef, useLayout().keys === "letters");
 
   const currentQuestion = engine.getQuestionById(state.currentQuestionId);
   const isLastQuestion = !state.canGoNextQuestion;
@@ -180,23 +186,28 @@ export function ConversationalRenderer({
       {!hideNavigation && (
         <>
           <div
-            className={cn("flex justify-between gap-3 pt-4", stickyNavigation && "fc-nav--sticky")}
+            className={cn(
+              hidePrev ? "flex justify-end gap-3 pt-4" : "flex justify-between gap-3 pt-4",
+              stickyNavigation && "fc-nav--sticky",
+            )}
           >
-            <button
-              type="button"
-              onClick={handlePrev}
-              disabled={!state.canGoPrevQuestion}
-              className={cn(
-                "px-4 py-2 text-sm rounded-md border border-border",
-                "transition-colors",
-                state.canGoPrevQuestion
-                  ? "hover:bg-accent text-foreground"
-                  : "text-muted-foreground opacity-50 cursor-not-allowed",
-              )}
-              aria-label={prevLabel}
-            >
-              {prevLabel}
-            </button>
+            {!hidePrev && (
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={!state.canGoPrevQuestion}
+                className={cn(
+                  "px-4 py-2 text-sm rounded-md border border-border",
+                  "transition-colors",
+                  state.canGoPrevQuestion
+                    ? "hover:bg-accent text-foreground"
+                    : "text-muted-foreground opacity-50 cursor-not-allowed",
+                )}
+                aria-label={prevLabel}
+              >
+                {prevLabel}
+              </button>
+            )}
 
             <button
               type={insideForm ? "submit" : "button"}

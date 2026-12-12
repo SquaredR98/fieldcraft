@@ -12,9 +12,10 @@ import { warnLayoutFallback } from "../utils/dev-warnings";
 export type Layout = {
   /**
    * The frame. `card`: each section a card (1.x). `page`: sections laid on
-   * the page, separated by rules, full width.
+   * the page, separated by rules, full width. `focus`: one question at a
+   * time, large, in the middle of the screen.
    */
-  shell: "card" | "page";
+  shell: "card" | "page" | "focus";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
   /**
@@ -25,9 +26,11 @@ export type Layout = {
   navigation: "inline" | "sticky" | "none";
   /**
    * `pinned`: a bar fixed to the top of the screen with the form title and
-   * progress (which then leaves the body). `none`: no header (1.x).
+   * progress (which then leaves the body). `chapters`: the same bar with
+   * Back, "Part 2 of 4 · Section" and one bar segment per section; Back
+   * leaves the footer. `none`: no header (1.x).
    */
-  header: "none" | "pinned";
+  header: "none" | "pinned" | "chapters";
   /**
    * How fields fill the section's 12-column grid. `stack`: a full row each
    * unless the field asks for less (1.x). `auto`: by each type's natural size.
@@ -53,6 +56,11 @@ export type Layout = {
    * rows that wrap.
    */
   choices: "vertical" | "horizontal";
+  /**
+   * `letters`: choices are labelled A, B, C and those keys pick them. Only
+   * when one question is on screen (conversational); otherwise `none`.
+   */
+  keys: "none" | "letters";
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -72,6 +80,7 @@ export const layouts = {
     labels: "top",
     density: "comfortable",
     choices: "vertical",
+    keys: "none",
   },
   /** Dense data entry on one wide screen: admin edits, settings, back-office entry. */
   spread: {
@@ -84,6 +93,7 @@ export const layouts = {
     labels: "top",
     density: "compact",
     choices: "horizontal",
+    keys: "none",
     // Four columns of fields is the most that reads well; wider only stretches them.
     maxWidth: "1920px",
   },
@@ -98,6 +108,22 @@ export const layouts = {
     labels: "top",
     density: "comfortable",
     choices: "vertical",
+    keys: "none",
+    maxWidth: "40rem",
+    align: "center",
+  },
+  /** One question at a time, large and centred: intake, onboarding, quizzes (L4). */
+  focus: {
+    shell: "focus",
+    progress: "none",
+    navigation: "sticky",
+    header: "chapters",
+    placement: "stack",
+    sections: "hidden",
+    labels: "top",
+    density: "comfortable",
+    choices: "vertical",
+    keys: "letters",
     maxWidth: "40rem",
     align: "center",
   },
@@ -138,12 +164,18 @@ export function resolveLayout(
     warnLayoutFallback(
       typeof input === "string" ? input : "page",
       "conversational",
-      'use "card" (a "focus" layout is planned)',
+      'use "focus" or "card"',
     );
+    chosen = { ...layouts.card, ...fromTheme(context.theme) };
+  }
+  // Focus is one step at a time; classic has no steps.
+  if (context.displayMode === "classic" && chosen.shell === "focus") {
+    warnLayoutFallback(typeof input === "string" ? input : "focus", "classic", 'use "card" or "spread"');
     chosen = { ...layouts.card, ...fromTheme(context.theme) };
   }
   return {
     ...chosen,
+    keys: context.displayMode === "conversational" ? chosen.keys : "none",
     progress: context.showProgress === false ? "none" : chosen.progress,
     navigation: context.hideNavigation ? "none" : chosen.navigation,
   };

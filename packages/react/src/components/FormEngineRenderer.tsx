@@ -24,6 +24,7 @@ import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
 import { ProgressBar } from "./ProgressBar";
 import { FormHeader } from "./FormHeader";
+import { ChapterHeader } from "./ChapterHeader";
 import { NavigationButtons } from "./NavigationButtons";
 import { ErrorSummary } from "./ErrorSummary";
 import { SubmitErrorNotice } from "./SubmitErrorNotice";
@@ -236,6 +237,9 @@ export function FormRenderer({
   const noNavigation = frame.navigation === "none";
   const stickyNav = frame.navigation === "sticky";
   const pinnedHeader = frame.header === "pinned";
+  const chapters = frame.header === "chapters";
+  const bodyProgress = pinnedHeader || chapters ? "none" : frame.progress;
+  const backLabel = prevLabel ?? schema.settings?.navigation?.backLabel;
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -413,7 +417,8 @@ export function FormRenderer({
         className={cn(
           "flex flex-col gap-8",
           stickyNav && "fc-form--sticky-nav",
-          pinnedHeader && "fc-form--pinned-header",
+          (pinnedHeader || chapters) && "fc-form--pinned-header",
+          frame.shell === "focus" && "fc-form--focus",
           frame.labels === "side" && "fc-labels--side",
           frame.density === "compact" && "fc-density--compact",
           className,
@@ -447,6 +452,22 @@ export function FormRenderer({
                     }
                   />
                 )}
+                {chapters && displayMode !== "classic" && (
+                  <ChapterHeader
+                    current={state.currentSectionIndex + 1}
+                    total={state.totalVisibleSections}
+                    title={schema.sections.find((s) => s.id === state.currentSectionId)?.title}
+                    canGoBack={
+                      displayMode === "conversational"
+                        ? state.canGoPrevQuestion
+                        : schema.settings?.navigation?.showBack !== false && state.canGoPrev
+                    }
+                    onBack={() =>
+                      displayMode === "conversational" ? engine.prevQuestion() : engine.prevSection()
+                    }
+                    backLabel={backLabel}
+                  />
+                )}
                 {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
 
                 {ready && displayMode === "classic" && (
@@ -474,15 +495,16 @@ export function FormRenderer({
                     registry={registry}
                     fieldLabels={fieldLabels}
                     autoFocus={autoFocus}
-                    prevLabel={prevLabel ?? schema.settings?.navigation?.backLabel}
+                    prevLabel={backLabel}
                     nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
                     submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
                     onSubmit={handleSubmit}
-                    progress={pinnedHeader ? "none" : frame.progress}
+                    progress={bodyProgress}
                     placement={frame.placement}
                     shell={frame.shell}
                     sections={frame.sections}
                     showBack={schema.settings?.navigation?.showBack}
+                    hidePrev={chapters}
                     hideNavigation={noNavigation}
                     stickyNav={stickyNav}
                     submitError={showSubmitError}
@@ -500,7 +522,8 @@ export function FormRenderer({
                     nextLabel={nextLabel}
                     submitLabel={submitLabel}
                     onSubmit={handleSubmit}
-                    progress={pinnedHeader ? "none" : frame.progress}
+                    progress={bodyProgress}
+                    hidePrev={chapters}
                     hideNavigation={noNavigation}
                     stickyNav={stickyNav}
                     submitError={showSubmitError}
@@ -598,6 +621,7 @@ function SteppedModeContent({
   shell,
   sections,
   showBack = true,
+  hidePrev,
   hideNavigation,
   stickyNav,
   submitError,
@@ -617,6 +641,7 @@ function SteppedModeContent({
   shell: Layout["shell"];
   sections: Layout["sections"];
   showBack?: boolean;
+  hidePrev?: boolean;
   hideNavigation?: boolean;
   stickyNav?: boolean;
   submitError?: boolean;
@@ -665,6 +690,7 @@ function SteppedModeContent({
           isSubmitting={state.isSubmitting}
           insideForm
           onPrev={() => engine.prevSection()}
+          hidePrev={hidePrev}
           onNext={() => engine.nextSection()}
           onSubmit={onSubmit}
           prevLabel={prevLabel}
@@ -687,6 +713,7 @@ function ConversationalModeContent({
   submitLabel,
   onSubmit,
   progress,
+  hidePrev,
   hideNavigation,
   stickyNav,
   submitError,
@@ -701,6 +728,7 @@ function ConversationalModeContent({
   submitLabel?: string;
   onSubmit: () => void;
   progress: Layout["progress"];
+  hidePrev?: boolean;
   hideNavigation?: boolean;
   stickyNav?: boolean;
   submitError?: boolean;
@@ -722,6 +750,7 @@ function ConversationalModeContent({
         submitLabel={submitLabel}
         onSubmit={onSubmit}
         progress={progress}
+        hidePrev={hidePrev}
         hideNavigation={hideNavigation}
         stickyNavigation={stickyNav}
       />

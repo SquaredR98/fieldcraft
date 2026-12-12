@@ -29,6 +29,8 @@ export type NavigationButtonsProps = {
    * @since 1.12.0
    */
   insideForm?: boolean;
+  /** No Back here: the form shows it elsewhere (the focus layout's header). @since 2.0.0 */
+  hidePrev?: boolean;
 };
 
 export function NavigationButtons({
@@ -44,18 +46,26 @@ export function NavigationButtons({
   nextLabel = "Next",
   submitLabel = "Submit",
   insideForm = false,
+  hidePrev = false,
 }: NavigationButtonsProps) {
   return (
-    <div className={cn("flex justify-between gap-3 pt-2", className)}>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={onPrev}
-        disabled={!canGoPrev}
-        aria-label={prevLabel}
-      >
-        {prevLabel}
-      </Button>
+    <div
+      className={cn(
+        hidePrev ? "flex justify-end gap-3 pt-2" : "flex justify-between gap-3 pt-2",
+        className,
+      )}
+    >
+      {!hidePrev && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onPrev}
+          disabled={!canGoPrev}
+          aria-label={prevLabel}
+        >
+          {prevLabel}
+        </Button>
+      )}
 
       {/* Inside a form the forward button submits and carries no click
           handler \u2014 the form's onSubmit does the work, so Enter and a click

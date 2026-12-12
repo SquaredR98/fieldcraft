@@ -16,6 +16,7 @@ const LAYOUT_LABELS: Record<StageLayout, string> = {
   card: "Card",
   spread: "Spread",
   "app-shell": "App shell",
+  focus: "Focus",
 };
 
 export const STAGE_LAYOUTS = (Object.keys(LAYOUT_LABELS) as StageLayout[]).map((id) => ({

@@ -43,6 +43,7 @@ describe("layouts.card", () => {
       labels: "top",
       density: "comfortable",
       choices: "vertical",
+      keys: "none",
     });
   });
 

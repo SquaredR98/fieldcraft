@@ -19,8 +19,11 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step. Fields stack one per row unless they ask for less. |
 | `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. The buttons in a sticky bar. At most 1920px wide. |
 | `app-shell` | App screens: mobile checkout, sign-up, booking | A header pinned to the top with the form title, "Step 2 of 4" and the progress bar; the form scrolls beneath it; Back and Next pinned to the bottom. The form sits in a centred column (40rem) while both bars span the screen. |
+| `focus` | One question at a time: intake, onboarding, quizzes, pulse surveys | The question large, in the middle of the screen. A pinned header with Back and "Part 2 of 4 · Section" over a bar with one segment per section. The one main button pinned to the bottom, full width on a phone. Choices lettered A, B, C; pressing a letter picks it. |
 
 `app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
+
+`focus` is made for conversational mode. In stepped mode it shows a section per screen with the same header, without letter keys, since several questions share the screen. Classic has no steps, so the form is drawn as `card` with a console warning in development. Letter keys never fire while the respondent is typing in a field, or with Ctrl, Cmd or Alt held.
 
 `spread` suits classic mode best (every section on one screen). In stepped mode it shows the current section at full width. In conversational mode it does not fit, so the form is drawn as `card`, and in development a console warning says so.
 
@@ -28,15 +31,16 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 
 ```ts
 type Layout = {
-  shell: 'card' | 'page'                 // sections in cards, or on the page
+  shell: 'card' | 'page' | 'focus'       // sections in cards, on the page, or one question mid-screen
   progress: 'top' | 'bottom' | 'none'
   navigation: 'inline' | 'sticky' | 'none' // sticky: a bar pinned to the bottom of the screen
-  header: 'none' | 'pinned'              // pinned: title and progress fixed to the top
+  header: 'none' | 'pinned' | 'chapters' // pinned: title and progress fixed to the top; chapters: Back and 'Part 2 of 4'
   placement: 'stack' | 'auto'            // how fields fill the 12-column grid
   sections: 'full' | 'compact' | 'hidden'
   labels: 'top' | 'side'                 // side: label in its own column
   density: 'comfortable' | 'compact'     // spacing between fields and sections
   choices: 'vertical' | 'horizontal'     // how choice fields lay out their options
+  keys: 'none' | 'letters'               // letters: choices labelled A, B, C, picked by key (conversational only)
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }
@@ -104,4 +108,4 @@ From lowest to highest: the preset, then the theme's `layout` settings (`maxWidt
 
 ## Coming
 
-`app-shell` (fixed header, main button in a fixed footer), `focus` (one question per screen), `split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. 
+`split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. 

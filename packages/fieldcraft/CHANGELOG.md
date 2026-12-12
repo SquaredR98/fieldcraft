@@ -119,6 +119,16 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`focus` layout (L4)**: one question at a time, its label large, in the
+  middle of the screen. The pinned header carries a Back button and the
+  chapter, "Part 2 of 4 · Section", over a bar with one segment per section;
+  Back leaves the footer, which holds the one main button (full width on a
+  phone). Choices are lettered A, B, C, and those keys pick them. Suits
+  conversational mode; stepped works too (no letter keys, since several
+  questions share the screen); classic falls back to `card` with a dev
+  warning. New layout values: `shell: "focus"`, `header: "chapters"`,
+  `keys: "none" | "letters"`. `NavigationButtons` and
+  `ConversationalRenderer` take `hidePrev`.
 - **`app-shell` layout (L3)**: a header pinned to the top with the form
   title, "Step x of y" and the progress bar; the form scrolls beneath it;
   Back and Next pinned to the bottom; a centred 40rem column with both bars

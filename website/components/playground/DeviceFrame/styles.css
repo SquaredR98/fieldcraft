@@ -50,9 +50,11 @@
   contain: layout;
 }
 
+/* A size container, so a layout sized to the screen (focus, 100cqh) sizes to this one. */
 .fc-pg-device__screen {
   flex: 1;
   min-height: 0;
+  container-type: size;
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--pg-bg);

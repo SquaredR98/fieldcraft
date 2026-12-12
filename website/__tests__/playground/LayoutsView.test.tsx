@@ -31,11 +31,17 @@ describe("the Layouts view", () => {
     expect(screen.queryByText(/Not the renderer/)).toBeNull();
   });
 
+  it("runs focus live: chapter header, lettered choices", () => {
+    openLayout("focus", layout("focus").useCases[0].id);
+    expect(document.querySelector("[data-slot='form-header']")).toHaveTextContent("Part 1 of 3 · About you");
+    expect(document.querySelector("[data-slot='choice-key']")).toHaveTextContent("A");
+  });
+
   it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
-    const { container } = openLayout("focus", layout("focus").useCases[0].id);
-    expect(screen.getByText(/Wireframe of a planned layout \(L4\)/)).toBeInTheDocument();
+    const { container } = openLayout("split", layout("split").useCases[0].id);
+    expect(screen.getByText(/Wireframe of a planned layout \(L5\)/)).toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
-    expect(screen.getByText("Sex assigned at birth")).toBeInTheDocument();
+    expect(screen.getByText("Workspace name")).toBeInTheDocument();
   });
 
   it("shows what the live form stores, as it changes", async () => {

@@ -60,7 +60,7 @@ export function SingleSelectField({
         onFocus={onFocus}
         {...(hasError ? { "aria-invalid": true } : {})}
       >
-        {options.map((opt) => {
+        {options.map((opt, index) => {
           const optId = `${field.id}-${opt.value}`;
           const isSelected = current === String(opt.value);
           return (
@@ -73,6 +73,11 @@ export function SingleSelectField({
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
+              {frame.keys === "letters" && (
+                <span className="fc-choice-key" data-slot="choice-key" aria-hidden="true">
+                  {String.fromCharCode(65 + index)}
+                </span>
+              )}
               <RadioGroupItem value={String(opt.value)} id={optId} />
               <div className="flex flex-col gap-0.5">
                 <div className="flex items-center gap-2">
