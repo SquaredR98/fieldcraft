@@ -12,7 +12,7 @@ When working from the parent workspace (`a:\products\questionnaire\`), the rules
 formengine/
 ├── packages/
 │   ├── core/              # @squaredr/fieldcraft-core — pure TypeScript, zero UI deps
-│   ├── fieldcraft/        # @squaredr/fieldcraft — 2.0, in progress (engine, /lean; /react later)
+│   ├── fieldcraft/        # @squaredr/fieldcraft — 2.0, in progress (engine, /lean, /react; source of /react in packages/react)
 │   ├── react-old/         # @squaredr/fieldcraft-react 1.x — React + shadcn + Tailwind (folder renamed
 │   │                      #   2026-12-11; package name, exports and builds unchanged)
 │   ├── adapters/          # @squaredr/fieldcraft-adapters — storage (Postgres, Supabase, Webhook)

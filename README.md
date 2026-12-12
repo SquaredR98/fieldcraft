@@ -19,6 +19,8 @@ I built this to learn how to publish and maintain npm packages. It works and I u
 | [`@squaredr/fieldcraft-adapters`](packages/adapters) | Submission adapters — HTTP, Postgres, Supabase, Webhook | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-adapters)](https://www.npmjs.com/package/@squaredr/fieldcraft-adapters) |
 | [`@squaredr/fieldcraft-templates`](packages/templates) | 16 free form templates — general, HR, and more | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-templates)](https://www.npmjs.com/package/@squaredr/fieldcraft-templates) |
 
+**2.0 is in development** as one package, [`@squaredr/fieldcraft`](packages/fieldcraft), with the React renderer at `@squaredr/fieldcraft/react`. It is not published yet; install the packages above until it is.
+
 ## Install
 
 ```bash
@@ -135,10 +137,12 @@ Contact form, feedback survey, NPS, job application, event registration, bug rep
 ```
 fieldcraft/
 ├── packages/
-│   ├── core/                  # Form engine (pure TypeScript)
-│   ├── react/                 # React renderer + 44 field components
+│   ├── core/                  # 1.x form engine (pure TypeScript)
+│   ├── react-old/             # 1.x React renderer + 44 field components
+│   ├── fieldcraft/            # 2.0: @squaredr/fieldcraft (engine, /lean, /react)
+│   ├── react/                 # 2.0: source of @squaredr/fieldcraft/react
 │   ├── adapters/              # Submission adapters (HTTP, Postgres, Supabase, Webhook)
-│   └── templates/        # 16 free form schemas
+│   └── templates/             # 16 free form schemas
 ├── website/                   # Docs site (fieldcraft.squaredr.tech)
 └── tooling/                   # Shared configs (TypeScript, Tailwind, ESLint)
 ```

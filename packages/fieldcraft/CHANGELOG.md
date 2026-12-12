@@ -94,6 +94,11 @@ options)` creates the engine once and returns the real object: full or
   Forward walk the path through the same guard. Classic mode is not synced.
   Works with any router via `read` / `write` / `subscribe`.
 - The stylesheet ships separately as `@squaredr/fieldcraft/react/styles.css`.
+- **A README for the package**, covering install (with the optional peers), the
+  one-liner, holding the engine, the step in the URL, lean loading, engine-only
+  use and telemetry. A test keeps it honest: its example schema must validate,
+  run and compile, every `/react` name it imports must exist, and its field
+  counts must match the registry.
 
 - **Stepped mode records its path.** `state.footprint` now holds section
   ids in stepped mode, which is also the default when no display mode is
