@@ -106,19 +106,22 @@ function splitTopLevel(list: string): string[] {
 describe("styles stay inside the Lab", () => {
   const css = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
 
-  it.each(["./lab.css"])("every rule in %s is scoped to .fc-lab", (file) => {
-    // Comments and @-rule preludes (`@media (...) {`) are not selectors.
-    const rules = css(file)
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/@[^{;]+\{/g, "");
-    const selectors = [...rules.matchAll(/([^{}]+)\{/g)]
-      .map((m) => m[1].trim())
-      .filter((s) => s && !/^(from|to|\d+%)$/.test(s));
-    const unscoped = selectors
-      .flatMap(splitTopLevel)
-      .map((s) => s.trim())
-      .filter((s) => !s.startsWith(".fc-lab"));
+  it.each(["./lab.css", "./layouts/layouts.css"])(
+    "every rule in %s is scoped to .fc-lab",
+    (file) => {
+      // Comments and @-rule preludes (`@media (...) {`) are not selectors.
+      const rules = css(file)
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/@[^{;]+\{/g, "");
+      const selectors = [...rules.matchAll(/([^{}]+)\{/g)]
+        .map((m) => m[1].trim())
+        .filter((s) => s && !/^(from|to|\d+%)$/.test(s));
+      const unscoped = selectors
+        .flatMap(splitTopLevel)
+        .map((s) => s.trim())
+        .filter((s) => !s.startsWith(".fc-lab"));
 
-    expect(unscoped).toEqual([]);
-  });
+      expect(unscoped).toEqual([]);
+    },
+  );
 });
