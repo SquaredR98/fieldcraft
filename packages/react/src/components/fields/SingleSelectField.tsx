@@ -6,6 +6,7 @@ import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
+import { useLayout } from "../../layouts/LayoutContext";
 
 const OTHER_VALUE = "__fc_other__";
 
@@ -15,16 +16,29 @@ const LAYOUT_CLASSES: Record<string, string> = {
   grid: "grid grid-cols-2 gap-2",
 };
 
-export function SingleSelectField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+export function SingleSelectField({
+  field,
+  value,
+  error,
+  touched,
+  disabled,
+  readonly,
+  onChange,
+  onBlur,
+  onFocus,
+}: FieldProps) {
   const config = field.config as SingleSelectConfig | undefined;
   const options = field.options ?? [];
   const current = value !== undefined && value !== null && value !== "" ? String(value) : undefined;
   const hasError = touched && !!error?.length;
-  const layout = config?.layout ?? "vertical";
+  // The field's own layout wins; otherwise the form's (vertical in card).
+  const frame = useLayout();
+  const layout = config?.layout ?? frame.choices;
   const allowOther = config?.allowOther === true;
   const otherLabel = config?.otherLabel ?? "Other";
 
-  const isOtherSelected = allowOther && current != null && !options.some((opt) => String(opt.value) === current);
+  const isOtherSelected =
+    allowOther && current != null && !options.some((opt) => String(opt.value) === current);
   const [otherText, setOtherText] = useState(isOtherSelected ? current : "");
 
   return (
@@ -55,9 +69,7 @@ export function SingleSelectField({ field, value, error, touched, disabled, read
               htmlFor={optId}
               className={cn(
                 "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
-                isSelected
-                  ? "fc-option-active"
-                  : "border-input hover:bg-accent",
+                isSelected ? "fc-option-active" : "border-input hover:bg-accent",
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
@@ -79,9 +91,7 @@ export function SingleSelectField({ field, value, error, touched, disabled, read
             htmlFor={`${field.id}-other`}
             className={cn(
               "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
-              isOtherSelected
-                ? "fc-option-active"
-                : "border-input hover:bg-accent",
+              isOtherSelected ? "fc-option-active" : "border-input hover:bg-accent",
               disabled && "cursor-not-allowed opacity-50",
             )}
           >

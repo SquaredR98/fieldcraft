@@ -1,62 +1,129 @@
+import { useMemo, useState } from "react";
 import { COUNTRIES, type PhoneConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
 import { GROUPED_INPUT, InputGroup } from "../ui/input-group";
-import { codeToFlag, joinPhone, splitPhone } from "../../utils/prefixed-value";
+import { Combobox, type ComboboxItem } from "../ui/combobox";
+import { codeToFlag } from "../../utils/prefixed-value";
 
-export function PhoneField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
-  const config = field.config as PhoneConfig | undefined;
+// One phone field (owner, 2026-12-12): the country's flag and dial code sit
+// inside the field. `country` sets where it starts, `lockCountry` fixes it;
+// otherwise the prefix opens a searchable list of countries. The value is
+// one string with the dial code: "+44 7700 900123". `phone_international`
+// is an alias of this field.
+
+type Country = (typeof COUNTRIES)[number];
+
+/** Longest dial codes first, so "+1-684 …" is not read as "+1". */
+const BY_DIAL = [...COUNTRIES].sort((a, b) => b.phone.length - a.phone.length);
+const byCode = (code?: string) => COUNTRIES.find((c) => c.code === code?.toUpperCase());
+
+/** 1.x phone_international stored { countryCode, number }; read it as a string. */
+function asText(value: unknown): string {
+  if (value && typeof value === "object") {
+    const old = value as { countryCode?: string; number?: string };
+    const dial = byCode(old.countryCode)?.phone;
+    return old.number ? (dial ? `${dial} ${old.number}` : old.number) : "";
+  }
+  return typeof value === "string" ? value : "";
+}
+
+/** The country a stored number starts with, and the rest. */
+function split(stored: string): { country?: Country; rest: string } {
+  const country = BY_DIAL.find((c) => stored === c.phone || stored.startsWith(`${c.phone} `));
+  return country
+    ? { country, rest: stored.slice(country.phone.length).trimStart() }
+    : { rest: stored };
+}
+
+function join(country: Country | undefined, rest: string): string {
+  if (rest.trim() === "") return "";
+  if (!country || rest.trimStart().startsWith("+")) return rest;
+  return `${country.phone} ${rest}`;
+}
+
+type PhoneSettings = PhoneConfig & { defaultCountry?: string };
+
+export function PhoneField({
+  field,
+  value,
+  error,
+  touched,
+  disabled,
+  readonly,
+  onChange,
+  onBlur,
+  onFocus,
+}: FieldProps) {
+  const config = field.config as PhoneSettings | undefined;
   const hasError = !!(touched && error?.length);
   const aria = fieldAria(field, hasError);
-  const stored = (value as string) ?? "";
-  const code = config?.country?.toUpperCase();
-  const dial = code ? COUNTRIES.find((c) => c.code === code)?.phone : undefined;
+  const stored = asText(value);
+  const parsed = split(stored);
+  // The alias's defaultCountry means the same as country.
+  const start = byCode(config?.country ?? config?.defaultCountry);
+  const [picked, setPicked] = useState<Country | undefined>(undefined);
+  const country = parsed.country ?? picked ?? start;
+  const locked = !!config?.lockCountry && !!start;
 
-  const common = {
-    disabled,
-    readOnly: readonly,
-    onBlur,
-    onFocus,
-    autoComplete: "tel",
-    type: "tel",
-  } as const;
-
-  if (!code || !dial) {
-    return (
-      <FieldWrapper field={field} error={error} touched={touched}>
-        <Input
-          {...aria}
-          {...common}
-          value={stored}
-          placeholder={field.placeholder ?? "(555) 123-4567"}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      </FieldWrapper>
-    );
-  }
+  const items = useMemo<ComboboxItem[]>(() => {
+    const priority = (config?.priorityCountries ?? []).map((c) => c.toUpperCase());
+    const first = COUNTRIES.filter((c) => priority.includes(c.code));
+    const rest = COUNTRIES.filter((c) => !priority.includes(c.code));
+    return [...first, ...rest].map((c) => ({
+      value: c.code,
+      label: `${c.name} (${c.phone})`,
+      leading: <span aria-hidden="true">{codeToFlag(c.code)}</span>,
+    }));
+  }, [config?.priorityCountries]);
 
   const prefixId = `${field.id}-prefix`;
+  const dialOf = (c?: Country) => (
+    <>
+      {c && <span aria-hidden="true">{codeToFlag(c.code)}</span>}
+      {c ? c.phone : "+"}
+    </>
+  );
+
+  const prefix = locked ? (
+    dialOf(country)
+  ) : (
+    <Combobox
+      id={`${field.id}-country`}
+      aria-label="Country code"
+      items={items}
+      value={country?.code}
+      onChange={(code) => {
+        const next = byCode(code);
+        setPicked(next);
+        onChange(join(next, parsed.rest));
+      }}
+      placeholder="+"
+      searchLabel="Search countries"
+      emptyText="No country found."
+      separatorBefore={config?.priorityCountries?.length}
+      disabled={disabled || readonly}
+      renderSelected={() => dialOf(country)}
+      triggerClassName="flex h-full items-center gap-1.5 text-sm outline-none focus-visible:underline disabled:cursor-not-allowed"
+    />
+  );
 
   return (
     <FieldWrapper field={field} error={error} touched={touched}>
-      <InputGroup
-        prefixId={prefixId}
-        prefix={
-          <>
-            {/* The dial code is read out; the flag is decoration. */}
-            <span aria-hidden="true">{codeToFlag(code)}</span>
-            {dial}
-          </>
-        }
-      >
+      <InputGroup prefix={prefix} prefixId={prefixId}>
         <Input
           {...aria}
-          {...common}
           aria-describedby={[prefixId, aria["aria-describedby"]].filter(Boolean).join(" ")}
-          value={splitPhone(stored, dial)}
+          type="tel"
+          autoComplete="tel"
+          value={parsed.country ? parsed.rest : stored}
           placeholder={field.placeholder}
-          onChange={(e) => onChange(joinPhone(e.target.value, dial))}
+          disabled={disabled}
+          readOnly={readonly}
+          onChange={(e) => onChange(join(country, e.target.value))}
+          onBlur={onBlur}
+          onFocus={onFocus}
           className={GROUPED_INPUT}
         />
       </InputGroup>

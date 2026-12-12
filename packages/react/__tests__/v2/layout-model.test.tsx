@@ -41,6 +41,7 @@ describe("layouts.card", () => {
       sections: "full",
       labels: "top",
       density: "comfortable",
+      choices: "vertical",
     });
   });
 

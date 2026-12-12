@@ -47,6 +47,7 @@ describe("layouts.spread", () => {
       sections: "compact",
       labels: "top",
       density: "compact",
+      choices: "horizontal",
       maxWidth: "1920px",
     });
   });

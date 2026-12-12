@@ -37,8 +37,13 @@ export const playgroundSchema = {
       questions: [
         q("short_text", "short_text", "Short text", { placeholder: "A line of text" }),
         q("email", "email", "Email"),
-        q("phone", "phone", "Phone (with a country)", cfg("phone", { country: "GB" })),
-        q("phone_international", "phone_international", "Phone (any country)"),
+        q("phone", "phone", "Phone (starts at GB)", cfg("phone", { country: "GB" })),
+        q(
+          "phone_international",
+          "phone_international",
+          "Phone (phone_international alias)",
+          cfg("phone_international", { defaultCountry: "US" }),
+        ),
         q("url", "url", "Website"),
         q("legal_name", "legal_name", "Legal name"),
         q("long_text", "long_text", "Long text"),

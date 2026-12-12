@@ -12,7 +12,6 @@ export { ShortTextField } from "./components/fields/ShortTextField";
 export { LongTextField } from "./components/fields/LongTextField";
 export { EmailField } from "./components/fields/EmailField";
 export { PhoneField } from "./components/fields/PhoneField";
-export { PhoneInternationalField } from "./components/fields/PhoneInternationalField";
 export { UrlField } from "./components/fields/UrlField";
 export { LegalNameField } from "./components/fields/LegalNameField";
 

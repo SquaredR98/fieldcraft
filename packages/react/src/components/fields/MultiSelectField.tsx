@@ -6,6 +6,7 @@ import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
+import { useLayout } from "../../layouts/LayoutContext";
 
 const LAYOUT_CLASSES: Record<string, string> = {
   vertical: "flex flex-col gap-2",
@@ -13,13 +14,25 @@ const LAYOUT_CLASSES: Record<string, string> = {
   grid: "grid grid-cols-2 gap-2",
 };
 
-export function MultiSelectField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+export function MultiSelectField({
+  field,
+  value,
+  error,
+  touched,
+  disabled,
+  readonly,
+  onChange,
+  onBlur,
+  onFocus,
+}: FieldProps) {
   const hasError = !!(touched && error?.length);
   const config = field.config as MultiSelectConfig | undefined;
   const options = field.options ?? [];
   const selected = (value as (string | number | boolean)[]) ?? [];
   const maxSelections = config?.maxSelections;
-  const layout = config?.layout ?? "vertical";
+  // The field's own layout wins; otherwise the form's (vertical in card).
+  const frame = useLayout();
+  const layout = config?.layout ?? frame.choices;
   const allowOther = config?.allowOther === true;
   const otherLabel = config?.otherLabel ?? "Other";
 
@@ -35,9 +48,7 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
     } else if (selected.includes(optValue)) {
       next = selected.filter((v) => v !== optValue);
     } else {
-      const nonExclusive = selected.filter(
-        (v) => !options.find((o) => o.value === v)?.exclusive,
-      );
+      const nonExclusive = selected.filter((v) => !options.find((o) => o.value === v)?.exclusive);
       if (maxSelections && nonExclusive.length >= maxSelections) return;
       next = [...nonExclusive, optValue];
     }
@@ -58,7 +69,12 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
 
   return (
     <FieldWrapper field={field} error={error} touched={touched} composite>
-      <div className={LAYOUT_CLASSES[layout] ?? LAYOUT_CLASSES.vertical} role="group" {...groupAria(field, hasError)} onFocus={onFocus}>
+      <div
+        className={LAYOUT_CLASSES[layout] ?? LAYOUT_CLASSES.vertical}
+        role="group"
+        {...groupAria(field, hasError)}
+        onFocus={onFocus}
+      >
         {options.map((opt) => {
           const checked = selected.includes(opt.value);
           const optId = `${field.id}-${opt.value}`;
@@ -68,9 +84,7 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
               htmlFor={optId}
               className={cn(
                 "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
-                checked
-                  ? "fc-option-active"
-                  : "border-input hover:bg-accent",
+                checked ? "fc-option-active" : "border-input hover:bg-accent",
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
@@ -97,9 +111,7 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
             htmlFor={`${field.id}-other`}
             className={cn(
               "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
-              hasOtherSelected
-                ? "fc-option-active"
-                : "border-input hover:bg-accent",
+              hasOtherSelected ? "fc-option-active" : "border-input hover:bg-accent",
               disabled && "cursor-not-allowed opacity-50",
             )}
           >

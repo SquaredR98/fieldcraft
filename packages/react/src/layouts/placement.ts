@@ -21,7 +21,6 @@ const WIDE = new Set([
   "ranking",
   "consent",
   "appointment",
-  "date_range",
   // Display types present a block of content, never a field in a row.
   "section_header",
   "info_block",
@@ -40,7 +39,13 @@ const WIDE = new Set([
  * responsive column, whose width the stylesheet sets from the form's width
  * (1 to 4 per row), so rows fill and columns line up.
  */
-function naturalSpan(type: string): number | "auto" {
+/** Field types made of three inputs in a row: three responsive columns. */
+const TRIPLE = new Set(["legal_name"]);
+
+function naturalSpan(type: string): number | "auto" | "auto-3" {
+  if (TRIPLE.has(type)) {
+    return "auto-3";
+  }
   return WIDE.has(type) ? GRID : "auto";
 }
 
@@ -51,7 +56,7 @@ const WIDTH_SPAN: Record<string, number> = { full: 12, half: 6, third: 4 };
  * `width`, then 1.x `columns` (12 / N), then the natural size under `auto`
  * (`"auto"`: one responsive column), otherwise a full row.
  */
-export function spanOf(field: Question, placement: Placement): number | "auto" {
+export function spanOf(field: Question, placement: Placement): number | "auto" | "auto-3" {
   const layout = field.layout;
   if (layout?.span) {
     return layout.span;
@@ -79,6 +84,8 @@ export function placementStyle(field: Question, placement: Placement): Record<st
   const span = spanOf(field, placement);
   if (span === "auto") {
     style["--fc-span"] = "var(--fc-auto-span)";
+  } else if (span === "auto-3") {
+    style["--fc-span"] = "min(12, calc(var(--fc-auto-span) * 3))";
   } else if (span !== GRID) {
     style["--fc-span"] = String(span);
   }

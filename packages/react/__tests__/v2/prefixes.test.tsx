@@ -35,9 +35,9 @@ const phone = (country?: string) => ({
 });
 
 const input = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
-const typeInto = (name: string, text: string) => fireEvent.change(input(name), { target: { value: text } });
-const prefixOf = (container: HTMLElement, id: string) =>
-  container.querySelector(`#${id}-prefix`);
+const typeInto = (name: string, text: string) =>
+  fireEvent.change(input(name), { target: { value: text } });
+const prefixOf = (container: HTMLElement, id: string) => container.querySelector(`#${id}-prefix`);
 
 describe("url", () => {
   it("shows https:// inside the field and stores it with what was typed", () => {
@@ -87,6 +87,18 @@ describe("url", () => {
 });
 
 describe("phone", () => {
+  // One phone field: the prefix is a country picker unless lockCountry is set.
+  const country = () => screen.getByRole("combobox", { name: "Country code" });
+  const pick = (name: string) => {
+    fireEvent.click(country());
+    fireEvent.change(screen.getByRole("combobox", { name: /search countries/i }), {
+      target: { value: name },
+    });
+    fireEvent.keyDown(screen.getByRole("combobox", { name: /search countries/i }), {
+      key: "Enter",
+    });
+  };
+
   it("shows the country's flag and dial code, and stores the dial code with the number", () => {
     const { engine, container } = draw(phone("GB"));
     const prefix = prefixOf(container, "tel")!;
@@ -96,9 +108,26 @@ describe("phone", () => {
     expect(engine.getState().values.tel).toBe("+44 7700 900123");
   });
 
-  it("a stored number shows without its dial code in the input", () => {
-    draw(phone("GB"), { tel: "+44 7700 900123" });
+  it("the prefix opens a country list; picking one re-prefixes the number", () => {
+    const { engine } = draw(phone("GB"), { tel: "+44 7700 900123" });
+    pick("France");
+    expect(engine.getState().values.tel).toBe("+33 7700 900123");
+    expect(country()).toHaveTextContent("+33");
+  });
+
+  it("lockCountry fixes the prefix: no picker", () => {
+    const { container } = draw({
+      ...phone("GB"),
+      config: { type: "phone", country: "GB", lockCountry: true },
+    });
+    expect(screen.queryByRole("combobox", { name: "Country code" })).toBeNull();
+    expect(prefixOf(container, "tel")).toHaveTextContent("+44");
+  });
+
+  it("a stored number shows without its dial code, and sets the country", () => {
+    draw(phone(), { tel: "+44 7700 900123" });
     expect(input("Phone").value).toBe("7700 900123");
+    expect(country()).toHaveTextContent("+44");
   });
 
   it("a number typed with its own + code is stored as typed", () => {
@@ -113,10 +142,29 @@ describe("phone", () => {
     expect(engine.getState().values.tel ?? "").toBe("");
   });
 
-  it("without a country, the field is plain, as before", () => {
-    const { engine, container } = draw(phone());
-    expect(prefixOf(container, "tel")).toBeNull();
+  it("without a country, the number is stored as typed until one is picked", () => {
+    const { engine } = draw(phone());
     typeInto("Phone", "555 123 4567");
     expect(engine.getState().values.tel).toBe("555 123 4567");
+    pick("United States");
+    expect(engine.getState().values.tel).toBe("+1 555 123 4567");
+  });
+
+  it("phone_international is the same field: defaultCountry starts it", () => {
+    const { engine } = draw({
+      id: "tel",
+      type: "phone_international",
+      label: "Phone",
+      config: { type: "phone_international", defaultCountry: "GB" },
+    });
+    expect(country()).toHaveTextContent("+44");
+    typeInto("Phone", "7700 900123");
+    expect(engine.getState().values.tel).toBe("+44 7700 900123");
+  });
+
+  it("reads a 1.x phone_international value ({ countryCode, number })", () => {
+    draw(phone(), { tel: { countryCode: "GB", number: "7700 900123" } });
+    expect(input("Phone").value).toBe("7700 900123");
+    expect(country()).toHaveTextContent("+44");
   });
 });

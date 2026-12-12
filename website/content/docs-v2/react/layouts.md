@@ -32,6 +32,7 @@ type Layout = {
   sections: 'full' | 'compact' | 'hidden'
   labels: 'top' | 'side'                 // side: label in its own column
   density: 'comfortable' | 'compact'     // spacing between fields and sections
+  choices: 'vertical' | 'horizontal'     // how choice fields lay out their options
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }
@@ -67,7 +68,9 @@ Each section lays its fields on a 12-column grid (see [Schema anatomy](/docs/cor
 | 600px to 1000px | 2 |
 | narrower | 1 |
 
-Every field fills its column, and columns line up from row to row. The width is the form's own, not the screen's, so a form in a narrow panel gets fewer columns. A field with `span`, `width` or `columns` keeps its own size.
+Every field fills its column, and columns line up from row to row. The width is the form's own, not the screen's, so a form in a narrow panel gets fewer columns. A legal name spans three columns. A field with `span`, `width` or `columns` keeps its own size.
+
+`choices` sets how choice fields (single and multiple choice) lay out their options: one per line (`vertical`, `card`'s default) or in rows that wrap (`horizontal`, `spread`'s). A field's own `config.layout` wins.
 
 ### Section presentation
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { defaultRegistry } from "../src/registry/default-registry";
 
 /**
  * `REACT-02` — every field's label resolves to something.
@@ -47,7 +48,8 @@ const components = readdirSync(FIELDS_DIR)
 describe("REACT-02 — label association", () => {
   it("finds every field component", () => {
     // Guards the guard: if the glob breaks, the suite below passes vacuously.
-    expect(components.length).toBeGreaterThanOrEqual(44);
+    // One file per distinct component (phone_international is an alias of phone).
+    expect(components.length).toBeGreaterThanOrEqual(new Set(Object.values(defaultRegistry)).size);
   });
 
   it.each(components.map((c) => [c.name, c.source] as const))(

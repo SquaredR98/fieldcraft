@@ -192,8 +192,12 @@ export type UrlConfig = {
  */
 export type PhoneConfig = {
   type: "phone";
-  /** ISO 3166-1 alpha-2 code, e.g. `"GB"`. */
+  /** Where the country starts: ISO 3166-1 alpha-2 code, e.g. `"GB"`. */
   country?: string;
+  /** Fixes the country: the prefix cannot be changed. Needs `country`. */
+  lockCountry?: boolean;
+  /** Countries listed first in the country picker. */
+  priorityCountries?: string[];
 };
 
 /** Config for `likert` fields. Agreement scale with custom labels. @since 1.0.0 */
@@ -518,10 +522,13 @@ export type PageBreakConfig = {
 // ---- Additional Text Types ----
 
 /** Config for `phone_international` fields. Phone input with country code selector. @since 1.0.0 */
-export type PhoneInternationalConfig = {
+/**
+ * Config for `phone_international`, an alias of `phone` since 2.0 (one phone
+ * field). `defaultCountry` means the same as `phone`'s `country`.
+ */
+export type PhoneInternationalConfig = Omit<PhoneConfig, "type"> & {
   type: "phone_international";
   defaultCountry?: string;
-  priorityCountries?: string[];
 };
 
 /** Config for `legal_name` fields. Structured first/middle/last name input. @since 1.0.0 */

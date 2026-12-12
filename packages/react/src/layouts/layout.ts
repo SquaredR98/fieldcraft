@@ -42,6 +42,12 @@ export type Layout = {
   labels: "top" | "side";
   /** Spacing between fields and sections: `comfortable` (1.x) or `compact`. */
   density: "comfortable" | "compact";
+  /**
+   * How a choice field lays out its options, unless it says otherwise
+   * (`config.layout`): `vertical`, one per line (1.x), or `horizontal`, in
+   * rows that wrap.
+   */
+  choices: "vertical" | "horizontal";
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -59,6 +65,7 @@ export const layouts = {
     sections: "full",
     labels: "top",
     density: "comfortable",
+    choices: "vertical",
   },
   /** Dense data entry on one wide screen: admin edits, settings, back-office entry. */
   spread: {
@@ -69,6 +76,7 @@ export const layouts = {
     sections: "compact",
     labels: "top",
     density: "compact",
+    choices: "horizontal",
     // Four columns of fields is the most that reads well; wider only stretches them.
     maxWidth: "1920px",
   },

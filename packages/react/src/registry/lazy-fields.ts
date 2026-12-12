@@ -10,7 +10,8 @@ const loaders: Record<string, () => Promise<FieldComponent>> = {
   long_text: () => import("../components/fields/LongTextField").then((m) => m.LongTextField),
   email: () => import("../components/fields/EmailField").then((m) => m.EmailField),
   phone: () => import("../components/fields/PhoneField").then((m) => m.PhoneField),
-  phone_international: () => import("../components/fields/PhoneInternationalField").then((m) => m.PhoneInternationalField),
+  // An alias of phone: one phone field.
+  phone_international: () => import("../components/fields/PhoneField").then((m) => m.PhoneField),
   url: () => import("../components/fields/UrlField").then((m) => m.UrlField),
   legal_name: () => import("../components/fields/LegalNameField").then((m) => m.LegalNameField),
   number: () => import("../components/fields/NumberField").then((m) => m.NumberField),

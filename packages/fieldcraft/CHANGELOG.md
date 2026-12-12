@@ -238,6 +238,22 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **One phone field (`/react`).** `phone` and `phone_international` are one
+  field: the country's flag and dial code sit inside it; `country` sets
+  where it starts, `lockCountry: true` fixes it, otherwise the prefix opens
+  the searchable country list, and picking a country re-prefixes the
+  number; `priorityCountries` as before. `phone_international` is now an
+  alias of `phone` (its `defaultCountry` means `country`), so its schemas
+  still load. **Value change:** `phone_international` stored
+  `{ countryCode, number }`; it now stores one string with the dial code,
+  `"+44 7700 900123"`, as `phone` does. Old object values (drafts,
+  prefill) are still read.
+- **Field placement polish under `spread` (`/react`).** Legal name spans
+  three responsive columns; a date range takes one, so date, time and
+  range share a row. New `layout.choices` (`vertical` in `card`, as 1.x;
+  `horizontal` in `spread`): choice fields lay their options out in rows
+  that wrap, unless their own `config.layout` says otherwise.
+
 - **Labels beside fields, and compact density (`/react`).**
   `layout.labels: "side"` puts each label in its own column, with the input,
   help and error beside it, for one-column admin forms; when the form is

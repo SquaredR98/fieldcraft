@@ -70,6 +70,21 @@ describe("spanOf", () => {
     expect(spanOf(q(type), "auto")).toBe(12);
   });
 
+  it("auto placement: legal name spans three responsive columns", () => {
+    expect(spanOf(q("legal_name"), "auto")).toBe("auto-3");
+  });
+
+  it("auto placement: a date range takes one column, so dates share a row", () => {
+    expect(spanOf(q("date_range"), "auto")).toBe("auto");
+  });
+
+  it("three responsive columns render as three times the column span, at most a full row", () => {
+    const { item } = draw([{ id: "n", type: "legal_name", label: "Name" }], { placement: "auto" });
+    expect(item("n").style.getPropertyValue("--fc-span")).toBe(
+      "min(12, calc(var(--fc-auto-span) * 3))",
+    );
+  });
+
   it("a hint still beats the natural size", () => {
     expect(spanOf(q("long_text", { width: "half" }), "auto")).toBe(6);
   });

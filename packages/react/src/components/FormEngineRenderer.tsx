@@ -39,6 +39,7 @@ import { ConversationalRenderer } from "./conversational/ConversationalRenderer"
 import { cn } from "../utils/cn";
 import { frameStyle, resolveLayout, type Layout, type LayoutInput } from "../layouts/layout";
 import type { Placement } from "../layouts/placement";
+import { LayoutProvider } from "../layouts/LayoutContext";
 
 export type FormEngineRendererProps = {
   schema: FormEngineSchema;
@@ -419,72 +420,74 @@ export function FormRenderer({
         onSubmit={handleFormSubmit}
         noValidate
       >
-        <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
-          <FormActionsProvider actions={formActions}>
-            <FormErrorBoundary>
-              {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
+        <LayoutProvider value={frame}>
+          <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
+            <FormActionsProvider actions={formActions}>
+              <FormErrorBoundary>
+                {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
 
-              {ready && displayMode === "classic" && (
-                <ClassicModeContent
-                  engine={engine}
-                  state={state}
-                  registry={registry}
-                  fieldLabels={fieldLabels}
-                  autoFocus={autoFocus}
-                  submitLabel={submitLabel}
-                  hideNavigation={noNavigation}
-                  stickyNav={stickyNav}
-                  placement={frame.placement}
-                  shell={frame.shell}
-                  sections={frame.sections}
-                  submitError={showSubmitError}
-                  submitErrorLabel={submitErrorLabel}
-                />
-              )}
+                {ready && displayMode === "classic" && (
+                  <ClassicModeContent
+                    engine={engine}
+                    state={state}
+                    registry={registry}
+                    fieldLabels={fieldLabels}
+                    autoFocus={autoFocus}
+                    submitLabel={submitLabel}
+                    hideNavigation={noNavigation}
+                    stickyNav={stickyNav}
+                    placement={frame.placement}
+                    shell={frame.shell}
+                    sections={frame.sections}
+                    submitError={showSubmitError}
+                    submitErrorLabel={submitErrorLabel}
+                  />
+                )}
 
-              {ready && displayMode === "stepped" && (
-                <SteppedModeContent
-                  engine={engine}
-                  state={state}
-                  registry={registry}
-                  fieldLabels={fieldLabels}
-                  autoFocus={autoFocus}
-                  prevLabel={prevLabel ?? schema.settings?.navigation?.backLabel}
-                  nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
-                  submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
-                  onSubmit={handleSubmit}
-                  progress={frame.progress}
-                  placement={frame.placement}
-                  shell={frame.shell}
-                  sections={frame.sections}
-                  showBack={schema.settings?.navigation?.showBack}
-                  hideNavigation={noNavigation}
-                  stickyNav={stickyNav}
-                  submitError={showSubmitError}
-                  submitErrorLabel={submitErrorLabel}
-                />
-              )}
+                {ready && displayMode === "stepped" && (
+                  <SteppedModeContent
+                    engine={engine}
+                    state={state}
+                    registry={registry}
+                    fieldLabels={fieldLabels}
+                    autoFocus={autoFocus}
+                    prevLabel={prevLabel ?? schema.settings?.navigation?.backLabel}
+                    nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
+                    submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
+                    onSubmit={handleSubmit}
+                    progress={frame.progress}
+                    placement={frame.placement}
+                    shell={frame.shell}
+                    sections={frame.sections}
+                    showBack={schema.settings?.navigation?.showBack}
+                    hideNavigation={noNavigation}
+                    stickyNav={stickyNav}
+                    submitError={showSubmitError}
+                    submitErrorLabel={submitErrorLabel}
+                  />
+                )}
 
-              {ready && displayMode === "conversational" && (
-                <ConversationalModeContent
-                  engine={engine}
-                  registry={registry}
-                  autoFocus={autoFocus}
-                  autoAdvance={autoAdvance}
-                  prevLabel={prevLabel}
-                  nextLabel={nextLabel}
-                  submitLabel={submitLabel}
-                  onSubmit={handleSubmit}
-                  progress={frame.progress}
-                  hideNavigation={noNavigation}
-                  stickyNav={stickyNav}
-                  submitError={showSubmitError}
-                  submitErrorLabel={submitErrorLabel}
-                />
-              )}
-            </FormErrorBoundary>
-          </FormActionsProvider>
-        </FieldRegistryProvider>
+                {ready && displayMode === "conversational" && (
+                  <ConversationalModeContent
+                    engine={engine}
+                    registry={registry}
+                    autoFocus={autoFocus}
+                    autoAdvance={autoAdvance}
+                    prevLabel={prevLabel}
+                    nextLabel={nextLabel}
+                    submitLabel={submitLabel}
+                    onSubmit={handleSubmit}
+                    progress={frame.progress}
+                    hideNavigation={noNavigation}
+                    stickyNav={stickyNav}
+                    submitError={showSubmitError}
+                    submitErrorLabel={submitErrorLabel}
+                  />
+                )}
+              </FormErrorBoundary>
+            </FormActionsProvider>
+          </FieldRegistryProvider>
+        </LayoutProvider>
       </form>
     </FormEngineThemeProvider>
   );
