@@ -39,6 +39,8 @@ describe("layouts.card", () => {
       navigation: "inline",
       placement: "stack",
       sections: "full",
+      labels: "top",
+      density: "comfortable",
     });
   });
 

@@ -1,5 +1,11 @@
 import { useCallback, useState } from "react";
-import { FormRenderer, useEngine, type LayoutName } from "@squaredr/fieldcraft/react";
+import {
+  FormRenderer,
+  layouts,
+  useEngine,
+  type Layout,
+  type LayoutName,
+} from "@squaredr/fieldcraft/react";
 import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { BrandMark } from "../present/BrandMark";
 import { labThemes } from "../labTheme";
@@ -125,7 +131,7 @@ function CaseNote({ useCase }: { useCase: UseCase }) {
   );
 }
 
-function LiveForm({ schema, layout }: { schema: FormEngineSchema; layout: LayoutName }) {
+function LiveForm({ schema, layout }: { schema: FormEngineSchema; layout: Layout }) {
   const engine = useEngine(schema, { telemetry: false });
   const scheme = useColorScheme();
   // The Lab's own theme draws sections flat; here the card is the point.
@@ -142,7 +148,7 @@ function Stage({ layout, useCase }: Selection) {
           <LiveForm
             key={`${layout.id}/${useCase.id}`}
             schema={useCase.schema}
-            layout={layout.id as LayoutName}
+            layout={{ ...layouts[layout.id as LayoutName], ...useCase.layout }}
           />
         </div>
       </div>

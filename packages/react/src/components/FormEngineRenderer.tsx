@@ -407,7 +407,13 @@ export function FormRenderer({
           their own bubbles on required / type=email inputs alongside the
           engine's messages, so the respondent sees two error systems. */}
       <form
-        className={cn("flex flex-col gap-8", stickyNav && "fc-form--sticky-nav", className)}
+        className={cn(
+          "flex flex-col gap-8",
+          stickyNav && "fc-form--sticky-nav",
+          frame.labels === "side" && "fc-labels--side",
+          frame.density === "compact" && "fc-density--compact",
+          className,
+        )}
         style={frameStyle(frame)}
         data-display-mode={displayMode}
         onSubmit={handleFormSubmit}

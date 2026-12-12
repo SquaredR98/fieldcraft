@@ -34,6 +34,14 @@ export type Layout = {
    * (title only, small) or `hidden` (no visible title; still announced).
    */
   sections: "full" | "compact" | "hidden";
+  /**
+   * Where labels sit: above their field (`top`), or beside it (`side`), for
+   * one-column admin forms. Side labels go back on top when the form is too
+   * narrow for them.
+   */
+  labels: "top" | "side";
+  /** Spacing between fields and sections: `comfortable` (1.x) or `compact`. */
+  density: "comfortable" | "compact";
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -43,7 +51,15 @@ export type Layout = {
 export type LayoutName = keyof typeof layouts;
 
 export const layouts = {
-  card: { shell: "card", progress: "top", navigation: "inline", placement: "stack", sections: "full" },
+  card: {
+    shell: "card",
+    progress: "top",
+    navigation: "inline",
+    placement: "stack",
+    sections: "full",
+    labels: "top",
+    density: "comfortable",
+  },
   /** Dense data entry on one wide screen: admin edits, settings, back-office entry. */
   spread: {
     shell: "page",
@@ -51,6 +67,8 @@ export const layouts = {
     navigation: "sticky",
     placement: "auto",
     sections: "compact",
+    labels: "top",
+    density: "compact",
     // Four columns of fields is the most that reads well; wider only stretches them.
     maxWidth: "1920px",
   },

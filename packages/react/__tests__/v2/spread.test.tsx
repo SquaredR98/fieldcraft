@@ -45,6 +45,8 @@ describe("layouts.spread", () => {
       navigation: "sticky",
       placement: "auto",
       sections: "compact",
+      labels: "top",
+      density: "compact",
       maxWidth: "1920px",
     });
   });

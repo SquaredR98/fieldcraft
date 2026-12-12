@@ -45,16 +45,22 @@ export function FieldWrapper({
   );
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div data-slot="field" className={cn("flex flex-col gap-1.5", className)}>
       {!hideLabel &&
         (composite ? (
           // No htmlFor: there is no single element to point at. The group
           // carries the accessible name instead, via groupAria().
-          <span id={`${field.id}-label`} className="text-sm font-medium leading-none">
+          <span
+            id={`${field.id}-label`}
+            data-slot="field-label"
+            className="text-sm font-medium leading-none"
+          >
             {labelContent}
           </span>
         ) : (
-          <Label htmlFor={field.id}>{labelContent}</Label>
+          <Label htmlFor={field.id} data-slot="field-label">
+            {labelContent}
+          </Label>
         ))}
       {field.helpText && (
         <p className="text-sm text-muted-foreground" id={`${field.id}-help`}>

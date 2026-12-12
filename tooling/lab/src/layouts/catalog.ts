@@ -1,4 +1,5 @@
 import type { FormEngineSchema } from "@squaredr/fieldcraft";
+import type { Layout } from "@squaredr/fieldcraft/react";
 
 // The layouts route: every planned layout, what it is for, and real forms to
 // judge it by. Each use case is a valid schema, so it is also the fixture the
@@ -13,6 +14,8 @@ export type UseCase = {
   why: string;
   /** A variant of the layout's wireframe, where the layout has one. */
   sketch?: "drawer";
+  /** Layout values this use case changes on top of its preset (live layouts only). */
+  layout?: Partial<Layout>;
   schema: FormEngineSchema;
 };
 
@@ -183,7 +186,8 @@ export const LAYOUTS: LayoutEntry[] = [
         id: "claims-desk",
         title: "Claims back-office entry",
         context: "An adjuster keying in a paper claim.",
-        why: "Speed over guidance: every field visible, tab straight through.",
+        why: "Speed over guidance: labels beside one column of fields, tab straight through.",
+        layout: { labels: "side", placement: "stack" },
         schema: form("uc-claims-desk", "Claim entry", "classic", [
           section("claim", "Claim", [
             q("ref", "short_text", "Claim number", { required: true }),

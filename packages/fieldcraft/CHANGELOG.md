@@ -237,6 +237,15 @@ options)` creates the engine once and returns the real object: full or
     inputs had no group carrying the field's name.
   - `consent` had no help or error links on its checkbox.
 
+- **Labels beside fields, and compact density (`/react`).**
+  `layout.labels: "side"` puts each label in its own column, with the input,
+  help and error beside it, for one-column admin forms; when the form is
+  narrower than about 34rem the labels go back on top. `layout.density:
+  "compact"` tightens the space between fields. `spread` is compact by
+  default. Each field's wrapper and label now carry `data-slot="field"` and
+  `data-slot="field-label"` (the label's was `"label"`), the first of the
+  parts the customisation work will build on.
+
 - **Field components load on demand (`/react`, REACT-17).** Every app used
   to download all 44 field components, and with them the date libraries
   (`date-fns`, `react-day-picker`: 43% of `/react`), whatever its forms

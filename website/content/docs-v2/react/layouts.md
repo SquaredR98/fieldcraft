@@ -30,6 +30,8 @@ type Layout = {
   navigation: 'inline' | 'sticky' | 'none' // sticky: a bar at the bottom of the screen
   placement: 'stack' | 'auto'            // how fields fill the 12-column grid
   sections: 'full' | 'compact' | 'hidden'
+  labels: 'top' | 'side'                 // side: label in its own column
+  density: 'comfortable' | 'compact'     // spacing between fields and sections
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }
@@ -81,10 +83,18 @@ A section can override the layout in the schema:
 { "id": "contact", "title": "Contact", "presentation": "full", "questions": [] }
 ```
 
+### Labels and density
+
+`labels: 'side'` puts each label in its own column beside its field, with the input, help text and error in a second column: suited to one-column admin and data-entry forms. When the form is narrower than about 34rem, labels go back on top. `density: 'compact'` tightens the space between fields (inputs keep their full height). `spread` is compact by default; side labels are opt-in:
+
+```tsx
+<FormRenderer engine={engine} layout={{ ...layouts.spread, labels: 'side', placement: 'stack' }} />
+```
+
 ## Where settings come from
 
 From lowest to highest: the preset, then the theme's `layout` settings (`maxWidth`, `alignment`, `progressPosition`; see [Theming](/docs/react/theming)), then the `layout` prop. So a theme that sets `progressPosition: 'top'` shows progress even on `spread`, unless the `layout` prop says `progress: 'none'`.
 
 ## Coming
 
-`app-shell` (fixed header, main button in a fixed footer), `focus` (one question per screen), `split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. Side-by-side labels are coming to `spread`.
+`app-shell` (fixed header, main button in a fixed footer), `focus` (one question per screen), `split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. 
