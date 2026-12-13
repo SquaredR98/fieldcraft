@@ -1,6 +1,7 @@
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
 import { useText } from "../messages/MessagesContext";
+import { useFormLoading } from "../loading/LoadingContext";
 
 export type NavigationButtonsProps = {
   canGoPrev: boolean;
@@ -50,6 +51,8 @@ export function NavigationButtons({
   hidePrev = false,
 }: NavigationButtonsProps) {
   const t = useText();
+  // Held while the step loads; they keep their place so nothing shifts.
+  const busy = useFormLoading().status !== "ready";
   const prevLabel = prevLabelProp ?? t("nav.back");
   const nextLabel = nextLabelProp ?? t("nav.next");
   const submitLabel = submitLabelProp ?? t("nav.submit");
@@ -66,7 +69,7 @@ export function NavigationButtons({
           type="button"
           variant="outline"
           onClick={onPrev}
-          disabled={!canGoPrev}
+          disabled={!canGoPrev || busy}
           aria-label={prevLabel}
         >
           {prevLabel}
@@ -82,7 +85,7 @@ export function NavigationButtons({
         <Button
           type={insideForm ? "submit" : "button"}
           onClick={insideForm ? undefined : onSubmit}
-          disabled={isSubmitting}
+          disabled={isSubmitting || busy}
           aria-label={submitLabel}
         >
           {isSubmitting ? t("nav.submitting") : submitLabel}
@@ -91,7 +94,7 @@ export function NavigationButtons({
         <Button
           type={insideForm ? "submit" : "button"}
           onClick={insideForm ? undefined : onNext}
-          disabled={!canGoNext}
+          disabled={!canGoNext || busy}
           aria-label={nextLabel}
         >
           {nextLabel}

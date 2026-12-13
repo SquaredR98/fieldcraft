@@ -16,7 +16,8 @@ export type Chapters = {
   current: number;
   total: number;
   title?: string;
-  sections: { id: string; title?: string; state: ChapterState }[];
+  /** `pending`: its text has not arrived yet (lean engine). */
+  sections: { id: string; title?: string; state: ChapterState; pending?: boolean }[];
 };
 
 /** Back and forward for the display mode, as the built-in buttons use them. */

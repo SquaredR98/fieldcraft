@@ -887,3 +887,128 @@
     }
   }
 }
+
+/* ─── Loading skeleton ─────────────────────────────────────────
+   While text or field code loads, the real step is drawn with shapes in
+   place of fields. They appear after --fc-loading-delay (so quick loads
+   never flash), animate per [data-loading-animation] (shimmer, pulse,
+   none, or your own name), and the step fades in when it arrives. */
+@layer components {
+  .fc-skeleton-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .fc-skeleton-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--foreground);
+  }
+
+  .fc-skeleton {
+    display: block;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--fc-skeleton-color, var(--border));
+  }
+
+  .fc-skeleton--label { width: 40%; height: 0.875rem; }
+  .fc-skeleton--input { height: 2.25rem; }
+  .fc-skeleton--area { height: 6rem; }
+  .fc-skeleton--option { height: 2.75rem; }
+  .fc-skeleton--point { flex: 1; height: 2.25rem; }
+  .fc-skeleton--drop { height: 8rem; }
+  .fc-skeleton--cell { height: 2rem; }
+  .fc-skeleton--box { width: 1rem; height: 1rem; flex-shrink: 0; }
+  .fc-skeleton--line { width: 100%; height: 0.875rem; }
+  .fc-skeleton--line-short { width: 60%; height: 0.875rem; }
+  .fc-skeleton--block { height: 4rem; }
+  .fc-skeleton--title { width: 45%; height: 1.25rem; }
+  .fc-skeleton--media { aspect-ratio: 16 / 9; }
+  .fc-skeleton--button { width: 8rem; height: 2.25rem; }
+
+  .fc-skeleton-options,
+  .fc-skeleton-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .fc-skeleton-stack--center {
+    align-items: center;
+  }
+
+  .fc-skeleton-scale,
+  .fc-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .fc-skeleton-row > .fc-skeleton--input,
+  .fc-skeleton-row > .fc-skeleton--line {
+    flex: 1;
+  }
+
+  .fc-skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  [data-loading] .fc-skeleton,
+  [data-loading] .fc-skeleton-label {
+    animation: fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards;
+  }
+
+  [data-loading-animation="shimmer"] .fc-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--fc-skeleton-color, var(--border)) 0%,
+      color-mix(in srgb, var(--fc-skeleton-color, var(--border)) 40%, var(--background)) 50%,
+      var(--fc-skeleton-color, var(--border)) 100%
+    );
+    background-size: 200% 100%;
+    animation:
+      fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards,
+      fc-skeleton-shimmer 1.4s linear var(--fc-loading-delay, 150ms) infinite;
+  }
+
+  [data-loading-animation="pulse"] .fc-skeleton {
+    animation:
+      fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards,
+      fc-skeleton-pulse 1.4s ease-in-out var(--fc-loading-delay, 150ms) infinite;
+  }
+
+  /* The step fades in when its content arrives, instead of snapping in. */
+  .fc-step[data-reveal] {
+    animation: fc-step-fade var(--fc-reveal-duration, 280ms) ease-out backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-loading-animation] .fc-skeleton {
+      animation: fc-skeleton-appear 1ms linear var(--fc-loading-delay, 150ms) backwards;
+    }
+  }
+}
+
+@keyframes fc-skeleton-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fc-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes fc-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

@@ -119,6 +119,18 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Loading draws the step itself.** While a step's text (lean engine) or
+  a field's code loads, the real step is drawn in its real layout with
+  every field as the outline of its control (input bar, one row per
+  option, a row of scale points, a drop area…), known labels as text,
+  and section titles and the `split` panel's missing text as shapes.
+  Shimmer by default, shown only after 150ms; the step fades in when it
+  arrives. Back and Next are held meanwhile. Layout `loading: { animation,
+  delay }` (`shimmer`, `pulse`, `none`, or your own name, styled through
+  `data-loading-animation`); `--fc-skeleton-color`, `--fc-reveal-duration`.
+  `Loading` and `FieldSkeleton` slots, `useFormLoading`, `SkeletonField`,
+  `skeletonShape`. Failures still show Retry. Replaces the single generic
+  placeholder; classic mode's step now sits in a `.fc-step` like the others.
 - **`split` layout (L5).** A tinted, full-height side panel with "Part x
   of y", the current section's title and description, and the journey
   (each section done / current / upcoming, a tick when done); the fields

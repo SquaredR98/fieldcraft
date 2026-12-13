@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import type { AsideSlotProps } from "../slots/SlotsContext";
 import { useSlots } from "../slots/SlotsContext";
 import { useText } from "../messages/MessagesContext";
+import { useFormLoading } from "../loading/LoadingContext";
 
 /** The `split` side panel: the section's intro over the journey. */
 function SplitAside({ show, intro, chapters, displayMode }: AsideSlotProps) {
   const t = useText();
+  const loading = useFormLoading().status === "loading";
   const classic = displayMode === "classic";
   const showIntro = show !== "journey" && !classic && intro;
   const showJourney = show !== "intro" || classic;
@@ -16,7 +18,11 @@ function SplitAside({ show, intro, chapters, displayMode }: AsideSlotProps) {
           {!classic && (
             <p className="fc-split__part">{t("progress.partOf", { current: chapters.current, total: chapters.total })}</p>
           )}
-          {intro.title && <p className="fc-split__title">{intro.title}</p>}
+          {intro.title ? (
+            <p className="fc-split__title">{intro.title}</p>
+          ) : (
+            loading && <span className="fc-skeleton fc-skeleton--title" aria-hidden="true" />
+          )}
           {intro.description && <p className="fc-split__description">{intro.description}</p>}
         </div>
       )}
@@ -38,7 +44,13 @@ function SplitAside({ show, intro, chapters, displayMode }: AsideSlotProps) {
                   index + 1
                 )}
               </span>
-              {classic ? <a href={`#fc-section-title-${section.id}`}>{section.title}</a> : section.title}
+              {!section.title && (loading || section.pending) ? (
+                <span className="fc-skeleton fc-skeleton--line-short" aria-hidden="true" />
+              ) : classic ? (
+                <a href={`#fc-section-title-${section.id}`}>{section.title}</a>
+              ) : (
+                section.title
+              )}
             </li>
           ))}
         </ol>

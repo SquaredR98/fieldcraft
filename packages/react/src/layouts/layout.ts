@@ -78,6 +78,13 @@ export type Layout = {
    * screen, shows the journey as links.
    */
   aside: "both" | "intro" | "journey" | "none";
+  /**
+   * While a step's text or field code loads, the step is drawn as a skeleton.
+   * `animation`: `shimmer` (default), `pulse`, `none`, or a name your CSS
+   * styles (`[data-loading-animation="name"] .fc-skeleton`). `delay`: a CSS
+   * time before it shows, so quick loads never flash (default `150ms`).
+   */
+  loading?: { animation?: string; delay?: string };
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */

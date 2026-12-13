@@ -5,6 +5,7 @@ import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
 import { useText } from "../../messages/MessagesContext";
 import { useSlots } from "../../slots/SlotsContext";
+import { useFormLoading } from "../../loading/LoadingContext";
 import { StepFrame } from "../StepFrame";
 import { stepCompanions, stepNavigation } from "../../utils/steps";
 import { navClass, type StickyNav } from "../../utils/nav-class";
@@ -65,6 +66,7 @@ export function ConversationalRenderer({
 }: ConversationalRendererProps) {
   const t = useText();
   const { Navigation } = useSlots();
+  const busy = useFormLoading().status !== "ready";
   const prevLabel = prevLabelProp ?? t("nav.back");
   const nextLabel = nextLabelProp ?? t("nav.next");
   const submitLabel = submitLabelProp ?? t("nav.submit");
@@ -235,7 +237,7 @@ export function ConversationalRenderer({
               <button
                 type="button"
                 onClick={handlePrev}
-                disabled={!state.canGoPrevQuestion}
+                disabled={!state.canGoPrevQuestion || busy}
                 className={cn(
                   "px-4 py-2 text-sm rounded-md border border-border",
                   "transition-colors",
@@ -252,7 +254,7 @@ export function ConversationalRenderer({
             <button
               type={insideForm ? "submit" : "button"}
               onClick={insideForm ? undefined : handleNext}
-              disabled={state.isSubmitting}
+              disabled={state.isSubmitting || busy}
               className={cn(
                 "px-6 py-2 text-sm rounded-md",
                 "bg-primary text-primary-foreground",

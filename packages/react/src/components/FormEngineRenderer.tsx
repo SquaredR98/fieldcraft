@@ -30,8 +30,16 @@ import { ChapterHeader } from "./ChapterHeader";
 import { StepFrame } from "./StepFrame";
 import { navClass, type StickyNav } from "../utils/nav-class";
 import { InterpolationProvider, type Fill } from "../interpolation/InterpolationContext";
-import { SlotsProvider, useSlots, type AsideSlotProps, type Slots } from "../slots/SlotsContext";
+import {
+  SlotsProvider,
+  useSlots,
+  type AsideSlotProps,
+  type LoadingSlotProps,
+  type Slots,
+} from "../slots/SlotsContext";
 import { SplitFrame } from "./SplitFrame";
+import { SkeletonField } from "./SkeletonField";
+import { LoadingProvider, useFormLoading, type FormLoading } from "../loading/LoadingContext";
 import { translate } from "../messages/default-messages";
 import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
@@ -288,7 +296,11 @@ export function FormRenderer({
                 },
           chapters: {
             ...chapterNow,
-            sections: chapterNow.sections.map((s) => ({ ...s, title: s.title && fill(s.title) })),
+            sections: chapterNow.sections.map((s) => ({
+              ...s,
+              title: s.title && fill(s.title),
+              pending: (engine as Partial<LeanEngine>).hasContent?.(s.id) === false,
+            })),
           },
           displayMode: displayMode as AsideSlotProps["displayMode"],
         }
@@ -315,6 +327,16 @@ export function FormRenderer({
       : fields.status !== "ready"
         ? { status: fields.status, retry: fields.retry }
         : null;
+  const loadingReason = contentStatus !== "ready" ? "content" : fields.status !== "ready" ? "fields" : null;
+  const loadingAnimation = frame.loading?.animation ?? "shimmer";
+  // While loading, the real step is drawn with every field as its skeleton.
+  const skeleton = waiting?.status === "loading" && !slots?.Loading;
+  const drawRegistry = skeleton ? skeletonRegistry(schema) : registry;
+  const loading: FormLoading = {
+    status: waiting ? waiting.status : "ready",
+    reason: loadingReason,
+    retry: waiting?.retry ?? (() => {}),
+  };
 
   /**
    * Set when a submission fails for a reason the respondent cannot fix, and
@@ -494,13 +516,20 @@ export function FormRenderer({
           frame.density === "compact" && "fc-density--compact",
           className,
         )}
-        style={frameStyle(frame)}
+        style={
+          waiting?.status === "loading" || frame.loading?.delay
+            ? ({ ...frameStyle(frame), "--fc-loading-delay": frame.loading?.delay ?? "150ms" } as React.CSSProperties)
+            : frameStyle(frame)
+        }
         data-display-mode={displayMode}
+        data-loading={waiting?.status === "loading" ? (loadingReason ?? undefined) : undefined}
+        data-loading-animation={waiting?.status === "loading" ? loadingAnimation : undefined}
         onSubmit={handleFormSubmit}
         noValidate
       >
         <LayoutProvider value={frame}>
-          <FieldRegistryProvider registry={registry} onUnsupportedField={onUnsupportedField}>
+          <LoadingProvider value={loading}>
+          <FieldRegistryProvider registry={drawRegistry} onUnsupportedField={onUnsupportedField}>
             <FormActionsProvider actions={formActions}>
               <FormErrorBoundary>
                 {slots?.Header && (pinnedHeader || (chapters && displayMode !== "classic")) ? (
@@ -530,13 +559,29 @@ export function FormRenderer({
                   </>
                 )}
                 <SplitFrame panel={splitPanel}>
-                {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
+                {waiting && slots?.Loading && (
+                  <slots.Loading
+                    status={waiting.status}
+                    reason={loadingReason ?? "content"}
+                    retry={waiting.retry}
+                    fields={stepFields(engine, state, displayMode)}
+                    displayMode={displayMode as LoadingSlotProps["displayMode"]}
+                  />
+                )}
+                {waiting?.status === "error" && !slots?.Loading && (
+                  <StepPlaceholder status="error" onRetry={waiting.retry} />
+                )}
+                {skeleton && (
+                  <span role="status" aria-busy="true" className="sr-only">
+                    {translate(messages, "status.loading")}
+                  </span>
+                )}
 
-                {ready && displayMode === "classic" && (
+                {(ready || skeleton) && displayMode === "classic" && (
                   <ClassicModeContent
                     engine={engine}
                     state={state}
-                    registry={registry}
+                    registry={drawRegistry}
                     fieldLabels={fieldLabels}
                     autoFocus={autoFocus}
                     submitLabel={submitLabel}
@@ -550,11 +595,11 @@ export function FormRenderer({
                   />
                 )}
 
-                {ready && displayMode === "stepped" && (
+                {(ready || skeleton) && displayMode === "stepped" && (
                   <SteppedModeContent
                     engine={engine}
                     state={state}
-                    registry={registry}
+                    registry={drawRegistry}
                     fieldLabels={fieldLabels}
                     autoFocus={autoFocus}
                     prevLabel={backLabel}
@@ -574,10 +619,10 @@ export function FormRenderer({
                   />
                 )}
 
-                {ready && displayMode === "conversational" && (
+                {(ready || skeleton) && displayMode === "conversational" && (
                   <ConversationalModeContent
                     engine={engine}
-                    registry={registry}
+                    registry={drawRegistry}
                     autoFocus={autoFocus}
                     autoAdvance={autoAdvance}
                     prevLabel={prevLabel}
@@ -596,6 +641,7 @@ export function FormRenderer({
               </FormErrorBoundary>
             </FormActionsProvider>
           </FieldRegistryProvider>
+          </LoadingProvider>
         </LayoutProvider>
       </form>
     </InterpolationProvider>
@@ -640,21 +686,24 @@ function ClassicModeContent({
   const t = useText();
   const { Navigation } = useSlots();
   const submitLabel = submitLabelProp ?? t("nav.submit");
+  const loading = useFormLoading();
   return (
     <>
       {state.submitAttempted && !state.isSubmitted && (
         <ErrorSummary errors={state.errors} fieldLabels={fieldLabels} />
       )}
       {submitError && <SubmitErrorNotice message={submitErrorLabel} />}
-      <ClassicModeRenderer
-        engine={engine}
-        theme={theme}
-        registry={registry}
-        autoFocus={autoFocus}
-        placement={placement}
-        shell={shell}
-        sections={sections}
-      />
+      <StepFrame engine={engine}>
+        <ClassicModeRenderer
+          engine={engine}
+          theme={theme}
+          registry={registry}
+          autoFocus={autoFocus}
+          placement={placement}
+          shell={shell}
+          sections={sections}
+        />
+      </StepFrame>
       {!hideNavigation && Navigation && (
         <Navigation
           navigation={stepNavigation(engine, state)}
@@ -667,7 +716,7 @@ function ClassicModeContent({
         <div className={cn("flex justify-end pt-2", navClass(stickyNav))}>
           <button
             type="submit"
-            disabled={state.isSubmitting}
+            disabled={state.isSubmitting || loading.status !== "ready"}
             className={cn(
               "px-6 py-2 text-sm rounded-md",
               "bg-primary text-primary-foreground",
@@ -850,4 +899,21 @@ function ConversationalModeContent({
       />
     </>
   );
+}
+
+/** Every field type in the schema drawn as its skeleton. */
+function skeletonRegistry(schema: FormEngineSchema): FieldRegistry {
+  const types = new Set(schema.sections.flatMap((section) => section.questions.map((q) => q.type)));
+  return Object.fromEntries([...types].map((type) => [type, SkeletonField])) as FieldRegistry;
+}
+
+/** The fields of the step on screen, for a `Loading` slot. */
+function stepFields(engine: FormEngine, state: FormState, displayMode: string): LoadingSlotProps["fields"] {
+  const questions =
+    displayMode === "conversational"
+      ? [engine.getQuestionById(state.currentQuestionId)].filter((q) => q !== undefined)
+      : displayMode === "stepped"
+        ? engine.getVisibleFields(state.currentSectionId)
+        : engine.getSchema().sections.flatMap((section) => section.questions);
+  return questions.map((q) => ({ id: q.id, type: q.type, width: q.layout?.width }));
 }

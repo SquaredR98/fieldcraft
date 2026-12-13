@@ -57,6 +57,8 @@ export {
   SlotsProvider,
   useSlots,
   type AsideSlotProps,
+  type FieldSkeletonSlotProps,
+  type LoadingSlotProps,
   type ChoiceKeySlotProps,
   type HeaderSlotProps,
   type NavigationSlotProps,
@@ -71,6 +73,11 @@ export type { Motion, MotionStyle } from "./utils/motion";
 // ---- {{field}} in text ----
 export { InterpolationProvider, useInterpolate, type Fill } from "./interpolation/InterpolationContext";
 export { interpolateField } from "./utils/interpolate-field";
+
+// ---- Loading ----
+export { LoadingProvider, useFormLoading, type FormLoading } from "./loading/LoadingContext";
+export { SkeletonField } from "./components/SkeletonField";
+export { skeletonShape, type SkeletonShape } from "./utils/skeleton-shape";
 
 // ---- Messages ----
 export {

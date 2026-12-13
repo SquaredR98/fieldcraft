@@ -10,6 +10,7 @@ import { inDrawOrder, placementStyle, type Placement } from "../layouts/placemen
 import type { Layout } from "../layouts/layout";
 import { cn } from "../utils/cn";
 import { useInterpolate } from "../interpolation/InterpolationContext";
+import { useFormLoading } from "../loading/LoadingContext";
 
 export type SectionRendererProps = {
   section: Section;
@@ -51,6 +52,7 @@ export function SectionRenderer({
   const visibleFields = engine.getVisibleFields(section.id);
   const sectionRef = useRef<HTMLElement>(null);
   const fill = useInterpolate();
+  const loading = useFormLoading().status === "loading";
 
   const sectionLayout = theme.layout?.sectionLayout ?? "card";
   const presentation = section.presentation ?? sections;
@@ -81,6 +83,9 @@ export function SectionRenderer({
       )}
       {section.description && presentation === "full" && (
         <p className="text-sm text-muted-foreground -mt-2">{fill(section.description)}</p>
+      )}
+      {loading && !section.title && presentation !== "hidden" && (
+        <span className="fc-skeleton fc-skeleton--title" aria-hidden="true" />
       )}
 
       <div className="fc-field-grid">

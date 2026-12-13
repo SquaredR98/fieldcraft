@@ -148,3 +148,27 @@ describe("buttons on a phone (navigation: responsive)", () => {
     expect(phone).toMatch(/@container \(max-width: 768px\)[\s\S]*\.fc-nav--sticky-phone/);
   });
 });
+
+describe("a lean engine's sections whose text has not arrived", () => {
+  it("show a shape in the journey, not a blank", async () => {
+    const { compile, createFlowEngine } = await import("@squaredr/fieldcraft");
+    const schema = {
+      id: "lean-split",
+      version: "1.0.0",
+      title: "L",
+      submitAction: { type: "callback" },
+      settings: { displayMode: "stepped" },
+      sections: [
+        { id: "a", title: "First", questions: [{ id: "x", type: "short_text", label: "X" }] },
+        { id: "b", title: "Second", questions: [{ id: "y", type: "short_text", label: "Y" }] },
+      ],
+    } as unknown as FormEngineSchema;
+    const { flow, content } = compile(schema);
+    const firstOnly = { ...content, sections: { a: content.sections.a }, items: { x: content.items.x } };
+    const engine = createFlowEngine({ flow, content: firstOnly }, { telemetry: false });
+    const { container } = render(<FormRenderer engine={engine} layout="split" />);
+    const steps = container.querySelectorAll(".fc-split__step");
+    expect(steps[0]).toHaveTextContent("First");
+    expect(steps[1].querySelector(".fc-skeleton")).not.toBeNull();
+  });
+});

@@ -1,5 +1,6 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
-import type { FormState } from "@squaredr/fieldcraft";
+import type { FormState, Question } from "@squaredr/fieldcraft";
+import type { SkeletonShape } from "../utils/skeleton-shape";
 import type { Chapters, StepNavigation, StepProgress } from "../utils/steps";
 import type { MotionStyle } from "../utils/motion";
 
@@ -62,6 +63,20 @@ export type AsideSlotProps = {
   displayMode: "classic" | "stepped" | "conversational";
 };
 
+/** What a `Loading` slot gets: in place of the skeleton and the failure notice. */
+export type LoadingSlotProps = {
+  status: "loading" | "error";
+  /** `content`: the step's text (lean engine); `fields`: field components' code. */
+  reason: "content" | "fields";
+  retry: () => void;
+  /** The fields of the step on screen, so a custom skeleton can take their shape. */
+  fields: { id: string; type: string; width?: string }[];
+  displayMode: "classic" | "stepped" | "conversational";
+};
+
+/** What a `FieldSkeleton` slot gets: one field while it loads. */
+export type FieldSkeletonSlotProps = { field: Question; shape: SkeletonShape };
+
 /** The pieces of UI around the fields that you can replace. */
 export type Slots = {
   Header: ComponentType<HeaderSlotProps>;
@@ -70,6 +85,8 @@ export type Slots = {
   Notice: ComponentType<NoticeSlotProps>;
   StepTransition: ComponentType<StepTransitionSlotProps>;
   Aside: ComponentType<AsideSlotProps>;
+  Loading: ComponentType<LoadingSlotProps>;
+  FieldSkeleton: ComponentType<FieldSkeletonSlotProps>;
 };
 
 const SlotsContext = createContext<Partial<Slots>>({});

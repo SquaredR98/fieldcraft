@@ -144,6 +144,10 @@ function Story({ intro, chapters }: AsideSlotProps) {
 
 Yours is placed in the panel's column, so the two-column layout and the phone stack stay ours; style its contents as you like.
 
+## Loading and FieldSkeleton
+
+`Loading` replaces the loading skeleton and the failure notice; `FieldSkeleton` replaces one field's shape while it loads. Their props and examples are on [Loading](/docs/react/loading#your-own-skeleton).
+
 ## Inside your own components
 
 `useSlots()` returns the slots of the nearest form, and `SlotsProvider` sets them for components outside one. To build a piece from scratch rather than replace it, the same state is available as hooks: see [Your own header and buttons](/docs/react/hooks#your-own-header-and-buttons).
