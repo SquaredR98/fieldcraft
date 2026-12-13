@@ -433,7 +433,7 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
 /**
  * Validates a raw schema object against the FormEngine schema definition.
  * Throws FormEngineSchemaError if validation fails.
- * Returns the validated and typed schema on success.
+ * Returns the schema itself, unchanged, on success.
  */
 export function validateSchema(schema: unknown): FormEngineSchema {
   // Step 1: Structural validation with Zod
@@ -456,5 +456,7 @@ export function validateSchema(schema: unknown): FormEngineSchema {
     );
   }
 
-  return parsed;
+  // The input, not `parsed`: parsing drops every key the check does not
+  // list, and the engine must get what the developer wrote.
+  return schema as FormEngineSchema;
 }

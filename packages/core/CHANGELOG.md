@@ -18,6 +18,12 @@ turn it off.
 
 ### Fixed
 
+- Keys the schema check did not list were dropped before the engine saw
+  them: `validateSchema` returned a parsed copy, so `readonly`,
+  `validateOn`, `ariaLabel`, `ariaDescription`, the form's `metadata`
+  (merged into responses), `tags`, `createdAt`, `updatedAt`,
+  `settings.serverUrl` and any unlisted `config` key had no effect. The
+  check now returns the schema as written once it passes.
 - Seven validation rules were in the `ValidationRule` type and implemented, but
   the schema check rejected them, so a schema TypeScript accepted could not
   load: `integer`, `positiveNumber`, `alphanumeric`, `noSpecialChars`,
