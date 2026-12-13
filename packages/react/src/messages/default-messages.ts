@@ -20,6 +20,7 @@ export const coreMessages = {
   "progress.questionOf": "Question {current} of {total}",
   "progress.questionCount": "{current} / {total}",
   "sections.label": "Form sections",
+  "split.journey": "Steps",
 
   "status.loading": "Loading…",
   "status.loadError": "This step could not be loaded.",

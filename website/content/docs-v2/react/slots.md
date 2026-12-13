@@ -119,6 +119,31 @@ function Slide({ stepId, direction, motion: style, reducedMotion, children }: St
 
 Key your own element by `stepId`. If you animate the leaving step, wait for it to leave before the new one mounts (`mode="wait"` above): two copies of the same fields on the page at once would share ids, so labels and screen readers would point at the wrong one.
 
+## Aside
+
+Replaces the `split` layout's side panel.
+
+```tsx
+function Story({ intro, chapters }: AsideSlotProps) {
+  return (
+    <aside className="my-aside">
+      <img src={`/art/${chapters.current}.svg`} alt="" />
+      <h2>{intro?.title}</h2>
+      <p>Step {chapters.current} of {chapters.total}</p>
+    </aside>
+  )
+}
+```
+
+| Prop | What it is |
+|---|---|
+| `show` | What the layout's `aside` asks for: `'both'`, `'intro'` or `'journey'` |
+| `intro` | `{ title, description }` of the current section, filled in; absent in classic mode |
+| `chapters` | `{ current, total, title, sections: [{ id, title, state }] }` |
+| `displayMode` | `'classic'`, `'stepped'` or `'conversational'` |
+
+Yours is placed in the panel's column, so the two-column layout and the phone stack stay ours; style its contents as you like.
+
 ## Inside your own components
 
 `useSlots()` returns the slots of the nearest form, and `SlotsProvider` sets them for components outside one. To build a piece from scratch rather than replace it, the same state is available as hooks: see [Your own header and buttons](/docs/react/hooks#your-own-header-and-buttons).

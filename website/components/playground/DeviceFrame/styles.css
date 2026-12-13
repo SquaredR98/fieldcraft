@@ -114,6 +114,16 @@
   padding: 32px 40px 0;
 }
 
+/* A split form owns its page: no inset, so the panel meets the screen edges. */
+.fc-pg-device[data-device][data-layout="split"] .fc-pg-device__screen {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.fc-pg-device[data-device="desktop"][data-layout="split"] .fc-pg-device__screen {
+  padding-top: 0;
+}
+
 .fc-pg-device[data-device="desktop"][data-layout="card"] .fc-pg-device__screen > * {
   max-width: 720px;
   margin-inline: auto;

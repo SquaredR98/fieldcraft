@@ -51,6 +51,7 @@ describe("layouts.spread", () => {
       choices: "horizontal",
       keys: "none",
       motion: "slide",
+      aside: "none",
       maxWidth: "1920px",
     });
   });

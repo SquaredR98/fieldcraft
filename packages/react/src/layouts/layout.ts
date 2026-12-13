@@ -15,9 +15,10 @@ export type Layout = {
   /**
    * The frame. `card`: each section a card (1.x). `page`: sections laid on
    * the page, separated by rules, full width. `focus`: one question at a
-   * time, large, in the middle of the screen.
+   * time, large, in the middle of the screen. `split`: a side panel (see
+   * `aside`) with the fields beside it; on a phone the panel is a strip on top.
    */
-  shell: "card" | "page" | "focus";
+  shell: "card" | "page" | "focus" | "split";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
   /**
@@ -70,6 +71,12 @@ export type Layout = {
    * duration, distance }`. Under reduced motion ours only fade.
    */
   motion: Motion;
+  /**
+   * The `split` side panel: `both` (the section's intro over the journey),
+   * `intro`, `journey`, or `none`. Classic mode, with every section on
+   * screen, shows the journey as links.
+   */
+  aside: "both" | "intro" | "journey" | "none";
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */
@@ -91,6 +98,7 @@ export const layouts = {
     choices: "vertical",
     keys: "none",
     motion: "slide",
+    aside: "none",
   },
   /** Dense data entry on one wide screen: admin edits, settings, back-office entry. */
   spread: {
@@ -105,6 +113,7 @@ export const layouts = {
     choices: "horizontal",
     keys: "none",
     motion: "slide",
+    aside: "none",
     // Four columns of fields is the most that reads well; wider only stretches them.
     maxWidth: "1920px",
   },
@@ -121,6 +130,7 @@ export const layouts = {
     choices: "vertical",
     keys: "none",
     motion: "slide",
+    aside: "none",
     maxWidth: "40rem",
     align: "center",
   },
@@ -137,8 +147,24 @@ export const layouts = {
     choices: "vertical",
     keys: "letters",
     motion: "slide",
+    aside: "none",
     maxWidth: "40rem",
     align: "center",
+  },
+  /** A side panel with the section's intro and the journey: onboarding, long intakes (L5). */
+  split: {
+    shell: "split",
+    progress: "none",
+    navigation: "inline",
+    header: "none",
+    placement: "stack",
+    sections: "hidden",
+    labels: "top",
+    density: "comfortable",
+    choices: "vertical",
+    keys: "none",
+    motion: "slide",
+    aside: "both",
   },
 } as const satisfies Record<string, Layout>;
 

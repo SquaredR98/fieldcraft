@@ -338,12 +338,16 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "split",
     name: "Split",
-    status: "planned",
+    status: "built",
     milestone: "L5",
     flow: "stepped",
     summary:
-      "A static pane on the left (context, illustration or the section list); fields on the right.",
-    frame: ["Context stays visible while fields change", "Stacks on mobile"],
+      "A tinted side panel with the section's intro over the journey; the fields beside it.",
+    frame: [
+      "Intro: Part 2 of 3, the section title and description",
+      "Journey: every section, done / current / upcoming",
+      "On a phone the panel becomes a strip on top",
+    ],
     useCases: [
       {
         id: "onboarding",

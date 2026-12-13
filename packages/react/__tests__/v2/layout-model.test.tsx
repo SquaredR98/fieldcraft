@@ -45,6 +45,7 @@ describe("layouts.card", () => {
       choices: "vertical",
       keys: "none",
       motion: "slide",
+      aside: "none",
     });
   });
 

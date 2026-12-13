@@ -20,6 +20,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. The buttons in a sticky bar. At most 1920px wide. |
 | `app-shell` | App screens: mobile checkout, sign-up, booking | A header pinned to the top with the form title, "Step 2 of 4" and the progress bar; the form scrolls beneath it; Back and Next pinned to the bottom. The form sits in a centred column (40rem) while both bars span the screen. |
 | `focus` | One question at a time: intake, onboarding, quizzes, pulse surveys | The question large, in the middle of the screen. A pinned header with Back and "Part 2 of 4 · Section" over a bar with one segment per section. The one main button pinned to the bottom, full width on a phone. Choices lettered A, B, C; pressing a letter picks it. |
+| `split` | Onboarding, long intakes, anything where context helps | A tinted panel down the left: "Part 2 of 3", the current section's title and description, and the journey (every section, done / current / upcoming). The fields sit beside it, centred in their column. On a phone the panel becomes a strip on top with the part and the title. |
 
 `app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
 
@@ -33,7 +34,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 
 ```ts
 type Layout = {
-  shell: 'card' | 'page' | 'focus'       // sections in cards, on the page, or one question mid-screen
+  shell: 'card' | 'page' | 'focus' | 'split' // cards, page, one question mid-screen, or side panel + fields
   progress: 'top' | 'bottom' | 'none'
   navigation: 'inline' | 'sticky' | 'none' // sticky: a bar pinned to the bottom of the screen
   header: 'none' | 'pinned' | 'chapters' // pinned: title and progress fixed to the top; chapters: Back and 'Part 2 of 4'
@@ -44,6 +45,7 @@ type Layout = {
   choices: 'vertical' | 'horizontal'     // how choice fields lay out their options
   keys: 'none' | 'letters' | 'numbers' | string[] // keys that pick a choice, shown on each option
   motion: Motion                         // how each step comes in: see Transitions
+  aside: 'both' | 'intro' | 'journey' | 'none' // what the split panel shows
   maxWidth?: string                      // a CSS length; unset fills the container
   align?: 'left' | 'center'              // where a narrower form sits
 }
@@ -136,6 +138,12 @@ Only the step coming in animates; the one leaving is removed at once, so the sam
 
 For an animation library, or to animate the step leaving, replace the frame with the `StepTransition` slot, which gets `stepId`, `direction`, `isFirst`, `motion` and `reducedMotion` (see [Slots](/docs/react/slots#steptransition)). `useStepTransition(engine)` gives the same values anywhere, and `useReducedMotion()` reads the system setting.
 
+### The split panel
+
+`aside` picks what the `split` panel shows: `'both'` (the default: intro over journey), `'intro'` (part, title and description), `'journey'` (the list of sections), or `'none'`. The section's heading moves out of the body into the panel; it stays in the body for screen readers. It works in stepped mode (its natural pair) and conversational mode, where the panel follows the section of the question on screen. Classic mode, with every section already on screen, shows the journey as links to each section and no intro.
+
+Replace the panel with your own (an illustration, a testimonial, a support link) through the `Aside` slot; see [Slots](/docs/react/slots#aside). Section titles and descriptions in the panel take `{{field}}` like any text.
+
 ### Sizes you can change
 
 The layouts read these CSS variables, with the defaults shown. Set them on the form, or anywhere above it, at any breakpoint:
@@ -146,6 +154,10 @@ The layouts read these CSS variables, with the defaults shown. Set them on the f
 | `--fc-footer-space` | `4.5rem` | Room left below the form for the sticky bar |
 | `--fc-focus-offset` | `11rem` | In `focus`, how much the question area's height leaves for the bars |
 | `--fc-focus-button-grow` | `0 1 auto`, `1` under 640px | In `focus`, how the bar's button grows (`1` fills the bar) |
+| `--fc-aside-width` | `20rem` | The `split` panel's width |
+| `--fc-aside-background` | the primary colour at 6% over the page | The `split` panel's tint |
+| `--fc-split-main-width` | `40rem` | The widest the fields get beside the panel |
+| `--fc-split-min-height` | `100cqh` (the screen, or the nearest size container) | How tall the panel runs |
 | `--fc-frame-width` | the layout's `maxWidth` | The column the pinned bars line their content up with |
 
 Our rules sit in CSS cascade layers, so any CSS of yours that is not in a layer wins over them, whatever its specificity.

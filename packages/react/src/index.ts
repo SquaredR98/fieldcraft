@@ -56,6 +56,7 @@ export type { ChapterState, Chapters, StepNavigation, StepProgress } from "./uti
 export {
   SlotsProvider,
   useSlots,
+  type AsideSlotProps,
   type ChoiceKeySlotProps,
   type HeaderSlotProps,
   type NavigationSlotProps,

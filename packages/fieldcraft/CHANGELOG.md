@@ -119,6 +119,14 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`split` layout (L5).** A tinted, full-height side panel with "Part x
+  of y", the current section's title and description, and the journey
+  (each section done / current / upcoming, a tick when done); the fields
+  beside it, centred in their column. On a phone the panel becomes a strip
+  on top. Layout `shell: "split"` and `aside: "both" | "intro" | "journey"
+  | "none"`; classic mode shows the journey as links to each section. An
+  `Aside` slot (`AsideSlotProps`), the `split.journey` message, and CSS
+  variables for the panel's width, tint and height.
 - **Answers in text: `{{field}}` (L4.4, CORE-19).** Labels, help text,
   placeholders, every text in a field's `config`, section titles and
   descriptions, and the form title can include an answer: `{{name}}`, or

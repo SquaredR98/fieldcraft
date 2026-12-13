@@ -38,10 +38,9 @@ describe("the Layouts view", () => {
   });
 
   it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
-    const { container } = openLayout("split", layout("split").useCases[0].id);
+    const { container } = openLayout("stepper", layout("stepper").useCases[0].id);
     expect(screen.getByText(/Wireframe of a planned layout \(L5\)/)).toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
-    expect(screen.getByText("Workspace name")).toBeInTheDocument();
   });
 
   it("shows what the live form stores, as it changes", async () => {

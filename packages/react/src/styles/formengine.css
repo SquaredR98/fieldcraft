@@ -672,3 +672,172 @@
     opacity: 0;
   }
 }
+
+/* ─── layout "split": a tinted side panel, the fields beside it ──
+   On a phone the panel becomes a strip on top: "Part 2 of 3" and the
+   section title. Every size is a variable you can set. */
+@layer components {
+  .fc-split {
+    display: grid;
+    grid-template-columns: var(--fc-aside-width, 20rem) minmax(0, 1fr);
+    /* Full height: cqh is the nearest size container, else the screen. */
+    min-height: var(--fc-split-min-height, 100cqh);
+  }
+
+  .fc-split__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--border);
+    background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
+  }
+
+  .fc-split__main {
+    justify-self: center;
+    width: 100%;
+    max-width: calc(var(--fc-split-main-width, 40rem) + 2 * clamp(1.25rem, 4vw, 4rem));
+    padding: 2.5rem clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .fc-split__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .fc-split__part {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .fc-split__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--foreground);
+  }
+
+  .fc-split__description {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+  }
+
+  .fc-split__journey {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fc-split__step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    transition: color 200ms ease;
+  }
+
+  .fc-split__step a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .fc-split__step a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  .fc-split__marker {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--background);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+
+  .fc-split__step[data-state="current"] {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .fc-split__step[data-state="current"] .fc-split__marker {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .fc-split__step[data-state="done"] .fc-split__marker {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  @media (max-width: 768px) {
+    .fc-split {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-split__aside {
+      gap: 0;
+      padding: 0.875rem 1.25rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-split__aside:not(:has(.fc-split__intro)),
+    .fc-split__journey,
+    .fc-split__description {
+      display: none;
+    }
+
+    .fc-split__title {
+      font-size: 1rem;
+    }
+
+    .fc-split__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @container (max-width: 768px) {
+    .fc-split {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-split__aside {
+      gap: 0;
+      padding: 0.875rem 1.25rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-split__aside:not(:has(.fc-split__intro)),
+    .fc-split__journey,
+    .fc-split__description {
+      display: none;
+    }
+
+    .fc-split__title {
+      font-size: 1rem;
+    }
+
+    .fc-split__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+}

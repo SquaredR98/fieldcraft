@@ -54,9 +54,9 @@ until they are folded into the package. `-pro` is a separate product.
 | `pro/*` | renamed | Pro is separate; recheck at release |
 | `migrating-from-1x.md` (was `deprecations.md`) | done | Grows with every 2.0 change |
 | **new** `core-concepts/flow-map.md` | todo | `compile`, flow map / content / runtime, `createFlowEngine`, `/lean` |
-| `react/layouts.md` (new) | done for L1–L4.1 | Grows with each layout. L3 app-shell and `header` added 2026-12-12; L4.1 `focus`, `header: "chapters"`, `keys` added 2026-12-12; L4.2 transitions (`motion`) 2026-12-12 |
+| `react/layouts.md` (new) | done for L1–L4.1 | Grows with each layout. L3 app-shell and `header` added 2026-12-12; L4.1 `focus`, `header: "chapters"`, `keys` added 2026-12-12; L4.2 transitions (`motion`) 2026-12-12; L5 `split` and `aside` 2026-12-13 |
 | **new** `core-concepts/answers-in-text.md` | done | `{{field}}`, fallbacks, what values show as, `formatValue`, escaping, the schema check, `useInterpolate` (L4.4, 2026-12-13) |
-| **new** `react/slots.md` | done | `slots`: `Header`, `Navigation`, `ChoiceKey`, `Notice`; `useSlots`, `SlotsProvider`. Control pass C5, 2026-12-12. `StepTransition` added with L4.2 (2026-12-12) |
+| **new** `react/slots.md` | done | `slots`: `Header`, `Navigation`, `ChoiceKey`, `Notice`; `useSlots`, `SlotsProvider`. Control pass C5, 2026-12-12. `StepTransition` added with L4.2 (2026-12-12); `Aside` with L5 (2026-12-13) |
 | **new** `react/messages.md` | done | `messages` prop (keys or a function), placeholders, `useMessages`, `MessagesProvider`, `defaultMessages`. Control pass C1, 2026-12-12. Points to the engine `messages` on the validation page (C1b) |
 | **new** `react/step-urls.md` | todo | `useStepUrl`, `goToStep` / `canGoToStep` |
 

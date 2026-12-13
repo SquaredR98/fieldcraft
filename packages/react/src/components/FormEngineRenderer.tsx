@@ -29,7 +29,8 @@ import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
 import { StepFrame } from "./StepFrame";
 import { InterpolationProvider, type Fill } from "../interpolation/InterpolationContext";
-import { SlotsProvider, useSlots, type Slots } from "../slots/SlotsContext";
+import { SlotsProvider, useSlots, type AsideSlotProps, type Slots } from "../slots/SlotsContext";
+import { SplitFrame } from "./SplitFrame";
 import { translate } from "../messages/default-messages";
 import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
@@ -271,6 +272,25 @@ export function FormRenderer({
     [engine, state.activeValues],
   );
   const chapterNow = { ...chapterInfo(engine, state), title: fill(chapterInfo(engine, state).title ?? "") || undefined };
+  const currentSection = schema.sections.find((s) => s.id === state.currentSectionId);
+  const splitPanel: AsideSlotProps | null =
+    frame.shell === "split" && frame.aside !== "none"
+      ? {
+          show: frame.aside,
+          intro:
+            displayMode === "classic"
+              ? undefined
+              : {
+                  title: chapterNow.title,
+                  description: currentSection?.description ? fill(currentSection.description) : undefined,
+                },
+          chapters: {
+            ...chapterNow,
+            sections: chapterNow.sections.map((s) => ({ ...s, title: s.title && fill(s.title) })),
+          },
+          displayMode: displayMode as AsideSlotProps["displayMode"],
+        }
+      : null;
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -466,6 +486,7 @@ export function FormRenderer({
           stickyNav && "fc-form--sticky-nav",
           (pinnedHeader || chapters) && "fc-form--pinned-header",
           frame.shell === "focus" && "fc-form--focus",
+          frame.shell === "split" && "fc-form--split",
           frame.labels === "side" && "fc-labels--side",
           frame.density === "compact" && "fc-density--compact",
           className,
@@ -505,6 +526,7 @@ export function FormRenderer({
                 )}
                   </>
                 )}
+                <SplitFrame panel={splitPanel}>
                 {waiting && <StepPlaceholder status={waiting.status} onRetry={waiting.retry} />}
 
                 {ready && displayMode === "classic" && (
@@ -567,6 +589,7 @@ export function FormRenderer({
                     submitErrorLabel={submitErrorLabel}
                   />
                 )}
+                </SplitFrame>
               </FormErrorBoundary>
             </FormActionsProvider>
           </FieldRegistryProvider>

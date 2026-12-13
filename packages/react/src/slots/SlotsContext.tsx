@@ -52,6 +52,16 @@ export type StepTransitionSlotProps = {
   children: ReactNode;
 };
 
+/** What an `Aside` slot gets: the `split` layout's side panel. */
+export type AsideSlotProps = {
+  /** What the layout asks the panel to show. */
+  show: "both" | "intro" | "journey";
+  /** The current section's title and description; absent in classic mode. */
+  intro?: { title?: string; description?: string };
+  chapters: Chapters;
+  displayMode: "classic" | "stepped" | "conversational";
+};
+
 /** The pieces of UI around the fields that you can replace. */
 export type Slots = {
   Header: ComponentType<HeaderSlotProps>;
@@ -59,6 +69,7 @@ export type Slots = {
   ChoiceKey: ComponentType<ChoiceKeySlotProps>;
   Notice: ComponentType<NoticeSlotProps>;
   StepTransition: ComponentType<StepTransitionSlotProps>;
+  Aside: ComponentType<AsideSlotProps>;
 };
 
 const SlotsContext = createContext<Partial<Slots>>({});

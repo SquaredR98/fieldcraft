@@ -1,6 +1,6 @@
 "use client";
 
-import { AppWindow, Columns3, Focus, Monitor, RotateCcw, Rows3, Smartphone, Tablet } from "lucide-react";
+import { AppWindow, Columns3, Focus, Monitor, PanelLeft, RotateCcw, Rows3, Smartphone, Tablet } from "lucide-react";
 import {
   DEVICES,
   STAGE_LAYOUTS,
@@ -22,7 +22,7 @@ const DEVICE_ICONS = { desktop: Monitor, tablet: Tablet, phone: Smartphone } sat
   Device,
   unknown
 >;
-const LAYOUT_ICONS = { card: Rows3, spread: Columns3, "app-shell": AppWindow, focus: Focus } satisfies Record<StageLayout, unknown>;
+const LAYOUT_ICONS = { card: Rows3, spread: Columns3, "app-shell": AppWindow, focus: Focus, split: PanelLeft } satisfies Record<StageLayout, unknown>;
 
 export function StageControls({ stage, onStage, onRestart, showLayout = true }: Props) {
   return (
