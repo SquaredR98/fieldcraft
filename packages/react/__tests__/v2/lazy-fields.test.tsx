@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { createEngine, type FormEngineSchema } from "@squaredr/fieldcraft";
 import { FormRenderer, preloadFields } from "../../src";
 import { __resetLoadedFields, isFieldLoaded } from "../../src/registry/lazy-fields";
@@ -44,14 +44,17 @@ describe("lazy fields", () => {
   it("a form shows a placeholder, then its fields once loaded", async () => {
     draw(["short_text", "email"]);
     expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
-    // A slow load shows the skeleton, which then stays its minimum time (400ms).
-    expect(await screen.findByLabelText("Field 0", {}, { timeout: 3000 })).toBeInTheDocument();
+    // A slow load shows the skeleton, which then stays its minimum time.
+    await waitFor(() => expect(document.querySelector("form")).not.toHaveAttribute("data-loading"), {
+      timeout: 3000,
+    });
+    expect(screen.getByLabelText("Field 0")).toBeInTheDocument();
     expect(screen.getByLabelText("Field 1")).toBeInTheDocument();
   });
 
   it("loads only the types the form names", async () => {
     draw(["short_text"]);
-    await screen.findByLabelText("Field 0");
+    await screen.findByLabelText("Field 0", {}, { timeout: 3000 });
     expect(isFieldLoaded("short_text")).toBe(true);
     expect(isFieldLoaded("date")).toBe(false);
   });

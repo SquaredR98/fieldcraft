@@ -328,10 +328,12 @@ export function FormRenderer({
       : fields.status !== "ready"
         ? { status: fields.status, retry: fields.retry }
         : null;
-  const loadingReason = contentStatus !== "ready" ? "content" : fields.status !== "ready" ? "fields" : null;
+  const loadingReason: "content" | "fields" | null =
+    contentStatus !== "ready" ? "content" : fields.status !== "ready" ? "fields" : null;
   const loadingAnimation = frame.loading?.animation ?? "shimmer";
   const phase = useLoadingPhase(
     waiting?.status === "loading",
+    loadingReason,
     cssTimeMs(frame.loading?.delay, 150),
     cssTimeMs(frame.loading?.minDuration, 400),
   );
@@ -341,7 +343,7 @@ export function FormRenderer({
   const drawRegistry = skeleton ? skeletonRegistry(schema) : registry;
   const loading: FormLoading = {
     status: phase.loading && waiting?.status !== "error" ? "loading" : waiting?.status === "error" ? "error" : "ready",
-    reason: loadingReason ?? (phase.loading ? "content" : null),
+    reason: phase.reason,
     retry: waiting?.retry ?? (() => {}),
     shown: phase.shown,
   };
