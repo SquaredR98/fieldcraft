@@ -58,7 +58,7 @@ export function SectionRenderer({
   const sectionLayout = theme.layout?.sectionLayout ?? "card";
   const presentation = section.presentation ?? sections;
   const frameClass =
-    shell === "page" || shell === "focus" || shell === "split" || shell === "stepper" || shell === "embed"
+    shell === "page" || shell === "focus" || shell === "split" || shell === "stepper" || shell === "embed" || shell === "dialog"
       ? "fc-section--page"
       : (sectionVariants[sectionLayout] ?? sectionVariants.card);
   const fields = inDrawOrder(visibleFields);

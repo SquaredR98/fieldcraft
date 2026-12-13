@@ -119,6 +119,14 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`dialog` layout and `FormDialog` (L6).** `layout="dialog"` fits a form
+  into any modal or panel of fixed height: it fills the container and
+  scrolls inside it, with the header and buttons stuck to the container's
+  top and foot (not the screen). `<FormDialog open onOpenChange title side>`
+  is a ready modal (`side="center"`) or right drawer (`side="right"`) on
+  Radix Dialog: focus kept inside, Escape and a close button, focus on the
+  first field, and `container` for themes scoped to part of a page.
+  `dialog.close` message; `--fc-dialog-width/-height`, `--fc-drawer-width`.
 - **`embed` layout (L6).** No frame of its own for a form inside another
   page: no card, no progress, and sections render as plain blocks rather
   than labelled regions, so the form adds no landmarks to the host page.

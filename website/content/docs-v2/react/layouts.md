@@ -23,6 +23,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | `split` | Onboarding, long intakes, anything where context helps | A tinted panel down the left: "Part 2 of 3", the current section's title and description, and the journey (every section, done / current / upcoming). The fields sit beside it, centred in their column. On a phone the panel becomes a strip on top with the part and the title, and the buttons are pinned to the bottom. |
 | `stepper` | Claims, KYC, long journeys where people move back and forth | A rail of steps down the left, joined by a line: done (a tick), current, upcoming, and skipped. A step is a button when the respondent can go there. The step's own title and fields sit beside the rail. On a phone the rail becomes a strip, "Step 2 of 4 · Incident", that opens the list; the buttons are pinned to the bottom. |
 | `embed` | A form inside someone else's page or widget | No card, no progress, no landmarks of its own: sections render as plain blocks (not labelled regions), so the host page's outline stays the host's. Back / Next under the step. The form fills the space it is given. |
+| `dialog` | A form in a modal, a drawer or any panel of fixed height | The form fills its container and scrolls inside it; the title and progress stick to the container's top and Back / Next / Submit to its foot, even when the step is short. Pinned to the container, not the screen, so it works in any dialog. |
 
 `app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
 
@@ -36,7 +37,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 
 ```ts
 type Layout = {
-  shell: 'card' | 'page' | 'focus' | 'split' | 'stepper' | 'embed' // …, step rail + step, or no frame at all
+  shell: 'card' | 'page' | 'focus' | 'split' | 'stepper' | 'embed' | 'dialog'
   progress: 'top' | 'bottom' | 'none'
   navigation: 'inline' | 'sticky' | 'responsive' | 'none' // sticky: pinned to the bottom; responsive: pinned on phones only
   header: 'none' | 'pinned' | 'chapters' // pinned: title and progress fixed to the top; chapters: Back and 'Part 2 of 4'
@@ -160,6 +161,30 @@ Each step's status comes from the respondent's path, as the engine records it:
 Clicking goes through the engine's `goToStep`, so the rail can never skip validation. In conversational mode the rail lists sections and follows the question on screen; in classic mode every section is a link to it.
 
 `useStepList(engine)` gives the same steps (`id`, `title`, `status`, `canGo`, `go()`), and the `Stepper` slot replaces the rail (see [Slots](/docs/react/slots#stepper)). The text is in `messages`: `stepper.label`, `stepper.skipped`, and the screen-reader status words `stepper.status.*`.
+
+### In a dialog or drawer
+
+Give the form a container of fixed height and `layout="dialog"`; your own modal (shadcn, Radix, any other) works as it is:
+
+```tsx
+<YourDialog open={open}>
+  <div style={{ height: '36rem' }}>
+    <FormRenderer engine={engine} layout="dialog" />
+  </div>
+</YourDialog>
+```
+
+Or use FieldCraft's own, which keeps focus inside, closes on Escape and with its close button, and puts focus on the first field:
+
+```tsx
+import { FormDialog, FormRenderer } from '@squaredr/fieldcraft/react'
+
+<FormDialog open={open} onOpenChange={setOpen} title="Request a demo" side="right">
+  <FormRenderer engine={engine} layout="dialog" />
+</FormDialog>
+```
+
+`side` is `'center'` (a modal) or `'right'` (a drawer). `title` names the dialog for screen readers; `description` adds a description. The dialog renders at the end of the page; if your theme's CSS variables are scoped to part of the page rather than set on it, pass `container` (an element inside that part) so the dialog picks them up. The close button's text is the `dialog.close` message, or `closeLabel`. Sizes: `--fc-dialog-width` (32rem), `--fc-dialog-height` (40rem), `--fc-drawer-width` (28rem).
 
 ### Sizes you can change
 

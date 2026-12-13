@@ -20,8 +20,10 @@ export type Layout = {
    * `stepper`: a rail of steps with their status, clickable where the
    * engine allows; on a phone, a strip that opens the list. `embed`: no
    * frame and no landmarks of its own, for a form inside another page.
+   * `dialog`: fills its container and scrolls inside it, the header and
+   * buttons pinned within the container (a modal, a drawer, a panel).
    */
-  shell: "card" | "page" | "focus" | "split" | "stepper" | "embed";
+  shell: "card" | "page" | "focus" | "split" | "stepper" | "embed" | "dialog";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
   /**
@@ -200,6 +202,21 @@ export const layouts = {
     progress: "none",
     navigation: "inline",
     header: "none",
+    placement: "stack",
+    sections: "full",
+    labels: "top",
+    density: "comfortable",
+    choices: "vertical",
+    keys: "none",
+    motion: "slide",
+    aside: "none",
+  },
+  /** Inside a modal or drawer: header and buttons pinned within it, the fields scrolling between (L6). */
+  dialog: {
+    shell: "dialog",
+    progress: "top",
+    navigation: "sticky",
+    header: "pinned",
     placement: "stack",
     sections: "full",
     labels: "top",

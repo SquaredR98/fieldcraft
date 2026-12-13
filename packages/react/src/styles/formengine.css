@@ -1267,3 +1267,150 @@
     }
   }
 }
+
+/* ─── layout "dialog", and FormDialog ──────────────────────────
+   The form fills its container and scrolls inside it; the header and the
+   buttons stick to the container's top and bottom (not the screen), so it
+   works in any modal or drawer. In utilities: it overrides the fixed bars. */
+@layer utilities {
+  .fc-form--dialog {
+    height: 100%;
+    gap: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1.5rem;
+  }
+
+  .fc-form--dialog.fc-form--pinned-header,
+  .fc-form--dialog.fc-form--sticky-nav {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .fc-form--dialog .fc-form-header {
+    position: sticky;
+    inset-inline: auto;
+    top: 0;
+    margin-inline: -1.5rem;
+    padding: 1rem 3.5rem 0.875rem 1.5rem;
+    box-shadow: none;
+  }
+
+  /* The step fills the form, so the bar sits at the foot even when the step is short. */
+  .fc-form--dialog > .fc-mode-stepped,
+  .fc-form--dialog > .fc-mode-conversational {
+    flex: 1 0 auto;
+  }
+
+  .fc-form--dialog .fc-nav--sticky {
+    margin-top: auto;
+    position: sticky;
+    inset-inline: auto;
+    bottom: 0;
+    margin-inline: -1.5rem;
+    padding: 0.875rem 1.5rem;
+    box-shadow: none;
+  }
+}
+
+@layer components {
+  .fc-dialog__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(0 0 0 / 0.45);
+    animation: fc-step-fade 180ms ease-out;
+  }
+
+  .fc-dialog {
+    position: fixed;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    background: var(--background);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+    /* The body is the size container, so layouts sized to the screen size to the dialog. */
+    container-type: inline-size;
+  }
+
+  .fc-dialog[data-side="center"] {
+    top: 50%;
+    left: 50%;
+    width: min(var(--fc-dialog-width, 32rem), calc(100vw - 2rem));
+    height: min(var(--fc-dialog-height, 40rem), calc(100dvh - 2rem));
+    border-radius: calc(var(--radius) + 4px);
+    translate: -50% -50%;
+    animation: fc-dialog-in 200ms ease-out;
+  }
+
+  .fc-dialog[data-side="right"] {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(var(--fc-drawer-width, 28rem), 100vw);
+    border-width: 0 0 0 1px;
+    animation: fc-drawer-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .fc-dialog__body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The form's own wrapper carries its theme: it paints the dialog. */
+  .fc-dialog__body > * {
+    height: 100%;
+    color: var(--foreground);
+    background: var(--background);
+  }
+
+  .fc-dialog__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    /* Above the pinned header (z-index 40), which shares its corner. */
+    z-index: 41;
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .fc-dialog__close:hover {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+
+  .fc-dialog__close:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc-dialog[data-side] {
+      animation-name: fc-step-fade;
+    }
+  }
+}
+
+@keyframes fc-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes fc-drawer-in {
+  from {
+    translate: 100% 0;
+  }
+}

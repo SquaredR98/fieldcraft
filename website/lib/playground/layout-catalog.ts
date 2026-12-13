@@ -508,7 +508,7 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "dialog",
     name: "Dialog / drawer",
-    status: "planned",
+    status: "built",
     milestone: "L6",
     flow: "any",
     summary: "The app shell inside a modal or side sheet, with the CTA pinned at its foot.",

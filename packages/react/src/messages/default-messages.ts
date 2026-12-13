@@ -22,6 +22,7 @@ export const coreMessages = {
   "sections.label": "Form sections",
   "split.journey": "Steps",
   "stepper.label": "Steps",
+  "dialog.close": "Close",
   "stepper.skipped": "Skipped",
   "stepper.status.done": "completed",
   "stepper.status.current": "current step",

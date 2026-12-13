@@ -537,6 +537,7 @@ export function FormRenderer({
           frame.shell === "focus" && "fc-form--focus",
           frame.shell === "split" && "fc-form--split",
           frame.shell === "stepper" && "fc-form--stepper",
+          frame.shell === "dialog" && "fc-form--dialog",
           frame.labels === "side" && "fc-labels--side",
           frame.density === "compact" && "fc-density--compact",
           className,

@@ -1,0 +1,17 @@
+.fc-pg-dlgcheck {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 32px;
+}
+
+.fc-pg-dlgcheck__open {
+  padding: 10px 16px;
+  border: 1px solid var(--pg-rule);
+  border-radius: 8px;
+  font: 600 13px var(--font-sans);
+  color: inherit;
+  background: var(--pg-bg);
+  cursor: pointer;
+}

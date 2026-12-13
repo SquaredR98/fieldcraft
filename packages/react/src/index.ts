@@ -88,6 +88,8 @@ export { LoadingProvider, useFormLoading, type FormLoading } from "./loading/Loa
 export { SkeletonField } from "./components/SkeletonField";
 export { skeletonShape, type SkeletonShape } from "./utils/skeleton-shape";
 
+export { FormDialog, type FormDialogProps } from "./components/FormDialog";
+
 // ---- Messages ----
 export {
   coreMessages,

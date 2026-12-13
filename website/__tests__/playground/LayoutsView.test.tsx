@@ -38,7 +38,7 @@ describe("the Layouts view", () => {
   });
 
   it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
-    const { container } = openLayout("dialog", layout("dialog").useCases[0].id);
+    const { container } = openLayout("review", layout("review").useCases[0].id);
     expect(screen.getByText(/Wireframe of a planned layout \(L6\)/)).toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
   });
