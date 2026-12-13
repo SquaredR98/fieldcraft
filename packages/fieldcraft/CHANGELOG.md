@@ -119,6 +119,10 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`card` pins its buttons to the bottom on phones** (`navigation:
+  "responsive"`; owner, 2026-12-13). Wider screens draw exactly as 1.x;
+  `navigation: "inline"` keeps 1.x on phones too. Card baseline re-recorded:
+  the only change is the two phone classes.
 - **Review step (`settings.review`, L6).** With `review: true`, the last
   step's button opens a review of every answer, grouped by section (hidden
   and display fields left out), each section with Edit; Submit only from

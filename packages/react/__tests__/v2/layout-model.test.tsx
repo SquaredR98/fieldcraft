@@ -31,12 +31,12 @@ const progress = () => screen.queryByRole("progressbar");
 const navButtons = () => screen.queryAllByRole("button", { name: /next|back|submit/i });
 
 describe("layouts.card", () => {
-  it("is the 1.x layout, as a plain object", () => {
+  it("is the 1.x layout, as a plain object, with the buttons pinned on phones", () => {
     const card: Layout = layouts.card;
     expect(card).toEqual({
       shell: "card",
       progress: "top",
-      navigation: "inline",
+      navigation: "responsive",
       header: "none",
       placement: "stack",
       sections: "full",

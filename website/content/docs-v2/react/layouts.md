@@ -16,7 +16,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 
 | Preset | For | What it does |
 |---|---|---|
-| `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step. Fields stack one per row unless they ask for less. |
+| `card` (default) | Most forms | Each section in a card, progress on top, Back / Next under the step (pinned to the bottom on phones). Fields stack one per row unless they ask for less. |
 | `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. The buttons in a sticky bar. At most 1920px wide. |
 | `app-shell` | App screens: mobile checkout, sign-up, booking | A header pinned to the top with the form title, "Step 2 of 4" and the progress bar; the form scrolls beneath it; Back and Next pinned to the bottom. The form sits in a centred column (40rem) while both bars span the screen. |
 | `focus` | One question at a time: intake, onboarding, quizzes, pulse surveys | The question large, in the middle of the screen. A pinned header with Back and "Part 2 of 4 · Section" over a bar with one segment per section. The one main button pinned to the bottom, full width on a phone. Choices lettered A, B, C; pressing a letter picks it. |
@@ -64,7 +64,7 @@ import { layouts } from '@squaredr/fieldcraft/react'
 
 ### Progress and navigation
 
-`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` pins the buttons in a full-width bar to the bottom of the screen, clear of the phone's safe area. The form leaves room at its end so its last fields scroll above the bar, and a field scrolled into view by focus stops above it, never under it. The bar uses `position: fixed`, so inside a container with `transform` or `contain: layout` (a modal, a preview frame) it pins to that container instead. `navigation: 'responsive'` keeps the buttons under the step on wide screens and pins them the same way on phones (768px and narrower); `split` uses it. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
+`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` pins the buttons in a full-width bar to the bottom of the screen, clear of the phone's safe area. The form leaves room at its end so its last fields scroll above the bar, and a field scrolled into view by focus stops above it, never under it. The bar uses `position: fixed`, so inside a container with `transform` or `contain: layout` (a modal, a preview frame) it pins to that container instead. `navigation: 'responsive'` keeps the buttons under the step on wide screens and pins them the same way on phones (768px and narrower); `card`, `split` and `stepper` use it. Set `navigation: 'inline'` to keep them under the step on phones too. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
 
 ### Width
 

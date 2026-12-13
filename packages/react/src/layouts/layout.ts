@@ -104,7 +104,7 @@ export const layouts = {
   card: {
     shell: "card",
     progress: "top",
-    navigation: "inline",
+    navigation: "responsive",
     header: "none",
     placement: "stack",
     sections: "full",
