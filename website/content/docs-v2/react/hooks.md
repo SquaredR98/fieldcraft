@@ -109,6 +109,44 @@ The returned engine includes all `FormEngine` methods:
 
 The engine is created once in a `useRef` and survives React Strict Mode double-mounts. The `subscribe` and `getSnapshot` functions passed to `useSyncExternalStore` are stable references.
 
+## useField
+
+Everything a hand-built field needs, from one hook. Use it when the built-in fields and slots are not enough and you draw the control yourself, inside `<FormRenderer>` (through `components`) or with no renderer at all:
+
+```tsx
+import { useField } from '@squaredr/fieldcraft/react'
+
+function EmailField({ engine }: { engine: FormEngine }) {
+  const f = useField(engine, 'email')
+  if (!f.visible) return null
+  return (
+    <div>
+      <label {...f.labelProps}>{f.label}</label>
+      <input {...f.inputProps} type="email" value={(f.value as string) ?? ''} onChange={(e) => f.setValue(e.target.value)} />
+      {f.helpText && <p {...f.helpProps}>{f.helpText}</p>}
+      {f.error && <p {...f.errorProps}>{f.error}</p>}
+    </div>
+  )
+}
+```
+
+The props carry the same ids as the built-in fields (`{id}-label`, `{id}-help`, `{id}-error`), so the label names the control, help and error describe it, and `aria-invalid` / `aria-required` are set: a custom field is as accessible as ours without knowing how ours are wired. Spread `inputProps` on a single control and add `value` and `onChange`; for a set of controls (radio buttons, several inputs), spread `groupProps` on the wrapper and `groupLabelProps` on the element holding its name.
+
+| Returns | What it is |
+|---|---|
+| `value`, `setValue(value)` | The answer; setting it runs validation and logic as for the built-in fields |
+| `label`, `helpText`, `placeholder` | The field's text with `{{field}}` filled in |
+| `error` | The first error, once the field has been changed or left (or a submit was tried) |
+| `errors` | Every error message |
+| `notices` | Non-blocking messages (`severity: 'warning'` / `'info'`), once the field has been left |
+| `visible`, `required`, `disabled`, `readonly` | Following the schema's conditions |
+| `options` | `{ value, label }` choices, for fields that have them |
+| `touch()` | Marks the field as left (`inputProps.onBlur` does it) |
+| `labelProps`, `inputProps`, `groupProps`, `groupLabelProps`, `helpProps`, `errorProps` | The attributes above |
+| `field` | The field as the schema has it |
+
+It redraws only when this field changes (its value, errors, visibility, or text that names another answer). The single-purpose hooks below remain for smaller needs.
+
 ## useFieldValue
 
 Subscribe to a single field's value. Re-renders only when that specific field changes.

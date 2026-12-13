@@ -119,6 +119,14 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`useField(engine, id)`** (owner, 2026-12-13: the headless level of
+  "own every part"). One hook gives a hand-built field its value and
+  `setValue`, errors (shown once changed or left) and notices, visibility,
+  required / disabled / readonly, options, text with `{{field}}` filled in,
+  and `labelProps` / `inputProps` / `groupProps` / `helpProps` /
+  `errorProps` with the built-in fields' ids, so a custom control is
+  labelled, described and marked invalid the same way. Redraws only when
+  that field changes. Docs: `react/hooks.md#usefield`.
 - **Templates moved into the package: `@squaredr/fieldcraft/templates`**
   (owner, 2026-12-13). The 16 schemas in 5 categories, unchanged; their
   104 tests pass on the 2.0 engine, and a new renderer test draws each one

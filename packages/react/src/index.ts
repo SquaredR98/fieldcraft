@@ -19,6 +19,7 @@ export { useFormProgress, type FormProgress } from "./hooks/useFormProgress";
 export { useConditionalFields } from "./hooks/useConditionalFields";
 export { useFormSubmit, type UseFormSubmitReturn } from "./hooks/useFormSubmit";
 export { useFieldOptions, type FieldOption } from "./hooks/useFieldOptions";
+export { useField, type UseFieldResult } from "./hooks/useField";
 export {
   useReferenceData,
   type ReferenceData,
