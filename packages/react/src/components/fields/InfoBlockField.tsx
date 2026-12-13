@@ -18,7 +18,7 @@ export function InfoBlockField({ field, value: _value, error: _error, touched: _
   return (
     <Alert
       className={cn(variantStyles[variant] ?? variantStyles.info)}
-      role={variant === "warning" || variant === "error" ? "alert" : "note"}
+      role="note"
       aria-label={field.label}
     >
       {field.label && <AlertTitle>{field.label}</AlertTitle>}

@@ -899,8 +899,8 @@ function SteppedModeContent({
   const progressBar = (
     <ProgressBar
       percent={state.progressPercent}
-      currentStep={state.currentSectionIndex + 1}
-      totalSteps={state.totalVisibleSections}
+      currentStep={state.stepNumber}
+      totalSteps={state.stepCount}
     />
   );
 

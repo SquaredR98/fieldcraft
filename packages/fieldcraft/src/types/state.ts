@@ -105,6 +105,15 @@ export type FormState = {
    * in `footprint`; -1 when it is empty. @since 2.0.0
    */
   footprintIndex: number;
+  /**
+   * The step counter along the respondent's path: their position on it
+   * (`footprintIndex + 1`), out of that plus the steps the current answers
+   * lead to. Changes as answers change the route. 0 / 0 in classic mode.
+   * `progressPercent` (stepped) and `questionProgressPercent`
+   * (conversational) follow it. @since 2.0.0
+   */
+  stepNumber: number;
+  stepCount: number;
 
   /** Scoring results keyed by scoring field ID. Used by scoring-type fields. */
   scores: Record<string, number>;

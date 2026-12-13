@@ -46,16 +46,16 @@ export function stepProgress(engine: FormEngine, state: FormState): StepProgress
   if (mode === "conversational") {
     return {
       unit: "question",
-      current: state.currentQuestionIndex + 1,
-      total: state.totalVisibleQuestions,
+      current: state.stepNumber,
+      total: state.stepCount,
       percent: state.questionProgressPercent,
     };
   }
   if (mode === "stepped") {
     return {
       unit: "section",
-      current: state.currentSectionIndex + 1,
-      total: state.totalVisibleSections,
+      current: state.stepNumber,
+      total: state.stepCount,
       percent: state.progressPercent,
     };
   }

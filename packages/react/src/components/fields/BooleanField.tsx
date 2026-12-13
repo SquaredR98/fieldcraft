@@ -1,3 +1,4 @@
+import { onRadioGroupKeyDown, radioTabIndex } from "../../utils/radio-keys";
 import type { BooleanConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria, groupAria } from "./FieldWrapper";
@@ -62,11 +63,18 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
   // Default: radio-style button pair
   return (
     <FieldWrapper field={field} error={error} touched={touched} composite>
-      <div className="flex gap-2" role="radiogroup" {...groupAria(field, hasError)} onFocus={onFocus}>
+      <div
+        className="flex gap-2"
+        role="radiogroup"
+        {...groupAria(field, hasError)}
+        onFocus={onFocus}
+        onKeyDown={onRadioGroupKeyDown}
+      >
         <button
           type="button"
           role="radio"
           aria-checked={current === true}
+          tabIndex={radioTabIndex(current === true, 0, current !== undefined)}
           className={cn(
             "flex-1 h-10 rounded-md border text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
             current === true
@@ -82,6 +90,7 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
           type="button"
           role="radio"
           aria-checked={current === false}
+          tabIndex={radioTabIndex(current === false, 1, current !== undefined)}
           className={cn(
             "flex-1 h-10 rounded-md border text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
             current === false

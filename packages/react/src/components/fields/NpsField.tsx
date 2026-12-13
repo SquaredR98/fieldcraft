@@ -1,3 +1,4 @@
+import { onRadioGroupKeyDown, radioTabIndex } from "../../utils/radio-keys";
 import type { NpsConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
@@ -15,7 +16,7 @@ export function NpsField({ field, value, error, touched, disabled, readonly, onC
 
   return (
     <FieldWrapper field={field} error={error} touched={touched} composite>
-      <div className="flex flex-col gap-2" role="radiogroup" {...groupAria(field, hasError)} onFocus={onFocus}>
+      <div className="flex flex-col gap-2" role="radiogroup" {...groupAria(field, hasError)} onFocus={onFocus} onKeyDown={onRadioGroupKeyDown}>
         <div className="flex gap-1">
           {Array.from({ length: 11 }, (_, i) => {
             const isSelected = current === i;
@@ -25,6 +26,7 @@ export function NpsField({ field, value, error, touched, disabled, readonly, onC
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={radioTabIndex(isSelected, i, current !== undefined && current !== null)}
                 variant={isSelected ? "default" : "outline"}
                 size="sm"
                 className={cn(

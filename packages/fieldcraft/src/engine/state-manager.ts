@@ -117,6 +117,8 @@ export function createStateManager(config: StateManagerConfig) {
     canGoPrevQuestion: false,
     footprint: [...footprint],
     footprintIndex,
+    stepNumber: 0,
+    stepCount: 0,
 
     scores: {},
     totalScore: undefined,
@@ -131,6 +133,7 @@ export function createStateManager(config: StateManagerConfig) {
   recomputeAllCalculatedFields();
   recomputeScores();
   recomputeDerivedState();
+  state = withPathProgress(state);
 
   // ---- Public methods ----
 
@@ -842,9 +845,30 @@ export function createStateManager(config: StateManagerConfig) {
 
   // ---- Internal helpers ----
 
+  /**
+   * The step counter along the respondent's path: their position on the
+   * footprint, out of that plus the steps the current answers lead to.
+   * Progress percent follows it. Classic mode has no steps.
+   */
+  function withPathProgress(s: FormState): FormState {
+    if (!(isConversational || isStepped) || footprintIndex < 0) {
+      return { ...s, stepNumber: 0, stepCount: 0 };
+    }
+    const stepNumber = footprintIndex + 1;
+    const stepCount =
+      stepNumber + navigation.stepsAhead(footprint[footprintIndex], logicValues(), isConversational);
+    const percent = Math.min(100, Math.round((stepNumber / stepCount) * 100));
+    return {
+      ...s,
+      stepNumber,
+      stepCount,
+      ...(isConversational ? { questionProgressPercent: percent } : { progressPercent: percent }),
+    };
+  }
+
   function notify(): void {
-    // Create a new state reference so useSyncExternalStore detects the change
-    state = { ...state };
+    // A new state reference, so useSyncExternalStore detects the change.
+    state = withPathProgress(state);
     for (const listener of listeners) {
       try {
         listener(state);

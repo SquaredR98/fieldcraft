@@ -276,6 +276,35 @@ export function createNavigation(schema: FormEngineSchema) {
   }
 
   /**
+   * How many steps follow `currentId` along the path the current answers lead
+   * to (jump rules and visibility applied). Sections in stepped mode,
+   * questions in conversational. A loop is counted once.
+   */
+  function stepsAhead(currentId: string, values: Record<string, unknown>, conversational: boolean): number {
+    const seen = new Set<string>([currentId]);
+    let count = 0;
+    if (conversational) {
+      const visibleQs = getVisibleQuestions(values);
+      let idx = visibleQs.findIndex((vq) => vq.question.id === currentId);
+      while (idx >= 0) {
+        const next = nextAfter(visibleQs, idx, values);
+        if (!next || seen.has(next.question.id)) break;
+        seen.add(next.question.id);
+        count++;
+        idx = visibleQs.indexOf(next);
+      }
+      return count;
+    }
+    let id = resolveNextSectionId(currentId, values);
+    while (id && !seen.has(id)) {
+      seen.add(id);
+      count++;
+      id = resolveNextSectionId(id, values);
+    }
+    return count;
+  }
+
+  /**
    * The footprint as the current values support it. Entries up to `cursor`
    * are the past and are kept; after it, the path is cut at the first entry
    * the values no longer lead to. Returns `path` itself when nothing changes.
@@ -439,6 +468,7 @@ export function createNavigation(schema: FormEngineSchema) {
     getInitialSectionId,
     // Question-level navigation
     getVisibleQuestions,
+    stepsAhead,
     computeQuestionState,
     resolveNextQuestionId,
     getInitialQuestionId,

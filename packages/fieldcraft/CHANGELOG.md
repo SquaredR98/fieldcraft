@@ -119,6 +119,24 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **The step counter follows the respondent's path** (open since
+  2026-12-12). New `stepNumber` / `stepCount` in the state: the position on
+  the footprint, out of that plus the steps the current answers lead to
+  (jump rules and visibility applied). `progressPercent` (stepped) and
+  `questionProgressPercent` (conversational) follow them, and so do the
+  renderer's counter, progress bar, `useFormProgress` and
+  `useSectionProgress` (which gains both fields). Before, a jump past a
+  section showed "3 of 3" and 100% on the second step. The index fields keep
+  their meaning (navigation uses them).
+- **Fixed: info blocks announced as alerts.** Warning and error variants had
+  `role="alert"`; every variant is `role="note"`.
+- **Arrow keys in the built-in radio groups.** NPS, opinion scale and
+  yes/no (radio style) follow the ARIA radio group pattern: one Tab stop
+  (the chosen option, else the first), arrows move and choose with wrapping,
+  Home / End (`utils/radio-keys.ts`).
+- **Removed dead `--fe-*` fallbacks** from the shared theme tokens
+  (`tooling/tailwind-config/theme.css`): nothing set them, so each default
+  is now written directly. Same values, 1.x and 2.0.
 - **`useField(engine, id)`** (owner, 2026-12-13: the headless level of
   "own every part"). One hook gives a hand-built field its value and
   `setValue`, errors (shown once changed or left) and notices, visibility,

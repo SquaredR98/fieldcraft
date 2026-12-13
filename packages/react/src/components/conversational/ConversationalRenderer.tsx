@@ -162,8 +162,8 @@ export function ConversationalRenderer({
       {/* Question counter */}
       <div className="text-sm text-muted-foreground">
         {t("progress.questionCount", {
-          current: state.currentQuestionIndex + 1,
-          total: state.totalVisibleQuestions,
+          current: state.stepNumber,
+          total: state.stepCount,
         })}
       </div>
 
@@ -175,8 +175,8 @@ export function ConversationalRenderer({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={t("progress.questionOf", {
-          current: state.currentQuestionIndex + 1,
-          total: state.totalVisibleQuestions,
+          current: state.stepNumber,
+          total: state.stepCount,
         })}
       >
         <div

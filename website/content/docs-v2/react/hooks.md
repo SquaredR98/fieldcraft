@@ -198,7 +198,9 @@ type SectionProgress = {
   currentSectionId: string
   currentSectionIndex: number
   totalVisibleSections: number
-  progressPercent: number
+  progressPercent: number   // follows stepNumber / stepCount
+  stepNumber: number        // position along the respondent's path
+  stepCount: number         // that, plus the steps their answers lead to
   visitedSectionIds: string[]
   canGoNext: boolean
   canGoPrev: boolean
@@ -211,12 +213,14 @@ function StepIndicator({ engine }) {
 
   return (
     <div>
-      Step {progress.currentSectionIndex + 1} of {progress.totalVisibleSections}
+      Step {progress.stepNumber} of {progress.stepCount}
       <progress value={progress.progressPercent} max={100} />
     </div>
   )
 }
 ```
+
+`stepNumber` and `stepCount` follow the path the respondent is on: when a jump rule skips a section, it is not counted, and when an answer changes the route the count changes with it. `currentSectionIndex` and `totalVisibleSections` are positions among all visible sections, for navigation, not for a counter.
 
 ## Your own header and buttons
 
