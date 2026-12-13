@@ -8,7 +8,7 @@ description: Validate schemas at build time and submissions at runtime using the
 The `validateSchema` function checks a schema for structural errors at build time or on your server. It catches issues that would cause runtime failures.
 
 ```ts
-import { validateSchema } from '@squaredr/fieldcraft'
+import { validateSchema, FormEngineSchemaError } from '@squaredr/fieldcraft'
 
 try {
   const validSchema = validateSchema(rawSchema)
@@ -82,7 +82,8 @@ import schema from './schemas/contact-form.json'
 export async function POST(req: Request) {
   const { values } = await req.json()
 
-  const engine = createEngine(schema)
+  // One engine per request. telemetry: false keeps the server quiet; see below.
+  const engine = createEngine(schema, { telemetry: false })
 
   // Set submitted values
   engine.setValues(values)
@@ -105,6 +106,23 @@ export async function POST(req: Request) {
 ```
 
 This uses the same validation logic that runs in the browser — same rules, same error messages. You don't need to duplicate validation on the server.
+
+On a server, the engine sends anonymous usage data by default (field types used, schema size; never content or answers) and says so once in the console. Pass `telemetry: false`, or set `FIELDCRAFT_TELEMETRY_ENABLED=false`, to turn it off. See [Telemetry](/docs/core-concepts/telemetry).
+
+### Answers to a ready-made template
+
+The templates are schemas like any other, so the same check works on the server:
+
+```ts
+import { createEngine } from '@squaredr/fieldcraft'
+import { contactForm } from '@squaredr/fieldcraft/templates'
+
+const engine = createEngine(contactForm.schema, { telemetry: false })
+engine.setValues(submitted)
+const { valid, errors } = engine.validate()   // errors: { fieldId: ["message", …] }
+```
+
+To see what a template asks (ids, types, the options of a choice), read `contactForm.schema.sections`; `contactForm.meta` has its name, category and counts.
 
 ## Core package — no React required
 

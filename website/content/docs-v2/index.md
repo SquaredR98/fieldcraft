@@ -7,48 +7,61 @@ description: FieldCraft is a schema-driven form engine for React. Define a form 
 
 You write a JSON schema that describes a form — its fields, sections, validation rules, conditional logic, and submission behaviour. FieldCraft reads that schema and renders a fully functional form with zero imperative code. If the term is new to you, [what is a form engine?](/form-engine) covers the idea and when it is the wrong tool.
 
-```tsx title="app/intake/page.tsx"
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
-import schema from './patient-intake.json'
+```tsx title="IntakeForm.tsx"
+import { Form, type FormEngineSchema } from '@squaredr/fieldcraft/react'
+import '@squaredr/fieldcraft/react/styles.css'
 
-export default function IntakePage() {
+const schema = {
+  id: 'intake',
+  version: '1.0.0',
+  title: 'Patient intake',
+  submitAction: { type: 'callback' },
+  settings: { displayMode: 'stepped' },
+  sections: [
+    {
+      id: 'you',
+      title: 'About you',
+      questions: [{ id: 'name', type: 'short_text', label: 'Full name', required: true }],
+    },
+  ],
+} satisfies FormEngineSchema
+
+export function IntakeForm() {
   return (
-    <FormEngineRenderer
+    <Form
       schema={schema}
-      theme="clinical"
       onSubmit={async (response) => {
-        await fetch('/api/intake', {
-          method: 'POST',
-          body: JSON.stringify(response),
-        })
+        await fetch('/api/intake', { method: 'POST', body: JSON.stringify(response) })
       }}
     />
   )
 }
 ```
 
+`satisfies FormEngineSchema` keeps the literal types (`'callback'`, `'short_text'`) that a plain `const` would widen to `string`.
+
 The schema drives everything: which fields appear, when they appear, how they validate, what happens when the user submits. You never write `onChange` handlers, manage form state, or wire up validation manually.
 
 ## Architecture
 
-Two packages, each depending only on the one beneath it. Take the layer you need and nothing more.
+One package, in layers; an app downloads only the layers it imports.
 
-| Layer | Package | What it does |
-|-------|---------|-------------|
-| Core | `@squaredr/fieldcraft` | Schema parsing, state management, condition evaluation, validation, expression engine, navigation. No UI, no React. |
-| React | `@squaredr/fieldcraft/react` | `<FormEngineRenderer />`, 44 field components (34 input + 10 structural), 10 hooks, CSS variable theming with auto-inherit, draft persistence, step navigation. |
+| Layer | Import | What it does |
+|-------|--------|-------------|
+| Engine | `@squaredr/fieldcraft` | Schema checking, state, conditions, validation, expressions, navigation, drafts. No UI, no React. |
+| React | `@squaredr/fieldcraft/react` | `<Form>` and `<FormRenderer>`, 44 field types (34 inputs and 10 that only display), layouts, slots, hooks, theming. |
 
-Core is framework-agnostic. You could build a Vue or Svelte renderer on top of it — the engine API is the same. React is the official renderer that ships with the project.
+The engine is framework-agnostic. You could build a Vue or Svelte renderer on top of it — the engine API is the same. React is the official renderer that ships with the project.
 
 ## What the engine handles
 
 | Concern | How it works |
 |---------|-------------|
 | **Conditional visibility** | Any field or section can declare `showIf` — a condition expression evaluated against current form values. Hidden fields are excluded from validation and submission. |
-| **Validation** | 25 built-in rule types (required, min/max, minLength/maxLength, pattern, email, phone, url, date, fileSize, fileType, integer, positiveNumber, alphanumeric, noSpecialChars, minItems, maxItems, compareToField, eq/neq, gt/gte, lt/lte) plus custom sync and async validators. Conditional validation with `applyIf` and severity levels. Validation runs on blur, on section change, and on submit. |
+| **Validation** | 21 rule types: required, min, max, minLength, maxLength, pattern, email, phone, url, date, fileSize, fileType, integer, positiveNumber, alphanumeric, noSpecialChars, minItems, maxItems, compareToField, and `custom` / `async` for your own validators. Conditional validation with `applyIf` and severity levels. Validation runs as each answer changes, when leaving a step, and on submit. |
 | **Multi-step navigation** | Sections become steps. The engine tracks which sections are visible, which have been visited, and whether the current section is valid before allowing forward navigation. |
 | **Computed fields** | Expressions like `{price} * {quantity}` are parsed and evaluated safely — no `eval()`. Aggregate functions (SUM, AVG, COUNT, MIN, MAX) work across repeater rows. Dependencies are tracked so computed fields update when their inputs change. |
-| **Draft persistence** | Answers survive a page refresh with zero configuration. Drafts are keyed by schema ID + session token, stored in localStorage by default, or sent to a server via a draft adapter. |
+| **Draft persistence** | In a browser, answers survive a reload with no setup: the draft saves a second after each change, and the next visit offers Resume or Start over. Stored in localStorage, or on a server through a draft adapter. See [Drafts and prefill](/docs/submission/drafts-and-prefill). |
 | **Schema validation at boot** | A malformed schema throws `FormEngineSchemaError` at engine creation time — not on the user's first keystroke. Duplicate field IDs, invalid conditions, and missing required properties are caught before rendering. |
 | **Scoring** | Fields can carry numeric scores. The engine aggregates them and maps totals to named ranges (e.g., "Low risk", "Medium risk", "High risk"). |
 | **Submission pipeline** | Responses go through adapters — HTTP, Supabase, Postgres, webhooks — with retry logic, HMAC signing, and field-level encryption. |

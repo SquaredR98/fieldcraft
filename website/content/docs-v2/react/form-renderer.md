@@ -58,7 +58,7 @@ See [Hooks](/docs/react/hooks) for `useEngineState` and the rest.
 
 ## Engine options
 
-Passed to `useEngine` as its second argument, or to `<Form>` as props.
+Passed to `useEngine` as its second argument, or to `<Form>` as props. Only `useEngine` (or `createEngine`) takes `formatValue`, the engine's `messages` (validation text; `<Form>`'s `messages` prop is the renderer's text), `onValidationComplete`, and the lean engine's `loadContent`; with `<Form>`, hold the engine yourself when you need those.
 
 ### Submission
 
@@ -86,12 +86,12 @@ Passed to `useEngine` as its second argument, or to `<Form>` as props.
 
 | Option | Type | Description |
 |---|---|---|
-| `sessionToken` | `string` | Scopes drafts to a user or session. A UUID is generated if omitted. |
+| `sessionToken` | `string` | Scopes drafts to a user or session, on any device that passes it. Without one, a browser keeps one per form, so a reload finds its draft. |
 | `draftAdapter` | `DraftAdapter` | Server-side draft storage, for drafts that follow a respondent across devices. |
 | `autoSaveIntervalMs` | `number` | Save a draft at this interval. |
 | `draftMigrations` | `Record<string, (draft) => DraftSnapshot>` | Upgrade drafts saved against an older schema version. |
 
-Drafts are on unless the schema sets `settings.allowDraftSave: false`. A draft records the respondent's path, so it resumes at the exact step. See [Drafts and prefill](/docs/submission/drafts-and-prefill).
+Drafts are on unless the schema sets `settings.allowDraftSave: false`: in a browser the draft saves a second after each change, and a reload offers Resume (`resumeDraft="auto"` resumes without asking). A draft records the respondent's path, so it resumes at the exact step. See [Drafts and prefill](/docs/submission/drafts-and-prefill).
 
 ### Events and analytics
 
@@ -116,6 +116,7 @@ Drafts are on unless the schema sets `settings.allowDraftSave: false`. A draft r
 | `components` | `FieldRegistry` | Your field components, merged over the built-in ones. |
 | `data` | `ReferenceData` | Reference lists for the fields that use them, such as `{ countries: COUNTRIES }` from `@squaredr/fieldcraft/data`. See [Reference data](#reference-data). |
 | `addressLookup` | `({ country, postcode }) => Promise<{ city?, state? } \| null>` | Your address service, asked when a complete postcode is entered. See [Reference data](#reference-data). |
+| `resumeDraft` | `'ask' \| 'auto'` | A saved draft found on opening: offer Resume / Start over (`'ask'`, the default), or resume it without asking. |
 | `onUnsupportedField` | `(fieldType, fieldId) => void` | The schema names a type with no component. That field renders nothing in production, so this is how you find out. |
 | `onReady` | `(engine) => void` | Called once, with the engine. |
 | `onValidationError` | `(errors: Record<string, string[]>) => void` | A submit failed validation. |
@@ -201,6 +202,36 @@ import { ADDRESS_FORMATS, COUNTRIES } from '@squaredr/fieldcraft/data'
 | Field | Without data | With `addressFormats` |
 |---|---|---|
 | `address` | Generic parts: Street address, City, State / Province, ZIP / Postal; the state is typed | The country's own names (ZIP code, PIN code, Province, Prefecture, Post town…), only the parts it uses, its states as a list (in Latin script unless the form's `settings.locale` is the country's language), and a postcode check with the country's example. A complete postcode picks the state |
+
+A complete example, an Indian address and a phone number:
+
+```tsx
+import { Form, type FormEngineSchema } from '@squaredr/fieldcraft/react'
+import { ADDRESS_FORMATS, COUNTRIES } from '@squaredr/fieldcraft/data'
+
+const schema = {
+  id: 'delivery',
+  version: '1.0.0',
+  title: 'Delivery',
+  submitAction: { type: 'callback' },
+  sections: [
+    {
+      id: 'where',
+      title: 'Where to',
+      questions: [
+        { id: 'home', type: 'address', label: 'Address', required: true,
+          config: { type: 'address', defaultCountry: 'IN' } },
+        { id: 'mobile', type: 'phone', label: 'Mobile',
+          config: { type: 'phone', country: 'IN' } },
+      ],
+    },
+  ],
+} satisfies FormEngineSchema
+
+<Form schema={schema} data={{ countries: COUNTRIES, addressFormats: ADDRESS_FORMATS }} onSubmit={save} />
+```
+
+Typing the PIN 110001 selects Delhi; the phone field's country picker (accessible name "Country code", the `phone.countryCode` message) lists every country with its dial code. The address is stored as `{ street, street2, city, state, zip, country }`, with `state` and `country` as codes.
 
 Pass any list of the same shape (`{ code, name, phone }`) to rename, translate or shorten it. `useReferenceData()` gives your own fields what was passed in. `@squaredr/fieldcraft/data` also has `TIMEZONES`.
 

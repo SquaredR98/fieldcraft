@@ -61,7 +61,10 @@
       "import": "./dist/react/messages.mjs",
       "require": "./dist/react/messages.js"
     },
-    "./react/styles.css": "./dist/react/styles.css"
+    "./react/styles.css": {
+      "types": "./dist/react/styles.css.d.ts",
+      "default": "./dist/react/styles.css"
+    }
   },
   "files": [
     "dist",
@@ -73,7 +76,7 @@
     "./dist/react/styles.css"
   ],
   "scripts": {
-    "build": "tsup && pnpm --filter @squaredr/fieldcraft-react-src build:package && node scripts/check-dist.mjs",
+    "build": "tsup && pnpm --filter @squaredr/fieldcraft-react-src build:package && node scripts/css-types.mjs && node scripts/check-dist.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

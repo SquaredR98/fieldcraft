@@ -100,7 +100,7 @@ export const supabaseAdapter = createSupabaseAdapter({
 Then pass adapters to the renderer:
 
 ```tsx
-<FormEngineRenderer
+<Form
   schema={schema}
   adapters={[httpAdapter, supabaseAdapter]}
 />
@@ -127,7 +127,7 @@ export const registry = {
 Then pass it to the renderer:
 
 ```tsx
-<FormEngineRenderer
+<Form
   schema={schema}
   components={registry}
 />

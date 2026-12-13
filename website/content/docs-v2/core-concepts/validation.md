@@ -203,7 +203,7 @@ export const validators: Record<string, CustomValidator> = {
 **Pass validators to the renderer:**
 
 ```tsx
-<FormEngineRenderer
+<Form
   schema={schema}
   validators={validators}
   onSubmit={handleSubmit}
@@ -241,7 +241,7 @@ const asyncValidators: Record<string, AsyncValidator> = {
 ```
 
 ```tsx
-<FormEngineRenderer
+<Form
   schema={schema}
   asyncValidators={asyncValidators}
   onSubmit={handleSubmit}

@@ -52,7 +52,7 @@ Each template exports a schema, metadata, and a combined template object:
 ```ts
 import { contactForm } from '@squaredr/fieldcraft/templates'
 
-// The schema — pass directly to FormEngineRenderer
+// The schema — pass directly to Form
 contactForm.schema   // FormEngineSchema
 
 // Metadata
@@ -65,12 +65,12 @@ import { contactFormSchema, contactFormMeta } from '@squaredr/fieldcraft/templat
 ### Render a template
 
 ```tsx
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
+import { Form } from '@squaredr/fieldcraft/react'
 import { contactForm } from '@squaredr/fieldcraft/templates'
 
 export default function ContactPage() {
   return (
-    <FormEngineRenderer
+    <Form
       schema={contactForm.schema}
       onSubmit={async (response) => {
         await fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })
@@ -124,6 +124,6 @@ const myContactForm = {
 
 ## Next steps
 
-- [<FormEngineRenderer />](/docs/react/form-renderer) — render forms with React
+- [<Form />](/docs/react/form-renderer) — render forms with React
 - [Custom field types](/docs/react/custom-field-types) — register your own components
 - [Theming](/docs/react/theming) — style your forms

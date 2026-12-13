@@ -118,6 +118,10 @@ check(
   `sideEffects must list ./${css}, or bundlers drop the import`,
 );
 
+// 4a. The stylesheet import typechecks (it has its own declaration).
+const cssTypes = "dist/react/styles.css.d.ts";
+check(existsSync(join(root, cssTypes)), `${cssTypes} is missing`);
+
 // 4b. The licence and the third-party credit ship (CC BY 4.0 requires the credit).
 for (const file of ["LICENSE", "NOTICE"]) {
   check(

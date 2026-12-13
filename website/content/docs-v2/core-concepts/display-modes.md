@@ -159,11 +159,11 @@ const schema = useMemo(() => ({
 }), [baseSchema, mode])
 
 // key={mode} forces re-mount with a fresh engine
-<FormEngineRenderer key={mode} schema={schema} onSubmit={handleSubmit} />
+<Form key={mode} schema={schema} onSubmit={handleSubmit} />
 ```
 
 ## Next steps
 
 - [Multi-step forms](/docs/core-concepts/multi-step-forms) — section navigation, jump rules, progress tracking
-- [FormEngineRenderer](/docs/react/form-renderer) — the main component and its props
+- [Form](/docs/react/form-renderer) — the main component and its props
 - [Theming](/docs/react/theming) — customize the look of any display mode

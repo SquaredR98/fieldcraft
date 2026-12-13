@@ -181,13 +181,13 @@ The `config` object holds type-specific settings. A `long_text` field has `rows`
 Create a page component that renders the form:
 
 ```tsx title="app/contact/page.tsx"
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
+import { Form } from '@squaredr/fieldcraft/react'
 import { contactFormSchema } from '@/schemas/contact-form'
 
 export default function ContactPage() {
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', padding: '2rem' }}>
-      <FormEngineRenderer
+      <Form
         schema={contactFormSchema}
         onSubmit={async (response) => {
           // response includes schemaId, schemaVersion, values, submittedAt, sessionToken
@@ -231,7 +231,7 @@ See [Validation](/docs/core-concepts/validation) for the complete reference.
 Pass a `FormEngineTheme` object to the `theme` prop to change the visual appearance:
 
 ```tsx
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
+import { Form } from '@squaredr/fieldcraft/react'
 import type { FormEngineTheme } from '@squaredr/fieldcraft'
 
 const myTheme: FormEngineTheme = {
@@ -243,7 +243,7 @@ const myTheme: FormEngineTheme = {
   },
 }
 
-<FormEngineRenderer
+<Form
   schema={contactFormSchema}
   theme={myTheme}
   onSubmit={handleSubmit}

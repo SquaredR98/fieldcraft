@@ -1,202 +1,113 @@
 ---
 title: Custom field types
-description: Register your own field components alongside the 41 built-ins using the field registry.
+description: Draw a field your own way, or add a field type of your own, and keep it labelled, described and validated like the built-in ones.
 ---
 
-## The field registry
+## Your component for a type
 
-Every field type maps to a React component via the registry. The default registry contains all 41 built-in field components. You can add your own types or override existing ones.
-
-```ts
-import { defaultRegistry } from '@squaredr/fieldcraft/react/fields'
-
-const registry = {
-  ...defaultRegistry,
-  color_picker: ColorPickerField,
-  pain_scale: PainScaleField,
-}
-```
-
-Pass it to `FormEngineRenderer`:
+`components` maps a field type to your component. It is merged over the
+built-in fields, so pass only yours; a built-in type you name is replaced,
+and a new name adds a type:
 
 ```tsx
-<FormEngineRenderer schema={schema} components={registry} onSubmit={handleSubmit} />
+<Form schema={schema} components={{ pain_scale: PainScaleField }} onSubmit={save} />
 ```
 
-## FieldProps
+In the schema, a custom type is used like any other (`type: 'pain_scale'`);
+the schema check accepts any type name, and `required` and `validation` work
+as for the built-ins. Do not spread `defaultRegistry` into `components`: it
+imports every built-in field at once, where the form would otherwise load
+only the ones it uses.
 
-Every field component receives the same props interface:
+## Building one with `useField`
 
-```ts
-type FieldProps = {
-  field: Question               // The field definition from the schema
-  value: unknown                // Current value
-  error?: string[]              // Validation errors (if any)
-  touched: boolean              // Whether the user has interacted with this field
-  disabled: boolean             // Whether the field is disabled
-  readonly: boolean             // Whether the field is read-only
-  onChange: (value: unknown) => void    // Call this when the value changes
-  onBlur: () => void            // Call this when the field loses focus
-  onFocus: () => void           // Call this when the field gains focus
-  theme: FormEngineTheme        // Current theme
-  customProps?: Record<string, unknown>  // Custom props from schema
-  fieldValues?: Record<string, unknown>  // All current form field values (cross-field access)
-}
-```
+Inside a form, `useField(id)` gives your component everything: the value
+and a setter, the error once the field has been changed or left, whether it
+is required (conditions already worked out), and the props that tie a label,
+help text and error to the control the way the built-in fields do.
 
-## Building a custom field
+```tsx title="PainScaleField.tsx"
+import { useField, type FieldProps } from '@squaredr/fieldcraft/react'
 
-Here's a complete example — a pain scale field for a medical intake form:
-
-```tsx title="components/fields/PainScaleField.tsx"
-import type { FieldProps } from '@squaredr/fieldcraft/react'
-
-export function PainScaleField({ field, value, error, touched, disabled, onChange, onBlur }: FieldProps) {
-  const current = typeof value === 'number' ? value : null
+export function PainScaleField({ field }: FieldProps) {
+  const f = useField(field.id)
+  const current = typeof f.value === 'number' ? f.value : null
 
   return (
-    <div>
-      <label>{field.label}</label>
-      {field.helpText && <p className="fc-help-text">{field.helpText}</p>}
-
-      <div style={{ display: 'flex', gap: 8 }}>
-        {Array.from({ length: 11 }, (_, i) => (
+    <div {...f.groupProps}>
+      <span {...f.groupLabelProps}>
+        {f.label}
+        {f.required && <span aria-hidden="true"> *</span>}
+      </span>
+      {f.helpText && <p {...f.helpProps}>{f.helpText}</p>}
+      <div style={{ display: 'flex', gap: 4 }}>
+        {Array.from({ length: 11 }, (_, n) => (
           <button
-            key={i}
+            key={n}
             type="button"
-            disabled={disabled}
-            onClick={() => { onChange(i); onBlur() }}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              border: current === i ? '2px solid #0066cc' : '1px solid #ddd',
-              background: current === i ? '#0066cc' : getScaleColor(i),
-              color: current === i ? '#fff' : '#333',
-              cursor: disabled ? 'not-allowed' : 'pointer',
+            aria-pressed={current === n}
+            disabled={f.disabled}
+            onClick={() => {
+              f.setValue(n)
+              f.touch()
             }}
           >
-            {i}
+            {n}
           </button>
         ))}
       </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#999' }}>
-        <span>No pain</span>
-        <span>Worst pain</span>
-      </div>
-
-      {touched && error?.map((e) => (
-        <p key={e} style={{ color: 'red', fontSize: 13 }}>{e}</p>
-      ))}
+      {f.error && <p {...f.errorProps}>{f.error}</p>}
     </div>
   )
 }
-
-function getScaleColor(n: number): string {
-  if (n <= 3) return '#dcfce7'
-  if (n <= 6) return '#fef9c3'
-  return '#fee2e2'
-}
 ```
 
-## Using it in a schema
+For a single control, spread `labelProps` on the `<label>` and `inputProps`
+on the input (then add `value` and `onChange`). For several controls, as
+here, `groupProps` and `groupLabelProps` name the group. Either way the
+error is announced (`role="alert"`) and linked to the control, and the
+control is marked invalid and required for screen readers. Every value
+`useField` returns is listed in [Hooks](/docs/react/hooks#usefield).
 
-Reference your custom type by its registry key:
+## FieldProps
+
+Your component also receives these props, if you prefer to work from them:
 
 ```ts
-{
-  id: 'pain_level',
-  type: 'pain_scale',          // Matches the registry key
-  label: 'Rate your current pain level',
-  required: true,
-  helpText: '0 = no pain, 10 = worst imaginable pain',
+type FieldProps = {
+  field: Question                 // the field as the schema has it
+  value: unknown
+  error?: string[]                // shown once touched
+  touched: boolean
+  disabled: boolean
+  readonly: boolean
+  onChange: (value: unknown) => void
+  onBlur: () => void
+  onFocus: () => void
+  theme: FormEngineTheme
+  customProps?: Record<string, unknown>
+  fieldValues?: Record<string, unknown>   // every answer, for fields that read others
 }
 ```
 
-The `QuestionType` union includes `(string & {})`, so any string is a valid type — no need to modify core types.
+`field.required` is `boolean | ConditionExpression`: a field can be required
+only when another answer says so. Use `useField(field.id).required` (a plain
+boolean, the condition worked out) rather than passing `field.required` to
+`aria-required`.
 
-## Using customProps
+To keep the built-in look (label, help, error under the field), wrap your
+control in `FieldWrapper` from `@squaredr/fieldcraft/react/fields`, and give
+the control `fieldAria(field, hasError)`. That helper points
+`aria-describedby` at `{id}-help` when the field has help text, so render
+the help (FieldWrapper does) or leave the helper out.
 
-For type-specific configuration that doesn't fit the built-in `config` system, use `customProps`:
+## Replacing a built-in field
 
-```ts
-{
-  id: 'brand_color',
-  type: 'color_picker',
-  label: 'Choose your brand colour',
-  customProps: {
-    swatches: ['#0066cc', '#8b5cf6', '#dc2626', '#22c55e'],
-    allowCustom: true,
-  },
-}
-```
-
-Access them in your component:
+The same `components` prop replaces a built-in type for the whole form:
 
 ```tsx
-function ColorPickerField({ field, value, onChange, onBlur }: FieldProps) {
-  const swatches = (field.customProps?.swatches as string[]) || []
-  const allowCustom = field.customProps?.allowCustom as boolean
-
-  return (
-    <div>
-      {swatches.map((color) => (
-        <button
-          key={color}
-          onClick={() => { onChange(color); onBlur() }}
-          style={{ background: color, width: 32, height: 32 }}
-        />
-      ))}
-      {allowCustom && (
-        <input
-          type="color"
-          value={(value as string) || '#000000'}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
-        />
-      )}
-    </div>
-  )
-}
+<Form schema={schema} components={{ short_text: MyTextField }} />
 ```
 
-## Overriding built-in fields
-
-You can replace any built-in field type (or pass Pro extension fields):
-
-```ts
-import { mergeRegistries } from '@squaredr/fieldcraft/react'
-import { defaultRegistry } from '@squaredr/fieldcraft/react/fields'
-
-// Replace built-in rating or file upload with customized or Pro providers
-const registry = mergeRegistries(
-  defaultRegistry,
-  {
-    rating: MyCustomRatingField,
-    file_upload: ProS3FileUploadField,       // S3/R2 direct uploader
-    appointment: ProCalComAppointmentField,  // Cal.com / Calendly iframe bridge
-    payment: ProStripePaymentField,          // Live Stripe Elements checkout
-  }
-)
-```
-
-Your replacement receives the same `FieldProps` — it's a 100% backward-compatible, drop-in swap.
-
-## Registry utilities
-
-```ts
-import { createFieldRegistry, mergeRegistries } from '@squaredr/fieldcraft/react'
-
-// Create a new registry
-const medical = createFieldRegistry({ pain_scale: PainScaleField })
-
-// Merge registries — later ones override earlier ones
-const combined = mergeRegistries(defaultRegistry, medical)
-```
-
-## Next steps
-
-- [Theming](/docs/react/theming) — style your custom fields with theme tokens
-- [FormEngineRenderer](/docs/react/form-renderer) — pass the registry to the renderer
-- [Field types](/docs/core-concepts/field-types) — the 41 built-in types for reference
+To change only part of a built-in field (its label row, its notices), see
+[Slots](/docs/react/slots); to change its look, [Theming](/docs/react/theming).

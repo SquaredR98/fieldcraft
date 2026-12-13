@@ -5,17 +5,42 @@ description: Persist answers across page refreshes, resume saved drafts, and pre
 
 ## Draft persistence
 
-Enable draft saving in the schema settings:
+In a browser, drafts work with no setup. As the respondent answers, the draft
+is saved a second after the last change; when they come back (a reload, a
+closed tab, a link opened later), the form offers **Resume** or **Start over**.
+
+- **One session per form.** The engine keeps a session id for each form in
+  the browser (`fc_session__{schemaId}` in `localStorage`), so the next visit
+  finds the draft. A successful submit forgets it, and the visit after that
+  starts fresh.
+- **A found draft is kept** exactly as it was until the respondent resumes it
+  or starts over: nothing they do in the meantime overwrites it.
+- **Your own session.** Pass `sessionToken` (for example, the signed-in
+  user's id) and it is used as is, on every device that passes it.
+
+The schema settings tune it:
 
 ```ts
 settings: {
-  allowDraftSave: true,
-  draftStorage: 'local',        // 'local' | 'server' | 'both'
-  draftTtlHours: 72,            // Draft expires after 72 hours (default)
+  allowDraftSave: false,        // turn drafts off for this form
+  draftStorage: 'local',        // 'local' (default) | 'server' | 'both'
+  draftTtlHours: 72,            // how long a draft lasts (default 72)
 }
 ```
 
-With `draftStorage: 'local'`, drafts are saved to `localStorage` using the key pattern `fe_draft__{schemaId}__{sessionToken}`. Different forms and sessions never collide.
+Save on a timer instead of after each change with `autoSaveIntervalMs`
+(engine option, or a `<Form>` prop), or save when you choose with
+`engine.saveDraft()`.
+
+### Resume or not
+
+```tsx
+<FormRenderer engine={engine} />                     // asks: Resume / Start over
+<FormRenderer engine={engine} resumeDraft="auto" />  // resumes without asking
+```
+
+The prompt's text is in `messages` (`draft.*`). To build your own, read
+`state.hasDraft` and call `engine.loadDraft()` or `engine.clearDraft()`.
 
 ### What's saved in a draft
 
@@ -23,78 +48,39 @@ With `draftStorage: 'local'`, drafts are saved to `localStorage` using the key p
 type DraftData = {
   schemaId: string
   sessionToken: string
-  partialData: Record<string, unknown>    // Current field values
-  currentSectionId?: string               // Which section the user was on
-  visitedSectionIds?: string[]            // Which sections they've seen
+  partialData: Record<string, unknown>    // the answers
+  currentSectionId?: string               // the step they were on
+  visitedSectionIds?: string[]
+  footprint?: string[]                    // their path through the form, so a
+  footprintIndex?: number                 // resumed form continues on the same branch
   savedAt: string                         // ISO timestamp
-  expiresAt: string                       // ISO timestamp (savedAt + ttlHours)
+  expiresAt: string                       // savedAt + draftTtlHours
+  schemaVersion?: string
 }
-```
-
-### Draft resume prompt
-
-When a user returns to a form with a saved draft, `FormEngineRenderer` shows a `DraftResumePrompt`:
-
-```
-"You have a saved draft from 2 hours ago. Would you like to resume or start over?"
-[Resume]  [Start over]
 ```
 
 ### Engine methods
 
 ```ts
-await engine.saveDraft()       // Save current state
-const resumed = await engine.loadDraft()  // Load draft — returns true if found
-engine.clearDraft()            // Delete the draft
+await engine.saveDraft()                  // save now
+const resumed = await engine.loadDraft()  // restore; true if a draft was found
+engine.clearDraft()                       // delete it (Start over)
 ```
-
-### Restoring drafts via `onReady`
-
-When you have a custom wrapper around `FormEngineRenderer` (e.g. adding payment intents or analytics), use the `onReady` callback to restore drafts after the engine mounts:
-
-```tsx
-import { useState, useCallback } from 'react'
-import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
-import type { FormEngine } from '@squaredr/fieldcraft'
-
-function PublicForm({ schema }) {
-  const [draftRestored, setDraftRestored] = useState(false)
-
-  const handleReady = useCallback((engine: FormEngine) => {
-    engine.loadDraft().then((restored) => {
-      if (restored) setDraftRestored(true)
-    })
-  }, [])
-
-  return (
-    <>
-      {draftRestored && (
-        <div className="draft-banner">
-          Your previous progress has been restored.
-        </div>
-      )}
-      <FormEngineRenderer
-        schema={schema}
-        onReady={handleReady}
-        onSubmit={handleSubmit}
-      />
-    </>
-  )
-}
-```
-
-This pattern is useful when you need the `FormEngine` instance for other purposes (e.g. updating payment field props) and want draft restoration to happen alongside your own setup logic.
 
 ### Server-side drafts
 
-For drafts that persist across devices, use a `DraftAdapter`:
+For drafts that follow a respondent across devices, store them on a server
+with a `DraftAdapter`, set `draftStorage: 'server'` (or `'both'`, to keep a
+local copy too) in the schema settings, and pass the same `sessionToken` on
+every device (the signed-in user's id, say). Without `draftStorage` the
+adapter is never called:
 
 ```ts
 import { createSupabaseDraftAdapter } from '@squaredr/fieldcraft/adapters/supabase'
 
 const draftAdapter = createSupabaseDraftAdapter({
   client: supabase,
-  table: 'form_drafts',          // Default: 'form_drafts'
+  table: 'form_drafts',          // default: 'formengine_drafts'
   ttlHours: 168,                 // 1 week
 })
 ```
@@ -102,8 +88,9 @@ const draftAdapter = createSupabaseDraftAdapter({
 Pass it to the renderer:
 
 ```tsx
-<FormEngineRenderer
-  schema={schema}
+<Form
+  schema={schema}                // settings: { draftStorage: 'server' }
+  sessionToken={user.id}
   draftAdapter={draftAdapter}
   onSubmit={handleSubmit}
 />
@@ -165,7 +152,7 @@ Pre-populate field values from external data. Three sources are supported.
 Pass values directly:
 
 ```tsx
-<FormEngineRenderer
+<Form
   schema={schema}
   prefill={{
     email: 'user@example.com',

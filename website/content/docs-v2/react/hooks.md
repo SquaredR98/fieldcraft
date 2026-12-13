@@ -130,6 +130,8 @@ function EmailField({ engine }: { engine: FormEngine }) {
 }
 ```
 
+Inside a form (in a component passed through `components`), leave the engine out: `useField(field.id)` uses the form's own engine, even with `<Form schema>`, where you never hold it. Outside a form, pass the engine; without one it throws and says so. See [Custom field types](/docs/react/custom-field-types).
+
 The props carry the same ids as the built-in fields (`{id}-label`, `{id}-help`, `{id}-error`), so the label names the control, help and error describe it, and `aria-invalid` / `aria-required` are set: a custom field is as accessible as ours without knowing how ours are wired. Spread `inputProps` on a single control and add `value` and `onChange`; for a set of controls (radio buttons, several inputs), spread `groupProps` on the wrapper and `groupLabelProps` on the element holding its name.
 
 | Returns | What it is |
@@ -255,4 +257,4 @@ function MyHeader({ engine }) {
 
 - [Theming](/docs/react/theming) — customise colours, typography, and spacing
 - [Custom field types](/docs/react/custom-field-types) — build your own field components
-- [FormEngineRenderer](/docs/react/form-renderer) — the all-in-one component
+- [Form](/docs/react/form-renderer) — the all-in-one component

@@ -56,6 +56,13 @@ const adapter = createSupabaseAdapter({
 
 ### Postgres adapter
 
+Install its database libraries first: `npm i postgres drizzle-orm @paralleldrive/cuid2`
+(they are optional peers of `@squaredr/fieldcraft`, so an app that does not use
+Postgres never installs them). Drizzle's own type files need
+`"skipLibCheck": true` in your `tsconfig.json`; without it, `tsc` reports
+errors inside `drizzle-orm` itself. The Supabase adapters need
+`@supabase/supabase-js`; the webhook adapter needs nothing.
+
 ```ts
 import { createPostgresAdapter } from '@squaredr/fieldcraft/adapters/postgres'
 
@@ -108,7 +115,7 @@ Each request also carries `x-fieldcraft-event` (`submit`) and `x-fieldcraft-time
 Pass an array to run multiple adapters in parallel:
 
 ```tsx
-<FormEngineRenderer
+<Form
   schema={schema}
   adapters={[httpAdapter, supabaseAdapter, webhookAdapter]}
   onSubmit={handleSubmit}

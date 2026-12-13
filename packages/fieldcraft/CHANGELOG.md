@@ -119,6 +119,18 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **The stylesheet import typechecks**: `@squaredr/fieldcraft/react/styles.css`
+  ships a declaration, so strict setups (`noUncheckedSideEffectImports`)
+  accept it (acceptance agents T4, T5). The Vite acceptance app now builds
+  with that setting.
+- **Docs from the agent round**: the docs home (one package, `<Form>`,
+  `satisfies FormEngineSchema`, 21 rule types, not 25), a new Compiled forms
+  page (the content endpoint and its pack format), Custom field types
+  rewritten for 2.0, drafts and server validation corrected, a full address
+  and phone example, which engine options `<Form>` takes, the webhook
+  signature check, adapter install notes, and a table of all 129 message keys
+  generated from source and checked by a test. Submission pages added to the
+  docs navigation (they were missing).
 - **Drafts resume after a reload** (owner, 2026-12-13, after acceptance
   agent T2). In a browser with drafts allowed, the engine keeps one session
   id per form (`fc_session__<form id>`, forgotten after a successful
