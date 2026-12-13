@@ -16,6 +16,11 @@
  * @since 1.0.0
  */
 export type FormSettings = {
+  /**
+   * Before Submit, a review of every answer, grouped by section, each with
+   * Edit. Submit happens only from the review. @since 2.0.0
+   */
+  review?: boolean;
   /** How the form is rendered: all sections at once, one step at a time, or one question at a time. */
   displayMode?: "classic" | "stepped" | "conversational";
   /** Whether to auto-save form progress to localStorage. Defaults to `true`. */

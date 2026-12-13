@@ -16,8 +16,9 @@ describe("the layouts catalog", () => {
   it("marks as built exactly the layouts the renderer ships", () => {
     // "Built" means the live renderer draws it. A planned layout must never
     // be presented as working, nor a shipped one as planned.
+    // "review" is a step any layout adds (settings.review), not a preset.
     const built = LAYOUTS.filter((l) => l.status === "built").map((l) => l.id);
-    expect(built.sort()).toEqual(Object.keys(layouts).sort());
+    expect(built.sort()).toEqual([...Object.keys(layouts), "review"].sort());
   });
 
   it("gives every layout at least two use cases, with unique ids", () => {

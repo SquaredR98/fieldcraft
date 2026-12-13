@@ -1,7 +1,7 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 import type { FormState, Question } from "@squaredr/fieldcraft";
 import type { SkeletonShape } from "../utils/skeleton-shape";
-import type { Chapters, StepList, StepNavigation, StepProgress } from "../utils/steps";
+import type { Chapters, ReviewSection, StepList, StepNavigation, StepProgress } from "../utils/steps";
 import type { MotionStyle } from "../utils/motion";
 
 /** What a `Header` slot gets: the same state the built-in headers draw. */
@@ -78,7 +78,18 @@ export type LoadingSlotProps = {
 export type FieldSkeletonSlotProps = { field: Question; shape: SkeletonShape };
 
 /** What a `Stepper` slot gets: the `stepper` layout's rail. */
-export type StepperSlotProps = StepList & { displayMode: "classic" | "stepped" | "conversational" };
+export type StepperSlotProps = StepList & {
+  displayMode: "classic" | "stepped" | "conversational";
+  /** The review step is open (settings.review): every step is done. */
+  reviewing?: boolean;
+};
+
+/** What a `Review` slot gets: the summary on the review step (its buttons stay). */
+export type ReviewSlotProps = {
+  sections: ReviewSection[];
+  /** Goes back to a section to change it; its button then leads back to the review. */
+  onEdit: (section: ReviewSection) => void;
+};
 
 /** The pieces of UI around the fields that you can replace. */
 export type Slots = {
@@ -91,6 +102,7 @@ export type Slots = {
   Loading: ComponentType<LoadingSlotProps>;
   FieldSkeleton: ComponentType<FieldSkeletonSlotProps>;
   Stepper: ComponentType<StepperSlotProps>;
+  Review: ComponentType<ReviewSlotProps>;
 };
 
 const SlotsContext = createContext<Partial<Slots>>({});

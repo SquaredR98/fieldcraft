@@ -1,5 +1,5 @@
 import type { FormEngineSchema } from "@squaredr/fieldcraft";
-import type { Layout } from "@squaredr/fieldcraft/react";
+import type { Layout, LayoutName } from "@squaredr/fieldcraft/react";
 import { playgroundSchema } from "./field-playground";
 
 // Source: fieldcraft-pro/.plan/specs/active/react-layouts.md.
@@ -10,6 +10,8 @@ export type UseCase = {
   context: string;
   why: string;
   sketch?: "drawer";
+  /** The preset it runs on, when the entry is not a preset itself (the review step). */
+  preset?: LayoutName;
   layout?: Partial<Layout>;
   schema: FormEngineSchema;
 };
@@ -51,13 +53,14 @@ function form(
   title: string,
   displayMode: "classic" | "stepped" | "conversational",
   sections: ReturnType<typeof section>[],
+  settings: Q = {},
 ): FormEngineSchema {
   return {
     id,
     version: "1.0.0",
     title,
     submitAction: { type: "callback" },
-    settings: { displayMode },
+    settings: { displayMode, ...settings },
     sections,
   } as unknown as FormEngineSchema;
 }
@@ -546,17 +549,18 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "review",
     name: "Review step",
-    status: "planned",
+    status: "built",
     milestone: "L6",
     flow: "any",
-    summary: "Not a frame but a step any layout can add: every answer, with Edit, before Submit.",
-    frame: ["Edit opens only steps the respondent can reach", "Submit only from here"],
+    summary: "Not a frame but a step any layout can add (settings.review): every answer, with Edit, before Submit.",
+    frame: ["Answers grouped by section, each with Edit", "Edit opens only steps the respondent can reach", "Submit only from here"],
     useCases: [
       {
         id: "loan",
         title: "Loan application",
         context: "An applicant about to submit a binding request.",
         why: "Mistakes are costly; a last look before committing.",
+        preset: "stepper",
         schema: form("uc-loan", "Loan", "stepped", [
           section("amount", "Loan", [
             q("amount", "number", "Amount", { required: true }),
@@ -566,13 +570,14 @@ export const LAYOUTS: LayoutEntry[] = [
             q("name", "short_text", "Full name", { required: true }),
             q("income", "number", "Monthly income", { required: true }),
           ]),
-        ]),
+        ], { review: true }),
       },
       {
         id: "intake-review",
         title: "Clinical intake summary",
         context: "A patient confirming answers a clinician will rely on.",
         why: "They must see exactly what will be read.",
+        preset: "card",
         schema: form("uc-intake-review", "Check your answers", "stepped", [
           section("history", "History", [
             q(
@@ -586,7 +591,7 @@ export const LAYOUTS: LayoutEntry[] = [
           section("consent", "Consent", [
             q("agree", "consent", "I confirm my answers are accurate", { required: true }),
           ]),
-        ]),
+        ], { review: true }),
       },
     ],
   },

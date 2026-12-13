@@ -162,6 +162,24 @@ function MyRail({ steps }: StepperSlotProps) {
 }
 ```
 
+## Review
+
+Replaces the review step's summary (with `settings.review`); its heading and buttons stay. It gets `sections` (each `{ id, title, answers, canEdit, edit }`, an answer being `{ id, label, value }` with `value` already formatted as text, `""` when unanswered) and `onEdit(section)`, which goes to that section and makes its button lead back to the review. Call `onEdit` rather than `section.edit()` so that happens.
+
+```tsx
+function MySummary({ sections, onEdit }: ReviewSlotProps) {
+  return sections.map((s) => (
+    <section key={s.id}>
+      <h3>{s.title}</h3>
+      {s.answers.map((a) => <p key={a.id}>{a.label}: {a.value || '—'}</p>)}
+      {s.canEdit && <button type="button" onClick={() => onEdit(s)}>Change</button>}
+    </section>
+  ))
+}
+```
+
+The `Stepper` slot also gets `reviewing`, true while the review is open.
+
 ## Loading and FieldSkeleton
 
 `Loading` replaces the loading skeleton and the failure notice; `FieldSkeleton` replaces one field's shape while it loads. Their props and examples are on [Loading](/docs/react/loading#your-own-skeleton).

@@ -30,7 +30,7 @@ export function LiveLayout({ pick, theme, stage, onEngine }: Props) {
       runId={`${layout.id}/${useCase.id}`}
       theme={cardTheme}
       stage={stage}
-      override={{ name: layout.id, layout: { ...layouts[layout.id as LayoutName], ...useCase.layout } }}
+      override={{ name: useCase.preset ?? layout.id, layout: { ...layouts[useCase.preset ?? (layout.id as LayoutName)], ...useCase.layout } }}
     />
   );
 }

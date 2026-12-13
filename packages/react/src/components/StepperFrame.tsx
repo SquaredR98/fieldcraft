@@ -33,7 +33,7 @@ function Marker({ step, index }: { step: StepItem; index: number }) {
 }
 
 /** The `stepper` rail: each step with its status; on a phone, a strip that opens the list. */
-function StepperRail({ steps, current, total, displayMode }: StepperSlotProps) {
+function StepperRail({ steps, current, total, displayMode, reviewing }: StepperSlotProps) {
   const t = useText();
   const loading = useFormLoading().status === "loading";
   const [open, setOpen] = useState(false);
@@ -55,7 +55,11 @@ function StepperRail({ steps, current, total, displayMode }: StepperSlotProps) {
         onClick={() => setOpen((o) => !o)}
       >
         <span className="fc-stepper__strip-text">
-          {classic ? t("stepper.label") : `${t("progress.stepOf", { current, total })} · ${here?.title ?? ""}`}
+          {reviewing
+            ? t("review.title")
+            : classic
+              ? t("stepper.label")
+              : `${t("progress.stepOf", { current, total })} · ${here?.title ?? ""}`}
         </span>
         <svg className="fc-stepper__chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path

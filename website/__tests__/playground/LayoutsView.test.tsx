@@ -37,10 +37,10 @@ describe("the Layouts view", () => {
     expect(document.querySelector("[data-slot='choice-key']")).toHaveTextContent("A");
   });
 
-  it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
-    const { container } = openLayout("review", layout("review").useCases[0].id);
-    expect(screen.getByText(/Wireframe of a planned layout \(L6\)/)).toBeInTheDocument();
-    expect(container.querySelector("form")).toBeNull();
+  it("runs the review step live, from the schema's settings.review", () => {
+    openLayout("review", caseOf("review", "Clinical intake summary"));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("button", { name: "Review answers" })).toBeInTheDocument();
   });
 
   it("shows what the live form stores, as it changes", async () => {

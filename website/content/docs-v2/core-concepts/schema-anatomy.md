@@ -141,6 +141,7 @@ type FormSettings = {
   draftStorage?: 'local' | 'server' | 'both'
   draftTtlHours?: number                    // Default: 72
   showProgress?: boolean
+  review?: boolean                          // A review of every answer before Submit
   progressStyle?: 'bar' | 'steps' | 'percentage'
   prefill?: PrefillConfig
   noPiiInLogs?: boolean

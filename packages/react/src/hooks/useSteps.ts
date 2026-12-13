@@ -3,9 +3,11 @@ import { useEngineState } from "./useEngineState";
 import {
   chapters,
   stepNavigation,
+  reviewSections,
   stepList,
   stepProgress,
   type Chapters,
+  type ReviewSection,
   type StepList,
   type StepNavigation,
   type StepProgress,
@@ -29,4 +31,9 @@ export function useStepNavigation(engine: FormEngine): StepNavigation {
 /** The sections as steps with their status, as the `stepper` rail shows them. */
 export function useStepList(engine: FormEngine): StepList {
   return stepList(engine, useEngineState(engine));
+}
+
+/** Every visible section with its answers and Edit, as the review step shows them. */
+export function useReviewSections(engine: FormEngine): ReviewSection[] {
+  return reviewSections(engine, useEngineState(engine));
 }

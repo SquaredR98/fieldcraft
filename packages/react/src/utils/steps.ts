@@ -1,4 +1,11 @@
-import { isQuestionStep, type FormEngine, type FormState, type Question } from "@squaredr/fieldcraft";
+import {
+  displayValue,
+  isDisplayType,
+  isQuestionStep,
+  type FormEngine,
+  type FormState,
+  type Question,
+} from "@squaredr/fieldcraft";
 
 /** Where the respondent is: questions in conversational mode, sections in stepped. */
 export type StepProgress = {
@@ -195,4 +202,47 @@ export function stepList(engine: FormEngine, state: FormState): StepList {
     current: Math.max(1, counted.findIndex((s) => s.status === "current") + 1),
     total: counted.length,
   };
+}
+
+/** One answer on the review: the question and how the answer reads. */
+export type ReviewAnswer = { id: string; label: string; value: string };
+
+/** One section on the review, with Edit when the engine allows going back to it. */
+export type ReviewSection = {
+  id: string;
+  title?: string;
+  answers: ReviewAnswer[];
+  canEdit: boolean;
+  /** Goes to the section through the engine's guard. */
+  edit: () => boolean;
+};
+
+/** Every visible section with the answers on the respondent's path, as the review shows them. */
+export function reviewSections(engine: FormEngine, state: FormState): ReviewSection[] {
+  const mode = modeOf(engine);
+  const schema = engine.getSchema();
+  const sectionOf = new Map<string, string>();
+  for (const section of schema.sections) {
+    for (const question of section.questions) sectionOf.set(question.id, section.id);
+  }
+  const entry = new Map<string, string>();
+  for (const id of state.footprint) {
+    const section = mode === "conversational" ? sectionOf.get(id) : id;
+    if (section && !entry.has(section)) entry.set(section, id);
+  }
+  return state.visibleSectionIds.map((id) => {
+    const section = schema.sections.find((s) => s.id === id)!;
+    const answers = engine
+      .getVisibleFields(id)
+      .filter((field) => !isDisplayType(field.type) && field.type !== "hidden")
+      .map((field) => ({ id: field.id, label: field.label, value: displayValue(state.activeValues[field.id], field) }));
+    const target = mode === "classic" ? undefined : entry.get(id);
+    return {
+      id,
+      title: section.title,
+      answers,
+      canEdit: mode === "classic" || (target !== undefined && engine.canGoToStep(target)),
+      edit: () => (target !== undefined ? engine.goToStep(target) : mode === "classic"),
+    };
+  });
 }

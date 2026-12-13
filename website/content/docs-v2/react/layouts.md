@@ -162,6 +162,20 @@ Clicking goes through the engine's `goToStep`, so the rail can never skip valida
 
 `useStepList(engine)` gives the same steps (`id`, `title`, `status`, `canGo`, `go()`), and the `Stepper` slot replaces the rail (see [Slots](/docs/react/slots#stepper)). The text is in `messages`: `stepper.label`, `stepper.skipped`, and the screen-reader status words `stepper.status.*`.
 
+### The review step
+
+Not a layout but a step any layout adds. Turn it on in the schema:
+
+```ts
+settings: { displayMode: 'stepped', review: true }
+```
+
+The last step's button then reads "Review answers". It checks every answer first: if one is invalid, it shows the error on that answer's step instead. Otherwise it opens the review, which lists every answer grouped by section (hidden and display fields left out, unanswered ones marked "Not answered"), each section with an Edit button. Submit happens only from the review, and Back returns to the last step.
+
+Edit goes to that section through the engine's `goToStep`, so it opens only steps the respondent can reach. There, the button reads "Back to review" and returns straight to the review, re-checked. In classic mode Edit closes the review and the whole form is there to change. In the `stepper` layout every step shows done while the review is open.
+
+`useReviewSections(engine)` gives the same sections (`id`, `title`, `answers` of `{ id, label, value }`, `canEdit`, `edit()`), and the `Review` slot replaces the summary while the buttons stay (see [Slots](/docs/react/slots#review)). The text is in `messages`: `review.title`, `review.open`, `review.return`, `review.edit`, `review.editSection` (Edit's screen-reader name, with `{section}`) and `review.empty`.
+
 ### In a dialog or drawer
 
 Give the form a container of fixed height and `layout="dialog"`; your own modal (shadcn, Radix, any other) works as it is:
@@ -209,7 +223,3 @@ Our rules sit in CSS cascade layers, so any CSS of yours that is not in a layer 
 ## Where settings come from
 
 From lowest to highest: the preset, then the theme's `layout` settings (`maxWidth`, `alignment`, `progressPosition`; see [Theming](/docs/react/theming)), then the `layout` prop. So a theme that sets `progressPosition: 'top'` shows progress even on `spread`, unless the `layout` prop says `progress: 'none'`.
-
-## Coming
-
-`split`, `stepper`, `embed`, `dialog` / `drawer` and a review step. 

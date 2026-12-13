@@ -129,6 +129,7 @@ export type SplitSpec = { [key: string]: "L" | "R" | SplitSpec };
 
 export const SETTINGS_SPLIT: SplitSpec = {
   displayMode: "L",
+  review: "L",
   allowDraftSave: "L",
   draftStorage: "L",
   draftTtlHours: "L",

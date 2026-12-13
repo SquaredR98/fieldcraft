@@ -119,6 +119,15 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Review step (`settings.review`, L6).** With `review: true`, the last
+  step's button opens a review of every answer, grouped by section (hidden
+  and display fields left out), each section with Edit; Submit only from
+  there. Invalid answers block it and show on their step. Edit goes to the
+  section through `goToStep`, and its button then returns to the review.
+  All three display modes; in the stepper every step shows done meanwhile.
+  `Review` slot (the summary; `onEdit`), `useReviewSections` /
+  `reviewSections`, `review.*` messages, `reviewing` on the `Stepper`
+  slot's props.
 - **`dialog` layout and `FormDialog` (L6).** `layout="dialog"` fits a form
   into any modal or panel of fixed height: it fills the container and
   scrolls inside it, with the header and buttons stuck to the container's

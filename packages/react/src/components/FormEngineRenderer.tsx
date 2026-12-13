@@ -40,11 +40,12 @@ import {
 } from "../slots/SlotsContext";
 import { SplitFrame } from "./SplitFrame";
 import { StepperFrame } from "./StepperFrame";
+import { ReviewStep } from "./ReviewStep";
 import { SkeletonField } from "./SkeletonField";
 import { LoadingProvider, useFormLoading, type FormLoading } from "../loading/LoadingContext";
 import { useLoadingPhase } from "../hooks/useLoadingPhase";
 import { translate } from "../messages/default-messages";
-import { chapters as chapterInfo, stepList, stepNavigation, stepProgress } from "../utils/steps";
+import { chapters as chapterInfo, reviewSections, stepList, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
 import type { AutoAdvance } from "../utils/auto-advance";
 import { NavigationButtons } from "./NavigationButtons";
@@ -284,6 +285,14 @@ export function FormRenderer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [engine, state.activeValues],
   );
+  // settings.review: the last step opens a review; Submit only from there.
+  const review = schema.settings?.review === true;
+  const [reviewing, setReviewing] = useState(false);
+  const [returnToReview, setReturnToReview] = useState(false);
+  const reviewLabel = review
+    ? translate(messages, returnToReview ? "review.return" : "review.open")
+    : undefined;
+
   const chapterNow = { ...chapterInfo(engine, state), title: fill(chapterInfo(engine, state).title ?? "") || undefined };
   const currentSection = schema.sections.find((s) => s.id === state.currentSectionId);
   const steps = frame.shell === "stepper" ? stepList(engine, state) : null;
@@ -292,10 +301,12 @@ export function FormRenderer({
         ...steps,
         steps: steps.steps.map((s) => ({
           ...s,
+          status: reviewing && s.status === "current" ? "done" : s.status,
           title: s.title && fill(s.title),
           pending: (engine as Partial<LeanEngine>).hasContent?.(s.id) === false,
         })),
         displayMode: displayMode as StepperSlotProps["displayMode"],
+        reviewing,
       }
     : null;
   const splitPanel: AsideSlotProps | null =
@@ -449,15 +460,37 @@ export function FormRenderer({
       // Always: the engine owns submission, never the browser.
       e.preventDefault();
 
-      if (!atEnd) {
+      if (review && !reviewing) {
+        if (atEnd || returnToReview) {
+          openReview();
+        } else {
+          advance();
+        }
+        return;
+      }
+      if (!reviewing && !atEnd) {
         advance();
         return;
       }
 
       void handleSubmit();
     },
-    [atEnd, advance, handleSubmit],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [atEnd, advance, handleSubmit, review, reviewing, returnToReview],
   );
+
+  /** Opens the review if every answer is valid; otherwise shows the errors on their step. */
+  function openReview() {
+    const result = engine.validate();
+    if (!result.valid) {
+      for (const fieldId of Object.keys(result.errors)) engine.touchField(fieldId);
+      const target = displayMode === "conversational" ? result.firstErrorFieldId : result.firstErrorSectionId;
+      if (target && engine.canGoToStep(target)) engine.goToStep(target);
+      return;
+    }
+    setReturnToReview(false);
+    setReviewing(true);
+  }
 
   const handleResumeDraft = useCallback(async () => {
     await engine.loadDraft();
@@ -604,6 +637,23 @@ export function FormRenderer({
                   </span>
                 )}
 
+                {reviewing ? (
+                  <ReviewStep
+                    sections={reviewSections(engine, state)}
+                    onEdit={(section) => {
+                      section.edit();
+                      setReviewing(false);
+                      setReturnToReview(displayMode !== "classic");
+                    }}
+                    onBack={() => setReviewing(false)}
+                    isSubmitting={state.isSubmitting}
+                    submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
+                    prevLabel={backLabel}
+                    navClassName={navClass(stickyNav)}
+                    hideNavigation={noNavigation}
+                  />
+                ) : (
+                  <>
                 {(ready || skeleton) && displayMode === "classic" && (
                   <ClassicModeContent
                     engine={engine}
@@ -611,7 +661,7 @@ export function FormRenderer({
                     registry={drawRegistry}
                     fieldLabels={fieldLabels}
                     autoFocus={autoFocus}
-                    submitLabel={submitLabel}
+                    submitLabel={reviewLabel ?? submitLabel}
                     hideNavigation={noNavigation}
                     stickyNav={stickyNav}
                     placement={frame.placement}
@@ -630,8 +680,8 @@ export function FormRenderer({
                     fieldLabels={fieldLabels}
                     autoFocus={autoFocus}
                     prevLabel={backLabel}
-                    nextLabel={nextLabel ?? schema.settings?.navigation?.nextLabel}
-                    submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
+                    nextLabel={(returnToReview && reviewLabel) || (nextLabel ?? schema.settings?.navigation?.nextLabel)}
+                    submitLabel={reviewLabel ?? submitLabel ?? schema.settings?.submitButton?.label}
                     onSubmit={handleSubmit}
                     progress={bodyProgress}
                     placement={frame.placement}
@@ -653,8 +703,8 @@ export function FormRenderer({
                     autoFocus={autoFocus}
                     autoAdvance={autoAdvance}
                     prevLabel={prevLabel}
-                    nextLabel={nextLabel}
-                    submitLabel={submitLabel}
+                    nextLabel={(returnToReview && reviewLabel) || nextLabel}
+                    submitLabel={reviewLabel ?? submitLabel}
                     onSubmit={handleSubmit}
                     progress={bodyProgress}
                     hidePrev={chapters}
@@ -663,6 +713,8 @@ export function FormRenderer({
                     submitError={showSubmitError}
                     submitErrorLabel={submitErrorLabel}
                   />
+                )}
+                  </>
                 )}
                 </StepperFrame>
                 </SplitFrame>

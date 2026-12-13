@@ -229,6 +229,7 @@ const prefillConfig = z.object({
 
 const formSettings = z.object({
   displayMode: z.enum(["classic", "stepped", "conversational"]).optional(),
+  review: z.boolean().optional(),
   allowDraftSave: z.boolean().optional(),
   draftStorage: z.enum(["local", "server", "both"]).optional(),
   draftTtlHours: z.number().optional(),
