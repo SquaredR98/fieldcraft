@@ -123,3 +123,28 @@ describe("the CSS", () => {
     expect(rules).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 });
+
+describe("buttons on a phone (navigation: responsive)", () => {
+  it("split pins them to the bottom on phones only", () => {
+    expect(layouts.split.navigation).toBe("responsive");
+    const { container } = draw("stepped");
+    expect(container.querySelector("form")).toHaveClass("fc-form--sticky-nav-phone");
+    expect(screen.getByRole("button", { name: "Next" }).parentElement).toHaveClass("fc-nav--sticky-phone");
+    expect(container.querySelector(".fc-nav--sticky")).toBeNull();
+  });
+
+  it("works in every display mode, and for any layout that asks", () => {
+    for (const mode of ["conversational", "classic"] as const) {
+      const { container, unmount } = draw(mode, { ...layouts.card, navigation: "responsive" });
+      expect(container.querySelector(".fc-nav--sticky-phone")).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it("the CSS pins the bar under the phone breakpoint only", () => {
+    const css = readFileSync(resolve(__dirname, "../../src/styles/formengine.css"), "utf8");
+    const phone = css.slice(css.indexOf("navigation: \"responsive\""));
+    expect(phone).toMatch(/@media \(max-width: 768px\)[\s\S]*\.fc-nav--sticky-phone[\s\S]*position: fixed/);
+    expect(phone).toMatch(/@container \(max-width: 768px\)[\s\S]*\.fc-nav--sticky-phone/);
+  });
+});

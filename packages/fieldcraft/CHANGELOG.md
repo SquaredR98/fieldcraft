@@ -126,7 +126,9 @@ options)` creates the engine once and returns the real object: full or
   on top. Layout `shell: "split"` and `aside: "both" | "intro" | "journey"
   | "none"`; classic mode shows the journey as links to each section. An
   `Aside` slot (`AsideSlotProps`), the `split.journey` message, and CSS
-  variables for the panel's width, tint and height.
+  variables for the panel's width, tint and height. Buttons are pinned to
+  the bottom on phones: new `navigation: "responsive"` (inline on wide
+  screens, sticky at 768px and under), which any layout can use.
 - **Answers in text: `{{field}}` (L4.4, CORE-19).** Labels, help text,
   placeholders, every text in a field's `config`, section titles and
   descriptions, and the form title can include an answer: `{{name}}`, or

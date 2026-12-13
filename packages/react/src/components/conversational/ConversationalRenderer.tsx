@@ -7,6 +7,7 @@ import { useText } from "../../messages/MessagesContext";
 import { useSlots } from "../../slots/SlotsContext";
 import { StepFrame } from "../StepFrame";
 import { stepCompanions, stepNavigation } from "../../utils/steps";
+import { navClass, type StickyNav } from "../../utils/nav-class";
 import { resolveAutoAdvance, type AutoAdvance } from "../../utils/auto-advance";
 
 
@@ -25,7 +26,7 @@ export type ConversationalRendererProps = {
   progress?: "top" | "bottom" | "none";
   hideNavigation?: boolean;
   /** The buttons in a bar that stays at the bottom of the screen. */
-  stickyNavigation?: boolean;
+  stickyNavigation?: StickyNav;
   /**
    * Set when rendered inside a `<form>` whose submit handler already advances
    * or submits — as `FormEngineRenderer` does.
@@ -219,7 +220,7 @@ export function ConversationalRenderer({
             submitting: t("nav.submitting"),
           }}
           showBack={!hidePrev}
-          className={stickyNavigation ? "fc-nav--sticky" : undefined}
+          className={navClass(stickyNavigation)}
         />
       )}
       {!hideNavigation && !Navigation && (
@@ -227,7 +228,7 @@ export function ConversationalRenderer({
           <div
             className={cn(
               hidePrev ? "flex justify-end gap-3 pt-4" : "flex justify-between gap-3 pt-4",
-              stickyNavigation && "fc-nav--sticky",
+              navClass(stickyNavigation),
             )}
           >
             {!hidePrev && (

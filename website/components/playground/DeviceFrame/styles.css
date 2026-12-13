@@ -37,7 +37,8 @@
 }
 
 /* Inside a frame, the pinned bar overlaps the screen edge by a pixel so scaling never leaves a seam. */
-.fc-pg-device__viewport .fc-nav--sticky {
+.fc-pg-device__viewport .fc-nav--sticky,
+.fc-pg-device:is([data-device="phone"], [data-device="tablet"]) .fc-pg-device__viewport .fc-nav--sticky-phone {
   bottom: -1px;
   padding-bottom: calc(0.75rem + 1px);
 }

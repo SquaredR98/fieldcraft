@@ -24,9 +24,10 @@ export type Layout = {
   /**
    * `inline`: Back / Next / Submit under the step. `sticky`: the same, in a
    * bar that stays at the bottom of the screen while the form scrolls.
+   * `responsive`: inline on wide screens, sticky on phones (768px and under).
    * `none`: bring your own.
    */
-  navigation: "inline" | "sticky" | "none";
+  navigation: "inline" | "sticky" | "responsive" | "none";
   /**
    * `pinned`: a bar fixed to the top of the screen with the form title and
    * progress (which then leaves the body). `chapters`: the same bar with
@@ -155,7 +156,7 @@ export const layouts = {
   split: {
     shell: "split",
     progress: "none",
-    navigation: "inline",
+    navigation: "responsive",
     header: "none",
     placement: "stack",
     sections: "hidden",

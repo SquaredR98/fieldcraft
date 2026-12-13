@@ -427,6 +427,52 @@
     scroll-margin-bottom: 5rem;
   }
 
+  /* navigation: "responsive": inline on wide screens; on a phone the same
+     pinned bar as "sticky". The container query covers a phone-sized frame. */
+  @media (max-width: 768px) {
+    .fc-nav--sticky-phone {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 0.75rem max(1rem, env(safe-area-inset-right, 0px))
+        calc(0.75rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.45);
+    }
+
+    .fc-form--sticky-nav-phone {
+      padding-bottom: calc(var(--fc-footer-space, 4.5rem) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fc-form--sticky-nav-phone .fc-field-grid > * {
+      scroll-margin-bottom: 5rem;
+    }
+  }
+
+  @container (max-width: 768px) {
+    .fc-nav--sticky-phone {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 0.75rem max(1rem, env(safe-area-inset-right, 0px))
+        calc(0.75rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.45);
+    }
+
+    .fc-form--sticky-nav-phone {
+      padding-bottom: calc(var(--fc-footer-space, 4.5rem) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fc-form--sticky-nav-phone .fc-field-grid > * {
+      scroll-margin-bottom: 5rem;
+    }
+  }
+
   /* ─── layout "focus": one question, large, mid-screen ────────── */
 
   .fc-form-header--chapters .fc-form-header__row {

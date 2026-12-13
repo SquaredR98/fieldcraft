@@ -28,6 +28,7 @@ import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
 import { StepFrame } from "./StepFrame";
+import { navClass, type StickyNav } from "../utils/nav-class";
 import { InterpolationProvider, type Fill } from "../interpolation/InterpolationContext";
 import { SlotsProvider, useSlots, type AsideSlotProps, type Slots } from "../slots/SlotsContext";
 import { SplitFrame } from "./SplitFrame";
@@ -258,7 +259,8 @@ export function FormRenderer({
     displayMode,
   });
   const noNavigation = frame.navigation === "none";
-  const stickyNav = frame.navigation === "sticky";
+  const stickyNav: StickyNav =
+    frame.navigation === "sticky" ? true : frame.navigation === "responsive" ? "phone" : false;
   const pinnedHeader = frame.header === "pinned";
   const chapters = frame.header === "chapters";
   const formRef = useRef<HTMLFormElement>(null);
@@ -483,7 +485,8 @@ export function FormRenderer({
         ref={formRef}
         className={cn(
           "flex flex-col gap-8",
-          stickyNav && "fc-form--sticky-nav",
+          stickyNav === true && "fc-form--sticky-nav",
+          stickyNav === "phone" && "fc-form--sticky-nav-phone",
           (pinnedHeader || chapters) && "fc-form--pinned-header",
           frame.shell === "focus" && "fc-form--focus",
           frame.shell === "split" && "fc-form--split",
@@ -626,7 +629,7 @@ function ClassicModeContent({
   autoFocus?: boolean;
   submitLabel?: string;
   hideNavigation?: boolean;
-  stickyNav?: boolean;
+  stickyNav?: StickyNav;
   placement: Placement;
   shell: Layout["shell"];
   sections: Layout["sections"];
@@ -657,11 +660,11 @@ function ClassicModeContent({
           navigation={stepNavigation(engine, state)}
           labels={{ back: t("nav.back"), next: t("nav.next"), submit: submitLabel, submitting: t("nav.submitting") }}
           showBack={false}
-          className={stickyNav ? "fc-nav--sticky" : undefined}
+          className={navClass(stickyNav)}
         />
       )}
       {!hideNavigation && !Navigation && (
-        <div className={cn("flex justify-end pt-2", stickyNav && "fc-nav--sticky")}>
+        <div className={cn("flex justify-end pt-2", navClass(stickyNav))}>
           <button
             type="submit"
             disabled={state.isSubmitting}
@@ -717,7 +720,7 @@ function SteppedModeContent({
   showBack?: boolean;
   hidePrev?: boolean;
   hideNavigation?: boolean;
-  stickyNav?: boolean;
+  stickyNav?: StickyNav;
   submitError?: boolean;
   submitErrorLabel?: string;
 }) {
@@ -769,12 +772,12 @@ function SteppedModeContent({
             submitting: t("nav.submitting"),
           }}
           showBack={showBack && !hidePrev}
-          className={stickyNav ? "fc-nav--sticky" : undefined}
+          className={navClass(stickyNav)}
         />
       )}
       {!hideNavigation && !Navigation && (
         <NavigationButtons
-          className={stickyNav ? "fc-nav--sticky" : undefined}
+          className={navClass(stickyNav)}
           canGoPrev={showBack ? state.canGoPrev : false}
           canGoNext={state.canGoNext}
           isLastSection={isLastSection}
@@ -821,7 +824,7 @@ function ConversationalModeContent({
   progress: Layout["progress"];
   hidePrev?: boolean;
   hideNavigation?: boolean;
-  stickyNav?: boolean;
+  stickyNav?: StickyNav;
   submitError?: boolean;
   submitErrorLabel?: string;
 }) {

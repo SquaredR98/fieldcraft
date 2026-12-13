@@ -20,7 +20,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | `spread` | Dense data entry on a wide screen: admin edits, settings, back-office entry | Sections laid on the page, separated by a rule. Fields fill rows in responsive columns (up to 4). Compact section titles. No progress. The buttons in a sticky bar. At most 1920px wide. |
 | `app-shell` | App screens: mobile checkout, sign-up, booking | A header pinned to the top with the form title, "Step 2 of 4" and the progress bar; the form scrolls beneath it; Back and Next pinned to the bottom. The form sits in a centred column (40rem) while both bars span the screen. |
 | `focus` | One question at a time: intake, onboarding, quizzes, pulse surveys | The question large, in the middle of the screen. A pinned header with Back and "Part 2 of 4 · Section" over a bar with one segment per section. The one main button pinned to the bottom, full width on a phone. Choices lettered A, B, C; pressing a letter picks it. |
-| `split` | Onboarding, long intakes, anything where context helps | A tinted panel down the left: "Part 2 of 3", the current section's title and description, and the journey (every section, done / current / upcoming). The fields sit beside it, centred in their column. On a phone the panel becomes a strip on top with the part and the title. |
+| `split` | Onboarding, long intakes, anything where context helps | A tinted panel down the left: "Part 2 of 3", the current section's title and description, and the journey (every section, done / current / upcoming). The fields sit beside it, centred in their column. On a phone the panel becomes a strip on top with the part and the title, and the buttons are pinned to the bottom. |
 
 `app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
 
@@ -36,7 +36,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 type Layout = {
   shell: 'card' | 'page' | 'focus' | 'split' // cards, page, one question mid-screen, or side panel + fields
   progress: 'top' | 'bottom' | 'none'
-  navigation: 'inline' | 'sticky' | 'none' // sticky: a bar pinned to the bottom of the screen
+  navigation: 'inline' | 'sticky' | 'responsive' | 'none' // sticky: pinned to the bottom; responsive: pinned on phones only
   header: 'none' | 'pinned' | 'chapters' // pinned: title and progress fixed to the top; chapters: Back and 'Part 2 of 4'
   placement: 'stack' | 'auto'            // how fields fill the 12-column grid
   sections: 'full' | 'compact' | 'hidden'
@@ -61,7 +61,7 @@ import { layouts } from '@squaredr/fieldcraft/react'
 
 ### Progress and navigation
 
-`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` pins the buttons in a full-width bar to the bottom of the screen, clear of the phone's safe area. The form leaves room at its end so its last fields scroll above the bar, and a field scrolled into view by focus stops above it, never under it. The bar uses `position: fixed`, so inside a container with `transform` or `contain: layout` (a modal, a preview frame) it pins to that container instead. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
+`progress` puts the display mode's progress above the step, below it, or nowhere. `navigation: 'sticky'` pins the buttons in a full-width bar to the bottom of the screen, clear of the phone's safe area. The form leaves room at its end so its last fields scroll above the bar, and a field scrolled into view by focus stops above it, never under it. The bar uses `position: fixed`, so inside a container with `transform` or `contain: layout` (a modal, a preview frame) it pins to that container instead. `navigation: 'responsive'` keeps the buttons under the step on wide screens and pins them the same way on phones (768px and narrower); `split` uses it. `navigation: 'none'` hides the built-in Back / Next / Submit so you can draw your own (see [Your own navigation](/docs/react/form-renderer#your-own-navigation)). The older switches still work and win when they turn something off: `settings.showProgress: false` and `hideNavigation`.
 
 ### Width
 
