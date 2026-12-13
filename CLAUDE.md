@@ -15,7 +15,7 @@ formengine/
 │   ├── fieldcraft/        # @squaredr/fieldcraft — 2.0, in progress (engine, /lean, /react; source of /react in packages/react)
 │   ├── react-old/         # @squaredr/fieldcraft-react 1.x — React + shadcn + Tailwind (folder renamed
 │   │                      #   2026-12-11; package name, exports and builds unchanged)
-│   ├── adapters/          # @squaredr/fieldcraft-adapters — storage (Postgres, Supabase, Webhook)
+│   ├── adapters-old/      # @squaredr/fieldcraft-adapters 1.x — renamed 2026-12-13; in 2.0 at @squaredr/fieldcraft/adapters
 │   └── templates/         # @squaredr/fieldcraft-templates — ready-made schemas
 ├── website/               # FieldCraft marketing site + docs + blog (has its own CLAUDE.md)
 ├── tooling/               # Shared ESLint config
