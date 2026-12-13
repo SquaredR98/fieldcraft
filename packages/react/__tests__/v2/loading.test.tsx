@@ -132,6 +132,21 @@ describe("the skeleton", () => {
     expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal");
   });
 
+  it("once shown, the skeleton stays for its minimum time, then crossfades", async () => {
+    const { release, container, form } = drawLoading("stepped", {
+      loading: { delay: "0ms", minDuration: "300ms" },
+    } as LayoutInput);
+    await act(() => new Promise((done) => setTimeout(done, 20)));
+    await release();
+    // The content is here, but the skeleton has not had its minimum time.
+    expect(form()).toHaveAttribute("data-loading", "content");
+    expect(screen.queryByLabelText(/^Your name/)).toBeNull();
+    await act(() => new Promise((done) => setTimeout(done, 350)));
+    expect(form()).not.toHaveAttribute("data-loading");
+    expect(screen.getByLabelText(/^Your name/)).toBeInTheDocument();
+    expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal", "crossfade");
+  });
+
   it("a load quicker than the delay never shows the skeleton: no copy, the step just fades in", async () => {
     const { release, container } = drawLoading();
     await release();
@@ -140,9 +155,12 @@ describe("the skeleton", () => {
   });
 
   it("crossfades a skeleton that was showing: the copy lies over the step and fades out, never blank", async () => {
-    const { release, container } = drawLoading("stepped", { loading: { delay: "0ms" } } as LayoutInput);
+    const { release, container } = drawLoading("stepped", {
+      loading: { delay: "0ms", minDuration: "0ms" },
+    } as LayoutInput);
     await act(() => new Promise((done) => setTimeout(done, 20)));
     await release();
+    await act(() => new Promise((done) => setTimeout(done, 10)));
     expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal", "crossfade");
     const ghost = container.querySelector(".fc-step__ghost")!;
     expect(ghost).toHaveAttribute("aria-hidden", "true");

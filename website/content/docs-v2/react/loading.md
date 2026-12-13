@@ -25,7 +25,7 @@ Back and Next stay where they are but are held until the step arrives, so no one
 
 ## Timing and the hand-over
 
-The skeleton appears only if loading takes longer than **150 ms**, so a quick load or a prefetched step never flashes grey. Its shapes have the real fields' sizes and spacing, so when the content arrives nothing moves. If the skeleton was showing, the hand-over is a crossfade: the step is there at once, and the skeleton, laid over it, fades out. If the load finished inside the delay, the skeleton never appeared, so the step simply fades in. Either way there is no flash. A step reached by moving forward or back still slides as usual.
+The skeleton appears only if loading takes longer than **150 ms**, so a quick load or a prefetched step never flashes grey. Its shapes have the real fields' sizes and spacing, so when the content arrives nothing moves. Once it shows, it stays at least **400 ms**, so it never blinks on and straight off. If the skeleton was showing, the hand-over is a crossfade: the step is there at once, and the skeleton, laid over it, fades out. If the load finished inside the delay, the skeleton never appeared, so the step simply fades in (240 ms). Either way there is no flash. A step reached by moving forward or back still slides as usual.
 
 ## Settings
 
@@ -37,6 +37,7 @@ The skeleton appears only if loading takes longer than **150 ms**, so a quick lo
 |---|---|---|
 | `animation` | `'shimmer'` | `'shimmer'` (a highlight sweeps across), `'pulse'` (shapes fade in and out), `'none'`, or a name of your own |
 | `delay` | `'150ms'` | How long a load runs before the skeleton shows, as a CSS time |
+| `minDuration` | `'400ms'` | Once shown, the least time the skeleton stays |
 
 Under reduced motion, shimmer and pulse stop; the shapes stay still.
 
@@ -57,6 +58,7 @@ These CSS variables tune the built-in look:
 | `--fc-skeleton-color` | the theme's border colour | The shapes' colour |
 | `--fc-loading-delay` | `150ms` | Set from `loading.delay` |
 | `--fc-reveal-duration` | `280ms` | How long the skeleton takes to fade out over the arrived step |
+| `--fc-reveal-fade` | `240ms` | How long the step takes to fade in after a quick load |
 
 ## Your own skeleton
 

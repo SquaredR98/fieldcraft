@@ -83,8 +83,10 @@ export type Layout = {
    * `animation`: `shimmer` (default), `pulse`, `none`, or a name your CSS
    * styles (`[data-loading-animation="name"] .fc-skeleton`). `delay`: a CSS
    * time before it shows, so quick loads never flash (default `150ms`).
+   * `minDuration`: once shown, the least time it stays, so it never blinks
+   * on and straight off (default `400ms`).
    */
-  loading?: { animation?: string; delay?: string };
+  loading?: { animation?: string; delay?: string; minDuration?: string };
   /** The form's widest (a CSS length). Unset: it fills its container. */
   maxWidth?: string;
   /** Where a form narrower than its container sits. Default `left`. */

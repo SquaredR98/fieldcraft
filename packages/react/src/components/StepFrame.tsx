@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { GhostProvider, useFormLoading } from "../loading/LoadingContext";
 import type { FormEngine } from "@squaredr/fieldcraft";
 import { useLayout } from "../layouts/LayoutContext";
@@ -16,13 +16,6 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
   const formLoading = useFormLoading();
   const loading = formLoading.status === "loading";
   // A step that was drawn as a skeleton fades in when its content arrives.
-  // Whether this load's skeleton became visible (it waits delayMs first).
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    if (!loading) return;
-    const timer = setTimeout(() => setShown(true), formLoading.delayMs);
-    return () => clearTimeout(timer);
-  }, [loading, formLoading.delayMs]);
   // On arrival: a skeleton that was showing crossfades (its copy, laid over
   // the step, fades out); one that never showed lets the step fade in.
   const [seen, setSeen] = useState({
@@ -30,16 +23,16 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
     step: transition.stepId,
     reveal: null as "fade" | "crossfade" | null,
     ghost: false,
+    shown: formLoading.shown,
     text: formLoading.reason === "fields",
   });
   if (seen.loading !== loading || seen.step !== transition.stepId) {
     const arrived = seen.step === transition.stepId && seen.loading && !loading;
-    const reveal = arrived ? (shown ? "crossfade" : "fade") : null;
+    const reveal = arrived ? (seen.shown ? "crossfade" : "fade") : null;
     const text = loading ? formLoading.reason === "fields" : seen.text;
-    setSeen({ loading, step: transition.stepId, reveal, ghost: reveal === "crossfade", text });
-    if (!loading && shown) {
-      setShown(false);
-    }
+    setSeen({ loading, step: transition.stepId, reveal, ghost: reveal === "crossfade", text, shown: formLoading.shown });
+  } else if (loading && formLoading.shown !== seen.shown) {
+    setSeen({ ...seen, shown: formLoading.shown });
   }
   const reveal = seen.reveal;
   const style = transition.isFirst ? motion.first : motion.enter;

@@ -40,6 +40,7 @@ import {
 import { SplitFrame } from "./SplitFrame";
 import { SkeletonField } from "./SkeletonField";
 import { LoadingProvider, useFormLoading, type FormLoading } from "../loading/LoadingContext";
+import { useLoadingPhase } from "../hooks/useLoadingPhase";
 import { translate } from "../messages/default-messages";
 import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
@@ -329,14 +330,20 @@ export function FormRenderer({
         : null;
   const loadingReason = contentStatus !== "ready" ? "content" : fields.status !== "ready" ? "fields" : null;
   const loadingAnimation = frame.loading?.animation ?? "shimmer";
-  // While loading, the real step is drawn with every field as its skeleton.
-  const skeleton = waiting?.status === "loading" && !slots?.Loading;
+  const phase = useLoadingPhase(
+    waiting?.status === "loading",
+    cssTimeMs(frame.loading?.delay, 150),
+    cssTimeMs(frame.loading?.minDuration, 400),
+  );
+  // While loading (and while a shown skeleton has its minimum time), the real
+  // step is drawn with every field as its skeleton.
+  const skeleton = phase.loading && waiting?.status !== "error" && !slots?.Loading;
   const drawRegistry = skeleton ? skeletonRegistry(schema) : registry;
   const loading: FormLoading = {
-    status: waiting ? waiting.status : "ready",
-    reason: loadingReason,
+    status: phase.loading && waiting?.status !== "error" ? "loading" : waiting?.status === "error" ? "error" : "ready",
+    reason: loadingReason ?? (phase.loading ? "content" : null),
     retry: waiting?.retry ?? (() => {}),
-    delayMs: cssTimeMs(frame.loading?.delay ?? "150ms"),
+    shown: phase.shown,
   };
 
   /**
@@ -518,13 +525,13 @@ export function FormRenderer({
           className,
         )}
         style={
-          waiting?.status === "loading" || frame.loading?.delay
+          loading.status === "loading" || frame.loading?.delay
             ? ({ ...frameStyle(frame), "--fc-loading-delay": frame.loading?.delay ?? "150ms" } as React.CSSProperties)
             : frameStyle(frame)
         }
         data-display-mode={displayMode}
-        data-loading={waiting?.status === "loading" ? (loadingReason ?? undefined) : undefined}
-        data-loading-animation={waiting?.status === "loading" ? loadingAnimation : undefined}
+        data-loading={loading.status === "loading" ? (loading.reason ?? undefined) : undefined}
+        data-loading-animation={loading.status === "loading" ? loadingAnimation : undefined}
         onSubmit={handleFormSubmit}
         noValidate
       >
@@ -919,9 +926,9 @@ function stepFields(engine: FormEngine, state: FormState, displayMode: string): 
   return questions.map((q) => ({ id: q.id, type: q.type, width: q.layout?.width }));
 }
 
-/** A CSS time ("150ms", "0.3s") in ms; 150 when it cannot be read. */
-function cssTimeMs(time: string): number {
-  const match = /^\s*([\d.]+)\s*(ms|s)\s*$/.exec(time);
-  if (!match) return 150;
+/** A CSS time ("150ms", "0.3s") in ms; `fallback` when absent or unreadable. */
+function cssTimeMs(time: string | undefined, fallback: number): number {
+  const match = /^\s*([\d.]+)\s*(ms|s)\s*$/.exec(time ?? "");
+  if (!match) return fallback;
   return Number(match[1]) * (match[2] === "s" ? 1000 : 1);
 }

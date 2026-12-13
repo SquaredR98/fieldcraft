@@ -6,11 +6,11 @@ export type FormLoading = {
   /** `content`: the step's text (lean engine); `fields`: field components' code. */
   reason: "content" | "fields" | null;
   retry: () => void;
-  /** How long a load runs before the skeleton shows, in ms (from `layout.loading.delay`). */
-  delayMs: number;
+  /** True once the skeleton has become visible (after `layout.loading.delay`). */
+  shown: boolean;
 };
 
-const ready: FormLoading = { status: "ready", reason: null, retry: () => {}, delayMs: 150 };
+const ready: FormLoading = { status: "ready", reason: null, retry: () => {}, shown: false };
 const LoadingContext = createContext<FormLoading>(ready);
 
 export function LoadingProvider({ value, children }: { value: FormLoading; children: ReactNode }) {

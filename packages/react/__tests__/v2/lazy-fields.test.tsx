@@ -44,7 +44,8 @@ describe("lazy fields", () => {
   it("a form shows a placeholder, then its fields once loaded", async () => {
     draw(["short_text", "email"]);
     expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
-    expect(await screen.findByLabelText("Field 0")).toBeInTheDocument();
+    // A slow load shows the skeleton, which then stays its minimum time (400ms).
+    expect(await screen.findByLabelText("Field 0", {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByLabelText("Field 1")).toBeInTheDocument();
   });
 
@@ -78,6 +79,7 @@ describe("lazy fields", () => {
   it("an unknown type does not block the form", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     draw(["short_text", "not_a_type"]);
-    expect(await screen.findByLabelText("Field 0")).toBeInTheDocument();
+    // A slow load shows the skeleton, which then stays its minimum time (400ms).
+    expect(await screen.findByLabelText("Field 0", {}, { timeout: 3000 })).toBeInTheDocument();
   });
 });

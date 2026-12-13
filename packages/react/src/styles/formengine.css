@@ -987,7 +987,7 @@
 
   /* A load quick enough that the skeleton never showed: the step fades in. */
   .fc-step[data-reveal="fade"] {
-    animation: fc-step-fade var(--fc-reveal-fade, 160ms) ease-out backwards;
+    animation: fc-step-fade var(--fc-reveal-fade, 240ms) ease-out backwards;
   }
 
   .fc-step__ghost {

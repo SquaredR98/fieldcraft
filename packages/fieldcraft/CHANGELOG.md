@@ -129,7 +129,8 @@ options)` creates the engine once and returns the real object: full or
   crossfade: the step is there at once and the skeleton fades out over it
   (an inert, aria-hidden copy, removed when its fade ends). A load that
   finishes inside the delay never showed a skeleton, so the step just
-  fades in. The skeleton reuses the real field wrapper (label line,
+  fades in (240ms); once shown, a skeleton stays at least 400ms
+  (`loading.minDuration`), so it never blinks. The skeleton reuses the real field wrapper (label line,
   required mark, help text, spacing). Back and Next are held meanwhile. Layout `loading: { animation,
   delay }` (`shimmer`, `pulse`, `none`, or your own name, styled through
   `data-loading-animation`); `--fc-skeleton-color`, `--fc-reveal-duration`.
