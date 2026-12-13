@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { compile, createEngine, validateSchema, type FormEngineSchema } from "@squaredr/fieldcraft";
 import * as react from "../../src";
+import * as messages from "../../src/messages";
 import { defaultRegistry } from "../../src/registry/default-registry";
 
 // The package README is the first thing a developer copies from. Its example
@@ -36,12 +37,38 @@ describe("packages/fieldcraft/README.md", () => {
 
   it("imports only names that @squaredr/fieldcraft/react exports", () => {
     const imports = [...readme.matchAll(/import \{([^}]+)\} from "@squaredr\/fieldcraft\/react"/g)];
-    const names = imports.flatMap((m) => m[1].split(",").map((n) => n.trim()).filter(Boolean));
+    const names = imports.flatMap((m) =>
+      m[1]
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean),
+    );
     const mentioned = ["useStepUrl", "useContentStatus", "StepPlaceholder", "FormEngineRenderer"];
 
     expect(names.length).toBeGreaterThan(0);
     for (const name of [...names, ...mentioned]) {
       expect(react, name).toHaveProperty(name);
+    }
+  });
+
+  it("imports only names that /react/messages exports", () => {
+    const imports = [
+      ...readme.matchAll(/import \{([^}]+)\} from "@squaredr\/fieldcraft\/react\/messages"/g),
+    ];
+    const names = imports.flatMap((m) =>
+      m[1]
+        .split(",")
+        .map((n) => n.trim())
+        .filter(Boolean),
+    );
+    for (const name of [...names, "useMessages", "defaultMessages", "fieldMessages"]) {
+      expect(messages, name).toHaveProperty(name);
+    }
+  });
+
+  it("names every layout preset", () => {
+    for (const name of Object.keys(react.layouts)) {
+      expect(readme, name).toContain(`| \`${name}\``);
     }
   });
 
@@ -60,6 +87,8 @@ describe("packages/fieldcraft/README.md", () => {
     });
 
     expect(readme).toContain(`The registry has ${types.length} field types`);
-    expect(readme).toContain(`${types.length - display.length} inputs, and ${display.length} that only display`);
+    expect(readme).toContain(
+      `${types.length - display.length} inputs, and ${display.length} that only display`,
+    );
   });
 });

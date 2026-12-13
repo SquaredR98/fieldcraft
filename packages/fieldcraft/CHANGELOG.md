@@ -119,6 +119,12 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **README covers 2.0** (release hygiene, 2026-12-13): every subpath,
+  layouts and the review step, the levels of customisation, loading,
+  reference data and the address lookup, adapters, templates, and the
+  address data credit. Tests check that every name it imports exists at that
+  subpath, that it names every layout preset, and that its counts are the
+  registry's.
 - **Lint and format clean** (release hygiene, 2026-12-13): ESLint and
   Prettier pass across the package and the `/react` source. The copied
   adapters were split into smaller functions with no change in behaviour:

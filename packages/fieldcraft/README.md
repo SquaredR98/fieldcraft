@@ -9,13 +9,20 @@ the middle.
 > `@squaredr/fieldcraft-react`. It is not published yet. Until it is, install
 > the 1.x packages.
 
-| Import                                  | What it is                                                                                             | Needs                                         |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| `@squaredr/fieldcraft`                  | The engine, the schema validator and the flow-map compiler                                             | `zod` (installed with it)                     |
-| `@squaredr/fieldcraft/lean`             | The engine only, for running a compiled flow map in the browser                                        | nothing                                       |
-| `@squaredr/fieldcraft/react`            | Hooks and components that draw an engine                                                               | `react`, `react-dom`, `radix-ui`, `dompurify` |
-| `@squaredr/fieldcraft/react/fields`     | The field components and UI parts, for wrapping or extending a field (forms load fields by themselves) | as `/react`                                   |
-| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet                                                                              | —                                             |
+| Import                                  | What it is                                                                          | Needs                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------- |
+| `@squaredr/fieldcraft`                  | The engine, the schema validator and the flow-map compiler                          | `zod` (installed with it)                     |
+| `@squaredr/fieldcraft/lean`             | The engine only, for running a compiled flow map in the browser                     | nothing                                       |
+| `@squaredr/fieldcraft/react`            | Components, hooks, layouts and slots that draw an engine                            | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields`     | The field components and UI parts, for wrapping or extending a field                | as `/react`                                   |
+| `@squaredr/fieldcraft/react/messages`   | `useMessages`, `defaultMessages`, `fieldMessages`: every word the renderer shows    | as `/react`                                   |
+| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet                                                           | —                                             |
+| `@squaredr/fieldcraft/data`             | Reference lists: `COUNTRIES`, `TIMEZONES`, `ADDRESS_FORMATS`                        | nothing                                       |
+| `@squaredr/fieldcraft/adapters`         | Where responses and drafts go: Postgres, Supabase, webhooks (also one subpath each) | that adapter's database client                |
+| `@squaredr/fieldcraft/templates`        | 16 ready-made form schemas                                                          | nothing                                       |
+
+An app downloads only what it imports, and a form loads only the field types
+and layout pieces it uses.
 
 ## Install
 
@@ -167,6 +174,71 @@ arrives. If loading fails, the placeholder becomes an alert with a Retry
 button. `useContentStatus(engine)` gives the same `"ready" | "loading" |
 "error"` status for your own UI.
 
+### Layouts
+
+`layout` frames the form. Pass a preset's name, or part of a layout object to
+change one thing:
+
+```tsx
+<FormRenderer engine={engine} layout="stepper" />
+<FormRenderer engine={engine} layout={{ navigation: "sticky", density: "compact" }} />
+```
+
+| Preset      | For                                                                     |
+| ----------- | ----------------------------------------------------------------------- |
+| `card`      | Most forms (the default): sections in cards, buttons pinned on phones   |
+| `spread`    | Dense data entry on a wide screen: fields in rows of up to four         |
+| `app-shell` | App-like screens: title and progress on top, actions pinned below       |
+| `focus`     | One question at a time, large, with lettered choices                    |
+| `split`     | A side panel with the section's intro and the journey, fields beside it |
+| `stepper`   | A rail of steps with their status, clickable where the form allows      |
+| `embed`     | Inside another page: no frame, no progress, no landmarks of its own     |
+| `dialog`    | Inside a modal or drawer; `<FormDialog>` is a ready one                 |
+
+`settings: { review: true }` in the schema adds a review of every answer,
+grouped by section with Edit, before Submit, in any layout.
+
+### Make it yours
+
+Every level can be replaced, and none of them gives up accessibility:
+
+- **`theme`**: colours, type, spacing and shape.
+- **`messages`**: every word the renderer shows, to change or translate
+  (`{ "nav.next": "Weiter" }`, or a function for an i18n library).
+- **`slots`**: your own header, buttons, step rail, side panel, review
+  summary, loading skeleton and more, given the same data ours use.
+- **`components`**: your own field components, by type.
+- **`useField(engine, id)`**: everything a hand-built field needs (value,
+  errors, visibility, options, and the label / help / error props the
+  built-in fields use).
+
+### Loading
+
+Field types and layout pieces load when a form first needs them. Meanwhile
+the form shows a skeleton of the real step in its layout, after 150 ms, then
+fades in. For server rendering, or to open a form at once, load ahead:
+
+```ts
+import { preloadFields } from "@squaredr/fieldcraft/react";
+await preloadFields(schema, { layout: "stepper" });
+```
+
+### Reference data
+
+Country, phone and address fields work without any list. Pass the lists in
+for more: the phone field's country picker, and address parts that follow
+the country (ZIP code, PIN code, Province), its states as a list and its
+postcode check:
+
+```tsx
+import { ADDRESS_FORMATS, COUNTRIES } from "@squaredr/fieldcraft/data";
+
+<FormRenderer engine={engine} data={{ countries: COUNTRIES, addressFormats: ADDRESS_FORMATS }} />;
+```
+
+To fill the city from a postcode, pass `addressLookup`: your own service.
+FieldCraft never calls one by itself.
+
 ## Engine only
 
 ```ts
@@ -190,6 +262,33 @@ const { flow, content, runtime } = compile(schema);
 `@squaredr/fieldcraft/lean` runs the flow map without the compiler or zod, and
 validates it as untrusted input before running it.
 
+## Adapters
+
+```ts
+import {
+  createPostgresAdapter,
+  createPostgresDraftAdapter,
+} from "@squaredr/fieldcraft/adapters/postgres";
+
+const engine = createEngine(schema, {
+  adapters: [createPostgresAdapter({ connectionString: process.env.DATABASE_URL! })],
+  draftAdapter: createPostgresDraftAdapter({ connectionString: process.env.DATABASE_URL! }),
+});
+```
+
+`/adapters/postgres` needs `postgres`, `drizzle-orm` and `@paralleldrive/cuid2`;
+`/adapters/supabase` needs `@supabase/supabase-js`; `/adapters/webhook` needs
+nothing. Drafts saved through them keep the respondent's path, so a resumed
+form continues on the same branch.
+
+## Templates
+
+```ts
+import { allTemplates, contactForm } from "@squaredr/fieldcraft/templates";
+
+<Form schema={contactForm.schema} onSubmit={save} />;
+```
+
 ## Telemetry
 
 Outside the browser, the engine sends anonymous usage data by default: field
@@ -201,4 +300,7 @@ off with `telemetry: false` in the engine options, or
 
 ## Licence
 
-MIT
+MIT. The address formats in `@squaredr/fieldcraft/data` come from Google's
+libaddressinput data, licensed CC BY 4.0; see `NOTICE`.
+
+Docs: [fieldcraft.squaredr.tech/docs](https://fieldcraft.squaredr.tech/docs)
