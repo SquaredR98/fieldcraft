@@ -132,6 +132,23 @@ describe("the skeleton", () => {
     expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal");
   });
 
+  it("crossfades: the skeleton lies over the arrived step and fades out, never blank", async () => {
+    const { release, container } = drawLoading();
+    await release();
+    const ghost = container.querySelector(".fc-step__ghost")!;
+    expect(ghost).toHaveAttribute("aria-hidden", "true");
+    expect(ghost.querySelectorAll("[data-slot='field-skeleton']")).toHaveLength(3);
+    // Nothing doubled for assistive tech or tests: no labels, inputs or ids in the copy.
+    expect(ghost.querySelector("label, input, textarea, [id]")).toBeNull();
+    expect(ghost.textContent).not.toContain("Your name");
+    // jsdom has no AnimationEvent, so React may listen under the prefixed name.
+    act(() => {
+      ghost.dispatchEvent(new Event("animationend", { bubbles: true }));
+      ghost.dispatchEvent(new Event("webkitAnimationEnd", { bubbles: true }));
+    });
+    expect(container.querySelector(".fc-step__ghost")).toBeNull();
+  });
+
   it("shows a failure with Retry", async () => {
     const { release } = drawLoading("stepped", undefined, undefined, true);
     await release();
@@ -180,6 +197,7 @@ describe("the CSS", () => {
 
   it("reveals the step without leaving anything behind", () => {
     expect(rules).toContain(".fc-step[data-reveal]");
+    expect(rules).toMatch(/\.fc-step__ghost \{[^}]*opacity: 0;/);
     expect(rules).not.toMatch(/animation[^;]*\b(both|forwards)\b/);
   });
 });

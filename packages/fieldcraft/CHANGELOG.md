@@ -124,8 +124,10 @@ options)` creates the engine once and returns the real object: full or
   every field as the outline of its control (input bar, one row per
   option, a row of scale points, a drop area…), known labels as text,
   and section titles and the `split` panel's missing text as shapes.
-  Shimmer by default, shown only after 150ms; the step fades in when it
-  arrives. Back and Next are held meanwhile. Layout `loading: { animation,
+  Shimmer by default, shown only after 150ms. The shapes have the real
+  fields' sizes, so nothing moves on arrival, and the hand-over is a
+  crossfade: the step is there at once and the skeleton fades out over it
+  (an inert, aria-hidden copy, removed when its fade ends). Back and Next are held meanwhile. Layout `loading: { animation,
   delay }` (`shimmer`, `pulse`, `none`, or your own name, styled through
   `data-loading-animation`); `--fc-skeleton-color`, `--fc-reveal-duration`.
   `Loading` and `FieldSkeleton` slots, `useFormLoading`, `SkeletonField`,

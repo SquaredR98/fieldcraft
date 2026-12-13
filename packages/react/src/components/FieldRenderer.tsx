@@ -4,6 +4,8 @@ import { cn } from "../utils/cn";
 import { isDev, warnUnsupportedField } from "../utils/dev-warnings";
 import { useUnsupportedFieldHandler } from "../registry/FieldRegistryContext";
 import { useSlots } from "../slots/SlotsContext";
+import { useGhost } from "../loading/LoadingContext";
+import { SkeletonField } from "./SkeletonField";
 import { useInterpolate } from "../interpolation/InterpolationContext";
 import { interpolateField } from "../utils/interpolate-field";
 
@@ -47,7 +49,8 @@ export function FieldRenderer({
   // Called before any early return — hooks cannot be conditional.
   const onUnsupportedField = useUnsupportedFieldHandler();
 
-  const Component = registry[field.type];
+  const ghost = useGhost();
+  const Component = ghost ? SkeletonField : registry[field.type];
 
   if (!Component) {
     // The respondent is NOT the audience for this. A red alert naming an
@@ -96,8 +99,8 @@ export function FieldRenderer({
         customProps={field.customProps}
         fieldValues={fieldValues}
       />
-      {touched && notices && notices.length > 0 && Notice && <Notice fieldId={field.id} notices={notices} />}
-      {touched && notices && notices.length > 0 && !Notice && (
+      {!ghost && touched && notices && notices.length > 0 && Notice && <Notice fieldId={field.id} notices={notices} />}
+      {!ghost && touched && notices && notices.length > 0 && !Notice && (
         <ul className="fc-field-notices" aria-live="polite">
           {notices.map((notice) => (
             <li key={notice.message} className="fc-field-notice" data-severity={notice.severity}>

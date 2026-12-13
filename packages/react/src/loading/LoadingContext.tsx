@@ -19,3 +19,14 @@ export function LoadingProvider({ value, children }: { value: FormLoading; child
 export function useFormLoading(): FormLoading {
   return useContext(LoadingContext);
 }
+
+const GhostContext = createContext(false);
+
+/** Inside it, fields and section text draw as their skeleton: the copy that fades out over an arriving step. */
+export function GhostProvider({ children }: { children: ReactNode }) {
+  return <GhostContext.Provider value={true}>{children}</GhostContext.Provider>;
+}
+
+export function useGhost(): boolean {
+  return useContext(GhostContext);
+}

@@ -10,7 +10,7 @@ import { inDrawOrder, placementStyle, type Placement } from "../layouts/placemen
 import type { Layout } from "../layouts/layout";
 import { cn } from "../utils/cn";
 import { useInterpolate } from "../interpolation/InterpolationContext";
-import { useFormLoading } from "../loading/LoadingContext";
+import { useFormLoading, useGhost } from "../loading/LoadingContext";
 
 export type SectionRendererProps = {
   section: Section;
@@ -53,6 +53,7 @@ export function SectionRenderer({
   const sectionRef = useRef<HTMLElement>(null);
   const fill = useInterpolate();
   const loading = useFormLoading().status === "loading";
+  const ghost = useGhost();
 
   const sectionLayout = theme.layout?.sectionLayout ?? "card";
   const presentation = section.presentation ?? sections;
@@ -76,16 +77,19 @@ export function SectionRenderer({
       className={cn("flex flex-col gap-6", frameClass)}
       aria-labelledby={`fc-section-title-${section.id}`}
     >
-      {section.title && (
+      {section.title && !ghost && (
         <h2 id={`fc-section-title-${section.id}`} className={TITLE_CLASS[presentation]}>
           {fill(section.title)}
         </h2>
       )}
-      {section.description && presentation === "full" && (
+      {section.description && presentation === "full" && !ghost && (
         <p className="text-sm text-muted-foreground -mt-2">{fill(section.description)}</p>
       )}
-      {loading && !section.title && presentation !== "hidden" && (
-        <span className="fc-skeleton fc-skeleton--title" aria-hidden="true" />
+      {(ghost || (loading && !section.title)) && presentation !== "hidden" && (
+        <span className={`fc-skeleton fc-skeleton--section-${presentation}`} aria-hidden="true" />
+      )}
+      {ghost && section.description && presentation === "full" && (
+        <span className="fc-skeleton fc-skeleton--section-description" aria-hidden="true" />
       )}
 
       <div className="fc-field-grid">

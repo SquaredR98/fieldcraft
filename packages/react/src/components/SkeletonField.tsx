@@ -1,5 +1,6 @@
 import type { FieldProps } from "../registry/field-registry";
 import { useSlots } from "../slots/SlotsContext";
+import { useGhost } from "../loading/LoadingContext";
 import { skeletonCount, skeletonShape, type SkeletonShape } from "../utils/skeleton-shape";
 
 const bar = (modifier: string, key?: number) => (
@@ -60,6 +61,7 @@ function Shape({ shape, count }: { shape: SkeletonShape; count: number }) {
  */
 export function SkeletonField({ field }: FieldProps) {
   const { FieldSkeleton } = useSlots();
+  const ghost = useGhost();
   const shape = skeletonShape(field.type);
   if (FieldSkeleton) {
     return <FieldSkeleton field={field} shape={shape} />;
@@ -67,7 +69,7 @@ export function SkeletonField({ field }: FieldProps) {
   const labelled = !["none", "title", "screen", "block", "lines", "media"].includes(shape);
   return (
     <div className="fc-skeleton-field" data-slot="field-skeleton" data-field-type={field.type} aria-hidden="true">
-      {labelled && (field.label ? <span className="fc-skeleton-label">{field.label}</span> : bar("label"))}
+      {labelled && (field.label && !ghost ? <span className="fc-skeleton-label">{field.label}</span> : bar("label"))}
       <Shape shape={shape} count={skeletonCount(field)} />
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { useFormLoading } from "../loading/LoadingContext";
+import { GhostProvider, useFormLoading } from "../loading/LoadingContext";
 import type { FormEngine } from "@squaredr/fieldcraft";
 import { useLayout } from "../layouts/LayoutContext";
 import { useStepTransition } from "../hooks/useStepTransition";
@@ -15,10 +15,11 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
   const motion = resolveMotion(useLayout().motion);
   const loading = useFormLoading().status === "loading";
   // A step that was drawn as a skeleton fades in when its content arrives.
-  const [seen, setSeen] = useState({ loading, step: transition.stepId, reveal: false });
+  // `ghost`: the skeleton drawn over the arriving step, fading out, then gone.
+  const [seen, setSeen] = useState({ loading, step: transition.stepId, reveal: false, ghost: false });
   if (seen.loading !== loading || seen.step !== transition.stepId) {
-    const sameStep = seen.step === transition.stepId;
-    setSeen({ loading, step: transition.stepId, reveal: sameStep && seen.loading && !loading });
+    const reveal = seen.step === transition.stepId && seen.loading && !loading;
+    setSeen({ loading, step: transition.stepId, reveal, ghost: reveal });
   }
   const reveal = seen.reveal;
   const style = transition.isFirst ? motion.first : motion.enter;
@@ -56,6 +57,16 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
       style={vars}
     >
       {children}
+      {seen.ghost && (
+        <div
+          className="fc-step__ghost"
+          aria-hidden="true"
+          inert
+          onAnimationEnd={() => setSeen((s) => ({ ...s, ghost: false }))}
+        >
+          <GhostProvider>{children}</GhostProvider>
+        </div>
+      )}
     </div>
   );
 }

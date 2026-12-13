@@ -25,7 +25,7 @@ Back and Next stay where they are but are held until the step arrives, so no one
 
 ## Timing and the hand-over
 
-The skeleton appears only if loading takes longer than **150 ms**, so a quick load or a prefetched step never flashes grey. When the content arrives, the step fades in rather than snapping into place. A step reached by moving forward or back still slides as usual; the fade is only for a step that was waiting.
+The skeleton appears only if loading takes longer than **150 ms**, so a quick load or a prefetched step never flashes grey. Its shapes have the real fields' sizes and spacing, so when the content arrives nothing moves. The hand-over is a crossfade: the step is there at once, and the skeleton, laid over it, fades out. There is never a blank frame. A step reached by moving forward or back still slides as usual.
 
 ## Settings
 
@@ -56,7 +56,7 @@ These CSS variables tune the built-in look:
 |---|---|---|
 | `--fc-skeleton-color` | the theme's border colour | The shapes' colour |
 | `--fc-loading-delay` | `150ms` | Set from `loading.delay` |
-| `--fc-reveal-duration` | `280ms` | How long the step takes to fade in |
+| `--fc-reveal-duration` | `280ms` | How long the skeleton takes to fade out over the arrived step |
 
 ## Your own skeleton
 
