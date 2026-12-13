@@ -129,6 +129,7 @@ describe("the schema check", () => {
   });
 
   it("accepts references to fields that exist", () => {
-    expect(() => validateSchema(schema([name, { ...speed, helpText: "For {{name}}" }]))).not.toThrow();
+    const withRef = schema([name, { ...speed, helpText: "For {{name}}" }]);
+    expect(() => validateSchema(withRef)).not.toThrow();
   });
 });

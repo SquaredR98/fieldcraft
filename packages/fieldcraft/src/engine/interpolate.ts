@@ -41,6 +41,19 @@ function optionLabel(field: Question, value: unknown): string | undefined {
   return field.options?.find((option) => String(option.value) === String(value))?.label;
 }
 
+function yesNo(value: boolean, field: Question): string {
+  const config = field.config as { trueLabel?: string; falseLabel?: string } | undefined;
+  const fallback = value ? (config?.trueLabel ?? "Yes") : (config?.falseLabel ?? "No");
+  return optionLabel(field, value) ?? fallback;
+}
+
+/** An object answer (an address, a name): its text parts, joined. */
+function parts(value: object): string {
+  const isText = (part: unknown) =>
+    part !== undefined && part !== null && part !== "" && typeof part !== "object";
+  return Object.values(value).filter(isText).map(String).join(", ");
+}
+
 /** An answer as the respondent would read it: option labels, not stored values. */
 export function displayValue(value: unknown, field: Question): string {
   if (value === undefined || value === null || value === "") {
@@ -50,15 +63,10 @@ export function displayValue(value: unknown, field: Question): string {
     return value.map((item) => displayValue(item, field)).filter(Boolean).join(", ");
   }
   if (typeof value === "boolean") {
-    const config = field.config as { trueLabel?: string; falseLabel?: string } | undefined;
-    const label = optionLabel(field, value);
-    return label ?? (value ? (config?.trueLabel ?? "Yes") : (config?.falseLabel ?? "No"));
+    return yesNo(value, field);
   }
   if (typeof value === "object") {
-    return Object.values(value as Record<string, unknown>)
-      .filter((part) => part !== undefined && part !== null && part !== "" && typeof part !== "object")
-      .map(String)
-      .join(", ");
+    return parts(value);
   }
   return optionLabel(field, value) ?? String(value);
 }
