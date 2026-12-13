@@ -19,6 +19,7 @@ const LAYOUT_LABELS: Record<StageLayout, string> = {
   focus: "Focus",
   split: "Split",
   stepper: "Stepper",
+  embed: "Embed",
 };
 
 export const STAGE_LAYOUTS = (Object.keys(LAYOUT_LABELS) as StageLayout[]).map((id) => ({

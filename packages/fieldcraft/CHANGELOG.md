@@ -119,6 +119,9 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`embed` layout (L6).** No frame of its own for a form inside another
+  page: no card, no progress, and sections render as plain blocks rather
+  than labelled regions, so the form adds no landmarks to the host page.
 - **`stepper` layout (L5).** A rail of steps down the left with their
   status from the respondent's path: done (tick), current, upcoming, and
   skipped (reached once, then left behind by a changed answer; dimmed,

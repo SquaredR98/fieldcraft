@@ -472,7 +472,7 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "embed",
     name: "Embed",
-    status: "planned",
+    status: "built",
     milestone: "L6",
     flow: "any",
     summary: "No chrome at all: no card, no landmarks. The host page frames it.",

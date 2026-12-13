@@ -58,7 +58,7 @@ export function SectionRenderer({
   const sectionLayout = theme.layout?.sectionLayout ?? "card";
   const presentation = section.presentation ?? sections;
   const frameClass =
-    shell === "page" || shell === "focus" || shell === "split" || shell === "stepper"
+    shell === "page" || shell === "focus" || shell === "split" || shell === "stepper" || shell === "embed"
       ? "fc-section--page"
       : (sectionVariants[sectionLayout] ?? sectionVariants.card);
   const fields = inDrawOrder(visibleFields);
@@ -71,11 +71,13 @@ export function SectionRenderer({
     focusable?.focus();
   }, [autoFocus, section.id]);
 
+  // Embedded in someone else's page, a section adds no landmark of its own.
+  const Frame = shell === "embed" ? "div" : "section";
   return (
-    <section
-      ref={sectionRef}
+    <Frame
+      ref={sectionRef as React.RefObject<HTMLDivElement>}
       className={cn("flex flex-col gap-6", frameClass)}
-      aria-labelledby={`fc-section-title-${section.id}`}
+      aria-labelledby={shell === "embed" ? undefined : `fc-section-title-${section.id}`}
     >
       {section.title && !ghost && (
         <h2 id={`fc-section-title-${section.id}`} className={TITLE_CLASS[presentation]}>
@@ -119,6 +121,6 @@ export function SectionRenderer({
           />
         ))}
       </div>
-    </section>
+    </Frame>
   );
 }

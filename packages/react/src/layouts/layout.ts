@@ -18,9 +18,10 @@ export type Layout = {
    * time, large, in the middle of the screen. `split`: a side panel (see
    * `aside`) with the fields beside it; on a phone the panel is a strip on top.
    * `stepper`: a rail of steps with their status, clickable where the
-   * engine allows; on a phone, a strip that opens the list.
+   * engine allows; on a phone, a strip that opens the list. `embed`: no
+   * frame and no landmarks of its own, for a form inside another page.
    */
-  shell: "card" | "page" | "focus" | "split" | "stepper";
+  shell: "card" | "page" | "focus" | "split" | "stepper" | "embed";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
   /**
@@ -183,6 +184,21 @@ export const layouts = {
     shell: "stepper",
     progress: "none",
     navigation: "responsive",
+    header: "none",
+    placement: "stack",
+    sections: "full",
+    labels: "top",
+    density: "comfortable",
+    choices: "vertical",
+    keys: "none",
+    motion: "slide",
+    aside: "none",
+  },
+  /** No frame of its own, for a form inside someone else's page or widget (L6). */
+  embed: {
+    shell: "embed",
+    progress: "none",
+    navigation: "inline",
     header: "none",
     placement: "stack",
     sections: "full",
