@@ -906,54 +906,36 @@
     background: var(--fc-skeleton-color, var(--border));
   }
 
+  /* A solid control in its real size; its own text, if any, is invisible. */
+  .fc-skeleton-fill {
+    border-color: transparent;
+    color: transparent;
+  }
+
+  /* A bordered container (an option row, a card) in its real size. */
+  .fc-skeleton-outline {
+    border-color: var(--fc-skeleton-color, var(--border));
+    color: transparent;
+    background: transparent;
+  }
+
+  /* Text as it will read, masked: the same width and lines as the real words. */
+  .fc-skeleton-text {
+    display: inline;
+    color: transparent;
+    border-radius: 0.25rem;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
   .fc-skeleton--label { width: 40%; height: 0.875rem; }
-  .fc-skeleton--input { height: 2.25rem; }
-  .fc-skeleton--area { height: 6rem; }
-  .fc-skeleton--option { height: 2.75rem; }
-  .fc-skeleton--point { flex: 1; height: 2.25rem; }
-  .fc-skeleton--drop { height: 8rem; }
-  .fc-skeleton--cell { height: 2rem; }
-  .fc-skeleton--box { width: 1rem; height: 1rem; flex-shrink: 0; }
-  .fc-skeleton--line { width: 100%; height: 0.875rem; }
   .fc-skeleton--line-short { width: 60%; height: 0.875rem; }
-  .fc-skeleton--block { height: 4rem; }
   .fc-skeleton--title { width: 45%; height: 1.25rem; margin-block: 0.25rem; }
   .fc-skeleton--section-full { width: 45%; height: 1.25rem; margin-block: 0.25rem; }
   .fc-skeleton--section-compact { width: 25%; height: 0.75rem; margin-block: 0.1875rem; }
   /* The split panel title: 1.5rem text on a 1.25 line. */
   .fc-split__intro .fc-skeleton--title { height: 1.5rem; margin-block: 0.1875rem; }
   .fc-skeleton--section-description { width: 60%; height: 0.875rem; margin-block: -0.3125rem 0.1875rem; }
-  .fc-skeleton--media { aspect-ratio: 16 / 9; }
-  .fc-skeleton--button { width: 8rem; height: 2.25rem; }
-
-  .fc-skeleton-options,
-  .fc-skeleton-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .fc-skeleton-stack--center {
-    align-items: center;
-  }
-
-  .fc-skeleton-scale,
-  .fc-skeleton-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .fc-skeleton-row > .fc-skeleton--input,
-  .fc-skeleton-row > .fc-skeleton--line {
-    flex: 1;
-  }
-
-  .fc-skeleton-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
 
   [data-loading] .fc-skeleton {
     animation: fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards;

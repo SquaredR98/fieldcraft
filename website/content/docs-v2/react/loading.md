@@ -19,7 +19,7 @@ The skeleton is not a generic placeholder. It is the real step in the real layou
 | Address, payment, repeater | Stacked bars |
 | Info block, rich text, image, video, welcome screen | Lines, a block, a picture frame, a heading and button |
 
-A known label shows as text; only what is missing is a shape. Section titles, the `focus` chapter header and the `split` panel (its intro and any section whose text has not arrived) keep their places too. Because the skeleton has the step's size and layout, nothing moves when the content lands.
+Each shape is built from the real component's own markup and classes, with its text masked (the real words, hidden behind the shimmer), so it is the real field's size: same height, same wrapping, same option rows, in every layout. A known label shows as text; text not yet arrived (lean engine) is a bar. The one exception is an image with no `height` in its config: nobody knows its height until the picture downloads. Section titles, the `focus` chapter header and the `split` panel (its intro and any section whose text has not arrived) keep their places too. Because the skeleton has the step's size and layout, nothing moves when the content lands.
 
 Back and Next stay where they are but are held until the step arrives, so no one can move past a step they have not seen. Screen readers hear "Loading…" once.
 

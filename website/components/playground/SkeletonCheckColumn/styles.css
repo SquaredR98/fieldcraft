@@ -1,0 +1,15 @@
+.fc-pg-skcheck__column {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--pg-rule);
+  border-radius: 12px;
+  background: var(--pg-bg);
+}
+
+.fc-pg-skcheck__heading {
+  margin-bottom: 16px;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pg-muted);
+}

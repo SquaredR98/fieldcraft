@@ -1,92 +1,72 @@
+import { isDisplayType } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../registry/field-registry";
 import { useSlots } from "../slots/SlotsContext";
 import { useGhost } from "../loading/LoadingContext";
-import { skeletonCount, skeletonShape, type SkeletonShape } from "../utils/skeleton-shape";
+import { useLayout } from "../layouts/LayoutContext";
+import { useText } from "../messages/MessagesContext";
+import { fieldMessages } from "../messages/field-messages";
+import { skeletonShape } from "../utils/skeleton-shape";
+import { useFormActions } from "./FormActionsContext";
+import { ControlShape, DisplayShape, Masked } from "./SkeletonShapes";
 
-const bar = (modifier: string, key?: number) => (
-  <span key={key} className={`fc-skeleton fc-skeleton--${modifier}`} />
-);
-
-function Shape({ shape, count }: { shape: SkeletonShape; count: number }) {
-  switch (shape) {
-    case "none":
-      return null;
-    case "area":
-      return bar("area");
-    case "options":
-      return (
-        <span className="fc-skeleton-options">
-          {Array.from({ length: count }, (_, i) => (
-            <span key={i} className="fc-skeleton fc-skeleton--option" data-slot="skeleton-option" />
-          ))}
-        </span>
-      );
-    case "scale":
-      return <span className="fc-skeleton-scale">{Array.from({ length: count }, (_, i) => bar("point", i))}</span>;
-    case "drop":
-      return bar("drop");
-    case "stack":
-      return <span className="fc-skeleton-stack">{[0, 1, 2].map((i) => bar("input", i))}</span>;
-    case "row":
-      return <span className="fc-skeleton-row">{[0, 1, 2].map((i) => bar("input", i))}</span>;
-    case "grid":
-      return <span className="fc-skeleton-grid">{Array.from({ length: 6 }, (_, i) => bar("cell", i))}</span>;
-    case "check":
-      return <span className="fc-skeleton-row">{bar("box")}{bar("line")}</span>;
-    case "block":
-      return bar("block");
-    case "lines":
-      return <span className="fc-skeleton-stack">{["line", "line", "line-short"].map((m, i) => bar(m, i))}</span>;
-    case "title":
-      return bar("title");
-    case "media":
-      return bar("media");
-    case "screen":
-      return (
-        <span className="fc-skeleton-stack fc-skeleton-stack--center">
-          {bar("title")}
-          {bar("line")}
-          {bar("button")}
-        </span>
-      );
-    default:
-      return bar("input");
-  }
-}
+const bar = (modifier: string) => <span className={`fc-skeleton fc-skeleton--${modifier}`} />;
 
 /**
- * Stands in for any field while its text or code loads. Its markup is the
- * real field wrapper's (label line, required mark, help text, spacing), so
- * the arriving field takes exactly its place; only the control is a shape.
- * A label not yet known is a bar of the label's height. A `FieldSkeleton`
- * slot replaces it.
+ * Stands in for any field while its text or code loads. It uses the real
+ * field's markup and classes (label line, required mark, help text, the
+ * control's boxes), so the arriving field takes exactly its place; text it
+ * knows is masked, text it does not is a bar. A `FieldSkeleton` slot
+ * replaces it.
  */
 export function SkeletonField({ field }: FieldProps) {
   const { FieldSkeleton } = useSlots();
   const ghost = useGhost();
-  const shape = skeletonShape(field.type);
+  const frame = useLayout();
+  const t = useText(fieldMessages);
+  const { atEnd } = useFormActions();
   if (FieldSkeleton) {
-    return <FieldSkeleton field={field} shape={shape} />;
+    return <FieldSkeleton field={field} shape={skeletonShape(field.type)} />;
   }
-  const labelled = !["none", "title", "screen", "block", "lines", "media"].includes(shape);
+  if (field.type === "hidden") {
+    return null;
+  }
   const showText = ghost !== "bars";
+  const body = isDisplayType(field.type) ? (
+    <DisplayShape field={field} t={t} atEnd={atEnd} />
+  ) : (
+    <div data-slot="field" className="flex flex-col gap-1.5">
+      {field.type !== "consent" &&
+        (field.label && showText ? (
+          <span className="text-sm font-medium leading-none">
+            {field.label}
+            {field.required && <span className="text-destructive"> *</span>}
+          </span>
+        ) : (
+          bar("label")
+        ))}
+      {field.helpText && showText && field.type !== "consent" && (
+        <p className="text-sm text-muted-foreground">{field.helpText}</p>
+      )}
+      {field.type === "consent" ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start gap-3">
+            <span className="fc-skeleton-outline mt-0.5 size-4 shrink-0 rounded-[4px] border" />
+            <Masked className="text-sm leading-relaxed">
+              {String((field.config as { checkboxLabel?: string; text?: string } | undefined)?.checkboxLabel ?? field.label)}
+            </Masked>
+          </div>
+          {(field.config as { expandableText?: string } | undefined)?.expandableText && (
+            <Masked className="self-start text-xs">{t("consent.readMore")}</Masked>
+          )}
+        </div>
+      ) : (
+        <ControlShape field={field} layout={frame.choices} keys={frame.keys} t={t} />
+      )}
+    </div>
+  );
   return (
     <div className="fc-skeleton-field" data-slot="field-skeleton" data-field-type={field.type} aria-hidden="true">
-      <div data-slot="field" className="flex flex-col gap-1.5">
-        {labelled &&
-          (field.label && showText ? (
-            <span className="text-sm font-medium leading-none">
-              {field.label}
-              {field.required && <span className="text-destructive"> *</span>}
-            </span>
-          ) : (
-            bar("label")
-          ))}
-        {labelled && field.helpText && showText && (
-          <p className="text-sm text-muted-foreground">{field.helpText}</p>
-        )}
-        <Shape shape={shape} count={skeletonCount(field)} />
-      </div>
+      {body}
     </div>
   );
 }
