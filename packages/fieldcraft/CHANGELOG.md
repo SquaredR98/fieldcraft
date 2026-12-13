@@ -119,6 +119,14 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **`stepper` layout (L5).** A rail of steps down the left with their
+  status from the respondent's path: done (tick), current, upcoming, and
+  skipped (reached once, then left behind by a changed answer; dimmed,
+  marked Skipped). A step is a button only when the engine allows going
+  there (`goToStep`). On a phone the rail is a strip, "Step 2 of 4 ·
+  Title", that opens the list; buttons pinned to the bottom. Conversational
+  lists sections; classic shows links. `useStepList`, a `Stepper` slot,
+  `stepper.*` messages, `--fc-stepper-width` / `--fc-stepper-main-width`.
 - **Loading draws the step itself.** While a step's text (lean engine) or
   a field's code loads, the real step is drawn in its real layout with
   every field as the outline of its control (input bar, one row per

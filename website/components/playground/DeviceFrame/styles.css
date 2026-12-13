@@ -115,13 +115,13 @@
   padding: 32px 40px 0;
 }
 
-/* A split form owns its page: no inset, so the panel meets the screen edges. */
-.fc-pg-device[data-device][data-layout="split"] .fc-pg-device__screen {
+/* Split and stepper forms own their page: no inset, so the panel meets the screen edges. */
+.fc-pg-device[data-device]:is([data-layout="split"], [data-layout="stepper"]) .fc-pg-device__screen {
   padding-right: 0;
   padding-left: 0;
 }
 
-.fc-pg-device[data-device="desktop"][data-layout="split"] .fc-pg-device__screen {
+.fc-pg-device[data-device="desktop"]:is([data-layout="split"], [data-layout="stepper"]) .fc-pg-device__screen {
   padding-top: 0;
 }
 

@@ -204,6 +204,7 @@ function MyHeader({ engine }) {
 - `useStepProgress` counts questions in conversational mode (`unit: 'question'`) and sections in stepped mode (`unit: 'section'`). Classic has no steps, so it returns `null`.
 - `useChapters` marks each visible section `done`, `current` or `upcoming`, as the `focus` layout's segmented bar does.
 - `useStepNavigation` moves by question or by section to match the display mode. `next()` never submits: on the last step (`isLast`), render a `type="submit"` button inside the form and the renderer submits, with your `onSubmit` and error handling.
+- `useStepList` lists the sections as steps with their status (`done`, `current`, `upcoming`, `skipped`), `canGo` and `go()`, as the `stepper` rail shows them.
 - `useChoiceKeys(ref, keys)` gives your own components the choice-key handling (see [Layouts](/docs/react/layouts#choice-keys)).
 
 ## Next steps

@@ -49,8 +49,16 @@ export { StepPlaceholder } from "./components/StepPlaceholder";
 export { defaultAutoAdvanceTypes, type AutoAdvance } from "./utils/auto-advance";
 export { choiceKey, choiceIndex, type ChoiceKeys } from "./utils/choice-keys";
 export { useChoiceKeys } from "./hooks/useChoiceKeys";
-export { useChapters, useStepNavigation, useStepProgress } from "./hooks/useSteps";
-export type { ChapterState, Chapters, StepNavigation, StepProgress } from "./utils/steps";
+export { useChapters, useStepList, useStepNavigation, useStepProgress } from "./hooks/useSteps";
+export type {
+  ChapterState,
+  Chapters,
+  StepItem,
+  StepList,
+  StepNavigation,
+  StepProgress,
+  StepStatus,
+} from "./utils/steps";
 
 // ---- Slots ----
 export {
@@ -65,6 +73,7 @@ export {
   type NoticeSlotProps,
   type Slots,
   type StepTransitionSlotProps,
+  type StepperSlotProps,
 } from "./slots/SlotsContext";
 export { useStepTransition, type StepTransition } from "./hooks/useStepTransition";
 export { useReducedMotion } from "./hooks/useReducedMotion";

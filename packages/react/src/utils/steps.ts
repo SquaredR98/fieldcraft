@@ -123,3 +123,76 @@ export function stepCompanions(
   const rest = fields.slice(at + 1);
   return { before: fields.slice(start, at), after: rest.some(isQuestionStep) ? [] : rest };
 }
+
+export type StepStatus = "done" | "current" | "upcoming" | "skipped";
+
+/** One section as a step of the respondent's journey. */
+export type StepItem = {
+  id: string;
+  title?: string;
+  status: StepStatus;
+  /** True when the engine lets the respondent go there now. */
+  canGo: boolean;
+  /** Goes there through the engine's guard; false when refused. */
+  go: () => boolean;
+  /** Its text has not arrived yet (lean engine). */
+  pending?: boolean;
+};
+
+export type StepList = {
+  steps: StepItem[];
+  /** One-based position of the current step among the steps not skipped. */
+  current: number;
+  total: number;
+};
+
+/**
+ * The sections as steps, from the respondent's path: `done` (on the path),
+ * `current`, `upcoming` (not reached), or `skipped` (reached once, but left
+ * behind when an answer changed the route).
+ */
+export function stepList(engine: FormEngine, state: FormState): StepList {
+  const schema = engine.getSchema();
+  const conversational = modeOf(engine) === "conversational";
+  const sectionOf = new Map<string, string>();
+  for (const section of schema.sections) {
+    for (const question of section.questions) sectionOf.set(question.id, section.id);
+  }
+  // Where the path enters each section: the step to go to for it.
+  const entry = new Map<string, string>();
+  for (const id of state.footprint) {
+    const section = conversational ? sectionOf.get(id) : id;
+    if (section && !entry.has(section)) entry.set(section, id);
+  }
+  const visible = new Set(state.visibleSectionIds);
+  const visited = new Set(state.visitedSectionIds);
+  const steps: StepItem[] = [];
+  for (const section of schema.sections) {
+    const onPath = entry.has(section.id);
+    const shown = visible.has(section.id);
+    if (!shown && !onPath && !visited.has(section.id)) continue;
+    const status: StepStatus =
+      section.id === state.currentSectionId
+        ? "current"
+        : !shown || (!onPath && visited.has(section.id))
+          ? "skipped"
+          : onPath
+            ? "done"
+            : "upcoming";
+    const target = entry.get(section.id);
+    const canGo = status === "done" && target !== undefined && engine.canGoToStep(target);
+    steps.push({
+      id: section.id,
+      title: section.title,
+      status,
+      canGo,
+      go: () => (target !== undefined ? engine.goToStep(target) : false),
+    });
+  }
+  const counted = steps.filter((s) => s.status !== "skipped");
+  return {
+    steps,
+    current: Math.max(1, counted.findIndex((s) => s.status === "current") + 1),
+    total: counted.length,
+  };
+}

@@ -144,6 +144,24 @@ function Story({ intro, chapters }: AsideSlotProps) {
 
 Yours is placed in the panel's column, so the two-column layout and the phone stack stay ours; style its contents as you like.
 
+## Stepper
+
+Replaces the `stepper` layout's rail. It gets `steps` (each `{ id, title, status, canGo, go }`), `current` and `total` (the position among steps not skipped), and `displayMode`.
+
+```tsx
+function MyRail({ steps }: StepperSlotProps) {
+  return (
+    <ol>
+      {steps.map((s) => (
+        <li key={s.id} data-status={s.status}>
+          {s.canGo ? <button type="button" onClick={s.go}>{s.title}</button> : s.title}
+        </li>
+      ))}
+    </ol>
+  )
+}
+```
+
 ## Loading and FieldSkeleton
 
 `Loading` replaces the loading skeleton and the failure notice; `FieldSkeleton` replaces one field's shape while it loads. Their props and examples are on [Loading](/docs/react/loading#your-own-skeleton).

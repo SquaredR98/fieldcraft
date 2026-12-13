@@ -21,6 +21,12 @@ export const coreMessages = {
   "progress.questionCount": "{current} / {total}",
   "sections.label": "Form sections",
   "split.journey": "Steps",
+  "stepper.label": "Steps",
+  "stepper.skipped": "Skipped",
+  "stepper.status.done": "completed",
+  "stepper.status.current": "current step",
+  "stepper.status.upcoming": "not started",
+  "stepper.status.skipped": "skipped step",
 
   "status.loading": "Loading…",
   "status.loadError": "This step could not be loaded.",

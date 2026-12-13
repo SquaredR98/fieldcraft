@@ -420,14 +420,14 @@ export const LAYOUTS: LayoutEntry[] = [
   {
     id: "stepper",
     name: "Stepper",
-    status: "planned",
+    status: "built",
     milestone: "L5",
     flow: "stepped",
-    summary: "Each step listed with its status, from the respondent's path; content on the right.",
+    summary: "A rail of steps with their status, from the respondent's path; the step beside it.",
     frame: [
-      "Done, current, ahead, abandoned, locked",
-      "A step is clickable only when the engine allows it",
-      "Collapses to a top row on mobile",
+      "Done (tick), current, upcoming, and skipped when a branch left it behind",
+      "A step is a button only when the engine allows going there",
+      "On a phone, a strip (Step 2 of 4 · Title) that opens the list",
     ],
     useCases: [
       {

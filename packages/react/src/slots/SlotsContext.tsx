@@ -1,7 +1,7 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from "react";
 import type { FormState, Question } from "@squaredr/fieldcraft";
 import type { SkeletonShape } from "../utils/skeleton-shape";
-import type { Chapters, StepNavigation, StepProgress } from "../utils/steps";
+import type { Chapters, StepList, StepNavigation, StepProgress } from "../utils/steps";
 import type { MotionStyle } from "../utils/motion";
 
 /** What a `Header` slot gets: the same state the built-in headers draw. */
@@ -77,6 +77,9 @@ export type LoadingSlotProps = {
 /** What a `FieldSkeleton` slot gets: one field while it loads. */
 export type FieldSkeletonSlotProps = { field: Question; shape: SkeletonShape };
 
+/** What a `Stepper` slot gets: the `stepper` layout's rail. */
+export type StepperSlotProps = StepList & { displayMode: "classic" | "stepped" | "conversational" };
+
 /** The pieces of UI around the fields that you can replace. */
 export type Slots = {
   Header: ComponentType<HeaderSlotProps>;
@@ -87,6 +90,7 @@ export type Slots = {
   Aside: ComponentType<AsideSlotProps>;
   Loading: ComponentType<LoadingSlotProps>;
   FieldSkeleton: ComponentType<FieldSkeletonSlotProps>;
+  Stepper: ComponentType<StepperSlotProps>;
 };
 
 const SlotsContext = createContext<Partial<Slots>>({});

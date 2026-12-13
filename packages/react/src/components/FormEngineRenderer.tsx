@@ -36,13 +36,15 @@ import {
   type AsideSlotProps,
   type LoadingSlotProps,
   type Slots,
+  type StepperSlotProps,
 } from "../slots/SlotsContext";
 import { SplitFrame } from "./SplitFrame";
+import { StepperFrame } from "./StepperFrame";
 import { SkeletonField } from "./SkeletonField";
 import { LoadingProvider, useFormLoading, type FormLoading } from "../loading/LoadingContext";
 import { useLoadingPhase } from "../hooks/useLoadingPhase";
 import { translate } from "../messages/default-messages";
-import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
+import { chapters as chapterInfo, stepList, stepNavigation, stepProgress } from "../utils/steps";
 import { useChoiceKeys } from "../hooks/useChoiceKeys";
 import type { AutoAdvance } from "../utils/auto-advance";
 import { NavigationButtons } from "./NavigationButtons";
@@ -284,6 +286,18 @@ export function FormRenderer({
   );
   const chapterNow = { ...chapterInfo(engine, state), title: fill(chapterInfo(engine, state).title ?? "") || undefined };
   const currentSection = schema.sections.find((s) => s.id === state.currentSectionId);
+  const steps = frame.shell === "stepper" ? stepList(engine, state) : null;
+  const stepperPanel: StepperSlotProps | null = steps
+    ? {
+        ...steps,
+        steps: steps.steps.map((s) => ({
+          ...s,
+          title: s.title && fill(s.title),
+          pending: (engine as Partial<LeanEngine>).hasContent?.(s.id) === false,
+        })),
+        displayMode: displayMode as StepperSlotProps["displayMode"],
+      }
+    : null;
   const splitPanel: AsideSlotProps | null =
     frame.shell === "split" && frame.aside !== "none"
       ? {
@@ -522,6 +536,7 @@ export function FormRenderer({
           (pinnedHeader || chapters) && "fc-form--pinned-header",
           frame.shell === "focus" && "fc-form--focus",
           frame.shell === "split" && "fc-form--split",
+          frame.shell === "stepper" && "fc-form--stepper",
           frame.labels === "side" && "fc-labels--side",
           frame.density === "compact" && "fc-density--compact",
           className,
@@ -569,6 +584,7 @@ export function FormRenderer({
                   </>
                 )}
                 <SplitFrame panel={splitPanel}>
+                <StepperFrame panel={stepperPanel}>
                 {waiting && slots?.Loading && (
                   <slots.Loading
                     status={waiting.status}
@@ -647,6 +663,7 @@ export function FormRenderer({
                     submitErrorLabel={submitErrorLabel}
                   />
                 )}
+                </StepperFrame>
                 </SplitFrame>
               </FormErrorBoundary>
             </FormActionsProvider>

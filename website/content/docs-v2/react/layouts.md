@@ -21,6 +21,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 | `app-shell` | App screens: mobile checkout, sign-up, booking | A header pinned to the top with the form title, "Step 2 of 4" and the progress bar; the form scrolls beneath it; Back and Next pinned to the bottom. The form sits in a centred column (40rem) while both bars span the screen. |
 | `focus` | One question at a time: intake, onboarding, quizzes, pulse surveys | The question large, in the middle of the screen. A pinned header with Back and "Part 2 of 4 · Section" over a bar with one segment per section. The one main button pinned to the bottom, full width on a phone. Choices lettered A, B, C; pressing a letter picks it. |
 | `split` | Onboarding, long intakes, anything where context helps | A tinted panel down the left: "Part 2 of 3", the current section's title and description, and the journey (every section, done / current / upcoming). The fields sit beside it, centred in their column. On a phone the panel becomes a strip on top with the part and the title, and the buttons are pinned to the bottom. |
+| `stepper` | Claims, KYC, long journeys where people move back and forth | A rail of steps down the left, joined by a line: done (a tick), current, upcoming, and skipped. A step is a button when the respondent can go there. The step's own title and fields sit beside the rail. On a phone the rail becomes a strip, "Step 2 of 4 · Incident", that opens the list; the buttons are pinned to the bottom. |
 
 `app-shell` works in every display mode: in stepped and conversational the header counts steps or questions, and in classic, which has no steps, it shows the title alone. A pinned header, like the sticky footer, uses `position: fixed`, so inside a container with `transform` or `contain: layout` it pins to that container.
 
@@ -34,7 +35,7 @@ How a form *moves* (all at once, a section per step, a question per step) is the
 
 ```ts
 type Layout = {
-  shell: 'card' | 'page' | 'focus' | 'split' // cards, page, one question mid-screen, or side panel + fields
+  shell: 'card' | 'page' | 'focus' | 'split' | 'stepper' // …, side panel + fields, or step rail + step
   progress: 'top' | 'bottom' | 'none'
   navigation: 'inline' | 'sticky' | 'responsive' | 'none' // sticky: pinned to the bottom; responsive: pinned on phones only
   header: 'none' | 'pinned' | 'chapters' // pinned: title and progress fixed to the top; chapters: Back and 'Part 2 of 4'
@@ -144,6 +145,21 @@ For an animation library, or to animate the step leaving, replace the frame with
 
 Replace the panel with your own (an illustration, a testimonial, a support link) through the `Aside` slot; see [Slots](/docs/react/slots#aside). Section titles and descriptions in the panel take `{{field}}` like any text.
 
+### The stepper rail
+
+Each step's status comes from the respondent's path, as the engine records it:
+
+| Status | Meaning | Clickable |
+|---|---|---|
+| `done` | On their path and passed (including steps after the current one, when they went back) | Yes, when the engine allows: going forward needs the steps in between to be valid |
+| `current` | Where they are | No |
+| `upcoming` | Not reached yet | No |
+| `skipped` | Reached once, then left behind when an answer changed the route; shown dimmed with "Skipped". Its answers are kept in case they come back | No |
+
+Clicking goes through the engine's `goToStep`, so the rail can never skip validation. In conversational mode the rail lists sections and follows the question on screen; in classic mode every section is a link to it.
+
+`useStepList(engine)` gives the same steps (`id`, `title`, `status`, `canGo`, `go()`), and the `Stepper` slot replaces the rail (see [Slots](/docs/react/slots#stepper)). The text is in `messages`: `stepper.label`, `stepper.skipped`, and the screen-reader status words `stepper.status.*`.
+
 ### Sizes you can change
 
 The layouts read these CSS variables, with the defaults shown. Set them on the form, or anywhere above it, at any breakpoint:
@@ -158,6 +174,8 @@ The layouts read these CSS variables, with the defaults shown. Set them on the f
 | `--fc-aside-background` | the primary colour at 6% over the page | The `split` panel's tint |
 | `--fc-split-main-width` | `40rem` | The widest the fields get beside the panel |
 | `--fc-split-min-height` | `100cqh` (the screen, or the nearest size container) | How tall the panel runs |
+| `--fc-stepper-width` | `16rem` | The `stepper` rail's width |
+| `--fc-stepper-main-width` | `40rem` | The widest the step gets beside the rail |
 | `--fc-frame-width` | the layout's `maxWidth` | The column the pinned bars line their content up with |
 
 Our rules sit in CSS cascade layers, so any CSS of yours that is not in a layer wins over them, whatever its specificity.

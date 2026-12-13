@@ -1018,3 +1018,252 @@
     opacity: 0.55;
   }
 }
+
+/* ─── layout "stepper": a rail of steps beside the step ───────────
+   Each step's marker and title by status (done, current, upcoming,
+   skipped), joined by a line. On a phone the rail is a strip, "Step 2 of
+   4 · Incident", that opens the list. */
+@layer components {
+  .fc-stepper {
+    display: grid;
+    grid-template-columns: var(--fc-stepper-width, 16rem) minmax(0, 1fr);
+    min-height: var(--fc-stepper-min-height, 100cqh);
+  }
+
+  .fc-stepper__rail {
+    padding: 2.5rem 1.5rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .fc-stepper__main {
+    justify-self: center;
+    width: 100%;
+    max-width: calc(var(--fc-stepper-main-width, 40rem) + 2 * clamp(1.25rem, 4vw, 4rem));
+    padding: 2.5rem clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .fc-stepper__strip {
+    display: none;
+  }
+
+  .fc-stepper__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fc-stepper__step {
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  /* The line from this step's marker down to the next one. */
+  .fc-stepper__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 1.75rem;
+    bottom: 0.25rem;
+    left: 0.75rem;
+    width: 1px;
+    background: var(--border);
+    transition: background-color 200ms ease;
+  }
+
+  .fc-stepper__step[data-state="done"]::before {
+    background: var(--primary);
+  }
+
+  .fc-stepper__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    color: var(--muted-foreground);
+    background: none;
+  }
+
+  button.fc-stepper__item,
+  a.fc-stepper__item {
+    cursor: pointer;
+  }
+
+  button.fc-stepper__item:hover .fc-stepper__title,
+  a.fc-stepper__item:hover .fc-stepper__title {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  button.fc-stepper__item:focus-visible,
+  a.fc-stepper__item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  .fc-stepper__marker {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--background);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+
+  .fc-stepper__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-top: 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .fc-stepper__note {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .fc-stepper__step[data-state="current"] .fc-stepper__item {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .fc-stepper__step[data-state="current"] .fc-stepper__marker {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .fc-stepper__step[data-state="done"] .fc-stepper__item {
+    color: var(--foreground);
+  }
+
+  .fc-stepper__step[data-state="done"] .fc-stepper__marker {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .fc-stepper__step[data-state="skipped"] {
+    opacity: 0.55;
+  }
+
+  .fc-stepper__step[data-state="skipped"] .fc-stepper__title {
+    text-decoration: line-through;
+  }
+
+  @media (max-width: 768px) {
+    .fc-stepper {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-stepper__rail {
+      padding: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-stepper__strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      border: 0;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--foreground);
+      background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
+      cursor: pointer;
+    }
+
+    .fc-stepper__chevron {
+      flex-shrink: 0;
+      transition: transform 200ms ease;
+    }
+
+    .fc-stepper__rail[data-open] .fc-stepper__chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Spacing on a div, not the list: host pages often reset list padding. */
+    .fc-stepper__panel {
+      display: none;
+      padding: 1rem 1.25rem 0;
+    }
+
+    .fc-stepper__rail[data-open] > .fc-stepper__panel {
+      display: block;
+    }
+
+    .fc-stepper__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @container (max-width: 768px) {
+    .fc-stepper {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-stepper__rail {
+      padding: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-stepper__strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      border: 0;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--foreground);
+      background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
+      cursor: pointer;
+    }
+
+    .fc-stepper__chevron {
+      flex-shrink: 0;
+      transition: transform 200ms ease;
+    }
+
+    .fc-stepper__rail[data-open] .fc-stepper__chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Spacing on a div, not the list: host pages often reset list padding. */
+    .fc-stepper__panel {
+      display: none;
+      padding: 1rem 1.25rem 0;
+    }
+
+    .fc-stepper__rail[data-open] > .fc-stepper__panel {
+      display: block;
+    }
+
+    .fc-stepper__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+}

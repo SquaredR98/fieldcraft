@@ -17,8 +17,10 @@ export type Layout = {
    * the page, separated by rules, full width. `focus`: one question at a
    * time, large, in the middle of the screen. `split`: a side panel (see
    * `aside`) with the fields beside it; on a phone the panel is a strip on top.
+   * `stepper`: a rail of steps with their status, clickable where the
+   * engine allows; on a phone, a strip that opens the list.
    */
-  shell: "card" | "page" | "focus" | "split";
+  shell: "card" | "page" | "focus" | "split" | "stepper";
   /** Where the display mode's progress goes: above the step, below it, or nowhere. */
   progress: "top" | "bottom" | "none";
   /**
@@ -175,6 +177,21 @@ export const layouts = {
     keys: "none",
     motion: "slide",
     aside: "both",
+  },
+  /** A rail of steps with their status, from the respondent's path: claims, KYC, long journeys (L5). */
+  stepper: {
+    shell: "stepper",
+    progress: "none",
+    navigation: "responsive",
+    header: "none",
+    placement: "stack",
+    sections: "full",
+    labels: "top",
+    density: "comfortable",
+    choices: "vertical",
+    keys: "none",
+    motion: "slide",
+    aside: "none",
   },
 } as const satisfies Record<string, Layout>;
 

@@ -38,8 +38,8 @@ describe("the Layouts view", () => {
   });
 
   it("labels a planned layout as a wireframe, drawn from the use case's fields", () => {
-    const { container } = openLayout("stepper", layout("stepper").useCases[0].id);
-    expect(screen.getByText(/Wireframe of a planned layout \(L5\)/)).toBeInTheDocument();
+    const { container } = openLayout("embed", layout("embed").useCases[0].id);
+    expect(screen.getByText(/Wireframe of a planned layout \(L6\)/)).toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
   });
 

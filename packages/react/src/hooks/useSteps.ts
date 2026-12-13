@@ -3,8 +3,10 @@ import { useEngineState } from "./useEngineState";
 import {
   chapters,
   stepNavigation,
+  stepList,
   stepProgress,
   type Chapters,
+  type StepList,
   type StepNavigation,
   type StepProgress,
 } from "../utils/steps";
@@ -22,4 +24,9 @@ export function useChapters(engine: FormEngine): Chapters {
 /** Back and forward for the display mode, for your own buttons. */
 export function useStepNavigation(engine: FormEngine): StepNavigation {
   return stepNavigation(engine, useEngineState(engine));
+}
+
+/** The sections as steps with their status, as the `stepper` rail shows them. */
+export function useStepList(engine: FormEngine): StepList {
+  return stepList(engine, useEngineState(engine));
 }
