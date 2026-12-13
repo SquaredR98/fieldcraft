@@ -1,26 +1,34 @@
 ---
 title: Your first form
-description: Build a multi-step contact form with validation, conditional logic, and submission — from an empty file to a working form.
+description: Build a stepped contact form with validation, a conditional field and submission, from install to a working form.
 ---
 
 ## What you'll build
 
-A contact form with three sections:
+A contact form with three steps:
 
-1. **Contact details** — name, email, phone (conditionally required)
-2. **Your message** — subject dropdown, message body, priority toggle
-3. **Confirmation** — consent checkbox, submit
+1. **Contact details**: name, email, and a phone number that appears only when the respondent prefers a call.
+2. **Your message**: subject, message body, an urgent toggle.
+3. **Confirm**: a consent checkbox, then a review of every answer, then submit.
 
-Along the way you'll use field types, validation, conditional required, `showIf`, and a submission callback.
+Along the way you use field types, validation, a conditional `required`, `showIf`, the review step and a submit callback.
 
-## Step 1: Create the schema
+## Step 1: Install
 
-Every form starts with a schema object. Create a file for it:
+```sh
+npm i @squaredr/fieldcraft react react-dom radix-ui dompurify
+```
+
+`react`, `react-dom`, `radix-ui` and `dompurify` are peer packages of the renderer. See [Installation](/docs/getting-started/installation) for the engine-only install.
+
+## Step 2: Create the schema
+
+A form is a schema: an object with an `id`, a `version`, `sections` of questions, and a `submitAction`. Start with an empty one:
 
 ```ts title="schemas/contact-form.ts"
 import type { FormEngineSchema } from '@squaredr/fieldcraft/react'
 
-export const contactFormSchema: FormEngineSchema = {
+export const contactFormSchema = {
   id: 'contact-form',
   version: '1.0.0',
   title: 'Contact Us',
@@ -28,85 +36,84 @@ export const contactFormSchema: FormEngineSchema = {
   settings: {
     displayMode: 'stepped',
     showProgress: true,
-    progressStyle: 'bar',
+    review: true,
   },
-  sections: [],
+  sections: [
+    /* steps 3 and 4 add the sections here */
+  ],
   submitAction: { type: 'callback' },
   onComplete: {
     type: 'message',
-    message: 'Thank you! We\'ll be in touch shortly.',
+    message: "Thank you! We'll be in touch shortly.",
   },
-}
+} satisfies FormEngineSchema
 ```
 
-The `id` and `version` are required — they're included in every submission so your backend knows which form and version generated the response. `displayMode: 'stepped'` means one section at a time with Next/Back navigation.
+- `id` and `version` go into every submitted response, so your backend knows which form and version produced it.
+- `displayMode: 'stepped'` shows one section at a time with Back and Next.
+- `review: true` adds a step before Submit that lists every answer, grouped by section, each with an Edit link. See [the review step](/docs/react/layouts#the-review-step).
+- `submitAction: { type: 'callback' }` means you handle the response in `onSubmit` (step 6).
 
-## Step 2: Add the first section
+## Step 3: Add the first section
 
-Add the contact details section to the `sections` array:
+Put this in the `sections` array:
 
-```ts title="schemas/contact-form.ts"
-sections: [
-  {
-    id: 'contact',
-    title: 'Contact Details',
-    questions: [
-      {
-        id: 'full_name',
-        type: 'short_text',
-        label: 'Full name',
-        required: true,
-        placeholder: 'Jane Smith',
-      },
-      {
-        id: 'email',
-        type: 'email',
-        label: 'Email address',
-        required: true,
-        helpText: 'We\'ll send a confirmation to this address.',
-      },
-      {
-        id: 'preferred_contact',
-        type: 'single_select',
-        label: 'Preferred contact method',
-        required: true,
-        options: [
-          { label: 'Email', value: 'email' },
-          { label: 'Phone', value: 'phone' },
-        ],
-      },
-      {
-        id: 'phone',
-        type: 'phone',
-        label: 'Phone number',
-        // Only required when preferred contact is phone
-        required: {
-          field: 'preferred_contact',
-          operator: 'eq',
-          value: 'phone',
-        },
-        // Only visible when preferred contact is phone
-        showIf: {
-          field: 'preferred_contact',
-          operator: 'eq',
-          value: 'phone',
-        },
-      },
-    ],
-  },
-],
+```ts
+{
+  id: 'contact',
+  title: 'Contact Details',
+  questions: [
+    {
+      id: 'full_name',
+      type: 'short_text',
+      label: 'Full name',
+      required: true,
+      placeholder: 'Jane Smith',
+      validation: [
+        { type: 'minLength', value: 2, message: 'Please enter your full name.' },
+      ],
+    },
+    {
+      id: 'email',
+      type: 'email',
+      label: 'Email address',
+      required: true,
+      helpText: "We'll send a confirmation to this address.",
+    },
+    {
+      id: 'preferred_contact',
+      type: 'single_select',
+      label: 'Preferred contact method',
+      required: true,
+      options: [
+        { label: 'Email', value: 'email' },
+        { label: 'Phone', value: 'phone' },
+      ],
+    },
+    {
+      id: 'phone',
+      type: 'phone',
+      label: 'Phone number',
+      // Required only when the respondent prefers a call
+      required: { field: 'preferred_contact', operator: 'eq', value: 'phone' },
+      // Shown only when the respondent prefers a call
+      showIf: { field: 'preferred_contact', operator: 'eq', value: 'phone' },
+    },
+  ],
+},
 ```
 
-Two things to notice:
+- **`validation`** is a list of rules. Each can carry its own `message`. The rule types are listed in [Validation](/docs/core-concepts/validation).
+- **Conditional `required`**: instead of `true`, pass a condition. The phone field is required only when "Phone" is chosen.
+- **`showIf`**: the phone field is hidden until "Phone" is chosen. A hidden field is not validated and is left out of the response.
 
-- **Conditional required**: The phone field uses a `ConditionExpression` instead of `true`/`false`. It's only required when the user selects "Phone" as their preferred contact method.
-- **`showIf`**: The phone field is hidden entirely until "Phone" is selected. Hidden fields are excluded from validation and submission — you can't fail validation on a field that isn't visible.
+More on both in [Conditional logic](/docs/core-concepts/conditional-logic).
 
-## Step 3: Add the message section
+## Step 4: Add the message and confirm sections
 
-Add a second section after the first:
+Add two more sections after the first:
 
-```ts title="schemas/contact-form.ts"
+```ts
 {
   id: 'message',
   title: 'Your Message',
@@ -130,36 +137,19 @@ Add a second section after the first:
       label: 'Message',
       required: true,
       placeholder: 'Describe what you need help with...',
-      config: {
-        type: 'long_text',
-        rows: 5,
-        maxLength: 2000,
-        showCharCount: true,
-      },
+      config: { type: 'long_text', rows: 5, maxLength: 2000, showCharCount: true },
     },
     {
       id: 'priority',
       type: 'boolean',
       label: 'This is urgent',
-      config: {
-        type: 'boolean',
-        style: 'toggle',
-        trueLabel: 'Yes',
-        falseLabel: 'No',
-      },
+      config: { type: 'boolean', style: 'toggle', trueLabel: 'Yes', falseLabel: 'No' },
     },
   ],
 },
-```
-
-The `config` object holds type-specific settings. A `long_text` field has `rows`, `maxLength`, and `showCharCount`. A `boolean` field can render as a toggle, radio, or checkbox. Each field type has its own config shape — see [Field types](/docs/core-concepts/field-types) for the full reference.
-
-## Step 4: Add the confirmation section
-
-```ts title="schemas/contact-form.ts"
 {
   id: 'confirm',
-  title: 'Confirm & Submit',
+  title: 'Confirm',
   questions: [
     {
       id: 'consent',
@@ -176,12 +166,17 @@ The `config` object holds type-specific settings. A `long_text` field has `rows`
 },
 ```
 
-## Step 5: Render the form
+`config` holds the settings that belong to one field type. A `long_text` takes `rows`, `maxLength` and `showCharCount`; a `boolean` can draw as a toggle, radio or checkbox. See [Field types](/docs/core-concepts/field-types) for each type's config.
 
-Create a page component that renders the form:
+Only input types take `required` and `validation`. The 10 display-only types (`info_block`, `divider`, `page_break` and so on) never do; the schema validator rejects them.
+
+## Step 5: Render it
 
 ```tsx title="app/contact/page.tsx"
+'use client'
+
 import { Form } from '@squaredr/fieldcraft/react'
+import '@squaredr/fieldcraft/react/styles.css'
 import { contactFormSchema } from '@/schemas/contact-form'
 
 export default function ContactPage() {
@@ -190,7 +185,6 @@ export default function ContactPage() {
       <Form
         schema={contactFormSchema}
         onSubmit={async (response) => {
-          // response includes schemaId, schemaVersion, values, submittedAt, sessionToken
           await fetch('/api/contact', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -203,36 +197,25 @@ export default function ContactPage() {
 }
 ```
 
-The `onSubmit` callback receives a `FormResponse` object — not raw values. It includes metadata like `schemaId`, `schemaVersion`, `submittedAt` (ISO timestamp), `sessionToken` (UUID), and `completionTimeMs` (time from form load to submit).
+`/react` is client-only, hence `'use client'` in a framework with server components. The stylesheet import is required.
 
-## Step 6: Add validation
+`onSubmit` receives a `FormResponse`, not bare values: `schemaId`, `schemaVersion`, `values`, `submittedAt`, `sessionToken`, and `completionTimeMs` when it is known. It runs only after every visible field passes validation. See [Form renderer](/docs/react/form-renderer) for what happens when submission fails.
 
-Go back to the email field and add validation rules:
+## Step 6: Try it
 
-```ts
-{
-  id: 'email',
-  type: 'email',
-  label: 'Email address',
-  required: true,
-  helpText: 'We\'ll send a confirmation to this address.',
-  validation: [
-    { type: 'email', message: 'Please enter a valid email address.' },
-  ],
-},
-```
+Run the app and walk the form:
 
-The `email` field type already has basic format checking built in. The explicit `validation` array lets you customise the error message or add additional rules. Available rule types: `required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `email`, `phone`, `url`, `date`, `fileSize`, `fileType`, `custom`, and `async`.
+- Press Next with the name empty: the field shows its error and the step does not change.
+- Choose "Email" as the contact method: no phone field. Choose "Phone": it appears and becomes required.
+- On the last step the button reads "Review answers" and opens the review. Edit jumps back to that section.
+- Fill in half the form and reload the page. The form offers **Resume** or **Start over**. Drafts need no setup in a browser; see [Drafts and prefill](/docs/submission/drafts-and-prefill).
 
-See [Validation](/docs/core-concepts/validation) for the complete reference.
+## Step 7: Theme it
 
-## Step 7: Apply a theme
-
-Pass a `FormEngineTheme` object to the `theme` prop to change the visual appearance:
+Pass a `theme` to change colours, type and shape:
 
 ```tsx
-import { Form } from '@squaredr/fieldcraft/react'
-import type { FormEngineTheme } from '@squaredr/fieldcraft'
+import { Form, type FormEngineTheme } from '@squaredr/fieldcraft/react'
 
 const myTheme: FormEngineTheme = {
   colors: {
@@ -243,137 +226,15 @@ const myTheme: FormEngineTheme = {
   },
 }
 
-<Form
-  schema={contactFormSchema}
-  theme={myTheme}
-  onSubmit={handleSubmit}
-/>
+<Form schema={contactFormSchema} theme={myTheme} onSubmit={handleSubmit} />
 ```
 
-If your host page defines CSS custom properties (`--background`, `--foreground`, `--primary`, etc.), the renderer inherits them automatically — no `theme` prop needed. For full theming details, see [Theming](/docs/react/theming).
-
-Twelve ready-made preset families with light and dark variants — 24 themes — are available via `PRESET_FAMILIES`. See [Theming](/docs/react/theming) for the list.
-
-## The complete schema
-
-Here's the full schema in one block:
-
-```ts title="schemas/contact-form.ts"
-import type { FormEngineSchema } from '@squaredr/fieldcraft/react'
-
-export const contactFormSchema: FormEngineSchema = {
-  id: 'contact-form',
-  version: '1.0.0',
-  title: 'Contact Us',
-  description: 'We usually respond within 24 hours.',
-  settings: {
-    displayMode: 'stepped',
-    showProgress: true,
-    progressStyle: 'bar',
-  },
-  sections: [
-    {
-      id: 'contact',
-      title: 'Contact Details',
-      questions: [
-        {
-          id: 'full_name',
-          type: 'short_text',
-          label: 'Full name',
-          required: true,
-          placeholder: 'Jane Smith',
-        },
-        {
-          id: 'email',
-          type: 'email',
-          label: 'Email address',
-          required: true,
-          helpText: 'We\'ll send a confirmation to this address.',
-          validation: [
-            { type: 'email', message: 'Please enter a valid email address.' },
-          ],
-        },
-        {
-          id: 'preferred_contact',
-          type: 'single_select',
-          label: 'Preferred contact method',
-          required: true,
-          options: [
-            { label: 'Email', value: 'email' },
-            { label: 'Phone', value: 'phone' },
-          ],
-        },
-        {
-          id: 'phone',
-          type: 'phone',
-          label: 'Phone number',
-          required: { field: 'preferred_contact', operator: 'eq', value: 'phone' },
-          showIf: { field: 'preferred_contact', operator: 'eq', value: 'phone' },
-        },
-      ],
-    },
-    {
-      id: 'message',
-      title: 'Your Message',
-      questions: [
-        {
-          id: 'subject',
-          type: 'dropdown',
-          label: 'Subject',
-          required: true,
-          options: [
-            { label: 'General enquiry', value: 'general' },
-            { label: 'Technical support', value: 'support' },
-            { label: 'Billing', value: 'billing' },
-            { label: 'Partnership', value: 'partnership' },
-          ],
-          config: { type: 'dropdown', searchable: false },
-        },
-        {
-          id: 'message',
-          type: 'long_text',
-          label: 'Message',
-          required: true,
-          placeholder: 'Describe what you need help with...',
-          config: { type: 'long_text', rows: 5, maxLength: 2000, showCharCount: true },
-        },
-        {
-          id: 'priority',
-          type: 'boolean',
-          label: 'This is urgent',
-          config: { type: 'boolean', style: 'toggle', trueLabel: 'Yes', falseLabel: 'No' },
-        },
-      ],
-    },
-    {
-      id: 'confirm',
-      title: 'Confirm & Submit',
-      questions: [
-        {
-          id: 'consent',
-          type: 'consent',
-          label: 'Data processing consent',
-          required: true,
-          config: {
-            type: 'consent',
-            text: 'I agree to the processing of my personal data in accordance with the privacy policy.',
-            checkboxLabel: 'I agree',
-          },
-        },
-      ],
-    },
-  ],
-  submitAction: { type: 'callback' },
-  onComplete: {
-    type: 'message',
-    message: 'Thank you! We\'ll be in touch shortly.',
-  },
-}
-```
+See [Theming](/docs/react/theming) for every token. The frame around the form (cards, stepper, side panel) is the `layout` prop; see [Layouts](/docs/react/layouts).
 
 ## Next steps
 
-- [Schema anatomy](/docs/core-concepts/schema-anatomy) — understand every property in the schema
-- [Field types](/docs/core-concepts/field-types) — all 34 input field types with their configs
-- [Conditional logic](/docs/core-concepts/conditional-logic) — `showIf`, jump rules, and conditional required
-- [Theming](/docs/react/theming) — customise colours, typography, spacing, and shape
+- [Schema anatomy](/docs/core-concepts/schema-anatomy): every property of the schema
+- [Field types](/docs/core-concepts/field-types): all input field types and their configs
+- [Conditional logic](/docs/core-concepts/conditional-logic): `showIf`, jump rules and conditional `required`
+- [Layouts](/docs/react/layouts): presets, the review step and the stepper
+- [Drafts and prefill](/docs/submission/drafts-and-prefill): resume, session tokens and prefill

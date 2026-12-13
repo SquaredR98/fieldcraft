@@ -10,6 +10,7 @@
     "multi-step-forms",
     "display-modes",
     "compiled-forms",
+    "flow-map",
     "telemetry"
   ]
 }

@@ -10,6 +10,8 @@ FieldCraft supports three display modes that change how the form is rendered wit
 One section at a time with Back/Next navigation and a progress bar. The user advances through sections sequentially. Validation runs per-section before allowing navigation.
 
 ```ts
+import type { FormEngineSchema } from '@squaredr/fieldcraft'
+
 const schema = {
   id: 'onboarding',
   version: '1.0.0',
@@ -28,7 +30,7 @@ const schema = {
   },
   sections: [/* ... */],
   submitAction: { type: 'callback' },
-}
+} satisfies FormEngineSchema
 ```
 
 ### Stepped mode settings
@@ -52,7 +54,13 @@ state.totalVisibleSections   // Total visible sections
 state.progressPercent        // 0–100
 state.canGoNext              // Can advance to next section
 state.canGoPrev              // Can go back to previous section
+state.stepNumber             // Position on the respondent's path (1-based)
+state.stepCount              // That plus the steps their answers lead to
+state.footprint              // Section ids visited, in order
+state.footprintIndex         // Where the current section sits in footprint
 ```
+
+The step counter follows the path the respondent takes, not the section list. When a branch skips sections, they are not counted, and the count changes as answers change the route. `progressPercent` follows it. See [Multi-step forms](/docs/core-concepts/multi-step-forms#step-counter-and-footprint).
 
 ## Classic
 
@@ -103,6 +111,9 @@ state.currentQuestionId         // ID of the active question
 state.currentQuestionIndex      // 0-based index among all visible questions
 state.totalVisibleQuestions     // Total visible steps (questions and screens)
 state.questionProgressPercent   // 0–100 (question-level)
+state.stepNumber                // Position on the respondent's path (1-based)
+state.stepCount                 // That plus the steps their answers lead to
+state.footprint                 // Question ids visited, in order
 state.canGoNextQuestion         // Can advance to next question
 state.canGoPrevQuestion         // Can go back to previous question
 ```
@@ -151,6 +162,8 @@ Steps hidden by `showIf` are excluded. If one becomes visible after the responde
 Display mode is read from the schema at engine creation time. To switch modes, create a new engine with a modified schema:
 
 ```tsx
+import { Form } from '@squaredr/fieldcraft/react'
+
 const [mode, setMode] = useState<'stepped' | 'classic' | 'conversational'>('stepped')
 
 const schema = useMemo(() => ({
@@ -165,5 +178,6 @@ const schema = useMemo(() => ({
 ## Next steps
 
 - [Multi-step forms](/docs/core-concepts/multi-step-forms) — section navigation, jump rules, progress tracking
+- [Layouts](/docs/react/layouts) — where progress and buttons sit in each mode (`focus` is built for one question at a time)
 - [Form](/docs/react/form-renderer) — the main component and its props
 - [Theming](/docs/react/theming) — customize the look of any display mode

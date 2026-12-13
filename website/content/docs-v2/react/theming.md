@@ -22,16 +22,16 @@ import { Form } from '@squaredr/fieldcraft/react'
 <Form schema={schema} onSubmit={handleSubmit} />
 ```
 
-This also applies to [FieldCraft Pro](/pro) components (FormBuilder, ResponseViewer, ThemeEditor) — they all auto-inherit from the host page's CSS variables and follow dark/light mode changes.
+A `theme` prop overrides only the values you set. Everything else keeps inheriting.
 
 ## Custom theme object
 
-Build a `FormEngineTheme` to control every visual aspect. All properties are optional — undefined values fall back to the host page's CSS variables or built-in defaults.
+Build a `FormEngineTheme` to control every visual aspect. All properties are optional. Unset values fall back to the host page's CSS variables, then to the stylesheet's defaults. `FormEngineTheme` is exported from both `@squaredr/fieldcraft` and `@squaredr/fieldcraft/react`.
 
 ```ts
 import type { FormEngineTheme } from '@squaredr/fieldcraft/react'
 
-const myTheme: FormEngineTheme = {
+const myTheme = {
   colors: {
     primary: '#0066cc',
     primaryForeground: '#ffffff',
@@ -66,10 +66,10 @@ const myTheme: FormEngineTheme = {
   },
   spacing: {
     base: 16,
-    sectionGap: '2rem',
-    fieldGap: '1.5rem',
-    inputPaddingX: '12px',
-    inputPaddingY: '8px',
+    sectionGap: 32,
+    fieldGap: 24,
+    inputPaddingX: 12,
+    inputPaddingY: 8,
   },
   layout: {
     maxWidth: '640px',
@@ -77,8 +77,10 @@ const myTheme: FormEngineTheme = {
     progressPosition: 'top',         // 'top' | 'bottom' | 'none'
     sectionLayout: 'card',           // 'card' | 'flat' | 'bordered'
   },
-}
+} satisfies FormEngineTheme
 ```
+
+Spacing values are numbers in pixels. Sizes and radii (`questionSize`, `inputRadius`, `maxWidth`) are CSS strings.
 
 Pass it to the renderer:
 
@@ -86,46 +88,55 @@ Pass it to the renderer:
 <Form schema={schema} theme={myTheme} onSubmit={handleSubmit} />
 ```
 
-## Presets
+## How theme colours map to variables
 
-Twelve ready-made preset families, each with a light and a dark variant — 24 themes in total. All colour pairs meet WCAG AA (4.5:1 for text, 3:1 for large text and UI).
+`themeToCssVars()` writes each colour twice: as `--fc-color-*`, and onto the shadcn-style variable the components read.
 
-| Key | Family | Character |
-|-----|--------|-----------|
-| `clean` | Clean | Minimal. Near-white ground, restrained blue. |
-| `indigo` | Indigo | Saturated violet-blue on a cool tinted ground. |
-| `azure` | Azure | Mid blue with neutral grey scaffolding. |
-| `mono` | Mono | Achromatic. Black primary, no hue anywhere. |
-| `forest` | Forest | Deep green primary, warm-neutral surfaces. |
-| `plum` | Plum | Deep aubergine primary, soft warm greys. |
-| `violet` | Violet | Indigo-violet primary on cool slate greys. |
-| `clinical` | Clinical | Professional and medical. Clean lines, cool palette. |
-| `paper` | Paper | Pure white ground, warm neutral text, blue accent. |
-| `sunset` | Sunset | Warm orange primary on a cream ground. |
-| `rose` | Rose | Deep pink primary, soft warm ground. |
-| `high-contrast` | High contrast | Accessibility-focused. Strong borders, large text. |
+| Theme colour | Variables set |
+|--------------|---------------|
+| `primary` | `--primary` |
+| `primaryForeground` | `--primary-foreground` |
+| `secondary`, `secondaryForeground` | `--secondary`, `--secondary-foreground` |
+| `error`, `errorForeground` | `--destructive`, `--destructive-foreground` |
+| `warning` | `--warning` |
+| `success` | `--success` |
+| `surface` | `--card`, `--popover`, `--accent` |
+| `background` | `--background`, `--muted` |
+| `text` | `--foreground`, `--card-foreground`, `--popover-foreground`, `--accent-foreground` |
+| `textMuted` | `--muted-foreground` |
+| `border` | `--border`, `--input` |
+| `borderFocus` | `--ring` |
+| `inputBackground` | `--input-background` |
+| `textDisabled` | `--fc-color-text-disabled` only |
+
+`warning` and `success` colour the notices under fields and any warning or success state. They have defaults in the stylesheet, so you only set them to change the tint.
+
+Typography, shape and spacing become `--fc-font-*`, `--fc-radius*` and `--fc-spacing-*`. `shape.radius` also sets `--radius`.
+
+## Layout settings
+
+`theme.layout` feeds the form's [layout](/docs/react/layouts). `maxWidth`, `alignment` and `progressPosition` become the layout's `maxWidth`, `align` and `progress`. A `layout` prop on `<Form>` wins over them. `sectionLayout` picks how a section is framed (`card`, `flat` or `bordered`). The page, focus, split, stepper, embed and dialog shells ignore it.
+
+## Dark mode
+
+The stylesheet defines one palette, the light one. Dark styles come from the `dark` class: add it to an ancestor such as `<html>`, and give the form dark colours by switching the theme:
 
 ```tsx
-import { PRESET_FAMILIES } from '@squaredr/fieldcraft-pro'
+const theme = isDark ? darkTheme : lightTheme
 
-// Each family has .light and .dark variants
-const theme = PRESET_FAMILIES.indigo.light
-const darkTheme = PRESET_FAMILIES.indigo.dark
+<Form schema={schema} theme={theme} onSubmit={save} />
 ```
 
-> **Availability.** The presets ship in the next `@squaredr/fieldcraft/react`
-> release. Until then they are importable from `@squaredr/fieldcraft-pro`.
-> Nothing about the theme format changes either way — a `FormEngineTheme` is
-> a plain object, so you can also copy one out and keep it in your own source.
+If you inherit from the host page instead, define your variables under `.dark` in your own CSS and the form follows.
 
 ## CSS custom properties
 
-The theme is converted to CSS custom properties (`--fc-*`) on the form root element. You can use these variables in your own CSS:
+The theme is converted to CSS custom properties on the form's wrapper element. Use them in your own CSS:
 
 ```css
 .my-form-wrapper {
-  border: 1px solid var(--fc-border);
-  background: var(--fc-surface);
+  border: 1px solid var(--border);
+  background: var(--card);
   font-family: var(--fc-font-family);
 }
 ```
@@ -137,7 +148,7 @@ Host page :root CSS variables (--background, --primary, etc.)
     → Inherited by Form automatically
     → theme prop overrides specific values via inline styles
     → themeToCssVars() converts to --fc-* variables
-    → shadcn/Radix components read these variables
+    → components read these variables
     → Your custom CSS can also read them
 ```
 
@@ -159,7 +170,7 @@ function App() {
 }
 ```
 
-The `useTheme()` hook accesses the current theme from context:
+`useTheme()` reads the current theme from context:
 
 ```tsx
 import { useTheme } from '@squaredr/fieldcraft/react'

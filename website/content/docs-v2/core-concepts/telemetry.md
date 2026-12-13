@@ -9,7 +9,7 @@ FieldCraft collects anonymous usage data so the maintainers can see which
 field types are actually used, how complex real schemas get, and which
 versions are live. That decides what gets built and what gets dropped.
 
-**It is on by default, and it never runs in a browser.**
+**It is on by default on Node and edge runtimes, and off in a browser unless you opt in.**
 
 That second part is the important one. `createEngine()` runs on every render,
 so browser telemetry would mean an event per visitor per page load — traffic
@@ -24,7 +24,7 @@ if it announces itself.
 
 ## What is collected
 
-When telemetry is enabled, the following data is sent once per `createEngine()` call (rate-limited to one event per schema ID per 24 hours):
+When telemetry is enabled, the following data is sent when an engine is created, at most once per schema ID per 24 hours in one process:
 
 | Data | Example | Purpose |
 |------|---------|---------|
@@ -33,9 +33,9 @@ When telemetry is enabled, the following data is sent once per `createEngine()` 
 | Section count | `3` | Understand form structure |
 | Field type distribution | `{ short_text: 5, email: 2 }` | Prioritize field type development |
 | Feature flags | `usesConditions: true` | Know which features are adopted |
-| Core version | `1.4.1` | Track version adoption |
+| Package version | the installed version | Track version adoption |
 | Node version | `20.11.0` | Ensure compatibility |
-| Runtime | `browser` | Understand deployment environments |
+| Runtime | `node` or `edge` | Understand deployment environments |
 | Schema valid | `true` | Track schema validation success rates |
 | Timestamp | `2026-08-05T10:30:00Z` | Understand usage patterns over time |
 
@@ -45,7 +45,7 @@ When telemetry is enabled, the following data is sent once per `createEngine()` 
 |------|---------------|
 | `usesConditions` | At least one field or section has a `showIf` condition |
 | `usesComputed` | At least one `calculated` field type is present |
-| `usesDrafts` | `settings.enableDraftSaving` is `true` |
+| `usesDrafts` | Drafts were deliberately set up: `settings.allowDraftSave` is `true`, auto-save is on, or a draft adapter is passed |
 | `usesScoring` | At least one `scoring` field or field with a `score` property |
 | `usesAdapters` | Submission adapters are configured in engine options |
 | `usesPrefill` | Prefill config or prefill values are present |
@@ -59,55 +59,56 @@ When telemetry is enabled, the following data is sent once per `createEngine()` 
 - No IP addresses (the relay endpoint does not log IPs)
 - No cookies or browser fingerprints
 
-## How to enable
+## Defaults
 
-### Via environment variable
+| Runtime | Default |
+|---------|---------|
+| Node | On |
+| Edge (Cloudflare Workers, Vercel Edge, Deno Deploy) | On |
+| Browser | Off |
 
-```bash
-FIELDCRAFT_TELEMETRY_ENABLED=1
-```
+You do not need to enable anything. To force it on where it is off (a
+browser, for example), pass `telemetry: true` to the engine or set
+`FIELDCRAFT_TELEMETRY_ENABLED=true`.
 
-Set this in your `.env` file or CI/CD pipeline. The engine checks for the value `"true"` or `"1"`.
+The order of precedence is the engine option, then the environment variable,
+then the runtime default.
 
-### Per-engine override
+## How to turn it off
 
-```typescript
-const engine = createEngine(schema, {
-  telemetry: true, // Enable for this engine instance
-});
-```
-
-The `telemetry` option in `EngineOptions` takes precedence over the environment variable. This lets you enable or disable telemetry per form without changing global settings.
-
-```typescript
-// Disable even if env var is set
-const engine = createEngine(schema, {
-  telemetry: false,
-});
-```
-
-## How to disable
-
-Either of these turns it off completely:
+Any one of these turns it off:
 
 ```bash
 FIELDCRAFT_TELEMETRY_ENABLED=false
 ```
 
-```typescript
-const engine = createEngine(schema, { telemetry: false });
+```ts
+import { createEngine } from '@squaredr/fieldcraft'
+
+const engine = createEngine(schema, { telemetry: false })
+```
+
+```tsx
+import { Form } from '@squaredr/fieldcraft/react'
+
+<Form schema={schema} onSubmit={save} telemetry={false} />
 ```
 
 The environment variable is the one to use in CI or a Dockerfile. The option
-is per form, and takes precedence over the variable in both directions — so
-`telemetry: true` also works if you deliberately want events from a runtime
-that is off by default, including a browser.
+is per form and wins over the variable in both directions. `0` works as well
+as `false` for the variable.
 
-No telemetry is sent while any of these hold:
+No event is sent while any of these hold:
 
-- the runtime is a browser, unless you explicitly opted in
+- the runtime is a browser and you have not opted in
 - `FIELDCRAFT_TELEMETRY_ENABLED` is `false` or `0`
-- `telemetry: false` is passed to `createEngine()`
+- `telemetry: false` is passed to the engine or to `<Form>`
+
+## The one-time notice
+
+Before the first event in a process, FieldCraft prints one console message.
+It says what is collected, how to opt out, and links to this page. It prints
+once per process, not once per engine, and never in a browser.
 
 ## Debug mode
 
@@ -117,16 +118,16 @@ To see what data would be sent without actually sending it, set the debug enviro
 FIELDCRAFT_TELEMETRY_DEBUG=1
 ```
 
-This prints the telemetry event to the console as JSON instead of sending it to the server. Useful for verifying what data is collected.
+This prints the event to the console as JSON instead of sending it. Use it to see exactly what is collected.
 
 ## Technical details
 
-- Events are sent via a single `POST` request to `https://fieldcraft.squaredr.tech/api/telemetry`
-- The request is fire-and-forget — it never blocks your application
-- If the request fails, it fails silently — telemetry never throws errors
-- Rate limited to one event per schema ID per 24 hours (prevents spam from hot-reloading)
-- The relay endpoint forwards data to a Google Sheets webhook for analysis
-- The source code for the telemetry module is fully open: [`packages/core/src/engine/telemetry.ts`](https://github.com/SquaredR98/fieldcraft/blob/main/packages/core/src/engine/telemetry.ts)
+- Events are sent with a single `POST` to `https://fieldcraft.squaredr.tech/api/telemetry`
+- The request is fire-and-forget. It never blocks your application
+- If the request fails, it fails silently. Telemetry never throws
+- Rate limiting is in memory, so a restart sends again
+- The request carries a timestamp and a signature. The signing key is public, so this keeps scanners out and is not a security feature
+- The module is open source: [`telemetry.ts`](https://github.com/SquaredR98/fieldcraft/blob/main/packages/fieldcraft/src/engine/telemetry.ts)
 
 ## Why telemetry
 

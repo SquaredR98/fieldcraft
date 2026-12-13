@@ -1,6 +1,6 @@
 ---
 title: Validation
-description: 21 built-in validation rule types, custom sync and async validators, and how validation triggers work.
+description: 21 validation rule types (19 built-in, plus custom and async), custom sync and async validators, and how validation triggers work.
 ---
 
 ## Validation rules
@@ -20,6 +20,8 @@ Each field can have a `validation` array with one or more rules. Rules are evalu
 ```
 
 ## Built-in rule types
+
+The schema check accepts 21 rule types: the 19 below, plus `custom` and `async`.
 
 | Type | Parameters | Description |
 |------|-----------|-------------|
@@ -93,7 +95,7 @@ createEngine(schema, { messages: (key, vars) => i18n.t(`validation.${key}`, vars
 
 Order, highest first: the rule's own `message`, then `messages`, then English. `defaultValidationMessages` lists every key: `required`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `email`, `phone`, `url`, `date`, `dateAfter`, `dateBefore`, `fileSize`, `fileType`, `integer`, `positiveNumber`, `alphanumeric`, `noSpecialChars`, `minItems`, `maxItems`, `compareToField`, `matrixAll`, `matrixAny`, `minSelections`.
 
-The renderer's own text (buttons, progress, placeholders) is set separately, with the renderer's `messages` prop: see [Messages and translation](/docs/react/messages).
+`<Form messages={...}>` takes the same keys and passes them to the engine it creates, so one `messages` value translates both the validation text and the renderer's own text (buttons, progress, placeholders). See [Messages and translation](/docs/react/messages).
 
 ## User-defined rule types
 

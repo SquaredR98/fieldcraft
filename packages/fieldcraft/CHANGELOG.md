@@ -141,6 +141,16 @@ options)` creates the engine once and returns the real object: full or
   signature check, adapter install notes, and a table of all 129 message keys
   generated from source and checked by a test. Submission pages added to the
   docs navigation (they were missing).
+- **Every 2.0 docs page updated** (2026-12-13): display modes, multi-step
+  forms, validation, field types, computed fields, telemetry, hooks, theming,
+  project structure and the first-form tutorial rewritten for 2.0, with new
+  Flow maps and Step URLs pages. Settings that nothing reads
+  (`progressStyle`, `navigation.showSectionList`, `navigation.allowSkip`) are
+  marked as such, and the address field lists only the keys it uses.
+  Conditional logic lists all 25 operators, and its compound example used
+  `combine: 'and'`, which the schema check rejects: it is `'AND'` / `'OR'`. A
+  test now runs every complete schema example in the docs through the schema
+  check.
 - **Drafts resume after a reload** (owner, 2026-12-13, after acceptance
   agent T2). In a browser with drafts allowed, the engine keeps one session
   id per form (`fc_session__<form id>`, forgotten after a successful

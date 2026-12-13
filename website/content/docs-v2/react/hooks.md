@@ -1,61 +1,42 @@
 ---
 title: Hooks
-description: Four React hooks for accessing engine state, field values, validation errors, and navigation progress.
+description: Hooks for creating the engine, reading its state, drawing your own fields, and following the respondent's steps.
 ---
 
-## useFormEngine
+## useEngine
 
-Creates and manages a `FormEngine` instance. This is the primary hook — it returns the engine with all methods plus a reactive `state` property.
+Creates the engine once and returns it. You get the real engine object with every method, not a wrapper. Pass it to `<FormRenderer engine={engine}>`, or draw the form yourself with the hooks below.
 
 ```ts
-function useFormEngine(
-  schema: FormEngineSchema,
-  options?: EngineOptions
-): FormEngine & { state: FormState }
+function useEngine(schema: FormEngineSchema, options?: EngineOptions): FormEngine
+function useEngine(input: { flow, content?, runtime? }, options?: FlowEngineOptions): LeanEngine
 ```
 
-### Usage
-
 ```tsx
-import { useFormEngine } from '@squaredr/fieldcraft/react'
+import { FormRenderer, useEngine } from '@squaredr/fieldcraft/react'
+import type { FormEngineSchema } from '@squaredr/fieldcraft'
 
-function CustomForm({ schema }) {
-  const engine = useFormEngine(schema, {
+const schema = {
+  /* ... */
+} satisfies FormEngineSchema
+
+function ContactForm() {
+  const engine = useEngine(schema, {
     onSubmit: async (response) => {
       await fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })
     },
   })
-
-  const { state } = engine
-
-  return (
-    <div>
-      <h1>{engine.getSchema().title}</h1>
-      <p>{state.progressPercent}% complete</p>
-
-      {engine.getVisibleFields(state.currentSectionId).map((field) => (
-        <div key={field.id}>
-          <label>{field.label}</label>
-          <input
-            value={(state.values[field.id] as string) || ''}
-            onChange={(e) => engine.setValue(field.id, e.target.value)}
-            onBlur={() => engine.touchField(field.id)}
-          />
-          {state.errors[field.id]?.map((err) => (
-            <p key={err} style={{ color: 'red' }}>{err}</p>
-          ))}
-        </div>
-      ))}
-
-      {state.canGoPrev && <button onClick={() => engine.prevSection()}>Back</button>}
-      {state.canGoNext && <button onClick={() => engine.nextSection()}>Next</button>}
-      {!state.canGoNext && <button onClick={() => engine.submit()}>Submit</button>}
-    </div>
-  )
+  return <FormRenderer engine={engine} />
 }
 ```
 
-### EngineOptions
+A schema gives the full engine. A flow map (`{ flow }`, with optional `content` and `runtime`) gives the lean engine, which can load its text step by step. See [Loading](/docs/react/loading).
+
+- The engine is created on the first render and kept. Later changes to the schema or the options are ignored. To start over with a different form, change the component's `key`.
+- It is safe in React Strict Mode. The engine is never destroyed on unmount, so the second mount does not subscribe to a dead engine.
+- If you only need a form on the page, `<Form schema={schema} onSubmit={...} />` creates the engine for you. See [Form](/docs/react/form-renderer).
+
+### Options
 
 ```ts
 type EngineOptions = {
@@ -66,18 +47,22 @@ type EngineOptions = {
   draftAdapter?: DraftAdapter
   analytics?: AnalyticsAdapter
   onSubmit?: (response: FormResponse) => void | Promise<void>
+  beforeSubmit?: (response: FormResponse) => FormResponse | false | Promise<FormResponse | false>
   onStateChange?: (state: FormState) => void
   onSectionChange?: (sectionId: string, index: number) => void
   onFieldChange?: (fieldId: string, value: unknown) => void
+  onValidationComplete?: (result: ValidationResult) => void
   validators?: Record<string, CustomValidator>
   asyncValidators?: Record<string, AsyncValidator>
+  formatValue?: FormatValue
+  messages?: ValidationMessagesInput
   sessionToken?: string
 }
 ```
 
-### Engine methods
+`FlowEngineOptions` adds `loadContent`, `prefetch` and `retry` for step-by-step text.
 
-The returned engine includes all `FormEngine` methods:
+### Engine methods
 
 | Method | Description |
 |--------|-------------|
@@ -88,6 +73,8 @@ The returned engine includes all `FormEngine` methods:
 | `nextSection()` | Navigate to next section (validates current section first) |
 | `prevSection()` | Navigate to previous section |
 | `jumpTo(sectionId)` | Jump to a specific section |
+| `canGoToStep(id)` | Whether the respondent may open this step now |
+| `goToStep(id)` | Open the step if `canGoToStep` allows it; returns whether it moved |
 | `validate()` | Validate all visible fields |
 | `validateSection(sectionId)` | Validate a single section |
 | `submit()` | Submit the form |
@@ -105,9 +92,68 @@ The returned engine includes all `FormEngine` methods:
 | `getState()` | Get current state snapshot |
 | `destroy()` | Clean up the engine |
 
-### Stability
+## useEngineState
 
-The engine is created once in a `useRef` and survives React Strict Mode double-mounts. The `subscribe` and `getSnapshot` functions passed to `useSyncExternalStore` are stable references.
+Reads the engine's state and re-renders when it changes.
+
+```ts
+function useEngineState(engine: FormEngine): FormState
+function useEngineState<T>(
+  engine: FormEngine,
+  select: (state: FormState) => T,
+  isEqual?: (a: T, b: T) => boolean
+): T
+```
+
+```tsx
+import { useEngineState } from '@squaredr/fieldcraft/react'
+
+function Header({ engine }) {
+  const state = useEngineState(engine)
+  const name = useEngineState(engine, (s) => s.values.name)
+  return <p>{state.progressPercent}% complete. Hello, {String(name ?? '')}</p>
+}
+```
+
+With a selector, the component re-renders only when the selected value changes. Values are compared with `Object.is`, or with `isEqual` when you pass one (use it when the selector returns a new array or object each time). An inline selector is fine: it does not resubscribe on every render.
+
+## useContentStatus
+
+For a lean engine that loads its text step by step: `"ready"`, `"loading"` or `"error"` for the current step.
+
+```ts
+function useContentStatus(engine: FormEngine): 'ready' | 'loading' | 'error'
+```
+
+```tsx
+function Gate({ engine }) {
+  const status = useContentStatus(engine)
+  if (status === 'loading') return <p>Loading...</p>
+  if (status === 'error') return <button type="button" onClick={() => engine.retryContent()}>Retry</button>
+  return null
+}
+```
+
+Text arriving changes no engine state, so `useEngineState` would not re-render for it. This hook does. On a full engine it always returns `"ready"`. `retryContent()` exists on the lean engine only.
+
+## useStepUrl
+
+Keeps the current step in the URL, so Back, Forward and a shared link work. It is documented on its own page: [Step URLs](/docs/react/step-urls).
+
+```tsx
+const engine = useEngine(schema)
+useStepUrl(engine)
+```
+
+## useFormEngine
+
+The 1.x hook, kept so existing code keeps working. It is `useEngine` plus `useEngineState`: the engine's methods and a reactive `state` in one object.
+
+```tsx
+const { state, setValue, submit } = useFormEngine(schema, { onSubmit })
+```
+
+For new code, prefer `useEngine`, which returns the engine itself, and read state with `useEngineState`.
 
 ## useField
 
@@ -258,3 +304,4 @@ function MyHeader({ engine }) {
 - [Theming](/docs/react/theming) — customise colours, typography, and spacing
 - [Custom field types](/docs/react/custom-field-types) — build your own field components
 - [Form](/docs/react/form-renderer) — the all-in-one component
+- [Step URLs](/docs/react/step-urls) — keep the current step in the address bar

@@ -26,7 +26,7 @@ showIf: { field: 'role', operator: 'eq', value: 'developer' }
 
 ```ts
 type ConditionExpression = {
-  combine: 'and' | 'or'
+  combine: 'AND' | 'OR'                // Upper case; defaults to 'AND'
   conditions: ConditionExpression[]    // Recursive — can nest arbitrarily
 }
 ```
@@ -34,7 +34,7 @@ type ConditionExpression = {
 ```ts
 // Show when role is developer AND experience is 5+ years
 showIf: {
-  combine: 'and',
+  combine: 'AND',
   conditions: [
     { field: 'role', operator: 'eq', value: 'developer' },
     { field: 'years_experience', operator: 'gte', value: 5 },
@@ -42,28 +42,38 @@ showIf: {
 }
 ```
 
-Compound conditions nest arbitrarily — you can put `and` inside `or` inside `and`.
+Compound conditions nest arbitrarily — you can put `AND` inside `OR` inside `AND`. Lower-case `'and'` / `'or'` fail the schema check.
 
 ## Operators
 
-| Operator | Description | Example |
-|----------|-------------|---------|
-| `eq` | Equals | `{ field: 'status', operator: 'eq', value: 'active' }` |
-| `neq` | Not equals | `{ field: 'status', operator: 'neq', value: 'inactive' }` |
-| `gt` | Greater than | `{ field: 'age', operator: 'gt', value: 18 }` |
-| `gte` | Greater than or equal | `{ field: 'score', operator: 'gte', value: 80 }` |
-| `lt` | Less than | `{ field: 'quantity', operator: 'lt', value: 100 }` |
-| `lte` | Less than or equal | `{ field: 'rating', operator: 'lte', value: 3 }` |
-| `in` | Value is in array | `{ field: 'country', operator: 'in', value: ['US', 'CA', 'UK'] }` |
-| `notIn` | Value is not in array | `{ field: 'plan', operator: 'notIn', value: ['free', 'trial'] }` |
-| `exists` | Field has a value | `{ field: 'email', operator: 'exists', value: true }` |
-| `notExists` | Field has no value | `{ field: 'phone', operator: 'notExists', value: true }` |
-| `contains` | String contains substring | `{ field: 'notes', operator: 'contains', value: 'urgent' }` |
-| `notContains` | String doesn't contain | `{ field: 'name', operator: 'notContains', value: 'test' }` |
-| `startsWith` | String starts with | `{ field: 'code', operator: 'startsWith', value: 'PRO-' }` |
-| `endsWith` | String ends with | `{ field: 'email', operator: 'endsWith', value: '@company.com' }` |
-| `between` | Value is between two bounds | `{ field: 'age', operator: 'between', value: [18, 65] }` |
-| `matches` | Regex match | `{ field: 'id', operator: 'matches', value: '^[A-Z]{3}-\\d{4}$' }` |
+25 operators. `value` is what the answer is compared with; the operators marked "no value" ignore it.
+
+| Operator | True when the answer… | Example |
+|----------|-----------------------|---------|
+| `eq` | equals `value` (strict, so `'5'` is not `5`) | `{ field: 'status', operator: 'eq', value: 'active' }` |
+| `neq` | does not equal `value` | `{ field: 'status', operator: 'neq', value: 'inactive' }` |
+| `gt` | is greater than `value`, as numbers | `{ field: 'age', operator: 'gt', value: 18 }` |
+| `gte` | is greater than or equal to `value` | `{ field: 'score', operator: 'gte', value: 80 }` |
+| `lt` | is less than `value` | `{ field: 'quantity', operator: 'lt', value: 100 }` |
+| `lte` | is less than or equal to `value` | `{ field: 'rating', operator: 'lte', value: 3 }` |
+| `between` | is within `[min, max]`, both included | `{ field: 'age', operator: 'between', value: [18, 65] }` |
+| `in` | is one of the values in the array | `{ field: 'country', operator: 'in', value: ['US', 'CA', 'UK'] }` |
+| `notIn` | is none of them | `{ field: 'plan', operator: 'notIn', value: ['free', 'trial'] }` |
+| `exists` / `isNotEmpty` | is given (not empty, `null` or `''`); no value | `{ field: 'email', operator: 'exists' }` |
+| `notExists` / `isEmpty` | is not given; no value | `{ field: 'phone', operator: 'isEmpty' }` |
+| `contains` | as text, contains `value` | `{ field: 'notes', operator: 'contains', value: 'urgent' }` |
+| `notContains` | as text, does not contain `value` | `{ field: 'name', operator: 'notContains', value: 'test' }` |
+| `startsWith` | as text, starts with `value` | `{ field: 'code', operator: 'startsWith', value: 'PRO-' }` |
+| `endsWith` | as text, ends with `value` | `{ field: 'email', operator: 'endsWith', value: '@company.com' }` |
+| `matches` / `matchesRegex` | as text, matches the regular expression | `{ field: 'id', operator: 'matches', value: '^[A-Z]{3}-\\d{4}$' }` |
+| `dateAfter` | is a date after `value` (ISO string or timestamp) | `{ field: 'start', operator: 'dateAfter', value: '2026-01-01' }` |
+| `dateBefore` | is a date before `value` | `{ field: 'dob', operator: 'dateBefore', value: '2008-01-01' }` |
+| `arrayContains` | is a list (multi-select, checkboxes) holding `value` | `{ field: 'topics', operator: 'arrayContains', value: 'billing' }` |
+| `arrayNotContains` | is a list not holding `value`, or not a list | `{ field: 'topics', operator: 'arrayNotContains', value: 'spam' }` |
+| `lengthGreaterThan` | has more than `value` characters or items | `{ field: 'bio', operator: 'lengthGreaterThan', value: 50 }` |
+| `lengthLessThan` | has fewer than `value` characters or items | `{ field: 'tags', operator: 'lengthLessThan', value: 4 }` |
+
+For a multi-select answer, use `arrayContains`, not `contains`: `contains` compares text. An empty list counts as given for `exists`; to test "nothing picked", use `{ operator: 'lengthLessThan', value: 1 }`. A regular expression that does not compile makes `matches` false.
 
 ## Where conditions are used
 
@@ -145,7 +155,7 @@ When a section's `showIf` is `false`, the section is removed from navigation ent
 }
 ```
 
-Jump rules are evaluated in order when the user leaves a section. The first matching rule wins.
+Jump rules are evaluated in order when the user leaves a section. The first matching rule wins. A rule whose target section is hidden is skipped, as is a hidden `default`; with nothing left, the form goes to the next visible section. The schema check rejects a `jumpTo` or `default` that names no section.
 
 ## Evaluation behaviour
 
@@ -173,7 +183,7 @@ Conditions that hide each other in a loop (A shows when B is empty, B shows when
 
 ## Next steps
 
-- [Validation](/docs/core-concepts/validation) — validate field values with 25 built-in rule types
+- [Validation](/docs/core-concepts/validation) — validate field values with 21 rule types
 - [Computed fields](/docs/core-concepts/computed-fields) — derive values from expressions
 - [Multi-step forms](/docs/core-concepts/multi-step-forms) — navigation, progress, and jump rules
 

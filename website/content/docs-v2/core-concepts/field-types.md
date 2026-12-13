@@ -1,11 +1,11 @@
 ---
 title: Field types
-description: All 41 built-in field types organised into 8 categories, with their type-specific config options.
+description: 34 input field types and 10 display-only types, with their type-specific config options.
 ---
 
 ## Overview
 
-FieldCraft ships with **34 input field types** in 8 categories, plus 10 structural types (headings, dividers, info blocks and the like) that render but never hold a value — 44 registry entries in total. In `@squaredr/fieldcraft/react`, all field components are built on **shadcn/ui primitives** (Radix UI + Tailwind CSS) for full keyboard navigation, dark mode theming, and WAI-ARIA compliance.
+FieldCraft ships with **34 input field types** (they hold a value), plus 10 display-only types (headings, dividers, info blocks, screens and the like) that render but never hold a value: 44 registry entries in total. In `@squaredr/fieldcraft/react`, all field components are built on **shadcn/ui primitives** (Radix UI + Tailwind CSS) for full keyboard navigation, dark mode theming, and WAI-ARIA compliance.
 
 The `QuestionType` union also accepts custom strings — you can register your own field types or override any default field via the [field registry](/docs/react/custom-field-types) without modifying core types.
 
@@ -18,7 +18,7 @@ The `QuestionType` union also accepts custom strings — you can register your o
 | `email` | Email input with built-in format validation | — |
 | `phone` | Phone number, the dial code inside the field. With the country data passed to the renderer, a searchable country picker (244 countries); without it, the `dialCode` you set, or a plain phone input. Stores one string with the dial code: `"+44 7700 900123"` | `country`, `lockCountry`, `priorityCountries`, `dialCode` |
 | `phone_international` | An alias of `phone`, kept so 1.x schemas load | `defaultCountry` (same as `country`) |
-| `url` | URL input | — |
+| `url` | URL input. The prefix is shown in the field and stored with the value | `prefix` (default `"https://"`; `false` for none) |
 | `legal_name` | Structured first/middle/last name | `showMiddleName`, `showSuffix` |
 
 ```ts
@@ -41,10 +41,10 @@ The `QuestionType` union also accepts custom strings — you can register your o
 |------|-------------|-----------|
 | `number` | Number input with optional bounds | `min`, `max`, `step`, `prefix`, `suffix`, `decimalPlaces` |
 | `slider` | Draggable range slider | `min` (required), `max` (required), `step`, `showValue`, `minLabel`, `maxLabel` |
-| `rating` | Star/heart/circle rating | `max` (required), `icon` ("star" \| "heart" \| "circle") |
+| `rating` | Star/heart/circle rating | `max` (required), `icon` ("star" \| "heart" \| "circle"), `showLabels` |
 | `nps` | Net Promoter Score (0–10) | `lowLabel`, `highLabel` |
 | `likert` | Agreement scale | `labels` (required) — custom scale labels |
-| `opinion_scale` | Numeric scale with endpoint labels | `min`, `max`, `minLabel`, `maxLabel` |
+| `opinion_scale` | Numeric scale with endpoint labels | `min` (required), `max` (required), `minLabel`, `maxLabel`, `step` |
 
 ```ts
 {
@@ -93,7 +93,7 @@ The `QuestionType` union also accepts custom strings — you can register your o
 | `date` | Date picker (Popover + Calendar) | `minDate`, `maxDate`, `disablePast`, `disableFuture`, `format` |
 | `date_range` | Start + end date | `minDate`, `maxDate`, `maxRangeDays` |
 | `time` | Time picker | `format` ("12h" \| "24h"), `minuteStep` |
-| `appointment` | Native slot picker | `slots` (static array), `duration`, `timezone`, `timezoneField`, `slotsUrl` |
+| `appointment` | Native slot picker | `slots` (static array), `duration`, `timezone`, `timezoneField`, `dateFormat`, `slotsUrl`, `embedUrl`, `embedProvider`, `autoAdvance` |
 
 ```ts
 {
@@ -118,8 +118,8 @@ FieldCraft OSS renders an accessible native slot picker button grid without requ
 
 | Type | Description | Key config |
 |------|-------------|-----------|
-| `file_upload` | Native drag-and-drop file input | `accept` (MIME types), `maxSizeMb`, `maxFiles`, `storageProvider` |
-| `signature` | Canvas signature pad | `penColor`, `backgroundColor`, `width`, `height` |
+| `file_upload` | Native drag-and-drop file input | `accept` (MIME types), `maxSizeMb`, `maxFiles`, `uploadUrl`, `storageProvider`, `publicKey`, `headers` |
+| `signature` | Canvas signature pad | `penColor`, `backgroundColor`, `width`, `height`, `requireTypedName`, `auditTrail`, `disclaimerText` |
 | `image_capture` | Camera/gallery photo | `maxSizeMb`, `camera` ("front" \| "back" \| "any"), `allowGallery` |
 
 ```ts
@@ -143,13 +143,13 @@ FieldCraft OSS handles local client-side size and MIME validation cleanly. Cloud
 
 | Type | Description | Key config |
 |------|-------------|-----------|
-| `address` | Street lines, then postcode, city, state and country in one row (two columns on tablets, one on phones), each part labelled. The country is a searchable picker and stores its code. With the address formats passed to the renderer, each country's names (ZIP code, PIN code, Province, Prefecture), its states as a list, and its postcode check; a complete postcode picks the state, and an `addressLookup` fills the city. See [Reference data](/docs/react/form-renderer#reference-data) | `fields`, `defaultCountry` |
-| `payment` | Payment metadata preview | `provider`, `publicKey`, `amount` \| `amountField`, `currency`, `serverUrl` |
-| `matrix` | Grid of rows × columns | `rows` (required), `columns` (required), `inputType` ("radio" \| "checkbox" \| "text" \| "number") |
-| `repeater` | Dynamic list of sub-fields | `fields` (required), `minEntries`, `maxEntries`, `addLabel`, `removeLabel` |
-| `calculated` | Auto-computed value | `expression` (required), `format` ("number" \| "currency" \| "percentage"), `decimalPlaces`, `prefix`, `suffix`, `visible` |
-| `hidden` | Invisible metadata field | `defaultValue`, `source` ("url_param" \| "cookie" \| "referrer" \| "static"), `paramName` |
-| `scoring` | Options with numeric scores | `options` with `score` values, `showScore`, `scoreRanges` (min/max/label/color) |
+| `address` | Street lines, then postcode, city, state and country in one row (two columns on tablets, one on phones), each part labelled. The country is a searchable picker and stores its code. With the address formats passed to the renderer, each country's names (ZIP code, PIN code, Province, Prefecture), its states as a list, and its postcode check; a complete postcode picks the state, and an `addressLookup` fills the city. See [Reference data](/docs/react/form-renderer#reference-data) | `fields`, `defaultCountry` (`provider`, `apiKey`, `autocomplete` and `countryRestrictions` are accepted but not used; fill the city with `addressLookup`) |
+| `payment` | Payment metadata preview | `provider`, `publicKey`, `amount` \| `amountField`, `currency`, `description`, `serverUrl`, `responseMapping` |
+| `matrix` | Grid of rows × columns | `rows` (required), `columns` (required), `inputType` ("radio" \| "checkbox" \| "text" \| "number"), `required` ("all" \| "any" \| "none") |
+| `repeater` | Dynamic list of sub-fields | `fields` (required), `minEntries`, `maxEntries`, `defaultEntries`, `addLabel`, `removeLabel` |
+| `calculated` | Auto-computed value | `expression` (required), `format` ("number" \| "currency" \| "percentage" \| "text" \| "date"), `decimalPlaces`, `prefix`, `suffix`, `visible` |
+| `hidden` | Invisible metadata field | `defaultValue`, `source` ("url_param" \| "cookie" \| "referrer" \| "static"), `paramName`, `cookieName` |
+| `scoring` | Options with numeric scores | `options` (required, each with a `score`), `showScore`, `scoreRanges` (min/max/label/color/description) |
 
 ```ts
 // Payment field configuration
@@ -213,30 +213,58 @@ The `serverUrl` is the endpoint your server exposes to create a PaymentIntent (o
 }
 ```
 
-## Structural fields (4)
+## Consent (1)
 
-These fields organise content within a section. They don't collect values — you cannot add `required` or `validation` to them.
+`consent` is an input: it holds a value (the checkbox) and takes `required`.
+
+| Type | Description | Key config |
+|------|-------------|-----------|
+| `consent` | Checkbox with legal text | `text` (required), `expandableText`, `checkboxLabel`, `consentVersion`, `recordTimestamp` |
+
+That makes 34 input types: 7 text, 6 numeric, 6 selection, 4 date and time, 3 media, 7 advanced and 1 consent.
+
+## Display-only fields (10)
+
+These render content and never hold a value. Do not add `required` or `validation` to them: the schema check rejects it with `FormEngineSchemaError`.
 
 | Type | Description | Key config |
 |------|-------------|-----------|
 | `section_header` | Visual heading within a section | `level` ("h2" \| "h3" \| "h4"), `showDivider` |
-| `consent` | Checkbox with legal text | `text` (required), `expandableText`, `checkboxLabel` |
-| `info_block` | Static informational message | `content` (required), `variant` ("info" \| "warning" \| "success" \| "error") |
+| `info_block` | Static informational message | `content` (required), `contentFormat` ("plain" \| "markdown"), `variant` ("info" \| "warning" \| "success" \| "error") |
 | `page_break` | Visual break within a section | `label` |
-
-## Content and visual fields (7)
-
-Display-only fields. Like structural fields, they don't collect values and cannot have `required` or `validation`.
-
-| Type | Description | Key config |
-|------|-------------|-----------|
-| `welcome-screen` | Intro screen before questions | `heading` (required), `description`, `imageUrl`, `buttonText`, `alignment` |
-| `thank-you-screen` | Completion screen after submit | `heading` (required), `description`, `redirectUrl`, `redirectDelay` |
-| `rich-text` | Rendered markdown or HTML block | `content` (required), `format` ("markdown" \| "html") |
-| `image` | Static image display | `src` (required), `alt` (required), `alignment`, `caption`, `link` |
-| `video` | Embedded video | `src` (required), `provider` ("youtube" \| "vimeo" \| "url"), `autoplay` |
+| `welcome-screen` | Intro screen before questions | `heading` (required), `description`, `imageUrl`, `imageAlt`, `buttonText`, `alignment` |
+| `thank-you-screen` | Completion screen after submit | `heading` (required), `description`, `imageUrl`, `imageAlt`, `redirectUrl`, `redirectDelay`, `showSummary` |
+| `rich-text` | Rendered markdown or HTML block | `content` (required), `format` (required: "markdown" \| "html"), `containerClassName`, `containerStyle` |
+| `image` | Static image display | `src` (required), `alt` (required), `width`, `height`, `alignment`, `caption`, `link` |
+| `video` | Embedded video | `src` (required), `provider` (required: "youtube" \| "vimeo" \| "url"), `autoplay`, `muted`, `poster`, `width`, `height` |
 | `divider` | Horizontal rule | `style` ("solid" \| "dashed" \| "dotted"), `color`, `thickness`, `spacing` |
 | `spacer` | Empty vertical space | `height` (required, in pixels) |
+
+```ts
+import type { FormEngineSchema } from '@squaredr/fieldcraft'
+
+const schema = {
+  id: 'intro',
+  version: '1.0.0',
+  title: 'Intro',
+  sections: [
+    {
+      id: 'main',
+      title: 'Main',
+      questions: [
+        {
+          id: 'note',
+          type: 'info_block',
+          label: 'Before you start',
+          config: { type: 'info_block', content: 'This takes **two minutes**.', contentFormat: 'markdown', variant: 'info' },
+        },
+        { id: 'name', type: 'short_text', label: 'Your name', required: true },
+      ],
+    },
+  ],
+  submitAction: { type: 'callback' },
+} satisfies FormEngineSchema
+```
 
 ## Formatting a question's text
 
@@ -274,8 +302,7 @@ the question fails three ways:
   at a time
 - it is left behind when the question is reordered in a builder
 
-A formatted label travels with its question and stays bound to its input. This
-is why `rich-text` is [deprecated](/docs/deprecations) rather than moved.
+A formatted label travels with its question and stays bound to its input. Use `rich-text` for standalone prose and `labelFormat` for text that belongs to a question.
 
 ### Security
 
@@ -304,5 +331,5 @@ You can register any string as a field type via the [field registry](/docs/react
 ## Next steps
 
 - [Conditional logic](/docs/core-concepts/conditional-logic) — show, hide, and require fields based on answers
-- [Validation](/docs/core-concepts/validation) — 25 built-in rule types plus custom and async validators
+- [Validation](/docs/core-concepts/validation) — 21 rule types, including custom and async validators
 - [Computed fields](/docs/core-concepts/computed-fields) — auto-calculate values from expressions

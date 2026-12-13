@@ -142,7 +142,7 @@ type FormSettings = {
   draftTtlHours?: number                    // Default: 72
   showProgress?: boolean
   review?: boolean                          // A review of every answer before Submit
-  progressStyle?: 'bar' | 'steps' | 'percentage'
+  progressStyle?: 'bar' | 'steps' | 'percentage'   // Not read; the layout draws progress
   prefill?: PrefillConfig
   noPiiInLogs?: boolean
   locale?: string
@@ -154,10 +154,10 @@ type FormSettings = {
   }
   navigation?: {
     showBack?: boolean
-    showSectionList?: boolean
+    showSectionList?: boolean               // Not read
     nextLabel?: string
     backLabel?: string
-    allowSkip?: boolean
+    allowSkip?: boolean                     // Not read
   }
 }
 ```
@@ -292,7 +292,7 @@ type FormResponse = {
   schemaId: string
   schemaVersion: string
   submittedAt: string               // ISO timestamp
-  sessionToken: string              // UUID generated at engine creation
+  sessionToken: string              // The one you passed, or one kept per form in the browser
   values: Record<string, unknown>
   scores?: Record<string, number>
   totalScore?: number
@@ -311,7 +311,7 @@ Nothing is deleted while the form is open: if they change back to "Yes", the mod
 
 ## Next steps
 
-- [Field types](/docs/core-concepts/field-types) — all 41 types with their configs
+- [Field types](/docs/core-concepts/field-types) — all 44 types (34 inputs, 10 display-only) with their configs
 - [Conditional logic](/docs/core-concepts/conditional-logic) — `showIf`, operators, and compound conditions
 - [Validation](/docs/core-concepts/validation) — 25 built-in rule types plus custom and async validators
 

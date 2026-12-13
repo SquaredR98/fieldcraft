@@ -7,20 +7,39 @@ description: Auto-calculate values from expressions like {price} * {quantity}, w
 
 A `calculated` field takes an `expression` string that references other field IDs. The engine parses the expression, resolves field references, and evaluates the result whenever a referenced field changes.
 
-```ts
-{
-  id: 'total',
-  type: 'calculated',
-  label: 'Total',
-  config: {
-    type: 'calculated',
-    expression: '{price} * {quantity}',
-    format: 'currency',
-    decimalPlaces: 2,
-    prefix: '$',
-    visible: true,
-  },
-}
+```tsx
+import { Form, type FormEngineSchema } from '@squaredr/fieldcraft/react'
+
+const schema = {
+  id: 'order',
+  version: '1.0.0',
+  title: 'Order',
+  submitAction: { type: 'callback' },
+  sections: [
+    {
+      id: 'items',
+      title: 'Items',
+      questions: [
+        { id: 'price', type: 'number', label: 'Price', config: { type: 'number' } },
+        { id: 'quantity', type: 'number', label: 'Quantity', config: { type: 'number' } },
+        {
+          id: 'total',
+          type: 'calculated',
+          label: 'Total',
+          config: {
+            type: 'calculated',
+            expression: '{price} * {quantity}',
+            format: 'currency',
+            decimalPlaces: 2,
+            prefix: '$',
+          },
+        },
+      ],
+    },
+  ],
+} satisfies FormEngineSchema
+
+<Form schema={schema} onSubmit={save} />
 ```
 
 When the user changes `price` or `quantity`, the engine recalculates `total` automatically.
@@ -35,6 +54,8 @@ Field references use curly braces: `{field_id}`. Standard arithmetic operators a
 | `-` | Subtraction | `{total} - {discount}` |
 | `*` | Multiplication | `{price} * {quantity}` |
 | `/` | Division | `{weight} / ({height} * {height})` |
+| `%` | Remainder | `{count} % 2` |
+| `^` | Power | `{side} ^ 2` |
 | `( )` | Grouping | `({a} + {b}) / 2` |
 
 ### Examples
@@ -55,10 +76,8 @@ expression: '{completed} / {total_items} * 100'
 
 ## Combining functions with arithmetic
 
-**Since core 1.13.0.** A function call can appear anywhere in an
-expression, not only as the whole of one. Before 1.13.0 a call had to be
-the entire expression, so `DATEDIFF(...) / 365.25` evaluated to nothing
-even though `DATEDIFF(...)` on its own worked.
+A function call can appear anywhere in an expression, not only as the
+whole of one.
 
 ```ts
 // Age from a date of birth — the commonest one
@@ -82,13 +101,13 @@ anywhere a number can.
 | Function | Returns | Example |
 |----------|---------|---------|
 | `TODAY()` | today's date as `YYYY-MM-DD` | `TODAY()` |
-| `DATEDIFF(a, b, unit)` | difference between two dates. `unit` is `"days"`, `"hours"`, `"minutes"` or `"seconds"` | `DATEDIFF({start}, {end}, "days")` |
+| `DATEDIFF(a, b, unit)` | difference between two dates. `unit` is `"days"`, `"hours"`, `"minutes"`, `"seconds"`, `"weeks"`, `"months"` or `"years"` | `DATEDIFF({start}, {end}, "days")` |
 | `DATEADD(date, n, unit)` | a date shifted by `n` units | `DATEADD({start}, 30, "days")` |
-| `IF(cond, a, b)` | `a` when `cond` is true, else `b` | `IF({age} >= 18, "adult", "minor")` |
+| `IF(cond, a, b)` | `a` when `cond` is true, else `b`. `cond` can compare with `=`, `!=`, `>`, `<`, `>=`, `<=` | `IF({age} >= 18, "adult", "minor")` |
 | `SUM AVG COUNT MIN MAX` | aggregate over a repeater column | `SUM({items.price})` |
 | `UPPER LOWER TRIM LEN` | string operations | `UPPER({name})` |
 | `CONCAT(...)` | joins its arguments | `CONCAT({first}, " ", {last})` |
-| `floor ceil round abs min max` | arithmetic | `floor({score} / 10)` |
+| `floor ceil round abs min max` | arithmetic (also written `Math.floor` and so on) | `floor({score} / 10)` |
 
 ## Repeater aggregates
 
@@ -114,7 +133,7 @@ expression: 'SUM({order_items.unit_price} * {order_items.quantity})'
 expression: 'SUM({items.price} * {items.qty}) * (1 + {tax_rate} / 100)'
 ```
 
-All dot-notation references inside a single aggregate must belong to the same repeater. Empty repeaters return `0`.
+All dot-notation references inside a single aggregate must belong to the same repeater. An empty repeater gives `0`. Rows with a missing or non-numeric value are skipped. Do not put parentheses inside an aggregate's arguments.
 
 ### Example: order total with tax
 
@@ -161,7 +180,7 @@ All dot-notation references inside a single aggregate must belong to the same re
 
 ## Safety
 
-Expressions are parsed by the expression parser — not evaluated with `eval()` or `new Function()`. The parser understands numeric literals, field references, aggregate functions, and arithmetic operators. Anything else is rejected.
+Expressions are parsed by the expression parser — not evaluated with `eval()` or `new Function()`. The parser understands numbers, field references, the functions listed above, and arithmetic operators. An unknown function or character is rejected.
 
 This means you cannot inject arbitrary code through an expression. A schema loaded from an untrusted source (user input, CMS, API) is safe from expression-based attacks.
 
@@ -170,7 +189,7 @@ This means you cannot inject arbitrary code through an expression. A schema load
 | Config property | Type | Description |
 |----------------|------|-------------|
 | `expression` | `string` | The expression to evaluate (required) |
-| `format` | `'number' \| 'currency' \| 'percentage'` | Display format |
+| `format` | `'number' \| 'currency' \| 'percentage' \| 'text' \| 'date'` | Display format |
 | `decimalPlaces` | `number` | Decimal precision |
 | `prefix` | `string` | Text before the value (e.g., "$") |
 | `suffix` | `string` | Text after the value (e.g., "kg") |
@@ -204,7 +223,7 @@ Set `visible: false` to compute a value without showing it. This is useful for i
 
 ## Error handling
 
-If an expression can't be evaluated (missing field, non-numeric value, division by zero), the engine returns `null` for the computed value and stores a warning in `state.warnings[fieldId]`. The form continues to work — a failed computation doesn't block submission.
+If an expression can't be evaluated (missing field, non-numeric value, division by zero, unknown function), the engine returns `null` for the computed value and stores a warning in `state.warnings[fieldId]`. The form continues to work — a failed computation doesn't block submission.
 
 ## Dependencies
 

@@ -4,6 +4,7 @@
     "form-renderer",
     "layouts",
     "hooks",
+    "step-urls",
     "theming",
     "messages",
     "slots",

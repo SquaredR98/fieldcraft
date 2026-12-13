@@ -37,17 +37,6 @@ pnpm add @squaredr/fieldcraft
 
 The engine entries never import React, so they are safe in server code. Its one dependency is zod.
 
-## Entry points
-
-| Import | What it is | Needs |
-|---|---|---|
-| `@squaredr/fieldcraft` | The engine, the schema validator and the flow-map compiler | zod (installed with it) |
-| `@squaredr/fieldcraft/lean` | The engine only, for running a compiled flow map in the browser | nothing |
-| `@squaredr/fieldcraft/react` | Hooks and components that draw an engine | react, react-dom, radix-ui, dompurify |
-| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet | — |
-
-`/react` is marked `"use client"`; the engine entries are not.
-
 ## Requirements
 
 | Requirement | Supported |
@@ -56,15 +45,15 @@ The engine entries never import React, so they are safe in server code. Its one 
 | Node (build only) | ≥ 18 |
 | Rendering | SSR · SPA · React Server Components (the form itself is a client component) |
 
-## Other packages
+## Entry points
 
-One package, MIT-licensed, with these parts:
+One package, MIT-licensed, with these parts. `/react` is marked `"use client"`; the engine entries are not.
 
 | Import | What it gives you | Needs |
 |---|---|---|
 | `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill | `zod` (installed with it) |
 | `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | — |
-| `@squaredr/fieldcraft/react` | `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react` | `<Form>`, `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
 | `@squaredr/fieldcraft/react/fields` | The field components, to use or wrap in your own | as `/react` |
 | `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
 | `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |

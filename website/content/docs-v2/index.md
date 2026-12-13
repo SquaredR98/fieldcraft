@@ -72,7 +72,7 @@ The engine is framework-agnostic. You could build a Vue or Svelte renderer on to
 |---|---|---|
 | `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill | `zod` (installed with it) |
 | `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | — |
-| `@squaredr/fieldcraft/react` | `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react` | `<Form>`, `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
 | `@squaredr/fieldcraft/react/fields` | The field components, to use or wrap in your own | as `/react` |
 | `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
 | `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |

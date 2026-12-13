@@ -1,84 +1,98 @@
 ---
 title: Project structure
-description: How FieldCraft is organised, what each package does, and how to structure schemas, components and adapters in your own project.
+description: What each import gives you, and how to lay out schemas, adapters and custom fields in your own project.
 ---
 
-## Package architecture
-
-FieldCraft is a monorepo with strict dependency boundaries. Each package depends only on the one beneath it.
+## What you import
 
 `@squaredr/fieldcraft` is one package. The engine has no UI dependencies; the React renderer, adapters, templates and reference data are subpaths you import only if you use them:
 
 | Import | What it gives you | Needs |
 |---|---|---|
-| `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill | `zod` (installed with it) |
-| `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | — |
-| `@squaredr/fieldcraft/react` | `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill, the flow-map compiler | `zod` (installed with it) |
+| `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | nothing |
+| `@squaredr/fieldcraft/react` | `<Form>`, `<FormRenderer>`, hooks, layouts, slots | `react`, `react-dom`, `radix-ui`, `dompurify` |
 | `@squaredr/fieldcraft/react/fields` | The field components, to use or wrap in your own | as `/react` |
 | `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
-| `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |
-| `@squaredr/fieldcraft/data` | Reference lists: countries, timezones, address formats | — |
-| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) | that adapter's database client |
-| `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | — |
+| `@squaredr/fieldcraft/react/styles.css` | The stylesheet | nothing |
+| `@squaredr/fieldcraft/data` | Reference lists: `COUNTRIES`, `TIMEZONES`, `ADDRESS_FORMATS` | nothing |
+| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters, also one subpath each | that adapter's database client |
+| `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | nothing |
 
-Everything after `@squaredr/fieldcraft` is optional: an app downloads only what it imports. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
+An app downloads only what it imports. The engine entries never import React, so they are safe on a server. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
 
 ## Recommended project structure
 
 ```
 your-app/
-├── schemas/                     # Form schemas (JSON or TypeScript)
+├── schemas/                     # Form schemas (TypeScript or JSON)
 │   ├── contact-form.ts
 │   ├── patient-intake.ts
 │   └── employee-survey.json
 ├── components/
 │   └── forms/
-│       ├── custom-fields/       # Custom field type components
-│       │   ├── PainScaleField.tsx
-│       │   └── ColorPickerField.tsx
-│       └── FormPage.tsx         # Wrapper component
+│       ├── custom-fields/       # Your own field components
+│       │   └── PainScaleField.tsx
+│       └── FormPage.tsx         # Client component that renders <Form>
 ├── lib/
-│   ├── adapters.ts              # Adapter configuration
-│   ├── validators.ts            # Custom validators
-│   └── form-registry.ts         # Custom field registry
+│   └── adapters.ts              # Where responses go
 └── app/
     └── forms/
         └── [id]/
-            └── page.tsx         # Dynamic form route
+            └── page.tsx         # Loads a schema, renders FormPage
 ```
 
 ## Schema files
 
-Schemas can be TypeScript files (with type checking) or JSON files (for schemas stored in a database or CMS).
+A schema is a plain object, so it can live in a TypeScript file or in JSON, such as a database row or a CMS entry.
 
-**TypeScript** — recommended for static schemas:
+**TypeScript**, for schemas that ship with the app. `satisfies` checks the schema against the type and keeps its literal values:
 
 ```ts title="schemas/contact-form.ts"
 import type { FormEngineSchema } from '@squaredr/fieldcraft'
 
-export const contactFormSchema: FormEngineSchema = {
+export const contactFormSchema = {
   id: 'contact-form',
   version: '1.0.0',
-  // ... full schema
-}
+  title: 'Contact Us',
+  submitAction: { type: 'callback' },
+  sections: [
+    {
+      id: 'about',
+      title: 'About you',
+      questions: [
+        { id: 'name', type: 'short_text', label: 'Your name', required: true },
+      ],
+    },
+  ],
+} satisfies FormEngineSchema
 ```
 
-**JSON** — for dynamic schemas loaded from an API:
+**JSON**, for schemas loaded at run time:
 
-```json title="schemas/contact-form.json"
+```json title="schemas/employee-survey.json"
 {
-  "id": "contact-form",
+  "id": "employee-survey",
   "version": "1.0.0",
-  "title": "Contact Us",
-  "sections": []
+  "title": "Employee survey",
+  "submitAction": { "type": "callback" },
+  "sections": [
+    {
+      "id": "about",
+      "title": "About you",
+      "questions": [
+        { "id": "role", "type": "short_text", "label": "Your role" }
+      ]
+    }
+  ]
 }
 ```
 
-The engine accepts both formats. TypeScript gives you autocomplete and compile-time validation. JSON is useful when schemas are managed through the Pro visual builder or stored in a database.
+Every schema needs `id`, `version`, `title`, `sections` and `submitAction`. The engine checks a schema before it draws anything; see [Schema anatomy](/docs/core-concepts/schema-anatomy). A JSON file has no type to check against, so a mistake shows up there, as an error naming the problem, not in your editor.
 
 ## Adapter setup
 
-Keep adapter configuration in a dedicated file:
+Keep the places responses go in one file:
 
 ```ts title="lib/adapters.ts"
 import { createHttpAdapter } from '@squaredr/fieldcraft'
@@ -88,7 +102,6 @@ import { supabase } from './supabase'
 export const httpAdapter = createHttpAdapter({
   url: '/api/submissions',
   method: 'POST',
-  headers: { 'X-API-Key': process.env.NEXT_PUBLIC_API_KEY! },
 })
 
 export const supabaseAdapter = createSupabaseAdapter({
@@ -97,44 +110,37 @@ export const supabaseAdapter = createSupabaseAdapter({
 })
 ```
 
-Then pass adapters to the renderer:
+Anything you put in an adapter's `headers` ships to the browser with the rest of your code, so do not put a secret there. Send a secret from your own server instead.
+
+Then pass the adapters to the form:
 
 ```tsx
-<Form
-  schema={schema}
-  adapters={[httpAdapter, supabaseAdapter]}
-/>
+<Form schema={schema} adapters={[httpAdapter, supabaseAdapter]} />
 ```
 
-Multiple adapters run in parallel — if one fails, the others still execute. Each adapter reports its own success/failure in the `SubmitResult`.
+Several adapters run in parallel. If one fails, the others still run, and each reports its own result. See [Adapters overview](/docs/submission/adapters-overview).
 
-## Custom field registry
+## Custom field types
 
-If you have custom field types, create a registry file:
+Put your own field components together in `components/forms/custom-fields/` and pass them by type name:
 
-```ts title="lib/form-registry.ts"
-import { defaultRegistry } from '@squaredr/fieldcraft/react/fields'
-import { PainScaleField } from '@/components/forms/custom-fields/PainScaleField'
-import { ColorPickerField } from '@/components/forms/custom-fields/ColorPickerField'
+```tsx title="components/forms/FormPage.tsx"
+'use client'
 
-export const registry = {
-  ...defaultRegistry,
-  pain_scale: PainScaleField,
-  color_picker: ColorPickerField,
+import { Form } from '@squaredr/fieldcraft/react'
+import '@squaredr/fieldcraft/react/styles.css'
+import { PainScaleField } from './custom-fields/PainScaleField'
+
+export function FormPage({ schema }) {
+  return <Form schema={schema} components={{ pain_scale: PainScaleField }} />
 }
 ```
 
-Then pass it to the renderer:
-
-```tsx
-<Form
-  schema={schema}
-  components={registry}
-/>
-```
+`components` is merged over the built-in fields, so pass only yours. Do not spread `defaultRegistry` into it: that loads every built-in field up front instead of only the ones the form uses. See [Custom field types](/docs/react/custom-field-types).
 
 ## Next steps
 
-- [Schema anatomy](/docs/core-concepts/schema-anatomy) — understand every property in the schema
-- [Custom field types](/docs/react/custom-field-types) — build your own field components
-- [Adapters overview](/docs/submission/adapters-overview) — configure submission targets
+- [Your first form](/docs/getting-started/your-first-form): build one from an empty file
+- [Schema anatomy](/docs/core-concepts/schema-anatomy): every property of the schema
+- [Custom field types](/docs/react/custom-field-types): build your own field components
+- [Adapters overview](/docs/submission/adapters-overview): configure submission targets
