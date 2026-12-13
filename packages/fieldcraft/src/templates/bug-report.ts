@@ -70,8 +70,7 @@ export const bugReportSchema: FormEngineSchema = {
           type: "long_text",
           label: "Steps to Reproduce",
           required: true,
-          placeholder:
-            "1. Go to...\n2. Click on...\n3. Observe that...",
+          placeholder: "1. Go to...\n2. Click on...\n3. Observe that...",
           helpText: "Step-by-step instructions to reproduce the bug",
           validation: [
             {

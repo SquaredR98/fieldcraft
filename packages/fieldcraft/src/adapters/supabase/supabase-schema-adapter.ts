@@ -23,6 +23,75 @@ import type { SupabaseSchemaAdapterConfig } from "./types";
  * );
  * ```
  */
+type Row = Record<string, unknown>;
+type Client = SupabaseSchemaAdapterConfig["client"];
+
+const SORT_COLUMNS: Record<string, string> = {
+  title: "title",
+  updatedAt: "updated_at",
+  createdAt: "created_at",
+};
+
+function fail(config: SupabaseSchemaAdapterConfig, what: string, message: string): never {
+  const err = new Error(`Supabase schema ${what} failed: ${message}`);
+  config.onError?.(err);
+  throw err;
+}
+
+/** The list query: search, status, sort and the page's range. */
+function listQuery(client: Client, table: string, params: SchemaListParams = {}) {
+  const {
+    page = 1,
+    pageSize = 20,
+    search,
+    status,
+    sortBy = "updatedAt",
+    sortOrder = "desc",
+  } = params;
+  const from = (page - 1) * pageSize;
+  let query = client.from(table).select("id, title, version, status, created_at, updated_at");
+  if (search) {
+    query = query.ilike("title", `%${search}%`);
+  }
+  if (status) {
+    query = query.eq("status", status);
+  }
+  const column = SORT_COLUMNS[sortBy] ?? "updated_at";
+  const range = query
+    .order(column, { ascending: sortOrder === "asc" })
+    .range(from, from + pageSize - 1);
+  return { query: range, page, pageSize, from };
+}
+
+function toItem(row: Row): SchemaListResult["items"][number] {
+  return {
+    id: row.id as string,
+    title: row.title as string,
+    version: row.version as string,
+    updatedAt: row.updated_at as string,
+    createdAt: row.created_at as string,
+    status: row.status as "draft" | "published" | "archived" | undefined,
+  };
+}
+
+async function listSchemas(
+  client: Client,
+  table: string,
+  params: SchemaListParams | undefined,
+): Promise<SchemaListResult> {
+  const { query, page, pageSize, from } = listQuery(client, table, params);
+  const { data, error } = (await query.then(
+    (res: { data: unknown; error: Error | null }) => res,
+  )) as unknown as { data: Row[] | null; error: Error | null };
+  if (error || !data) {
+    return { items: [], total: 0, page, pageSize };
+  }
+  const items = data.map(toItem);
+  // No count query: a full page means there may be more, so the total runs one past it.
+  const total = items.length < pageSize ? from + items.length : from + pageSize + 1;
+  return { items, total, page, pageSize };
+}
+
 export function createSupabaseSchemaAdapter(config: SupabaseSchemaAdapterConfig): SchemaAdapter {
   const tableName = config.table ?? "formengine_schemas";
 
@@ -43,9 +112,7 @@ export function createSupabaseSchemaAdapter(config: SupabaseSchemaAdapterConfig)
       );
 
       if (error) {
-        const err = new Error(`Supabase schema save failed: ${error.message}`);
-        config.onError?.(err);
-        throw err;
+        fail(config, "save", error.message);
       }
     },
 
@@ -56,7 +123,9 @@ export function createSupabaseSchemaAdapter(config: SupabaseSchemaAdapterConfig)
         .eq("id", schemaId)
         .single();
 
-      if (error || !data) {return null;}
+      if (error || !data) {
+        return null;
+      }
 
       return data.definition as FormEngineSchema;
     },
@@ -67,68 +136,11 @@ export function createSupabaseSchemaAdapter(config: SupabaseSchemaAdapterConfig)
       };
 
       if (error) {
-        const err = new Error(`Supabase schema delete failed: ${error.message}`);
-        config.onError?.(err);
-        throw err;
+        fail(config, "delete", error.message);
       }
     },
 
-    async list(params?: SchemaListParams): Promise<SchemaListResult> {
-      const page = params?.page ?? 1;
-      const pageSize = params?.pageSize ?? 20;
-      const from = (page - 1) * pageSize;
-      const to = from + pageSize - 1;
-
-      let query = config.client
-        .from(tableName)
-        .select("id, title, version, status, created_at, updated_at");
-
-      if (params?.search) {
-        query = query.ilike("title", `%${params.search}%`);
-      }
-
-      if (params?.status) {
-        query = query.eq("status", params.status);
-      }
-
-      const sortBy = params?.sortBy ?? "updatedAt";
-      const sortOrder = params?.sortOrder ?? "desc";
-      const columnMap: Record<string, string> = {
-        title: "title",
-        updatedAt: "updated_at",
-        createdAt: "created_at",
-      };
-      const sortColumn = columnMap[sortBy] ?? "updated_at";
-
-      query = query.order(sortColumn, { ascending: sortOrder === "asc" }).range(from, to);
-
-      const { data, error } = (await query.then(
-        (res: { data: unknown; error: Error | null }) => res,
-      )) as unknown as {
-        data: Array<Record<string, unknown>> | null;
-        error: Error | null;
-      };
-
-      if (error || !data) {
-        return { items: [], total: 0, page, pageSize };
-      }
-
-      const items = data.map((row) => ({
-        id: row.id as string,
-        title: row.title as string,
-        version: row.version as string,
-        updatedAt: row.updated_at as string,
-        createdAt: row.created_at as string,
-        status: row.status as "draft" | "published" | "archived" | undefined,
-      }));
-
-      return {
-        items,
-        total: items.length < pageSize ? from + items.length : from + pageSize + 1,
-        page,
-        pageSize,
-      };
-    },
+    list: (params?: SchemaListParams) => listSchemas(config.client, tableName, params),
 
     onError: config.onError,
   };

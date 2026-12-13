@@ -5,8 +5,7 @@ export const onboardingChecklistSchema: FormEngineSchema = {
   id: "onboarding-checklist",
   version: "1.0.0",
   title: "New Employee Onboarding",
-  description:
-    "Welcome aboard! Complete this checklist during your first week to get set up.",
+  description: "Welcome aboard! Complete this checklist during your first week to get set up.",
   settings: {
     showProgress: true,
     progressStyle: "percentage",

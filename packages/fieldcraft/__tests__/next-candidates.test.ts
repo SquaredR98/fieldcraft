@@ -292,7 +292,7 @@ describe("every scenario: where the respondent goes is among the candidates", ()
 });
 
 describe("the structural type list", () => {
-  it("lives in one place: navigation.ts asks isQuestionStep instead of keeping its own", async () => {
+  it("lives in one place: navigation.ts asks isQuestionStep, keeping no list", async () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync(new URL("../src/engine/navigation.ts", import.meta.url), "utf8");
     expect(source).not.toMatch(/STRUCTURAL_TYPES = new Set/);

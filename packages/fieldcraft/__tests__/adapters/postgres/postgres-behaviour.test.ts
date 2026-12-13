@@ -10,7 +10,9 @@ let stored: Record<string, unknown> | undefined;
 
 const chain = (result: unknown) => {
   const self: Record<string, unknown> = {};
-  for (const m of ["from", "where", "limit", "set"]) self[m] = () => self;
+  for (const m of ["from", "where", "limit", "set"]) {
+    self[m] = () => self;
+  }
   (self as { then: unknown }).then = (resolve: (v: unknown) => void) => resolve(result);
   return self;
 };
@@ -43,7 +45,8 @@ vi.mock("drizzle-orm/postgres-js", () => ({
 }));
 
 const { createPostgresAdapter } = await import("../../../src/adapters/postgres/postgres-adapter");
-const { createPostgresDraftAdapter } = await import("../../../src/adapters/postgres/postgres-draft-adapter");
+const { createPostgresDraftAdapter } =
+  await import("../../../src/adapters/postgres/postgres-draft-adapter");
 
 const draft = {
   schemaId: "s1",
@@ -76,10 +79,16 @@ describe("the Postgres adapters", () => {
   it("a draft keeps its path, on insert and on update", async () => {
     const adapter = createPostgresDraftAdapter({ connectionString: "x" });
     await adapter.save(draft);
-    expect(calls.find((c) => c.op === "insert")?.row).toMatchObject({ footprint: ["intro", "q1", "q3"], footprintIndex: 2 });
+    expect(calls.find((c) => c.op === "insert")?.row).toMatchObject({
+      footprint: ["intro", "q1", "q3"],
+      footprintIndex: 2,
+    });
     stored = { id: "d1" };
     await adapter.save({ ...draft, footprintIndex: 1 });
-    expect(calls.find((c) => c.op === "update")?.row).toMatchObject({ footprint: ["intro", "q1", "q3"], footprintIndex: 1 });
+    expect(calls.find((c) => c.op === "update")?.row).toMatchObject({
+      footprint: ["intro", "q1", "q3"],
+      footprintIndex: 1,
+    });
   });
 
   it("loads the path back; a row saved before 2.0 loads without it", async () => {
@@ -94,7 +103,10 @@ describe("the Postgres adapters", () => {
       expiresAt: new Date("2026-01-04T00:00:00Z"),
     };
     stored = { ...row, footprint: ["q1", "q2"], footprintIndex: 1 };
-    expect(await adapter.load("s1", "t1")).toMatchObject({ footprint: ["q1", "q2"], footprintIndex: 1 });
+    expect(await adapter.load("s1", "t1")).toMatchObject({
+      footprint: ["q1", "q2"],
+      footprintIndex: 1,
+    });
     stored = { ...row, footprint: null, footprintIndex: null };
     const old = await adapter.load("s1", "t1");
     expect(old?.footprint).toBeUndefined();

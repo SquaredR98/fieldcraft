@@ -9,13 +9,13 @@ the middle.
 > `@squaredr/fieldcraft-react`. It is not published yet. Until it is, install
 > the 1.x packages.
 
-| Import | What it is | Needs |
-|---|---|---|
-| `@squaredr/fieldcraft` | The engine, the schema validator and the flow-map compiler | `zod` (installed with it) |
-| `@squaredr/fieldcraft/lean` | The engine only, for running a compiled flow map in the browser | nothing |
-| `@squaredr/fieldcraft/react` | Hooks and components that draw an engine | `react`, `react-dom`, `radix-ui`, `dompurify` |
-| `@squaredr/fieldcraft/react/fields` | The field components and UI parts, for wrapping or extending a field (forms load fields by themselves) | as `/react` |
-| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet | — |
+| Import                                  | What it is                                                                                             | Needs                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| `@squaredr/fieldcraft`                  | The engine, the schema validator and the flow-map compiler                                             | `zod` (installed with it)                     |
+| `@squaredr/fieldcraft/lean`             | The engine only, for running a compiled flow map in the browser                                        | nothing                                       |
+| `@squaredr/fieldcraft/react`            | Hooks and components that draw an engine                                                               | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields`     | The field components and UI parts, for wrapping or extending a field (forms load fields by themselves) | as `/react`                                   |
+| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet                                                                              | —                                             |
 
 ## Install
 
@@ -58,9 +58,7 @@ A form is sections of questions. This one is the example used throughout:
     {
       "id": "team",
       "title": "Your team",
-      "questions": [
-        { "id": "size", "type": "number", "label": "How many people?" }
-      ]
+      "questions": [{ "id": "size", "type": "number", "label": "How many people?" }]
     }
   ]
 }
@@ -141,11 +139,11 @@ It uses `window.location` and `history` by default, with the parameter named
 by `param` (default `"step"`). To go through a router instead, pass all three
 of these:
 
-| Option | Signature | Does |
-|---|---|---|
-| `read` | `() => string \| null` | Returns the step id in the URL |
-| `write` | `(id, { replace }) => void` | Puts a step id in the URL, replacing the entry or pushing a new one |
-| `subscribe` | `(onChange) => () => void` | Calls `onChange` when the URL changes from outside (Back, Forward, a link) and returns an unsubscribe |
+| Option      | Signature                   | Does                                                                                                  |
+| ----------- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `read`      | `() => string \| null`      | Returns the step id in the URL                                                                        |
+| `write`     | `(id, { replace }) => void` | Puts a step id in the URL, replacing the entry or pushing a new one                                   |
+| `subscribe` | `(onChange) => () => void`  | Calls `onChange` when the URL changes from outside (Back, Forward, a link) and returns an unsubscribe |
 
 ### Loading text step by step
 

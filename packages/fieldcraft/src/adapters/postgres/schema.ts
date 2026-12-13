@@ -23,7 +23,9 @@ export function responsesTable(name: string = RESPONSES) {
     },
     (table) => ({
       schemaIdx: index(indexName(name, "fe_responses_schema_idx", "schema_idx")).on(table.schemaId),
-      sessionIdx: index(indexName(name, "fe_responses_session_idx", "session_idx")).on(table.sessionToken),
+      sessionIdx: index(indexName(name, "fe_responses_session_idx", "session_idx")).on(
+        table.sessionToken,
+      ),
     }),
   );
 }
@@ -48,11 +50,12 @@ export function draftsTable(name: string = DRAFTS) {
       updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     },
     (table) => ({
-      sessionUniqueIdx: uniqueIndex(indexName(name, "fe_drafts_session_unique_idx", "session_unique_idx")).on(
-        table.schemaId,
-        table.sessionToken,
+      sessionUniqueIdx: uniqueIndex(
+        indexName(name, "fe_drafts_session_unique_idx", "session_unique_idx"),
+      ).on(table.schemaId, table.sessionToken),
+      expiresIdx: index(indexName(name, "fe_drafts_expires_idx", "expires_idx")).on(
+        table.expiresAt,
       ),
-      expiresIdx: index(indexName(name, "fe_drafts_expires_idx", "expires_idx")).on(table.expiresAt),
     }),
   );
 }

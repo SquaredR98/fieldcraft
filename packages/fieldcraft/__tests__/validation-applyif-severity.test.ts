@@ -55,8 +55,18 @@ describe("applyIf", () => {
 });
 
 describe("severity", () => {
-  const warn: ValidationRule = { type: "maxLength", value: 3, message: "That is long", severity: "warning" };
-  const info: ValidationRule = { type: "minLength", value: 5, message: "Longer is clearer", severity: "info" };
+  const warn: ValidationRule = {
+    type: "maxLength",
+    value: 3,
+    message: "That is long",
+    severity: "warning",
+  };
+  const info: ValidationRule = {
+    type: "minLength",
+    value: 5,
+    message: "Longer is clearer",
+    severity: "info",
+  };
 
   it("a warning does not block: the form is valid and submits", async () => {
     const onSubmit = vi.fn();
@@ -80,7 +90,9 @@ describe("severity", () => {
     const engine = make([info]);
     engine.setValue("f", "ab");
     engine.validate();
-    expect(engine.getState().notices.f).toEqual([{ message: "Longer is clearer", severity: "info" }]);
+    expect(engine.getState().notices.f).toEqual([
+      { message: "Longer is clearer", severity: "info" },
+    ]);
   });
 
   it("a notice clears once the answer satisfies the rule", () => {

@@ -80,7 +80,9 @@ describe("async rules and severity", () => {
     engine.setValue("username", "taken");
     engine.touchField("username");
     await vi.waitFor(() =>
-      expect(engine.getState().notices.username).toEqual([{ message: "Already taken", severity: "warning" }]),
+      expect(engine.getState().notices.username).toEqual([
+        { message: "Already taken", severity: "warning" },
+      ]),
     );
     expect(engine.getState().errors.username ?? []).toEqual([]);
   });

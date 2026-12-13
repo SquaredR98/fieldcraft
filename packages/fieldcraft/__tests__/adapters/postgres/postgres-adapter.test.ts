@@ -86,5 +86,4 @@ describe("Postgres drafts keep the path", () => {
     expect(drafts.footprintIndex.name).toBe("footprint_index");
     expect(drafts.footprintIndex.notNull).toBe(false);
   });
-
 });

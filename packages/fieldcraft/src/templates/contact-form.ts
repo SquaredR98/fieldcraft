@@ -5,8 +5,7 @@ export const contactFormSchema: FormEngineSchema = {
   id: "contact-form",
   version: "1.0.0",
   title: "Contact Us",
-  description:
-    "Get in touch with our team. We'll respond within one business day.",
+  description: "Get in touch with our team. We'll respond within one business day.",
   settings: {
     showProgress: true,
     progressStyle: "steps",

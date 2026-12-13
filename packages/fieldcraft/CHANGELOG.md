@@ -119,6 +119,14 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Lint and format clean** (release hygiene, 2026-12-13): ESLint and
+  Prettier pass across the package and the `/react` source. The copied
+  adapters were split into smaller functions with no change in behaviour:
+  the Supabase schema adapter gained tests first (7, against a stand-in
+  client), the Postgres draft adapter is covered by the stand-in database
+  tests. Schemas and reference data may hold long strings (descriptions,
+  postcode patterns); code still fits in 100 columns. Fixed: an unthemed
+  form gave the theme context a new value on every render.
 - **The step counter follows the respondent's path** (open since
   2026-12-12). New `stepNumber` / `stepCount` in the state: the position on
   the footprint, out of that plus the steps the current answers lead to
@@ -164,7 +172,7 @@ options)` creates the engine once and returns the real object: full or
   - **Database drafts keep the path.** Both draft adapters store and load
     `footprint` / `footprint_index` (two new nullable columns; old rows
     load). Needs `alter table ... add column footprint json, add column
-    footprint_index integer`.
+footprint_index integer`.
   - **Fixed: the Postgres adapters ignored `table`** (1.x too): responses
     and drafts always went to the default tables. `responsesTable(name)` /
     `draftsTable(name)` build them; `responses` / `drafts` (and the
@@ -211,7 +219,7 @@ options)` creates the engine once and returns the real object: full or
   styles 14). `tailwind-merge` (6.4 KB of it) stays, so `className`
   overrides keep replacing our classes as in 1.x.
 - **`card` pins its buttons to the bottom on phones** (`navigation:
-  "responsive"`; owner, 2026-12-13). Wider screens draw exactly as 1.x;
+"responsive"`; owner, 2026-12-13). Wider screens draw exactly as 1.x;
   `navigation: "inline"` keeps 1.x on phones too. Card baseline re-recorded:
   the only change is the two phone classes.
 - **Review step (`settings.review`, L6).** With `review: true`, the last
@@ -259,7 +267,7 @@ options)` creates the engine once and returns the real object: full or
   Once shown, a skeleton stays at least 400ms
   (`loading.minDuration`), so it never blinks. The skeleton reuses the real field wrapper (label line,
   required mark, help text, spacing). Back and Next are held meanwhile. Layout `loading: { animation,
-  delay }` (`shimmer`, `pulse`, `none`, or your own name, styled through
+delay }` (`shimmer`, `pulse`, `none`, or your own name, styled through
   `data-loading-animation`); `--fc-skeleton-color`, `--fc-reveal-duration`.
   `Loading` and `FieldSkeleton` slots, `useFormLoading`, `SkeletonField`,
   `skeletonShape`. Failures still show Retry. Replaces the single generic
@@ -269,7 +277,7 @@ options)` creates the engine once and returns the real object: full or
   (each section done / current / upcoming, a tick when done); the fields
   beside it, centred in their column. On a phone the panel becomes a strip
   on top. Layout `shell: "split"` and `aside: "both" | "intro" | "journey"
-  | "none"`; classic mode shows the journey as links to each section. An
+| "none"`; classic mode shows the journey as links to each section. An
   `Aside` slot (`AsideSlotProps`), the `split.journey` message, and CSS
   variables for the panel's width, tint and height. Buttons are pinned to
   the bottom on phones: new `navigation: "responsive"` (inline on wide
@@ -338,7 +346,7 @@ options)` creates the engine once and returns the real object: full or
   handler moved from `ConversationalRenderer` to the form.
 - **Validation messages for the whole form: `createEngine(schema, { messages })`.**
   Some keys (`{ required: "Pflichtfeld", minLength: "Mindestens {min}
-  Zeichen" }`, with placeholders, or a function per key) or one function
+Zeichen" }`, with placeholders, or a function per key) or one function
   for a translation library. A rule's own `message` still wins. Covers all
   21 rule types plus `dateAfter`/`dateBefore`, the matrix and
   `minSelections` messages (24 keys, `defaultValidationMessages`).
@@ -550,7 +558,7 @@ options)` creates the engine once and returns the real object: full or
   `layout.labels: "side"` puts each label in its own column, with the input,
   help and error beside it, for one-column admin forms; when the form is
   narrower than about 34rem the labels go back on top. `layout.density:
-  "compact"` tightens the space between fields. `spread` is compact by
+"compact"` tightens the space between fields. `spread` is compact by
   default. Each field's wrapper and label now carry `data-slot="field"` and
   `data-slot="field-label"` (the label's was `"label"`), the first of the
   parts the customisation work will build on.

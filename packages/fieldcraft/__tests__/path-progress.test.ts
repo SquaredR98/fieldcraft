@@ -17,7 +17,12 @@ function schema(displayMode: "stepped" | "conversational"): FormEngineSchema {
     submitAction: { type: "callback" },
     settings: { displayMode },
     sections: [
-      { id: "a", title: "A", questions: [text("skip")], onExit: { rules: [{ condition: when("skip", "yes"), jumpTo: "c" }] } },
+      {
+        id: "a",
+        title: "A",
+        questions: [text("skip")],
+        onExit: { rules: [{ condition: when("skip", "yes"), jumpTo: "c" }] },
+      },
       { id: "b", title: "B", questions: [text("b1"), text("b2")] },
       { id: "c", title: "C", questions: [text("c1")] },
     ],
@@ -77,9 +82,12 @@ describe("conversational: the counter follows the path", () => {
 
 describe("classic", () => {
   it("has no steps: 0 of 0", () => {
-    const e = createEngine({ ...schema("stepped"), settings: { displayMode: "classic" } } as FormEngineSchema, {
-      telemetry: false,
-    });
+    const e = createEngine(
+      { ...schema("stepped"), settings: { displayMode: "classic" } } as FormEngineSchema,
+      {
+        telemetry: false,
+      },
+    );
     expect([e.getState().stepNumber, e.getState().stepCount]).toEqual([0, 0]);
   });
 });

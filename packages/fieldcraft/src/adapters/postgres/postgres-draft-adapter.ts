@@ -6,6 +6,34 @@ import type { DraftAdapter, DraftData } from "../../index";
 import type { PostgresDraftAdapterConfig } from "./types";
 import { draftsTable } from "./schema";
 
+type DraftRow = ReturnType<typeof draftsTable>["$inferSelect"];
+
+/** The columns a save writes, on insert and on update alike. */
+function draftColumns(draft: DraftData, expiresAt: Date) {
+  return {
+    partialData: draft.partialData,
+    currentSectionId: draft.currentSectionId ?? null,
+    visitedSectionIds: draft.visitedSectionIds ?? null,
+    footprint: draft.footprint ?? null,
+    footprintIndex: draft.footprintIndex ?? null,
+    expiresAt,
+  };
+}
+
+function toDraft(record: DraftRow): DraftData {
+  return {
+    schemaId: record.schemaId,
+    sessionToken: record.sessionToken,
+    partialData: record.partialData as Record<string, unknown>,
+    currentSectionId: record.currentSectionId ?? undefined,
+    visitedSectionIds: record.visitedSectionIds ?? undefined,
+    footprint: record.footprint ?? undefined,
+    footprintIndex: record.footprintIndex ?? undefined,
+    savedAt: record.updatedAt.toISOString(),
+    expiresAt: record.expiresAt.toISOString(),
+  };
+}
+
 /** Create a Postgres draft adapter using Drizzle ORM. */
 export function createPostgresDraftAdapter(config: PostgresDraftAdapterConfig): DraftAdapter {
   const client = pg(config.connectionString, {
@@ -28,30 +56,18 @@ export function createPostgresDraftAdapter(config: PostgresDraftAdapterConfig): 
         )
         .limit(1);
 
+      const columns = draftColumns(draft, expiresAt);
       if (existing) {
         await db
           .update(drafts)
-          .set({
-            partialData: draft.partialData,
-            currentSectionId: draft.currentSectionId ?? null,
-            visitedSectionIds: draft.visitedSectionIds ?? null,
-            footprint: draft.footprint ?? null,
-            footprintIndex: draft.footprintIndex ?? null,
-            expiresAt,
-            updatedAt: new Date(),
-          })
+          .set({ ...columns, updatedAt: new Date() })
           .where(eq(drafts.id, existing.id));
       } else {
         await db.insert(drafts).values({
           id: createId(),
           schemaId: draft.schemaId,
           sessionToken: draft.sessionToken,
-          partialData: draft.partialData,
-          currentSectionId: draft.currentSectionId ?? null,
-          visitedSectionIds: draft.visitedSectionIds ?? null,
-          footprint: draft.footprint ?? null,
-          footprintIndex: draft.footprintIndex ?? null,
-          expiresAt,
+          ...columns,
         });
       }
     },
@@ -69,19 +85,7 @@ export function createPostgresDraftAdapter(config: PostgresDraftAdapterConfig): 
         )
         .limit(1);
 
-      if (!record) {return null;}
-
-      return {
-        schemaId: record.schemaId,
-        sessionToken: record.sessionToken,
-        partialData: record.partialData as Record<string, unknown>,
-        currentSectionId: record.currentSectionId ?? undefined,
-        visitedSectionIds: record.visitedSectionIds ?? undefined,
-        footprint: record.footprint ?? undefined,
-        footprintIndex: record.footprintIndex ?? undefined,
-        savedAt: record.updatedAt.toISOString(),
-        expiresAt: record.expiresAt.toISOString(),
-      };
+      return record ? toDraft(record) : null;
     },
 
     async delete(schemaId: string, sessionToken: string): Promise<void> {

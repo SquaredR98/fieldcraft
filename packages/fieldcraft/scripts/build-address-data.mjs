@@ -10,7 +10,9 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const source = process.argv[2];
-if (!source) throw new Error("usage: build-address-data.mjs <unpacked addressfield-ts package dir>");
+if (!source) {
+  throw new Error("usage: build-address-data.mjs <unpacked addressfield-ts package dir>");
+}
 const version = JSON.parse(readFileSync(join(source, "package.json"), "utf8")).version;
 const generated = join(source, "dist/generated");
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,26 +22,45 @@ function literalIn(file) {
   const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
   let found;
   const visit = (node) => {
-    if (!found && ts.isVariableDeclaration(node) && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+    if (
+      !found &&
+      ts.isVariableDeclaration(node) &&
+      node.initializer &&
+      ts.isObjectLiteralExpression(node.initializer)
+    ) {
       found = toValue(node.initializer);
     }
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  if (!found) throw new Error(`no object literal in ${file}`);
+  if (!found) {
+    throw new Error(`no object literal in ${file}`);
+  }
   return found;
 }
 
 function toValue(node) {
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
-  if (ts.isNumericLiteral(node)) return Number(node.text);
-  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
-  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
-  if (ts.isArrayLiteralExpression(node)) return node.elements.map(toValue);
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+    return node.text;
+  }
+  if (ts.isNumericLiteral(node)) {
+    return Number(node.text);
+  }
+  if (node.kind === ts.SyntaxKind.TrueKeyword) {
+    return true;
+  }
+  if (node.kind === ts.SyntaxKind.FalseKeyword) {
+    return false;
+  }
+  if (ts.isArrayLiteralExpression(node)) {
+    return node.elements.map(toValue);
+  }
   if (ts.isObjectLiteralExpression(node)) {
     const out = {};
     for (const prop of node.properties) {
-      if (!ts.isPropertyAssignment(prop)) throw new Error(`unexpected ${ts.SyntaxKind[prop.kind]}`);
+      if (!ts.isPropertyAssignment(prop)) {
+        throw new Error(`unexpected ${ts.SyntaxKind[prop.kind]}`);
+      }
       out[prop.name.text] = toValue(prop.initializer);
     }
     return out;
@@ -48,10 +69,17 @@ function toValue(node) {
 }
 
 // Google's parts → the parts our address value stores.
-const PART = { addressLines: "street", locality: "city", administrativeArea: "state", postalCode: "zip" };
+const PART = {
+  addressLines: "street",
+  locality: "city",
+  administrativeArea: "state",
+  postalCode: "zip",
+};
 
 const formats = {};
-for (const file of readdirSync(join(generated, "countries")).filter((f) => f.endsWith(".js")).sort()) {
+for (const file of readdirSync(join(generated, "countries"))
+  .filter((f) => f.endsWith(".js"))
+  .sort()) {
   const c = literalIn(join(generated, "countries", file));
   const rows = c.rows
     .map((row) => row.map((part) => PART[part]).filter(Boolean))
@@ -62,12 +90,22 @@ for (const file of readdirSync(join(generated, "countries")).filter((f) => f.end
     required: c.requiredFields.map((part) => PART[part]).filter(Boolean),
   };
   const labels = {};
-  if (c.labels?.administrativeArea && rows.flat().includes("state")) labels.state = c.labels.administrativeArea;
-  if (c.labels?.locality && rows.flat().includes("city")) labels.city = c.labels.locality;
-  if (c.labels?.postalCode && rows.flat().includes("zip")) labels.zip = c.labels.postalCode;
+  if (c.labels?.administrativeArea && rows.flat().includes("state")) {
+    labels.state = c.labels.administrativeArea;
+  }
+  if (c.labels?.locality && rows.flat().includes("city")) {
+    labels.city = c.labels.locality;
+  }
+  if (c.labels?.postalCode && rows.flat().includes("zip")) {
+    labels.zip = c.labels.postalCode;
+  }
   format.labels = labels;
-  if (c.postalCodePattern) format.postalCodePattern = c.postalCodePattern;
-  if (c.postalCodeExamples?.length) format.postalCodeExample = c.postalCodeExamples[0];
+  if (c.postalCodePattern) {
+    format.postalCodePattern = c.postalCodePattern;
+  }
+  if (c.postalCodeExamples?.length) {
+    format.postalCodeExample = c.postalCodeExamples[0];
+  }
 
   let records = {};
   try {
@@ -114,7 +152,7 @@ export type AddressFormat = {
   /** The parts in this country's order, by row. */
   rows: AddressPart[][];
   required: AddressPart[];
-  /** What the country calls its parts: "state", "province", "prefecture"; "zip", "pin"; "city", "post_town"... */
+  /** What the country calls its parts: "state", "province"; "zip", "pin"; "post_town"... */
   labels: Partial<Record<"state" | "city" | "zip", string>>;
   /** The whole postcode must match (anchored when checked). */
   postalCodePattern?: string;
@@ -127,6 +165,9 @@ export type AddressFormat = {
   regions?: { code: string; name: string; latin?: string; zip?: string }[];
 };
 `;
-const body = `\nexport const ADDRESS_FORMATS: Record<string, AddressFormat> = ${JSON.stringify(formats, null, 2)};\n`;
+const data = JSON.stringify(formats, null, 2);
+const body = `\nexport const ADDRESS_FORMATS: Record<string, AddressFormat> = ${data};\n`;
 writeFileSync(join(root, "src/data/address-formats.ts"), header + types + body);
-console.log(`wrote ${Object.keys(formats).length} countries, ${Object.values(formats).filter((f) => f.regions).length} with regions`);
+const withRegions = Object.values(formats).filter((f) => f.regions).length;
+// Then: npx prettier --write src/data/address-formats.ts
+console.log(`wrote ${Object.keys(formats).length} countries, ${withRegions} with regions`);

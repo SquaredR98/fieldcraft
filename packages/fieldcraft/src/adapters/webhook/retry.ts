@@ -4,7 +4,9 @@ export function calculateDelay(
   baseDelay: number,
   backoff: "linear" | "exponential",
 ): number {
-  if (backoff === "linear") {return baseDelay * attempt;}
+  if (backoff === "linear") {
+    return baseDelay * attempt;
+  }
   // Exponential with 10% jitter
   const delay = baseDelay * Math.pow(2, attempt - 1);
   const jitter = Math.random() * delay * 0.1;

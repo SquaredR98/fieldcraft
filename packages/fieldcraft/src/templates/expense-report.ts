@@ -128,7 +128,8 @@ export const expenseReportSchema: FormEngineSchema = {
           label: "Receipt Link",
           required: false,
           placeholder: "https://drive.google.com/...",
-          helpText: "Required for expenses over $25. Upload to Google Drive / Dropbox and paste link.",
+          helpText:
+            "Required for expenses over $25. Upload to Google Drive / Dropbox and paste link.",
         },
         {
           id: "business_justification",

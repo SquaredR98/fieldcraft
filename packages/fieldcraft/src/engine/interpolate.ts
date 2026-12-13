@@ -60,7 +60,10 @@ export function displayValue(value: unknown, field: Question): string {
     return "";
   }
   if (Array.isArray(value)) {
-    return value.map((item) => displayValue(item, field)).filter(Boolean).join(", ");
+    return value
+      .map((item) => displayValue(item, field))
+      .filter(Boolean)
+      .join(", ");
   }
   if (typeof value === "boolean") {
     return yesNo(value, field);

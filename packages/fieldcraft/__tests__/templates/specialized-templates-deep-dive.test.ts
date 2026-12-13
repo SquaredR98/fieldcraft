@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { createEngine } from "../../src/index";
-import { quiz, expenseReport, timeOffRequest, eventRegistration, bugReport } from "../../src/templates";
+import {
+  quiz,
+  expenseReport,
+  timeOffRequest,
+  eventRegistration,
+  bugReport,
+} from "../../src/templates";
 
 describe("Specialized Templates Deep Dive Logic & Business Rules", () => {
   describe("Quiz Template (Scoring & Quiz Logic)", () => {
@@ -43,10 +49,13 @@ describe("Specialized Templates Deep Dive Logic & Business Rules", () => {
       engine.setValue("expense_category", "travel-flights");
       engine.setValue("expense_date", "2026-08-15");
       engine.setValue("description", "Flight to Tech Conference");
-      engine.setValue("amount", 450.00);
+      engine.setValue("amount", 450.0);
       engine.setValue("currency", "USD");
       engine.setValue("receipt_url", "https://drive.google.com/file/d/123");
-      engine.setValue("business_justification", "Presenting company research paper at annual summit");
+      engine.setValue(
+        "business_justification",
+        "Presenting company research paper at annual summit",
+      );
 
       // Section 3
       engine.setValue("total_amount", "$450.00");

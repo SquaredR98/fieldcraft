@@ -19,6 +19,9 @@ export function usePortalContainer(): HTMLElement | undefined {
   return useContext(PortalContainerContext) ?? undefined;
 }
 
+// One empty theme, so an unthemed form keeps the same value across renders.
+const NO_THEME: FormEngineTheme = {};
+
 export function FormEngineThemeProvider({
   theme,
   children,
@@ -26,7 +29,7 @@ export function FormEngineThemeProvider({
   theme?: FormEngineTheme;
   children: React.ReactNode;
 }) {
-  const resolved = theme ?? {};
+  const resolved = theme ?? NO_THEME;
   const cssVars = useMemo(() => themeToCssVars(resolved), [resolved]);
   const [container, setContainer] = useState<HTMLElement | null>(null);
 

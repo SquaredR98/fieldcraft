@@ -5,8 +5,7 @@ export const quizSchema: FormEngineSchema = {
   id: "quiz",
   version: "1.0.0",
   title: "Product Knowledge Quiz",
-  description:
-    "Test your knowledge! Answer the questions below and see how you score.",
+  description: "Test your knowledge! Answer the questions below and see how you score.",
   settings: {
     showProgress: true,
     progressStyle: "percentage",
@@ -106,7 +105,8 @@ export const quizSchema: FormEngineSchema = {
         {
           id: "q4",
           type: "single_select",
-          label: "In REST APIs, which HTTP method is typically used to update an existing resource?",
+          label:
+            "In REST APIs, which HTTP method is typically used to update an existing resource?",
           required: true,
           options: [
             { label: "GET", value: "wrong-1" },

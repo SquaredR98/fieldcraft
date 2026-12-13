@@ -13,8 +13,7 @@ export const feedbackSurveySchema: FormEngineSchema = {
   id: "feedback-survey",
   version: "1.0.0",
   title: "Customer Feedback Survey",
-  description:
-    "Help us improve by sharing your experience. Takes about 3 minutes.",
+  description: "Help us improve by sharing your experience. Takes about 3 minutes.",
   settings: {
     showProgress: true,
     progressStyle: "percentage",

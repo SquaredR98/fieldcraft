@@ -11,7 +11,8 @@ function fillQuestion(engine: ReturnType<typeof createEngine>, q: Question) {
     case "long_text":
       engine.setValue(
         q.id,
-        "This is a detailed and comprehensive description written with sufficient length to satisfy all minimum and maximum length validation rules across all form templates.",
+        "This is a detailed and comprehensive description written with sufficient length " +
+          "to satisfy all minimum and maximum length validation rules across all form templates.",
       );
       break;
     case "email":
@@ -59,7 +60,10 @@ function fillQuestion(engine: ReturnType<typeof createEngine>, q: Question) {
       break;
     case "ranking":
       if (q.options) {
-        engine.setValue(q.id, q.options.map((o) => o.value));
+        engine.setValue(
+          q.id,
+          q.options.map((o) => o.value),
+        );
       }
       break;
     case "matrix":

@@ -35,7 +35,9 @@ export function createSupabaseDraftAdapter(config: SupabaseDraftAdapterConfig): 
         .gt("expires_at", new Date().toISOString())
         .single();
 
-      if (error || !data) {return null;}
+      if (error || !data) {
+        return null;
+      }
 
       return {
         schemaId: data.schema_id as string,

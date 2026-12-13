@@ -169,7 +169,8 @@ export const jobApplicationSchema: FormEngineSchema = {
           type: "long_text",
           label: "Cover Letter / Why This Role?",
           required: true,
-          placeholder: "Tell us why you're interested in this role and what makes you a great fit...",
+          placeholder:
+            "Tell us why you're interested in this role and what makes you a great fit...",
           validation: [
             { type: "minLength", value: 100, message: "Please write at least a few sentences" },
             { type: "maxLength", value: 5000 },
@@ -194,7 +195,8 @@ export const jobApplicationSchema: FormEngineSchema = {
         {
           id: "consent",
           type: "boolean",
-          label: "I confirm that the information provided is accurate and I consent to my data being processed for recruitment purposes",
+          label:
+            "I confirm that the information provided is accurate and I consent to my data being processed for recruitment purposes",
           required: true,
         },
       ],

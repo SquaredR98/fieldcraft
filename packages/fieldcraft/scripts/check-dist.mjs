@@ -67,10 +67,14 @@ const DB = ["postgres", "drizzle-orm", "@paralleldrive/cuid2", "@supabase/supaba
 const isDb = (spec) => DB.some((p) => spec === p || spec.startsWith(`${p}/`));
 /** A built file and every chunk it imports, as import specifiers. */
 const reach = (file, seen = new Set()) => {
-  if (seen.has(file) || !existsSync(join(root, file))) return [];
+  if (seen.has(file) || !existsSync(join(root, file))) {
+    return [];
+  }
   seen.add(file);
   const code = read(file);
-  const local = [...code.matchAll(/from\s*["'](\.{1,2}\/[^"']+)["']/g)].map((m) => join(dirname(file), m[1]).replaceAll("\\", "/"));
+  const local = [...code.matchAll(/from\s*["'](\.{1,2}\/[^"']+)["']/g)].map((m) =>
+    join(dirname(file), m[1]).replaceAll("\\", "/"),
+  );
   return [...importsOf(code), ...local.flatMap((f) => reach(f, seen))];
 };
 for (const entry of ["dist/index.mjs", "dist/lean.mjs", "dist/data.mjs", "dist/templates.mjs"]) {
@@ -83,8 +87,13 @@ const ADAPTER_CLIENTS = {
   webhook: [],
 };
 for (const [name, allowed] of Object.entries(ADAPTER_CLIENTS)) {
-  const bad = reach(`dist/adapters/${name}.mjs`).filter((s) => isDb(s) && !allowed.some((a) => s === a || s.startsWith(`${a}/`)));
-  check(bad.length === 0, `dist/adapters/${name}.mjs reaches another adapter's client: ${[...new Set(bad)].join(", ")}`);
+  const bad = reach(`dist/adapters/${name}.mjs`).filter(
+    (s) => isDb(s) && !allowed.some((a) => s === a || s.startsWith(`${a}/`)),
+  );
+  check(
+    bad.length === 0,
+    `dist/adapters/${name}.mjs reaches another adapter's client: ${[...new Set(bad)].join(", ")}`,
+  );
 }
 
 // 3. /react: client-only, one engine (imported by name, not bundled).
@@ -111,7 +120,10 @@ check(
 
 // 4b. The licence and the third-party credit ship (CC BY 4.0 requires the credit).
 for (const file of ["LICENSE", "NOTICE"]) {
-  check(existsSync(join(root, file)) && pkg.files.includes(file), `${file} must exist and be listed in "files"`);
+  check(
+    existsSync(join(root, file)) && pkg.files.includes(file),
+    `${file} must exist and be listed in "files"`,
+  );
 }
 check(
   existsSync(join(root, "NOTICE")) && /libaddressinput[\s\S]*CC BY 4\.0/.test(read("NOTICE")),
@@ -147,12 +159,43 @@ for (const [file, budget] of Object.entries(BUDGETS)) {
 // 8. What an app downloads.
 await measureApp();
 
-async function measureApp() {
+function slash(path) {
+  return path.replaceAll("\\", "/");
+}
+
+/** Where an import resolves to on disk, or null for a bare package name. */
+function resolvedPath(args) {
+  if (isAbsolute(args.path)) {
+    return args.path;
+  }
+  return args.path.startsWith(".") ? join(args.resolveDir, args.path) : null;
+}
+
+// An app imports the package by name, so its bundler honours the package's
+// "sideEffects" (only CSS has any). The probe imports by path, so it says the
+// same thing explicitly.
+function packageSideEffects() {
+  return {
+    name: "package-side-effects",
+    setup(b) {
+      b.onResolve({ filter: /.*/ }, (args) => {
+        const path = resolvedPath(args);
+        return path && /[\/]dist[\/]react[\/]/.test(path)
+          ? { path, sideEffects: false }
+          : undefined;
+      });
+    },
+  };
+}
+
+/** Bundles a small app (FormRenderer + useEngine) the way an app's bundler would. */
+async function bundleProbe() {
   const { build } = await import("esbuild");
-  const entry = join(root, "dist/react/index.mjs").replaceAll("\\", "/");
-  const result = await build({
+  const entry = slash(join(root, "dist/react/index.mjs"));
+  const probe = `import { FormRenderer, useEngine } from "${entry}";`;
+  return build({
     stdin: {
-      contents: `import { FormRenderer, useEngine } from "${entry}"; console.log(FormRenderer, useEngine);`,
+      contents: `${probe} console.log(FormRenderer, useEngine);`,
       resolveDir: root,
       loader: "js",
     },
@@ -164,73 +207,76 @@ async function measureApp() {
     outdir: join(root, ".app-probe"),
     metafile: true,
     logLevel: "silent",
-    external: ["@squaredr/fieldcraft", "react", "react-dom", "react/jsx-runtime", "radix-ui", "dompurify"],
-    // An app imports the package by name, so its bundler honours the
-    // package's "sideEffects" (only CSS has any). The probe imports by path,
-    // so it says the same thing explicitly.
-    plugins: [
-      {
-        name: "package-side-effects",
-        setup(b) {
-          b.onResolve({ filter: /.*/ }, (args) => {
-            const path = isAbsolute(args.path)
-              ? args.path
-              : args.path.startsWith(".")
-                ? join(args.resolveDir, args.path)
-                : null;
-            return path && /[\/]dist[\/]react[\/]/.test(path)
-              ? { path, sideEffects: false }
-              : undefined;
-          });
-        },
-      },
+    external: [
+      "@squaredr/fieldcraft",
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "radix-ui",
+      "dompurify",
     ],
+    plugins: [packageSideEffects()],
   });
-  const files = new Map(result.outputFiles.map((f) => [f.path.replaceAll("\\", "/"), f.contents]));
+}
+
+/** Gzipped sizes of what loads first, for a contact form, and the largest field. */
+function sizesOf(result) {
+  const files = new Map(result.outputFiles.map((f) => [slash(f.path), f.contents]));
   const outputs = Object.fromEntries(
-    Object.entries(result.metafile.outputs).map(([path, info]) => [join(root, path).replaceAll("\\", "/"), info]),
+    Object.entries(result.metafile.outputs).map(([path, info]) => [slash(join(root, path)), info]),
   );
   const size = (path) => gzipSync(files.get(path)).length;
   /** A file and every chunk it imports statically: what loads together. */
   const withStatic = (path, seen = new Set()) => {
-    if (seen.has(path)) return seen;
+    if (seen.has(path)) {
+      return seen;
+    }
     seen.add(path);
     for (const imp of outputs[path]?.imports ?? []) {
       if (imp.kind === "import-statement" && !imp.external) {
-        withStatic(join(root, imp.path).replaceAll("\\", "/"), seen);
+        withStatic(slash(join(root, imp.path)), seen);
       }
     }
     return seen;
   };
   const sum = (paths) => [...paths].reduce((total, path) => total + size(path), 0);
-  const main = Object.keys(outputs).find((path) => outputs[path].entryPoint === "<stdin>");
-  const initial = withStatic(main);
+  const entryOf = (path) => outputs[path].entryPoint ?? "";
+  const initial = withStatic(Object.keys(outputs).find((path) => entryOf(path) === "<stdin>"));
   const fieldChunk = (name) =>
-    Object.keys(outputs).find((path) => (outputs[path].entryPoint ?? "").includes(`/${name}-`));
+    Object.keys(outputs).find((path) => entryOf(path).includes(`/${name}-`));
   const contact = new Set(initial);
   for (const name of ["ShortTextField", "EmailField", "LongTextField"]) {
-    for (const path of withStatic(fieldChunk(name))) contact.add(path);
+    for (const path of withStatic(fieldChunk(name))) {
+      contact.add(path);
+    }
   }
-  const lazy = Object.keys(outputs).filter((path) => /Field-/.test(outputs[path].entryPoint ?? ""));
-  const largest = lazy
+  const largest = Object.keys(outputs)
+    .filter((path) => /Field-/.test(entryOf(path)))
     .map((path) => {
       const extra = [...withStatic(path)].filter((p) => !initial.has(p));
-      return { name: outputs[path].entryPoint.match(/(\w+Field)-/)?.[1], bytes: sum(extra) };
+      return { name: entryOf(path).match(/(\w+Field)-/)?.[1], bytes: sum(extra) };
     })
     .sort((a, b) => b.bytes - a.bytes)[0];
-
-  const report = {
+  return {
     initial: sum(initial),
     contact: sum(contact),
     largestField: largest.bytes,
+    largestName: largest.name,
   };
-  console.log(`app, initial: ${kb(report.initial)} gz (budget ${kb(APP_BUDGETS.initial)})`);
-  console.log(`app, contact form: ${kb(report.contact)} gz (budget ${kb(APP_BUDGETS.contact)})`);
-  console.log(
-    `app, largest field (${largest.name}): ${kb(report.largestField)} gz (budget ${kb(APP_BUDGETS.largestField)})`,
-  );
+}
+
+async function measureApp() {
+  const report = sizesOf(await bundleProbe());
+  const line = (label, key) =>
+    `app, ${label}: ${kb(report[key])} gz (budget ${kb(APP_BUDGETS[key])})`;
+  console.log(line("initial", "initial"));
+  console.log(line("contact form", "contact"));
+  console.log(line(`largest field (${report.largestName})`, "largestField"));
   for (const [key, budget] of Object.entries(APP_BUDGETS)) {
-    check(report[key] <= budget, `app ${key} is ${kb(report[key])} gz, over its ${kb(budget)} budget`);
+    check(
+      report[key] <= budget,
+      `app ${key} is ${kb(report[key])} gz, over its ${kb(budget)} budget`,
+    );
   }
 }
 
