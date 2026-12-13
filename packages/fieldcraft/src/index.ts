@@ -135,6 +135,15 @@ export type { FormAdapter } from "./adapters/adapter-interface";
 export { createValidatorRegistry } from "./validators/registry";
 export { isDisplayType, isQuestionStep } from "./engine/next-candidates";
 export {
+  displayValue,
+  escapeHtml,
+  escapeMarkdown,
+  interpolate,
+  textRefs,
+  type FormatValue,
+  type InterpolateOptions,
+} from "./engine/interpolate";
+export {
   defaultValidationMessages,
   formatMessage,
   validationMessage,

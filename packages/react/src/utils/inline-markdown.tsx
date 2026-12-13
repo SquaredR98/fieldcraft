@@ -43,7 +43,16 @@ function escapeHtml(input: string): string {
  * defence in depth is cheap here and the cost of being wrong is XSS.
  */
 export function inlineMarkdownToHtml(source: string): string {
-  let html = escapeHtml(source);
+  // Backslash escapes (`\*`, `\[`…) mean the character itself. Each is set
+  // aside as a private-use token before any markup runs and put back as text
+  // after, so an escaped character can never form markup. Inserted answers
+  // ({{field}} in a Markdown label) rely on this.
+  const literals: string[] = [];
+  const marked = source.replace(/\\([\\`*_[\]()<>~|#])/g, (_m, char: string) => {
+    literals.push(char);
+    return `\uE000${literals.length - 1}\uE001`;
+  });
+  let html = escapeHtml(marked);
 
   // Bold before italic: `**x**` must not be read as two italic markers.
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -80,6 +89,7 @@ export function inlineMarkdownToHtml(source: string): string {
 
   // Remaining newlines become breaks. List markup already consumed its own.
   html = html.replace(/\n/g, "<br>");
+  html = html.replace(/\uE000(\d+)\uE001/g, (_m, i: string) => escapeHtml(literals[Number(i)]));
 
   return DOMPurify.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR });
 }

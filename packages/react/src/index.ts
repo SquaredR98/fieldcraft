@@ -67,6 +67,10 @@ export { useStepTransition, type StepTransition } from "./hooks/useStepTransitio
 export { useReducedMotion } from "./hooks/useReducedMotion";
 export type { Motion, MotionStyle } from "./utils/motion";
 
+// ---- {{field}} in text ----
+export { InterpolationProvider, useInterpolate, type Fill } from "./interpolation/InterpolationContext";
+export { interpolateField } from "./utils/interpolate-field";
+
 // ---- Messages ----
 export {
   coreMessages,

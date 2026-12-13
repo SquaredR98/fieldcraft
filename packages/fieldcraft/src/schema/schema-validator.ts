@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { FormEngineSchema } from "../types/schema";
+import { textRefs } from "../engine/interpolate";
 
 // ---- Non-input types (content/visual blocks that don't collect user input) ----
 
@@ -316,6 +317,34 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
         errors.push(`Duplicate question ID: "${question.id}"`);
       }
       questionIds.add(question.id);
+    }
+  }
+
+  // {{field}} in authored text must name a field of the form.
+  const textOf = (value: unknown): string[] =>
+    typeof value === "string"
+      ? [value]
+      : Array.isArray(value)
+        ? value.flatMap(textOf)
+        : value && typeof value === "object"
+          ? Object.values(value).flatMap(textOf)
+          : [];
+  const checkText = (texts: unknown[], path: string) => {
+    for (const text of texts.flatMap(textOf)) {
+      for (const id of textRefs(text)) {
+        if (!questionIds.has(id)) {
+          errors.push(`${path}: "{{${id}}}" names no field of the form`);
+        }
+      }
+    }
+  };
+  for (const section of schema.sections) {
+    checkText([section.title, section.description], `sections[${section.id}]`);
+    for (const question of section.questions) {
+      checkText(
+        [question.label, question.helpText, question.placeholder, question.config],
+        `questions[${question.id}]`,
+      );
     }
   }
 

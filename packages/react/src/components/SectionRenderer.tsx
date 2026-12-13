@@ -9,6 +9,7 @@ import { FieldRenderer } from "./FieldRenderer";
 import { inDrawOrder, placementStyle, type Placement } from "../layouts/placement";
 import type { Layout } from "../layouts/layout";
 import { cn } from "../utils/cn";
+import { useInterpolate } from "../interpolation/InterpolationContext";
 
 export type SectionRendererProps = {
   section: Section;
@@ -49,6 +50,7 @@ export function SectionRenderer({
   const state = engine.getState();
   const visibleFields = engine.getVisibleFields(section.id);
   const sectionRef = useRef<HTMLElement>(null);
+  const fill = useInterpolate();
 
   const sectionLayout = theme.layout?.sectionLayout ?? "card";
   const presentation = section.presentation ?? sections;
@@ -74,11 +76,11 @@ export function SectionRenderer({
     >
       {section.title && (
         <h2 id={`fc-section-title-${section.id}`} className={TITLE_CLASS[presentation]}>
-          {section.title}
+          {fill(section.title)}
         </h2>
       )}
       {section.description && presentation === "full" && (
-        <p className="text-sm text-muted-foreground -mt-2">{section.description}</p>
+        <p className="text-sm text-muted-foreground -mt-2">{fill(section.description)}</p>
       )}
 
       <div className="fc-field-grid">

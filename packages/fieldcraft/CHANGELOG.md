@@ -119,6 +119,17 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Answers in text: `{{field}}` (L4.4, CORE-19).** Labels, help text,
+  placeholders, every text in a field's `config`, section titles and
+  descriptions, and the form title can include an answer: `{{name}}`, or
+  `{{name|fallback}}`. Choices show their option labels; several are joined
+  with commas; hidden or unanswered fields give the fallback. Values are
+  escaped for the text's format (`escapeMarkdown`, `escapeHtml`), so an
+  answer can never become markup. A reference to a field the form does not
+  have is a schema error. `engine.interpolate`, `formatValue` (engine
+  option), `interpolate`, `textRefs`, `displayValue`; in React
+  `useInterpolate`, `InterpolationProvider`, `interpolateField`. The inline
+  Markdown renderer now honours backslash escapes (`\*` shows `*`).
 - **Screens that ask nothing (L4.3; fixes display fields vanishing in
   conversational mode).** A display field with `step: true` is a step of
   its own in conversational mode: its own screen, on the path, counted in

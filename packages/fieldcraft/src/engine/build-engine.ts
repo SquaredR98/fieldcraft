@@ -17,6 +17,7 @@ import { isTelemetryEnabled, collectTelemetryData, sendTelemetryEvent } from "./
 import { createAnalyticsEmitter } from "./analytics-emitter";
 import type { FieldCraftEvent } from "./analytics-emitter";
 import type { ValidationMessagesInput } from "../validators/messages";
+import { interpolate as interpolateText, type FormatValue, type InterpolateOptions } from "./interpolate";
 
 /**
  * Configuration options for creating a form engine instance via {@link createEngine}.
@@ -70,6 +71,11 @@ export type EngineOptions = {
   beforeSubmit?: (response: FormResponse) => FormResponse | false | Promise<FormResponse | false>;
   /** Named custom validators referenced by `{ type: "custom", name: "..." }` validation rules. */
   validators?: Record<string, CustomValidator>;
+  /**
+   * How a value reads inside `{{field}}` text; return `undefined` to keep
+   * ours (option labels, items joined with commas). @since 2.0.0
+   */
+  formatValue?: FormatValue;
   /** Named async validators referenced by `{ type: "async", endpoint: "..." }` validation rules. */
   asyncValidators?: Record<string, AsyncValidator>;
   /**
@@ -463,6 +469,13 @@ export type FormEngine = {
    * @returns The {@link Question} object, or `undefined` if not found.
    */
   getQuestionById(questionId: string): Question | undefined;
+
+  /**
+   * Fills in `{{field}}` and `{{field|fallback}}` from the visible answers.
+   * Pass `escape` (`escapeMarkdown`, `escapeHtml`) for text in that format.
+   * @since 2.0.0
+   */
+  interpolate(text: string, options?: InterpolateOptions): string;
 
   // ---- Lifecycle ----
 
@@ -1021,6 +1034,13 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
 
     getQuestionById(questionId) {
       return questionMap.get(questionId);
+    },
+
+    interpolate(text, interpolateOptions) {
+      return interpolateText(text, stateManager.getState().activeValues, questionMap, {
+        ...interpolateOptions,
+        formatValue: options?.formatValue,
+      });
     },
 
     /**

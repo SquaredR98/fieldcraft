@@ -28,6 +28,7 @@ import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
 import { ChapterHeader } from "./ChapterHeader";
 import { StepFrame } from "./StepFrame";
+import { InterpolationProvider, type Fill } from "../interpolation/InterpolationContext";
 import { SlotsProvider, useSlots, type Slots } from "../slots/SlotsContext";
 import { translate } from "../messages/default-messages";
 import { chapters as chapterInfo, stepNavigation, stepProgress } from "../utils/steps";
@@ -263,6 +264,13 @@ export function FormRenderer({
   useChoiceKeys(formRef, frame.keys);
   const bodyProgress = pinnedHeader || chapters ? "none" : frame.progress;
   const backLabel = prevLabel ?? schema.settings?.navigation?.backLabel;
+  const fill = useCallback<Fill>(
+    (text, options) => engine.interpolate(text, options),
+    // A new function when answers change, so everything filling text redraws.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [engine, state.activeValues],
+  );
+  const chapterNow = { ...chapterInfo(engine, state), title: fill(chapterInfo(engine, state).title ?? "") || undefined };
 
   // Notify parent when engine is ready
   useEffect(() => {
@@ -407,9 +415,11 @@ export function FormRenderer({
       <FormEngineThemeProvider theme={theme}>
       <MessagesProvider messages={messages}>
       <SlotsProvider slots={slots}>
+      <InterpolationProvider fill={fill}>
         <div className={cn("flex flex-col gap-8", className)}>
           <CompletionScreen action={schema.onComplete} />
         </div>
+      </InterpolationProvider>
       </SlotsProvider>
       </MessagesProvider>
       </FormEngineThemeProvider>
@@ -422,6 +432,7 @@ export function FormRenderer({
       <FormEngineThemeProvider theme={theme}>
       <MessagesProvider messages={messages}>
       <SlotsProvider slots={slots}>
+      <InterpolationProvider fill={fill}>
         <div className={cn("flex flex-col gap-8", className)}>
           <DraftResumePrompt
             lastSavedAt={state.lastDraftSavedAt}
@@ -429,6 +440,7 @@ export function FormRenderer({
             onDiscard={handleDiscardDraft}
           />
         </div>
+      </InterpolationProvider>
       </SlotsProvider>
       </MessagesProvider>
       </FormEngineThemeProvider>
@@ -439,6 +451,7 @@ export function FormRenderer({
     <FormEngineThemeProvider theme={theme}>
       <MessagesProvider messages={messages}>
       <SlotsProvider slots={slots}>
+      <InterpolationProvider fill={fill}>
       {/* A real <form>, in every display mode. Password managers detect a form
           submit event, Enter works natively, and screen readers get the form
           landmark — none of which a <div> provides.
@@ -469,22 +482,22 @@ export function FormRenderer({
                 {slots?.Header && (pinnedHeader || (chapters && displayMode !== "classic")) ? (
                   <slots.Header
                     kind={chapters ? "chapters" : "pinned"}
-                    title={schema.title}
+                    title={fill(schema.title)}
                     progress={stepProgress(engine, state)}
-                    chapters={chapterInfo(engine, state)}
+                    chapters={chapterNow}
                     navigation={stepNavigation(engine, state)}
                     backLabel={backLabel ?? translate(messages, "nav.back")}
                   />
                 ) : (
                   <>
                 {pinnedHeader && (
-                  <FormHeader title={schema.title} step={stepProgress(engine, state) ?? undefined} />
+                  <FormHeader title={fill(schema.title)} step={stepProgress(engine, state) ?? undefined} />
                 )}
                 {chapters && displayMode !== "classic" && (
                   <ChapterHeader
-                    current={chapterInfo(engine, state).current}
-                    total={chapterInfo(engine, state).total}
-                    title={chapterInfo(engine, state).title}
+                    current={chapterNow.current}
+                    total={chapterNow.total}
+                    title={chapterNow.title}
                     canGoBack={stepNavigation(engine, state).canGoBack}
                     onBack={stepNavigation(engine, state).back}
                     backLabel={backLabel}
@@ -559,7 +572,8 @@ export function FormRenderer({
           </FieldRegistryProvider>
         </LayoutProvider>
       </form>
-    </SlotsProvider>
+    </InterpolationProvider>
+      </SlotsProvider>
       </MessagesProvider>
       </FormEngineThemeProvider>
   );

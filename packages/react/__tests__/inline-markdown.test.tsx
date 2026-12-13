@@ -98,3 +98,15 @@ describe("FormattedText", () => {
     expect(container.querySelector("strong")?.textContent).toBe("last 2 weeks");
   });
 });
+
+describe("inlineMarkdownToHtml — backslash escapes (2.0)", () => {
+  it("shows an escaped symbol as itself, never as markup", () => {
+    expect(inlineMarkdownToHtml(String.raw`\*\*not bold\*\*`)).toBe("**not bold**");
+    expect(inlineMarkdownToHtml(String.raw`\[x\]\(https://evil.test\)`)).toBe("[x](https://evil.test)");
+    expect(inlineMarkdownToHtml(String.raw`\<b\>`)).toBe("&lt;b&gt;");
+  });
+
+  it("leaves the markup around escaped text working", () => {
+    expect(inlineMarkdownToHtml(String.raw`**Hi \*you\***`)).toBe("<strong>Hi *you*</strong>");
+  });
+});

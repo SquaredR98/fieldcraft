@@ -4,6 +4,8 @@ import { cn } from "../utils/cn";
 import { isDev, warnUnsupportedField } from "../utils/dev-warnings";
 import { useUnsupportedFieldHandler } from "../registry/FieldRegistryContext";
 import { useSlots } from "../slots/SlotsContext";
+import { useInterpolate } from "../interpolation/InterpolationContext";
+import { interpolateField } from "../utils/interpolate-field";
 
 export type FieldRendererProps = {
   field: Question;
@@ -41,6 +43,7 @@ export function FieldRenderer({
   placement,
 }: FieldRendererProps) {
   const { Notice } = useSlots();
+  const shown = interpolateField(field, useInterpolate());
   // Called before any early return — hooks cannot be conditional.
   const onUnsupportedField = useUnsupportedFieldHandler();
 
@@ -80,7 +83,7 @@ export function FieldRenderer({
       data-field-id={field.id}
     >
       <Component
-        field={field}
+        field={shown}
         value={value}
         error={error}
         touched={touched}
