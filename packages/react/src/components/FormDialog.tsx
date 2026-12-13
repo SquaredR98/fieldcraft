@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { cn } from "../utils/cn";
 import { useText } from "../messages/MessagesContext";
+
+const FIRST_FIELD = "form input:not([type='hidden']), form textarea, form select";
 
 export type FormDialogProps = {
   open: boolean;
@@ -40,6 +42,13 @@ export function FormDialog({
   children,
 }: FormDialogProps) {
   const t = useText();
+  // Fields load on demand: if none is there when the dialog opens, focus waits
+  // on the dialog and moves to the first field when it arrives.
+  const watcher = useRef<MutationObserver | null>(null);
+  useEffect(() => () => watcher.current?.disconnect(), []);
+  useEffect(() => {
+    if (!open) watcher.current?.disconnect();
+  }, [open]);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal container={container ?? undefined}>
@@ -51,10 +60,19 @@ export function FormDialog({
             // The first field, not the close button; the dialog itself while fields load.
             event.preventDefault();
             const content = event.currentTarget as HTMLElement;
-            const first = content.querySelector<HTMLElement>(
-              "form input:not([type='hidden']), form textarea, form select",
-            );
+            const first = content.querySelector<HTMLElement>(FIRST_FIELD);
             (first ?? content).focus();
+            if (!first) {
+              watcher.current?.disconnect();
+              watcher.current = new MutationObserver(() => {
+                const arrived = content.querySelector<HTMLElement>(FIRST_FIELD);
+                if (!arrived) return;
+                watcher.current?.disconnect();
+                // Only if the respondent has not moved focus meanwhile.
+                if (document.activeElement === content) arrived.focus();
+              });
+              watcher.current.observe(content, { childList: true, subtree: true });
+            }
           }}
           {...(description ? {} : { "aria-describedby": undefined })}
         >

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import type { FormEngine, Question } from "@squaredr/fieldcraft";
 import { useFieldOptions, type FieldOption } from "./useFieldOptions";
+import { useFormEngineInContext } from "../engine/EngineContext";
 
 type Notice = { message: string; severity: "warning" | "info" };
 
@@ -106,7 +107,18 @@ function unchanged(a: Snapshot, b: Snapshot): boolean {
  * labelled, described and marked invalid the same way. Redraws only when
  * this field changes.
  */
-export function useField(engine: FormEngine, fieldId: string): UseFieldResult {
+export function useField(fieldId: string): UseFieldResult;
+export function useField(engine: FormEngine, fieldId: string): UseFieldResult;
+export function useField(engineOrId: FormEngine | string, maybeId?: string): UseFieldResult {
+  // Inside a form, useField(id) takes the form's engine; anywhere, pass it.
+  const fromForm = useFormEngineInContext();
+  const engine = typeof engineOrId === "string" ? fromForm : engineOrId;
+  const fieldId = typeof engineOrId === "string" ? engineOrId : (maybeId ?? "");
+  if (!engine) {
+    throw new Error(
+      `useField("${fieldId}") works inside a form. Outside one, pass the engine: useField(engine, id).`,
+    );
+  }
   const last = useRef<Snapshot | null>(null);
   const subscribe = useCallback((onChange: () => void) => engine.subscribe(onChange), [engine]);
   const getSnapshot = useCallback(() => {

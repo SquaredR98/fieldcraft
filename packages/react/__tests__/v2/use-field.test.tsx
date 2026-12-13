@@ -157,3 +157,31 @@ describe("useField", () => {
     expect(renders).toBeGreaterThan(before);
   });
 });
+
+// Found by the acceptance kit (2026-12-13): a field passed through
+// `components` had no engine to give useField, and with <Form schema> the app
+// never holds one. Inside a form, useField(id) takes the form's engine.
+describe("useField inside a form", () => {
+  it("useField(id) uses the form's own engine, even with <Form schema>", async () => {
+    const { Form } = await import("../../src");
+    const seen: unknown[] = [];
+    function Mine({ field }: { field: { id: string } }) {
+      const f = useField(field.id);
+      seen.push(f.label);
+      return <input {...f.inputProps} value={(f.value as string) ?? ""} onChange={(e) => f.setValue(e.target.value)} />;
+    }
+    render(<Form schema={schema} telemetry={false} components={{ email: Mine as never }} />);
+    expect(seen).toContain("Email for ");
+    const input = document.getElementById("email") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "a@b.co" } });
+    expect(input).toHaveValue("a@b.co");
+  });
+
+  it("outside a form without an engine, it says what to pass", () => {
+    function Lost() {
+      useField("email");
+      return null;
+    }
+    expect(() => render(<Lost />)).toThrow(/useField\(engine, id\)/);
+  });
+});

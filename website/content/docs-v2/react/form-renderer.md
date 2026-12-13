@@ -163,6 +163,24 @@ await preloadFields(schema, { layout: 'stepper' })   // or a list of types, or '
 
 Pass the `layout` you render with, so its pieces load too; `'all'` loads every field and every piece.
 
+In a framework with server components (Next.js App Router), `/react` is
+client-only, so preload inside the client component and wait with React's
+`use()`; the server then renders the real fields, not a skeleton:
+
+```tsx
+"use client";
+import { use } from 'react';
+import { Form, preloadFields } from '@squaredr/fieldcraft/react';
+
+const ready = preloadFields(schema, { layout: 'card' });
+
+export function Contact() {
+  use(ready);
+  return <Form schema={schema} onSubmit={save} />;
+}
+```
+
+
 Components you pass through `components` are used as given and never fetched.
 
 ## Reference data

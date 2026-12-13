@@ -40,7 +40,7 @@ const adapter = createHttpAdapter({
 
 ### Supabase adapter
 
-From `@squaredr/fieldcraft/adapters/supabase` (each adapter has its own subpath, so an app installs and bundles only the database client it uses; `@squaredr/fieldcraft/adapters` has all three):
+From `@squaredr/fieldcraft/adapters/supabase` (each adapter has its own subpath, so an app installs and bundles only the database client it uses; `@squaredr/fieldcraft/adapters` has all three, and so needs every adapter's client, so prefer the subpath):
 
 ```ts
 import { createSupabaseAdapter } from '@squaredr/fieldcraft/adapters/supabase'

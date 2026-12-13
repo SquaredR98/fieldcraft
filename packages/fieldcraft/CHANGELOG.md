@@ -119,6 +119,27 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Consumer acceptance kit** (`acceptance/`, 2026-12-13): the packed
+  tarball installed with plain npm into a Node app, a Vite + React app and a
+  Next.js app outside the monorepo, with browser checks; plus a kit
+  (`run.mjs --kit`) for new-developer tests by agents or other models. It
+  found, and these are fixed:
+  - **`npm install` failed** for everyone: the optional peer ranges
+    excluded current `postgres` 4, `drizzle-orm` 0.45 and `cuid2` 3. Now
+    `postgres ^3.4 || ^4`, `drizzle-orm >=0.35 <1`, `cuid2 ^2.2 || ^3`,
+    tested against the latest of each.
+  - **`useField` could not be used in a field passed through `components`**
+    (no engine there, none at all with `<Form schema>`). `useField(id)` now
+    takes the form's engine; `useField(engine, id)` still works anywhere.
+  - **`<Form>` had no `telemetry` prop**, so a server-rendered one-liner
+    could not turn it off. It has now.
+  - **`FormDialog` left focus on the dialog** when fields were still loading.
+    It moves to the first field when it arrives, unless focus has moved.
+  - **The docs' server-rendering advice did not work** in Next.js server
+    components (`/react` is client-only). README and docs now show the
+    working pattern: preload in the client component and wait with `use()`.
+  - `check-dist` now also budgets the engine as an app bundles it (full
+    34.3 KB gz with zod, lean 24.8), which nothing measured before.
 - **README covers 2.0** (release hygiene, 2026-12-13): every subpath,
   layouts and the review step, the levels of customisation, loading,
   reference data and the address lookup, adapters, templates, and the

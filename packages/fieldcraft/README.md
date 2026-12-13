@@ -223,6 +223,23 @@ import { preloadFields } from "@squaredr/fieldcraft/react";
 await preloadFields(schema, { layout: "stepper" });
 ```
 
+In a framework with server components (Next.js App Router), `/react` is
+client-only, so preload inside the client component and wait with React's
+`use()`; the server then renders the real fields, not a skeleton:
+
+```tsx
+"use client";
+import { use } from "react";
+import { Form, preloadFields } from "@squaredr/fieldcraft/react";
+
+const ready = preloadFields(schema, { layout: "card" });
+
+export function Contact() {
+  use(ready);
+  return <Form schema={schema} onSubmit={save} />;
+}
+```
+
 ### Reference data
 
 Country, phone and address fields work without any list. Pass the lists in
@@ -278,7 +295,8 @@ const engine = createEngine(schema, {
 
 `/adapters/postgres` needs `postgres`, `drizzle-orm` and `@paralleldrive/cuid2`;
 `/adapters/supabase` needs `@supabase/supabase-js`; `/adapters/webhook` needs
-nothing. Drafts saved through them keep the respondent's path, so a resumed
+nothing. Import from the adapter's own subpath: `/adapters` re-exports all three
+and so needs every client. Drafts saved through them keep the respondent's path, so a resumed
 form continues on the same branch.
 
 ## Templates

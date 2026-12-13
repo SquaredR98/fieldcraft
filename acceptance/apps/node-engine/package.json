@@ -1,0 +1,15 @@
+{
+  "name": "fc-accept-node-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p . && node check.mjs"
+  },
+  "dependencies": {
+    "@squaredr/fieldcraft": "file:REPLACED_BY_RUN_MJS"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}

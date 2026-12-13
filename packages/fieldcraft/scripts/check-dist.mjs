@@ -156,7 +156,11 @@ for (const [file, budget] of Object.entries(BUDGETS)) {
   }
 }
 
-// 8. What an app downloads.
+// 8. What an app downloads: the engine as an app bundles it (zod included;
+// the lean engine without it), then the renderer on top. React, React DOM
+// and Radix are the app's own and not measured here; a real Vite app's first
+// load is in acceptance/ (2026-12-13: about 185 KB gz with React).
+await measureEngines();
 await measureApp();
 
 function slash(path) {
@@ -263,6 +267,38 @@ function sizesOf(result) {
     largestField: largest.bytes,
     largestName: largest.name,
   };
+}
+
+async function measureEngines() {
+  /** Engine budgets in gzipped bytes. Measured 2026-12-13: full 34.3, lean 24.8. */
+  const ENGINE_BUDGETS = {
+    "@squaredr/fieldcraft": 36 * 1024,
+    "@squaredr/fieldcraft/lean": 26 * 1024,
+  };
+  const { build } = await import("esbuild");
+  const probes = {
+    "@squaredr/fieldcraft": ["dist/index.mjs", "createEngine"],
+    "@squaredr/fieldcraft/lean": ["dist/lean.mjs", "createFlowEngine"],
+  };
+  for (const [name, [file, fn]] of Object.entries(probes)) {
+    const contents = `import { ${fn} } from "${slash(join(root, file))}"; console.log(${fn});`;
+    const result = await build({
+      stdin: { contents, resolveDir: root, loader: "js" },
+      bundle: true,
+      format: "esm",
+      minify: true,
+      write: false,
+      logLevel: "silent",
+    });
+    const size = gzipSync(
+      Buffer.concat(result.outputFiles.map((f) => Buffer.from(f.contents))),
+    ).length;
+    console.log(`engine, ${name}: ${kb(size)} gz (budget ${kb(ENGINE_BUDGETS[name])})`);
+    check(
+      size <= ENGINE_BUDGETS[name],
+      `${name} is ${kb(size)} gz, over its ${kb(ENGINE_BUDGETS[name])} budget`,
+    );
+  }
 }
 
 async function measureApp() {

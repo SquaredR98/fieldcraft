@@ -21,6 +21,7 @@ import { StepPlaceholder } from "./StepPlaceholder";
 import { FormEngineThemeProvider, useTheme } from "../theme/ThemeProvider";
 import { useFieldComponents } from "../registry/use-field-components";
 import { ReferenceDataProvider, type AddressLookup, type ReferenceData } from "../data/ReferenceDataContext";
+import { EngineContext } from "../engine/EngineContext";
 import { getPart, loadPart, useParts, type PartName } from "../registry/lazy-parts";
 import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
@@ -150,6 +151,11 @@ export type FormEngineRendererProps = {
 
   // Custom validators
   validators?: Record<string, CustomValidator>;
+  /**
+   * Anonymous usage data from the engine, which runs only outside a browser
+   * (a server render). `false` turns it off; see the README's Telemetry.
+   */
+  telemetry?: boolean;
   asyncValidators?: Record<string, AsyncValidator>;
 
   // Labels
@@ -220,6 +226,7 @@ export function FormEngineRenderer({
   metadata,
   validators,
   asyncValidators,
+  telemetry,
   ...ui
 }: FormEngineRendererProps) {
   const engine = useEngine(schema, {
@@ -240,6 +247,7 @@ export function FormEngineRenderer({
     analytics,
     onEvent,
     metadata,
+    ...(telemetry !== undefined && { telemetry }),
   });
   return <FormRenderer engine={engine} {...ui} />;
 }
@@ -588,6 +596,7 @@ export function FormRenderer({
       <MessagesProvider messages={messages}>
       <SlotsProvider slots={slots}>
       <InterpolationProvider fill={fill}>
+      <EngineContext.Provider value={engine}>
       <ReferenceDataProvider data={data} locale={schema.settings?.locale} addressLookup={addressLookup}>
       {/* A real <form>, in every display mode. Password managers detect a form
           submit event, Enter works natively, and screen readers get the form
@@ -761,6 +770,7 @@ export function FormRenderer({
         </LayoutProvider>
       </form>
     </ReferenceDataProvider>
+    </EngineContext.Provider>
     </InterpolationProvider>
       </SlotsProvider>
       </MessagesProvider>
