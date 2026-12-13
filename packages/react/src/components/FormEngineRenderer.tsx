@@ -336,6 +336,7 @@ export function FormRenderer({
     status: waiting ? waiting.status : "ready",
     reason: loadingReason,
     retry: waiting?.retry ?? (() => {}),
+    delayMs: cssTimeMs(frame.loading?.delay ?? "150ms"),
   };
 
   /**
@@ -916,4 +917,11 @@ function stepFields(engine: FormEngine, state: FormState, displayMode: string): 
         ? engine.getVisibleFields(state.currentSectionId)
         : engine.getSchema().sections.flatMap((section) => section.questions);
   return questions.map((q) => ({ id: q.id, type: q.type, width: q.layout?.width }));
+}
+
+/** A CSS time ("150ms", "0.3s") in ms; 150 when it cannot be read. */
+function cssTimeMs(time: string): number {
+  const match = /^\s*([\d.]+)\s*(ms|s)\s*$/.exec(time);
+  if (!match) return 150;
+  return Number(match[1]) * (match[2] === "s" ? 1000 : 1);
 }

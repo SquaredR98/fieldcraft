@@ -127,7 +127,10 @@ options)` creates the engine once and returns the real object: full or
   Shimmer by default, shown only after 150ms. The shapes have the real
   fields' sizes, so nothing moves on arrival, and the hand-over is a
   crossfade: the step is there at once and the skeleton fades out over it
-  (an inert, aria-hidden copy, removed when its fade ends). Back and Next are held meanwhile. Layout `loading: { animation,
+  (an inert, aria-hidden copy, removed when its fade ends). A load that
+  finishes inside the delay never showed a skeleton, so the step just
+  fades in. The skeleton reuses the real field wrapper (label line,
+  required mark, help text, spacing). Back and Next are held meanwhile. Layout `loading: { animation,
   delay }` (`shimmer`, `pulse`, `none`, or your own name, styled through
   `data-loading-animation`); `--fc-skeleton-color`, `--fc-reveal-duration`.
   `Loading` and `FieldSkeleton` slots, `useFormLoading`, `SkeletonField`,

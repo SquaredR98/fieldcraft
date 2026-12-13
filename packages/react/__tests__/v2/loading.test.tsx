@@ -132,9 +132,18 @@ describe("the skeleton", () => {
     expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal");
   });
 
-  it("crossfades: the skeleton lies over the arrived step and fades out, never blank", async () => {
+  it("a load quicker than the delay never shows the skeleton: no copy, the step just fades in", async () => {
     const { release, container } = drawLoading();
     await release();
+    expect(container.querySelector(".fc-step__ghost")).toBeNull();
+    expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal", "fade");
+  });
+
+  it("crossfades a skeleton that was showing: the copy lies over the step and fades out, never blank", async () => {
+    const { release, container } = drawLoading("stepped", { loading: { delay: "0ms" } } as LayoutInput);
+    await act(() => new Promise((done) => setTimeout(done, 20)));
+    await release();
+    expect(container.querySelector(".fc-step")).toHaveAttribute("data-reveal", "crossfade");
     const ghost = container.querySelector(".fc-step__ghost")!;
     expect(ghost).toHaveAttribute("aria-hidden", "true");
     expect(ghost.querySelectorAll("[data-slot='field-skeleton']")).toHaveLength(3);

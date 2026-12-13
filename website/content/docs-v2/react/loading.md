@@ -25,7 +25,7 @@ Back and Next stay where they are but are held until the step arrives, so no one
 
 ## Timing and the hand-over
 
-The skeleton appears only if loading takes longer than **150 ms**, so a quick load or a prefetched step never flashes grey. Its shapes have the real fields' sizes and spacing, so when the content arrives nothing moves. The hand-over is a crossfade: the step is there at once, and the skeleton, laid over it, fades out. There is never a blank frame. A step reached by moving forward or back still slides as usual.
+The skeleton appears only if loading takes longer than **150 ms**, so a quick load or a prefetched step never flashes grey. Its shapes have the real fields' sizes and spacing, so when the content arrives nothing moves. If the skeleton was showing, the hand-over is a crossfade: the step is there at once, and the skeleton, laid over it, fades out. If the load finished inside the delay, the skeleton never appeared, so the step simply fades in. Either way there is no flash. A step reached by moving forward or back still slides as usual.
 
 ## Settings
 

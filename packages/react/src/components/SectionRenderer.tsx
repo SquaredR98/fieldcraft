@@ -85,10 +85,16 @@ export function SectionRenderer({
       {section.description && presentation === "full" && !ghost && (
         <p className="text-sm text-muted-foreground -mt-2">{fill(section.description)}</p>
       )}
-      {(ghost || (loading && !section.title)) && presentation !== "hidden" && (
+      {ghost === "text" && section.title && (
+        <p className={TITLE_CLASS[presentation]}>{fill(section.title)}</p>
+      )}
+      {ghost === "text" && section.description && presentation === "full" && (
+        <p className="text-sm text-muted-foreground -mt-2">{fill(section.description)}</p>
+      )}
+      {(ghost === "bars" || (!ghost && loading && !section.title)) && presentation !== "hidden" && (
         <span className={`fc-skeleton fc-skeleton--section-${presentation}`} aria-hidden="true" />
       )}
-      {ghost && section.description && presentation === "full" && (
+      {ghost === "bars" && section.description && presentation === "full" && (
         <span className="fc-skeleton fc-skeleton--section-description" aria-hidden="true" />
       )}
 

@@ -55,9 +55,11 @@ function Shape({ shape, count }: { shape: SkeletonShape; count: number }) {
 }
 
 /**
- * Stands in for any field while its text or code loads: the label (as text
- * when it is known), then the shape of the control. A `FieldSkeleton` slot
- * replaces it.
+ * Stands in for any field while its text or code loads. Its markup is the
+ * real field wrapper's (label line, required mark, help text, spacing), so
+ * the arriving field takes exactly its place; only the control is a shape.
+ * A label not yet known is a bar of the label's height. A `FieldSkeleton`
+ * slot replaces it.
  */
 export function SkeletonField({ field }: FieldProps) {
   const { FieldSkeleton } = useSlots();
@@ -67,10 +69,24 @@ export function SkeletonField({ field }: FieldProps) {
     return <FieldSkeleton field={field} shape={shape} />;
   }
   const labelled = !["none", "title", "screen", "block", "lines", "media"].includes(shape);
+  const showText = ghost !== "bars";
   return (
     <div className="fc-skeleton-field" data-slot="field-skeleton" data-field-type={field.type} aria-hidden="true">
-      {labelled && (field.label && !ghost ? <span className="fc-skeleton-label">{field.label}</span> : bar("label"))}
-      <Shape shape={shape} count={skeletonCount(field)} />
+      <div data-slot="field" className="flex flex-col gap-1.5">
+        {labelled &&
+          (field.label && showText ? (
+            <span className="text-sm font-medium leading-none">
+              {field.label}
+              {field.required && <span className="text-destructive"> *</span>}
+            </span>
+          ) : (
+            bar("label")
+          ))}
+        {labelled && field.helpText && showText && (
+          <p className="text-sm text-muted-foreground">{field.helpText}</p>
+        )}
+        <Shape shape={shape} count={skeletonCount(field)} />
+      </div>
     </div>
   );
 }

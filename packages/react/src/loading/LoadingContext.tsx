@@ -6,9 +6,11 @@ export type FormLoading = {
   /** `content`: the step's text (lean engine); `fields`: field components' code. */
   reason: "content" | "fields" | null;
   retry: () => void;
+  /** How long a load runs before the skeleton shows, in ms (from `layout.loading.delay`). */
+  delayMs: number;
 };
 
-const ready: FormLoading = { status: "ready", reason: null, retry: () => {} };
+const ready: FormLoading = { status: "ready", reason: null, retry: () => {}, delayMs: 150 };
 const LoadingContext = createContext<FormLoading>(ready);
 
 export function LoadingProvider({ value, children }: { value: FormLoading; children: ReactNode }) {
@@ -20,13 +22,19 @@ export function useFormLoading(): FormLoading {
   return useContext(LoadingContext);
 }
 
-const GhostContext = createContext(false);
+/**
+ * Set inside the copy of the skeleton that fades out over an arriving step.
+ * `text`: the skeleton showed known text as text (field code was loading);
+ * `bars`: it showed bars (the text itself was loading). The copy matches.
+ */
+export type Ghost = "text" | "bars" | null;
 
-/** Inside it, fields and section text draw as their skeleton: the copy that fades out over an arriving step. */
-export function GhostProvider({ children }: { children: ReactNode }) {
-  return <GhostContext.Provider value={true}>{children}</GhostContext.Provider>;
+const GhostContext = createContext<Ghost>(null);
+
+export function GhostProvider({ mode, children }: { mode: "text" | "bars"; children: ReactNode }) {
+  return <GhostContext.Provider value={mode}>{children}</GhostContext.Provider>;
 }
 
-export function useGhost(): boolean {
+export function useGhost(): Ghost {
   return useContext(GhostContext);
 }

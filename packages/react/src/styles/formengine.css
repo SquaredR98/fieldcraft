@@ -894,17 +894,10 @@
    never flash), animate per [data-loading-animation] (shimmer, pulse,
    none, or your own name), and the step fades in when it arrives. */
 @layer components {
-  /* Sizes match the real field and section header, so nothing moves on arrival. */
-  .fc-skeleton-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-  }
+  /* Sizes match the real controls and section header, so nothing moves on arrival. */
 
-  .fc-skeleton-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--foreground);
+  .fc-skeleton-field {
+    min-width: 0;
   }
 
   .fc-skeleton {
@@ -962,8 +955,7 @@
     gap: 0.5rem;
   }
 
-  [data-loading] .fc-skeleton,
-  [data-loading] .fc-skeleton-label {
+  [data-loading] .fc-skeleton {
     animation: fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards;
   }
 
@@ -991,6 +983,11 @@
      rests at opacity 0, so the frame before it is removed shows nothing. */
   .fc-step[data-reveal] {
     position: relative;
+  }
+
+  /* A load quick enough that the skeleton never showed: the step fades in. */
+  .fc-step[data-reveal="fade"] {
+    animation: fc-step-fade var(--fc-reveal-fade, 160ms) ease-out backwards;
   }
 
   .fc-step__ghost {

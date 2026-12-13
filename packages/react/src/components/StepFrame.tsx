@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { GhostProvider, useFormLoading } from "../loading/LoadingContext";
 import type { FormEngine } from "@squaredr/fieldcraft";
 import { useLayout } from "../layouts/LayoutContext";
@@ -13,13 +13,33 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
   const reducedMotion = useReducedMotion();
   const { StepTransition } = useSlots();
   const motion = resolveMotion(useLayout().motion);
-  const loading = useFormLoading().status === "loading";
+  const formLoading = useFormLoading();
+  const loading = formLoading.status === "loading";
   // A step that was drawn as a skeleton fades in when its content arrives.
-  // `ghost`: the skeleton drawn over the arriving step, fading out, then gone.
-  const [seen, setSeen] = useState({ loading, step: transition.stepId, reveal: false, ghost: false });
+  // Whether this load's skeleton became visible (it waits delayMs first).
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setShown(true), formLoading.delayMs);
+    return () => clearTimeout(timer);
+  }, [loading, formLoading.delayMs]);
+  // On arrival: a skeleton that was showing crossfades (its copy, laid over
+  // the step, fades out); one that never showed lets the step fade in.
+  const [seen, setSeen] = useState({
+    loading,
+    step: transition.stepId,
+    reveal: null as "fade" | "crossfade" | null,
+    ghost: false,
+    text: formLoading.reason === "fields",
+  });
   if (seen.loading !== loading || seen.step !== transition.stepId) {
-    const reveal = seen.step === transition.stepId && seen.loading && !loading;
-    setSeen({ loading, step: transition.stepId, reveal, ghost: reveal });
+    const arrived = seen.step === transition.stepId && seen.loading && !loading;
+    const reveal = arrived ? (shown ? "crossfade" : "fade") : null;
+    const text = loading ? formLoading.reason === "fields" : seen.text;
+    setSeen({ loading, step: transition.stepId, reveal, ghost: reveal === "crossfade", text });
+    if (!loading && shown) {
+      setShown(false);
+    }
   }
   const reveal = seen.reveal;
   const style = transition.isFirst ? motion.first : motion.enter;
@@ -51,7 +71,7 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
       data-motion={animate ? style : undefined}
       data-direction={transition.direction ?? undefined}
       data-kind={transition.kind ?? undefined}
-      data-reveal={reveal ? "" : undefined}
+      data-reveal={reveal ?? undefined}
       data-first={transition.isFirst && animate ? "" : undefined}
       data-stagger={motion.stagger ? "" : undefined}
       style={vars}
@@ -64,7 +84,7 @@ export function StepFrame({ engine, children }: { engine: FormEngine; children: 
           inert
           onAnimationEnd={() => setSeen((s) => ({ ...s, ghost: false }))}
         >
-          <GhostProvider>{children}</GhostProvider>
+          <GhostProvider mode={seen.text ? "text" : "bars"}>{children}</GhostProvider>
         </div>
       )}
     </div>
