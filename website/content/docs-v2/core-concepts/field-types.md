@@ -16,8 +16,8 @@ The `QuestionType` union also accepts custom strings — you can register your o
 | `short_text` | Single-line text input | `maxLength`, `inputType` ("text" \| "password"), `prefix`, `suffix` |
 | `long_text` | Multi-line textarea | `rows`, `maxLength`, `showCharCount` |
 | `email` | Email input with built-in format validation | — |
-| `phone` | Phone number input | — |
-| `phone_international` | Phone with country code selector (249 countries) | `defaultCountry`, `priorityCountries` |
+| `phone` | Phone number, the dial code inside the field. With the country data passed to the renderer, a searchable country picker (244 countries); without it, the `dialCode` you set, or a plain phone input. Stores one string with the dial code: `"+44 7700 900123"` | `country`, `lockCountry`, `priorityCountries`, `dialCode` |
+| `phone_international` | An alias of `phone`, kept so 1.x schemas load | `defaultCountry` (same as `country`) |
 | `url` | URL input | — |
 | `legal_name` | Structured first/middle/last name | `showMiddleName`, `showSuffix` |
 
@@ -68,7 +68,7 @@ The `QuestionType` union also accepts custom strings — you can register your o
 | `multi_select` | Checkboxes | `layout`, `minSelections`, `maxSelections`, `allowOther` |
 | `dropdown` | Select menu | `searchable`, `multiple`, `allowOther` |
 | `boolean` | Yes/No toggle | `style` ("toggle" \| "radio" \| "checkbox"), `trueLabel`, `falseLabel` |
-| `country_select` | Country picker (249 countries) | `showFlags`, `priorityCountries`, `excludeCountries` |
+| `country_select` | Searchable country picker, all 244 countries. Names come from the browser in `settings.locale` (or English), or from the country data when you pass it in. Stores the two-letter code | `showFlags`, `priorityCountries`, `excludeCountries` |
 | `ranking` | Drag-to-reorder list | `items` (required) — array of label/value pairs |
 
 ```ts

@@ -43,6 +43,7 @@ const nextConfig = {
 // /playground: 2.0 source under `next dev`, dist in a build.
 const sourceAliases = {
   '@squaredr/fieldcraft': '../packages/fieldcraft/src/index.ts',
+  '@squaredr/fieldcraft/data': '../packages/fieldcraft/src/data/index.ts',
   '@squaredr/fieldcraft/react': '../packages/react/src/index.ts',
   '@squaredr/fieldcraft/react/fields': '../packages/react/src/fields.ts',
   '@squaredr/fieldcraft/react/messages': '../packages/react/src/messages.ts',

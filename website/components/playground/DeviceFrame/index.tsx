@@ -2,10 +2,14 @@
 
 import type { ComponentProps } from "react";
 import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
+import { COUNTRIES } from "@squaredr/fieldcraft/data";
 import { FormRenderer } from "@squaredr/fieldcraft/react";
 import { useFitScale } from "@/hooks/playground/useFitScale";
 import { DEVICE_SIZES, type Stage } from "@/lib/playground/stage";
 import "./styles.css";
+
+// The playground shows the fields with the data pack passed in (the richer tier).
+const REFERENCE_DATA = { countries: COUNTRIES };
 
 type Props = {
   engine: FormEngine | null;
@@ -55,6 +59,7 @@ export function DeviceFrame({ engine, runId, theme, stage, override }: Props) {
                     engine={engine}
                     theme={theme}
                     layout={override?.layout ?? stage.layout}
+                    data={REFERENCE_DATA}
                   />
                 )}
               </section>

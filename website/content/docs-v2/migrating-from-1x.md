@@ -17,7 +17,7 @@ npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
 npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
 ```
 
-Then change the imports. Engine types and functions come from `@squaredr/fieldcraft`; components and hooks from `@squaredr/fieldcraft/react`.
+Then change the imports. Engine types and functions come from `@squaredr/fieldcraft`; components and hooks from `@squaredr/fieldcraft/react`; the country and timezone lists (`COUNTRIES`, `TIMEZONES`) from `@squaredr/fieldcraft/data`.
 
 ## Components and hooks
 
@@ -55,6 +55,7 @@ Check these if your forms use them:
 - **A failed submit shows each field's error** under the field, not only in the summary at the top, and every message for a field is listed, not just the first.
 - **URL fields store `https://` with the address.** The prefix is shown inside the field; typing `acme.com` stores `https://acme.com`. Set `config: { type: "url", prefix: false }` for the 1.x behaviour. Phone fields can show a country's flag and dial code (`config.country`) and store the code with the number.
 - **`phone_international` is now an alias of `phone`** (one phone field), and its stored value changed from `{ countryCode, number }` to a string with the dial code, `"+44 7700 900123"`. Old values are still read; if your server parses the object, update it. `defaultCountry` still works; `phone` calls it `country`, and `lockCountry: true` fixes it.
+- **The phone field's country picker needs the country data passed in.** The country list moved out of the engine to `@squaredr/fieldcraft/data`, so apps that do not use it no longer download it. Pass it to get 1.x's picker and dial codes: `import { COUNTRIES } from '@squaredr/fieldcraft/data'` and `<FormRenderer data={{ countries: COUNTRIES }} />`. Without it, a phone field shows the `dialCode` you set in its config, or is a plain phone input. Country fields work either way; without the data, the browser names the countries.
 - **Country is a searchable combobox.** Type to filter, arrow keys, Enter to pick. The stored value is still the two-letter code.
 - **Dropdowns and popovers follow the theme**, and long select lists open below the field with a capped, scrolling height. In 1.x they opened light on dark themes and could grow to the height of the page.
 - **`theme.colors.inputBackground` now applies** to text inputs, textareas and select triggers. 1.x ignored it and drew them transparent.

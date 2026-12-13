@@ -196,6 +196,11 @@ export type PhoneConfig = {
   country?: string;
   /** Fixes the country: the prefix cannot be changed. Needs `country`. */
   lockCountry?: boolean;
+  /**
+   * The dial code shown before the number (e.g. `"+44"`) when no country
+   * data is passed to the renderer; with it, the dial code comes from `country`.
+   */
+  dialCode?: string;
   /** Countries listed first in the country picker. */
   priorityCountries?: string[];
 };

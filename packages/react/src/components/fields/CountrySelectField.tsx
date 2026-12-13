@@ -3,7 +3,8 @@ import type { CountrySelectConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Combobox, type ComboboxItem } from "../ui/combobox";
-import { COUNTRIES } from "@squaredr/fieldcraft";
+import { useFormLocale, useReferenceData } from "../../data/ReferenceDataContext";
+import { countriesFor } from "../../utils/country-names";
 import { codeToFlag } from "../../utils/prefixed-value";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
@@ -17,11 +18,13 @@ export function CountrySelectField({ field, value, error, touched, disabled, rea
   const options = field.options;
   const aria = fieldAria(field, hasError);
   const showFlags = config?.showFlags !== false;
+  const pack = useReferenceData().countries;
+  const locale = useFormLocale();
 
   const countries = useMemo(() => {
     let list = options
       ? options.map((o) => ({ code: String(o.value), name: o.label }))
-      : COUNTRIES;
+      : countriesFor(pack, locale);
 
     // Exclude countries
     const exclude = config?.excludeCountries;
@@ -40,7 +43,7 @@ export function CountrySelectField({ field, value, error, touched, disabled, rea
     }
 
     return { items: list, separatorIndex: -1 };
-  }, [options, config?.excludeCountries, config?.priorityCountries]);
+  }, [options, pack, locale, config?.excludeCountries, config?.priorityCountries]);
 
   const items: ComboboxItem[] = countries.items.map((c) => ({
     value: c.code,

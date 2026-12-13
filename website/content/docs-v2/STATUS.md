@@ -39,11 +39,11 @@ until they are folded into the package. `-pro` is a separate product.
 | `core-concepts/display-modes.md` | partial | Done 2026-12-12: screens that ask nothing (`step`, L4.3). Todo: path (footprint), `goToStep` |
 | `core-concepts/multi-step-forms.md` | todo | Back retraces the path, deep links, `showProgress: false` in conversational |
 | `core-concepts/validation.md` | partial | Done 2026-12-12: 21 rule types (CORE-12), `compareToField` example, `applyIf` and `severity` (notices); engine `messages` for every rule (C1b). Todo: every error shown; a failed submit shows errors on untouched fields |
-| `core-concepts/field-types.md` | todo | No deprecation notices; counts from source |
+| `core-concepts/field-types.md` | todo | No deprecation notices; counts from source. Phone and country rows updated for the data move 2026-12-13 (244 countries, not 249) |
 | `core-concepts/computed-fields.md` | renamed | Check examples |
 | `core-concepts/conditional-logic.md` | partly done | Hidden answers count as unanswered (done); examples still to check |
 | `core-concepts/telemetry.md` | renamed | Check examples |
-| `react/form-renderer.md` | done | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading |
+| `react/form-renderer.md` | done | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading; reference data (`data`, `/data`) 2026-12-13 |
 | `react/hooks.md` | partial | Done 2026-12-12: `useStepProgress`, `useChapters`, `useStepNavigation`, `useChoiceKeys` (control pass C4). Todo: `useEngine`, `useEngineState`, `useContentStatus`, `useStepUrl` |
 | `react/theming.md` | todo | `theme.layout` all four work; warning / success colours |
 | `react/custom-field-types.md` | renamed | Check examples |

@@ -101,10 +101,6 @@ export { Textarea } from "./components/ui/textarea";
 export { Toggle, toggleVariants } from "./components/ui/toggle";
 export { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group";
 
-// ---- Data (re-exported from core for convenience) ----
-export { COUNTRIES, type Country } from "@squaredr/fieldcraft";
-export { TIMEZONES, type Timezone } from "@squaredr/fieldcraft";
-
 // ---- Utils ----
 export { cn } from "./utils/cn";
 export { formatPhone, formatCurrency, formatFileSize, truncate } from "./utils/format-helpers";

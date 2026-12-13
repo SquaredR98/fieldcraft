@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createEngine, type FormEngineSchema } from "@squaredr/fieldcraft";
+import { COUNTRIES } from "@squaredr/fieldcraft/data";
 import { FormRenderer } from "../../src";
 
 // Prefixes inside the field (owner, 2026-12-12). The stored value includes
@@ -17,7 +18,8 @@ function draw(question: Record<string, unknown>, initialValues: Record<string, u
     sections: [{ id: "s", title: "S", questions: [question] }],
   } as unknown as FormEngineSchema;
   const engine = createEngine(schema, { telemetry: false, initialValues });
-  const { container } = render(<FormRenderer engine={engine} />);
+  // The phone picker is the with-data tier (the data move): the pack is passed in.
+  const { container } = render(<FormRenderer engine={engine} data={{ countries: COUNTRIES }} />);
   return { engine, container };
 }
 

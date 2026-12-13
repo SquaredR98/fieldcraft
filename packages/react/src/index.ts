@@ -19,6 +19,11 @@ export { useFormProgress, type FormProgress } from "./hooks/useFormProgress";
 export { useConditionalFields } from "./hooks/useConditionalFields";
 export { useFormSubmit, type UseFormSubmitReturn } from "./hooks/useFormSubmit";
 export { useFieldOptions, type FieldOption } from "./hooks/useFieldOptions";
+export {
+  useReferenceData,
+  type ReferenceData,
+  type CountryData,
+} from "./data/ReferenceDataContext";
 
 // ---- Theme ----
 export { FormEngineThemeProvider, useTheme } from "./theme/ThemeProvider";

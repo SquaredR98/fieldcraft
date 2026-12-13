@@ -20,6 +20,7 @@ import { useContentStatus, useEngineState } from "../hooks/useEngineState";
 import { StepPlaceholder } from "./StepPlaceholder";
 import { FormEngineThemeProvider, useTheme } from "../theme/ThemeProvider";
 import { useFieldComponents } from "../registry/use-field-components";
+import { ReferenceDataProvider, type ReferenceData } from "../data/ReferenceDataContext";
 import { getPart, loadPart, useParts, type PartName } from "../registry/lazy-parts";
 import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
@@ -81,6 +82,13 @@ export type FormEngineRendererProps = {
    * function that returns `undefined` to keep the English default.
    */
   messages?: MessagesInput;
+
+  /**
+   * Reference lists for fields that use them, from `@squaredr/fieldcraft/data`:
+   * `data={{ countries: COUNTRIES }}`. Without it those fields still work, from
+   * what the browser knows (see the country and phone fields).
+   */
+  data?: ReferenceData;
 
   /** Your own components for the UI around the fields: `Header`, `Navigation`, `ChoiceKey`, `Notice`. */
   slots?: Partial<Slots>;
@@ -163,6 +171,7 @@ export type FormRendererProps = { engine: FormEngine } & Pick<
   | "className"
   | "layout"
   | "messages"
+  | "data"
   | "slots"
   | "components"
   | "onUnsupportedField"
@@ -242,6 +251,7 @@ export function FormRenderer({
   className,
   layout,
   messages,
+  data,
   slots,
   components,
   onUnsupportedField,
@@ -569,6 +579,7 @@ export function FormRenderer({
       <MessagesProvider messages={messages}>
       <SlotsProvider slots={slots}>
       <InterpolationProvider fill={fill}>
+      <ReferenceDataProvider data={data} locale={schema.settings?.locale}>
       {/* A real <form>, in every display mode. Password managers detect a form
           submit event, Enter works natively, and screen readers get the form
           landmark — none of which a <div> provides.
@@ -740,6 +751,7 @@ export function FormRenderer({
           </LoadingProvider>
         </LayoutProvider>
       </form>
+    </ReferenceDataProvider>
     </InterpolationProvider>
       </SlotsProvider>
       </MessagesProvider>

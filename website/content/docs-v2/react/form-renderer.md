@@ -114,6 +114,7 @@ Drafts are on unless the schema sets `settings.allowDraftSave: false`. A draft r
 | `theme` | `FormEngineTheme` | Colours, typography, spacing, shape and layout settings. See [Theming](/docs/react/theming). |
 | `className` | `string` | A class on the `<form>` element. |
 | `components` | `FieldRegistry` | Your field components, merged over the built-in ones. |
+| `data` | `ReferenceData` | Reference lists for the fields that use them, such as `{ countries: COUNTRIES }` from `@squaredr/fieldcraft/data`. See [Reference data](#reference-data). |
 | `onUnsupportedField` | `(fieldType, fieldId) => void` | The schema names a type with no component. That field renders nothing in production, so this is how you find out. |
 | `onReady` | `(engine) => void` | Called once, with the engine. |
 | `onValidationError` | `(errors: Record<string, string[]>) => void` | A submit failed validation. |
@@ -162,6 +163,23 @@ await preloadFields(schema, { layout: 'stepper' })   // or a list of types, or '
 Pass the `layout` you render with, so its pieces load too; `'all'` loads every field and every piece.
 
 Components you pass through `components` are used as given and never fetched.
+
+## Reference data
+
+Fields that need a list work without one, from what the browser knows, and do more when you pass the list in. Only apps that import a list download it.
+
+```tsx
+import { COUNTRIES } from '@squaredr/fieldcraft/data'
+
+<FormRenderer engine={engine} data={{ countries: COUNTRIES }} />
+```
+
+| Field | Without data | With `countries` |
+|---|---|---|
+| `country_select` | All 244 countries, named by the browser in `settings.locale` (English when unset) | The list's names, or your own list |
+| `phone` | The `dialCode` from its config (`{ country: 'GB', dialCode: '+44' }`), or a plain phone input | A searchable country picker; the dial code follows the country |
+
+Pass any list of the same shape (`{ code, name, phone }`) to rename, translate or shorten it. `useReferenceData()` gives your own fields what was passed in. `@squaredr/fieldcraft/data` also has `TIMEZONES`.
 
 ## Your own navigation
 

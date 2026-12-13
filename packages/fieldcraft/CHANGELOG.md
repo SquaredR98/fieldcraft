@@ -119,6 +119,17 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Reference lists moved to `@squaredr/fieldcraft/data`** (the data move;
+  owner, 2026-12-11/12). `COUNTRIES` and `TIMEZONES` are no longer exported
+  from the engine (4.7 KB gzipped that every app carried); import them from
+  `/data` and pass them in: `<FormRenderer data={{ countries: COUNTRIES }} />`.
+  Fields work without them: `country_select` lists all 244 countries named
+  by the browser (`Intl.DisplayNames`, in `settings.locale` or English);
+  `phone` shows its config's new `dialCode`, or is a plain phone input. With
+  the list, `phone` has the searchable country picker as before. Any list of
+  the same shape works (rename, translate, shorten). `useReferenceData()`
+  for your own fields; `ReferenceData` and `CountryData` types. The
+  duplicate re-exports in `/react` and `/react/fields` are gone.
 - **The renderer's optional pieces load on demand** (size pass; owner,
   2026-12-13). The stepper rail, split panel, chapter header, review step,
   conversational renderer and the skeleton shapes load with the fields, in
