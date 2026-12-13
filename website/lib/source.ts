@@ -1,23 +1,25 @@
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { loader } from 'fumadocs-core/source';
+import { DOCS_V1_BASE, docsV2Live } from './docs-versions';
 
-const docs = defineDocs({
+const docsV1 = defineDocs({
   dir: 'content/docs',
 });
 
-export const source = loader({
-  baseUrl: '/docs',
-  source: docs.toFumadocsSource(),
-});
-
-// The 2.0 docs, shown only by the development preview at /docs-v2 (the route
-// is 404 in production; see lib/docs-preview.ts). At release, content/docs-v2
-// becomes the source above.
+// STATUS.md tracks the rewrite; it is not a docs page.
 const docsV2 = defineDocs({
   dir: 'content/docs-v2',
+  docs: { files: ['**/*.{md,mdx}', '!STATUS.md'] },
 });
 
-export const sourceV2 = loader({
-  baseUrl: '/docs-v2',
-  source: docsV2.toFumadocsSource(),
+/** The docs at /docs: 2.0 once it is live, 1.x until then. */
+export const source = loader({
+  baseUrl: '/docs',
+  source: (docsV2Live ? docsV2 : docsV1).toFumadocsSource(),
+});
+
+/** The 1.x docs at /docs/v1, served only once 2.0 is live. */
+export const sourceV1 = loader({
+  baseUrl: DOCS_V1_BASE,
+  source: docsV1.toFumadocsSource(),
 });

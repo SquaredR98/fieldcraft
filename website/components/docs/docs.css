@@ -90,6 +90,36 @@
   border-radius: var(--radius-sm);
 }
 
+/* Version switch beside the logo, shown once 2.0 and 1.x are both served. */
+.fc-docs-version {
+  @apply flex items-center border border-fc-wash-rule;
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.fc-docs-version__link {
+  @apply font-mono text-[11px] font-semibold leading-none tracking-fc-mono no-underline;
+  color: var(--muted);
+  padding: 5px 8px;
+  border-radius: calc(var(--radius-sm) - 1px);
+  transition: color 120ms linear, background-color 120ms linear;
+}
+
+.fc-docs-version__link:hover {
+  @apply text-fc-ink;
+}
+
+.fc-docs-version__link--active,
+.fc-docs-version__link--active:hover {
+  @apply bg-fc-wash text-fc-teal;
+}
+
+.fc-docs-version__link:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
 /* `hidden sm:flex` replaces a display declaration plus a media query
    that existed only to flip it. */
 .fc-docs-topbar__search {
@@ -676,10 +706,17 @@
 .fc-docs__notice {
   margin: 0 0 14px;
   padding: 8px 12px;
-  border: 1px dashed var(--amber-border);
+  border: 1px solid var(--amber-border);
   border-radius: 6px;
   color: var(--amber-ink);
   font-size: 13.5px;
+}
+
+.fc-docs__notice a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .fc-docs__description {

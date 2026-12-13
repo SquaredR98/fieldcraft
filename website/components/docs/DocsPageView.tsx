@@ -2,6 +2,7 @@ import { DocsMainContent } from './DocsMainContent';
 import { DocsToc } from './DocsToc';
 import { DocsMobileTocDropdown } from './DocsMobileTocDropdown';
 import { DocsPagination } from './DocsPagination';
+import { DocsVersionBanner } from './DocsVersionBanner';
 import { mdxComponents } from './mdx-components';
 import type { DocNavItem } from './docs-types';
 
@@ -14,11 +15,11 @@ export interface DocsPageViewProps {
   githubPath: string;
   /** Folder under content/ the page comes from. Default 'docs'. */
   contentDir?: string;
-  /** Shown above the title, e.g. the 2.0 preview notice. */
-  notice?: string;
+  /** A 1.x page while 2.0 is current: shows the version banner. */
+  archived?: boolean;
   /**
-   * Rewrites in-page links from /docs/… to this base, so a preview's links
-   * stay inside it. The files keep their final /docs links.
+   * Rewrites in-page links from /docs/… to this base, so the 1.x pages' links
+   * stay inside /docs/v1. The files keep their /docs links.
    */
   linkBase?: string;
 }
@@ -34,7 +35,7 @@ export function DocsPageView({
   next,
   githubPath,
   contentDir = 'docs',
-  notice,
+  archived = false,
   linkBase,
 }: DocsPageViewProps) {
   const MDX = page.data.body;
@@ -54,7 +55,7 @@ export function DocsPageView({
           {breadcrumb && (
             <div className="fc-docs__breadcrumb">{breadcrumb}</div>
           )}
-          {notice && <p className="fc-docs__notice" role="note">{notice}</p>}
+          {archived && <DocsVersionBanner />}
           <h1 className="fc-docs__h1">{page.data.title}</h1>
           <DocsMobileTocDropdown toc={page.data.toc} />
           {page.data.description && (
