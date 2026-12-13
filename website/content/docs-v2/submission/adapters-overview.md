@@ -40,10 +40,10 @@ const adapter = createHttpAdapter({
 
 ### Supabase adapter
 
-From `@squaredr/fieldcraft-adapters`:
+From `@squaredr/fieldcraft/adapters/supabase` (each adapter has its own subpath, so an app installs and bundles only the database client it uses; `@squaredr/fieldcraft/adapters` has all three):
 
 ```ts
-import { createSupabaseAdapter } from '@squaredr/fieldcraft-adapters'
+import { createSupabaseAdapter } from '@squaredr/fieldcraft/adapters/supabase'
 import { supabase } from './supabase'
 
 const adapter = createSupabaseAdapter({
@@ -57,7 +57,7 @@ const adapter = createSupabaseAdapter({
 ### Postgres adapter
 
 ```ts
-import { createPostgresAdapter } from '@squaredr/fieldcraft-adapters'
+import { createPostgresAdapter } from '@squaredr/fieldcraft/adapters/postgres'
 
 const adapter = createPostgresAdapter({
   connectionString: process.env.DATABASE_URL!,
@@ -71,7 +71,7 @@ const adapter = createPostgresAdapter({
 ### Webhook adapter
 
 ```ts
-import { createWebhookAdapter } from '@squaredr/fieldcraft-adapters'
+import { createWebhookAdapter } from '@squaredr/fieldcraft/adapters/webhook'
 
 const adapter = createWebhookAdapter({
   url: 'https://hooks.example.com/form-submit',
@@ -90,7 +90,7 @@ const adapter = createWebhookAdapter({
 The webhook adapter signs the payload with HMAC-SHA256. Verify the signature on your server:
 
 ```ts
-import { signPayload } from '@squaredr/fieldcraft-adapters'
+import { signPayload } from '@squaredr/fieldcraft/adapters/webhook'
 
 // On your webhook endpoint
 const signature = req.headers['x-fieldcraft-signature']
@@ -170,7 +170,7 @@ const { items, total } = await schemaAdapter.list({ page: 1, pageSize: 20, searc
 Supabase also has a schema adapter:
 
 ```ts
-import { createSupabaseSchemaAdapter } from '@squaredr/fieldcraft-adapters'
+import { createSupabaseSchemaAdapter } from '@squaredr/fieldcraft/adapters/supabase'
 
 const schemaAdapter = createSupabaseSchemaAdapter({
   client: supabase,
@@ -194,7 +194,7 @@ const adapter = createSupabaseAdapter({
 Encryption utilities are also exported for manual use:
 
 ```ts
-import { encrypt, decrypt } from '@squaredr/fieldcraft-adapters'
+import { encrypt, decrypt } from '@squaredr/fieldcraft/adapters/postgres'
 
 const encrypted = encrypt('sensitive-value', key)
 const decrypted = decrypt(encrypted, key)

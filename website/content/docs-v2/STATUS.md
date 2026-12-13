@@ -48,8 +48,8 @@ until they are folded into the package. `-pro` is a separate product.
 | `react/theming.md` | todo | `theme.layout` all four work; warning / success colours |
 | `react/custom-field-types.md` | renamed | Check examples |
 | `react/templates.md` | renamed | Templates still a separate package |
-| `submission/drafts-and-prefill.md` | todo | Drafts save the path |
-| `submission/adapters-overview.md` | renamed | Adapters still a separate package |
+| `submission/drafts-and-prefill.md` | todo | Drafts save the path. Database adapters store it, with the `alter table` (2026-12-13); the rest of the page still to check |
+| `submission/adapters-overview.md` | done | Imports from `/adapters/*` subpaths (2026-12-13) |
 | `submission/server-validation.md` | renamed | Check examples |
 | `pro/*` | renamed | Pro is separate; recheck at release |
 | `migrating-from-1x.md` (was `deprecations.md`) | done | Grows with every 2.0 change |

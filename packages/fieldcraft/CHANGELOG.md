@@ -119,6 +119,23 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Adapters moved into the package: `@squaredr/fieldcraft/adapters`**
+  (owner, 2026-12-13: everything ships in 2.0). Postgres, Supabase and
+  webhook adapters, each also its own subpath (`/adapters/postgres`,
+  `/adapters/supabase`, `/adapters/webhook`) so an app bundles only its own
+  database client; the clients are optional peers. `check-dist` proves the
+  engine entries reach no database client and each adapter only its own
+  (one mutation, caught). The 1.x package moved to `packages/adapters-old`,
+  published unchanged; no console banner on import in 2.0.
+  - **Database drafts keep the path.** Both draft adapters store and load
+    `footprint` / `footprint_index` (two new nullable columns; old rows
+    load). Needs `alter table ... add column footprint json, add column
+    footprint_index integer`.
+  - **Fixed: the Postgres adapters ignored `table`** (1.x too): responses
+    and drafts always went to the default tables. `responsesTable(name)` /
+    `draftsTable(name)` build them; `responses` / `drafts` (and the
+    factories) are now exported for Drizzle migrations, which 1.x never
+    exported.
 - **The address field follows the country** (owner, 2026-12-13). Street
   lines, then one row of postcode, city, state and country: four across on
   desktop, two on tablets (960px and narrower), one on phones (640px); by

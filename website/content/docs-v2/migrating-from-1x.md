@@ -10,12 +10,15 @@ description: What changes when you move from @squaredr/fieldcraft-core and -reac
 | `@squaredr/fieldcraft-core` | `@squaredr/fieldcraft` |
 | `@squaredr/fieldcraft-react` | `@squaredr/fieldcraft/react` |
 | `@squaredr/fieldcraft-react/styles.css` | `@squaredr/fieldcraft/react/styles.css` |
-| `@squaredr/fieldcraft-adapters`, `-templates` | unchanged for now |
+| `@squaredr/fieldcraft-adapters` | `@squaredr/fieldcraft/adapters` (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) |
+| `@squaredr/fieldcraft-templates` | unchanged for now |
 
 ```bash
 npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
 npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
 ```
+
+Using the adapters? Uninstall `@squaredr/fieldcraft-adapters` too, and keep your database client installed (`postgres`, `drizzle-orm` and `@paralleldrive/cuid2` for Postgres, `@supabase/supabase-js` for Supabase): they are optional peers of `@squaredr/fieldcraft`.
 
 Then change the imports. Engine types and functions come from `@squaredr/fieldcraft`; components and hooks from `@squaredr/fieldcraft/react`; the country and timezone lists (`COUNTRIES`, `TIMEZONES`) from `@squaredr/fieldcraft/data`.
 
@@ -56,6 +59,8 @@ Check these if your forms use them:
 - **URL fields store `https://` with the address.** The prefix is shown inside the field; typing `acme.com` stores `https://acme.com`. Set `config: { type: "url", prefix: false }` for the 1.x behaviour. Phone fields can show a country's flag and dial code (`config.country`) and store the code with the number.
 - **`phone_international` is now an alias of `phone`** (one phone field), and its stored value changed from `{ countryCode, number }` to a string with the dial code, `"+44 7700 900123"`. Old values are still read; if your server parses the object, update it. `defaultCountry` still works; `phone` calls it `country`, and `lockCountry: true` fixes it.
 - **The phone field's country picker needs the country data passed in.** The country list moved out of the engine to `@squaredr/fieldcraft/data`, so apps that do not use it no longer download it. Pass it to get 1.x's picker and dial codes: `import { COUNTRIES } from '@squaredr/fieldcraft/data'` and `<FormRenderer data={{ countries: COUNTRIES }} />`. Without it, a phone field shows the `dialCode` you set in its config, or is a plain phone input. Country fields work either way; without the data, the browser names the countries.
+- **Database drafts keep the path: add two columns.** The Postgres and Supabase draft adapters now store `footprint` and `footprint_index`. Run `alter table formengine_drafts add column footprint json, add column footprint_index integer;` (your table name if you set one) before deploying, or saving a draft fails. Old drafts still load.
+- **The Postgres adapters' `table` option now works.** In 1.x it was accepted and ignored: responses and drafts always went to `formengine_responses` and `formengine_drafts`. If you set `table` and your data is in the default tables, move it or remove the option.
 - **The address field changed.** Each part has a visible label (1.x used placeholders only); the layout is the street lines, then postcode, city, state and country in one row (two columns on tablets, one on phones); and the country is the searchable picker, storing the two-letter code (`"IN"`) where 1.x stored whatever was typed. `provider`, `apiKey` and `autocomplete` in its config never did anything; to fill the city from the postcode, pass `addressLookup` (see [Reference data](/docs/react/form-renderer#filling-the-city-from-the-postcode)).
 - **Country is a searchable combobox.** Type to filter, arrow keys, Enter to pick. The stored value is still the two-letter code.
 - **Dropdowns and popovers follow the theme**, and long select lists open below the field with a capped, scrolling height. In 1.x they opened light on dark themes and could grow to the height of the page.

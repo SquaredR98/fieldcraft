@@ -21,6 +21,26 @@
       "import": "./dist/data.mjs",
       "require": "./dist/data.js"
     },
+    "./adapters": {
+      "types": "./dist/adapters/index.d.ts",
+      "import": "./dist/adapters/index.mjs",
+      "require": "./dist/adapters/index.js"
+    },
+    "./adapters/postgres": {
+      "types": "./dist/adapters/postgres.d.ts",
+      "import": "./dist/adapters/postgres.mjs",
+      "require": "./dist/adapters/postgres.js"
+    },
+    "./adapters/supabase": {
+      "types": "./dist/adapters/supabase.d.ts",
+      "import": "./dist/adapters/supabase.mjs",
+      "require": "./dist/adapters/supabase.js"
+    },
+    "./adapters/webhook": {
+      "types": "./dist/adapters/webhook.d.ts",
+      "import": "./dist/adapters/webhook.mjs",
+      "require": "./dist/adapters/webhook.js"
+    },
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.mjs",
@@ -62,33 +82,54 @@
     "zod": "^3.23"
   },
   "peerDependencies": {
-    "react": "^18 || ^19",
-    "react-dom": "^18 || ^19",
+    "@paralleldrive/cuid2": "^2.2",
+    "@supabase/supabase-js": "^2.0",
+    "dompurify": "^3.1",
+    "drizzle-orm": "^0.35",
+    "postgres": "^3.4",
     "radix-ui": "^1.4.3",
-    "dompurify": "^3.1"
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19"
   },
   "peerDependenciesMeta": {
-    "react": {
+    "@paralleldrive/cuid2": {
       "optional": true
     },
-    "react-dom": {
+    "@supabase/supabase-js": {
+      "optional": true
+    },
+    "dompurify": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "postgres": {
       "optional": true
     },
     "radix-ui": {
       "optional": true
     },
-    "dompurify": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   },
   "devDependencies": {
+    "@paralleldrive/cuid2": "^2.2",
     "@squaredr/eslint-config": "workspace:^",
     "@squaredr/fieldcraft-scenarios": "workspace:*",
     "@squaredr/fieldcraft-templates": "workspace:*",
     "@squaredr/tsconfig": "workspace:*",
+    "@supabase/supabase-js": "^2.0",
+    "@types/node": "^22",
     "dompurify": "^3.1",
+    "drizzle-orm": "^0.35",
     "esbuild": "^0.28.2",
     "eslint": "^9",
+    "postgres": "^3.4",
     "prettier": "^3",
     "radix-ui": "^1.4.3",
     "react": "^19.2.4",

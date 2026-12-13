@@ -90,7 +90,7 @@ This pattern is useful when you need the `FormEngine` instance for other purpose
 For drafts that persist across devices, use a `DraftAdapter`:
 
 ```ts
-import { createSupabaseDraftAdapter } from '@squaredr/fieldcraft-adapters'
+import { createSupabaseDraftAdapter } from '@squaredr/fieldcraft/adapters/supabase'
 
 const draftAdapter = createSupabaseDraftAdapter({
   client: supabase,
@@ -112,7 +112,7 @@ Pass it to the renderer:
 Or use the Postgres adapter:
 
 ```ts
-import { createPostgresDraftAdapter } from '@squaredr/fieldcraft-adapters'
+import { createPostgresDraftAdapter } from '@squaredr/fieldcraft/adapters/postgres'
 
 const draftAdapter = createPostgresDraftAdapter({
   connectionString: process.env.DATABASE_URL!,
@@ -121,6 +121,16 @@ const draftAdapter = createPostgresDraftAdapter({
   ssl: true,
 })
 ```
+
+Both adapters store the respondent's path through the form (`footprint` and `footprintIndex`), so a resumed draft continues on the same branch, at the same step. They need two columns in the drafts table; drafts saved before them still load, starting from their section:
+
+```sql
+alter table formengine_drafts
+  add column footprint json,
+  add column footprint_index integer;
+```
+
+With Drizzle, the tables are exported for your migrations: `drafts` and `responses`, or `draftsTable(name)` and `responsesTable(name)` when you set `table`.
 
 ### Building a custom draft adapter
 

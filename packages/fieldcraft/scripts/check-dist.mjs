@@ -62,6 +62,31 @@ for (const file of engineFiles) {
   check(bad.length === 0, `dist/${file} imports React-side packages: ${bad.join(", ")}`);
 }
 
+// 2b. Database clients stay out of the engine, and each adapter brings only its own.
+const DB = ["postgres", "drizzle-orm", "@paralleldrive/cuid2", "@supabase/supabase-js"];
+const isDb = (spec) => DB.some((p) => spec === p || spec.startsWith(`${p}/`));
+/** A built file and every chunk it imports, as import specifiers. */
+const reach = (file, seen = new Set()) => {
+  if (seen.has(file) || !existsSync(join(root, file))) return [];
+  seen.add(file);
+  const code = read(file);
+  const local = [...code.matchAll(/from\s*["'](\.{1,2}\/[^"']+)["']/g)].map((m) => join(dirname(file), m[1]).replaceAll("\\", "/"));
+  return [...importsOf(code), ...local.flatMap((f) => reach(f, seen))];
+};
+for (const entry of ["dist/index.mjs", "dist/lean.mjs", "dist/data.mjs"]) {
+  const bad = reach(entry).filter(isDb);
+  check(bad.length === 0, `${entry} reaches database clients: ${[...new Set(bad)].join(", ")}`);
+}
+const ADAPTER_CLIENTS = {
+  postgres: ["postgres", "drizzle-orm", "@paralleldrive/cuid2"],
+  supabase: ["@supabase/supabase-js"],
+  webhook: [],
+};
+for (const [name, allowed] of Object.entries(ADAPTER_CLIENTS)) {
+  const bad = reach(`dist/adapters/${name}.mjs`).filter((s) => isDb(s) && !allowed.some((a) => s === a || s.startsWith(`${a}/`)));
+  check(bad.length === 0, `dist/adapters/${name}.mjs reaches another adapter's client: ${[...new Set(bad)].join(", ")}`);
+}
+
 // 3. /react: client-only, one engine (imported by name, not bundled).
 for (const file of ["dist/react/index.mjs", "dist/react/index.js"]) {
   if (!existsSync(join(root, file))) {
