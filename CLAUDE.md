@@ -11,12 +11,12 @@ When working from the parent workspace (`a:\products\questionnaire\`), the rules
 ```
 formengine/
 ├── packages/
-│   ├── core/              # @squaredr/fieldcraft-core — pure TypeScript, zero UI deps
+│   ├── core-old/          # @squaredr/fieldcraft-core 1.x — renamed 2026-12-13; in 2.0 the engine is packages/fieldcraft
 │   ├── fieldcraft/        # @squaredr/fieldcraft — 2.0, in progress (engine, /lean, /react; source of /react in packages/react)
 │   ├── react-old/         # @squaredr/fieldcraft-react 1.x — React + shadcn + Tailwind (folder renamed
 │   │                      #   2026-12-11; package name, exports and builds unchanged)
 │   ├── adapters-old/      # @squaredr/fieldcraft-adapters 1.x — renamed 2026-12-13; in 2.0 at @squaredr/fieldcraft/adapters
-│   └── templates/         # @squaredr/fieldcraft-templates — ready-made schemas
+│   └── templates-old/     # @squaredr/fieldcraft-templates 1.x — renamed 2026-12-13; in 2.0 at @squaredr/fieldcraft/templates
 ├── website/               # FieldCraft marketing site + docs + blog (has its own CLAUDE.md)
 ├── tooling/               # Shared ESLint config
 ├── turbo.json             # Turborepo config
@@ -69,9 +69,9 @@ Before writing any number in docs, blog, README, or marketing content, count it 
 | Field type count | `packages/react-old/src/registry/default-registry.ts` | Count entries in `defaultRegistry` |
 | Test count | `pnpm test` output | Use the number from vitest |
 | Theme preset count | `packages/react-old/src/themes/` | Count exported presets |
-| Adapter count | `packages/adapters/src/` | Count sub-directories |
-| Validator count | `packages/core/src/engine/validation-runner.ts` | Count built-in validator cases |
-| Condition operator count | `packages/core/src/engine/condition-evaluator.ts` | Count operator cases |
+| Adapter count | `packages/fieldcraft/src/adapters/` | Count adapter sub-directories |
+| Validator count | `packages/core-old/src/engine/validation-runner.ts` (1.x; 2.0 in `packages/fieldcraft`) | Count built-in validator cases |
+| Condition operator count | `packages/core-old/src/engine/condition-evaluator.ts` (1.x; 2.0 in `packages/fieldcraft`) | Count operator cases |
 
 **Every surface must agree.** If one changes, all change.
 
@@ -105,7 +105,7 @@ pnpm build          # builds all packages + website via turbo
 pnpm test           # runs all tests via turbo
 
 # Or target a specific package
-cd packages/core && pnpm build && pnpm test
+cd packages/fieldcraft && pnpm build && pnpm test
 cd website && pnpm build
 ```
 

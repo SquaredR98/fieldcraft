@@ -58,7 +58,7 @@ importers:
         specifier: ^2.0
         version: 2.1.9(@types/node@22.19.15)(jsdom@29.0.0(@noble/hashes@1.8.0))(lightningcss@1.32.0)(msw@2.12.13(@types/node@22.19.15)(typescript@5.9.3))(terser@5.46.1)
 
-  packages/core:
+  packages/core-old:
     dependencies:
       zod:
         specifier: ^3.23
@@ -197,7 +197,7 @@ importers:
         version: link:../fieldcraft
       '@squaredr/fieldcraft-templates':
         specifier: workspace:*
-        version: link:../templates
+        version: link:../templates-old
       '@squaredr/tailwind-config':
         specifier: workspace:*
         version: link:../../tooling/tailwind-config
@@ -336,10 +336,10 @@ importers:
         version: link:../../tooling/eslint-config
       '@squaredr/fieldcraft-core':
         specifier: workspace:^
-        version: link:../core
+        version: link:../core-old
       '@squaredr/fieldcraft-templates':
         specifier: workspace:*
-        version: link:../templates
+        version: link:../templates-old
       '@squaredr/size-budget':
         specifier: workspace:*
         version: link:../../tooling/size-budget
@@ -440,11 +440,11 @@ importers:
         specifier: ^2.0
         version: 2.1.9(@types/node@25.5.0)(jsdom@29.0.0(@noble/hashes@1.8.0))(lightningcss@1.32.0)(msw@2.12.13(@types/node@25.5.0)(typescript@5.9.3))(terser@5.46.1)
 
-  packages/templates:
+  packages/templates-old:
     devDependencies:
       '@squaredr/fieldcraft-core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../core-old
       tsup:
         specifier: ^8.0
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.26)(typescript@5.9.3)(yaml@2.9.0)
@@ -483,7 +483,7 @@ importers:
     dependencies:
       '@squaredr/fieldcraft-core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../../packages/core-old
     devDependencies:
       '@squaredr/eslint-config':
         specifier: workspace:^
@@ -524,10 +524,10 @@ importers:
         version: link:../packages/fieldcraft
       '@squaredr/fieldcraft-core':
         specifier: workspace:*
-        version: link:../packages/core
+        version: link:../packages/core-old
       '@squaredr/fieldcraft-pro':
         specifier: ^1.9.2
-        version: 1.9.2(@squaredr/fieldcraft-core@packages+core)(@squaredr/fieldcraft-react@packages+react-old)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 1.9.2(@squaredr/fieldcraft-core@packages+core-old)(@squaredr/fieldcraft-react@packages+react-old)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@squaredr/fieldcraft-react':
         specifier: workspace:*
         version: link:../packages/react-old
@@ -536,7 +536,7 @@ importers:
         version: link:../tooling/scenarios
       '@squaredr/fieldcraft-templates':
         specifier: workspace:*
-        version: link:../packages/templates
+        version: link:../packages/templates-old
       '@types/mdx':
         specifier: ^2.0.14
         version: 2.0.14
@@ -12666,14 +12666,14 @@ snapshots:
     dependencies:
       zod: 3.25.76
 
-  '@squaredr/fieldcraft-pro@1.9.2(@squaredr/fieldcraft-core@packages+core)(@squaredr/fieldcraft-react@packages+react-old)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@squaredr/fieldcraft-pro@1.9.2(@squaredr/fieldcraft-core@packages+core-old)(@squaredr/fieldcraft-react@packages+react-old)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@dnd-kit/sortable': 8.0.0(@dnd-kit/core@6.3.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@dnd-kit/utilities': 3.2.2(react@19.2.8)
       '@monaco-editor/react': 4.7.0(monaco-editor@0.56.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@radix-ui/react-select': 2.3.7(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@squaredr/fieldcraft-core': link:packages/core
+      '@squaredr/fieldcraft-core': link:packages/core-old
       '@squaredr/fieldcraft-react': link:packages/react-old
       '@xyflow/react': 12.11.5(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       clsx: 2.1.1

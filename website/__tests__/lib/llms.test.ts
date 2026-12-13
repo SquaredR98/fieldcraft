@@ -26,20 +26,20 @@ describe("/llms.txt facts", () => {
   });
 
   it("display types are the ones the engine treats as structural", () => {
-    const src = read("packages/core/src/engine/validation-runner.ts");
+    const src = read("packages/core-old/src/engine/validation-runner.ts");
     const fn = src.slice(src.indexOf("function isStructuralField"));
     expect(sorted(DISPLAY_TYPES)).toEqual(sorted(quoted(fn.slice(0, fn.indexOf("}")))));
   });
 
   it("the rule lists match what core accepts", () => {
-    const src = read("packages/core/src/schema/schema-validator.ts");
+    const src = read("packages/core-old/src/schema/schema-validator.ts");
     const union = src.slice(src.indexOf("const validationRule"), src.indexOf("]);", src.indexOf("const validationRule")));
     const runtime = [...union.matchAll(/z\.literal\("([A-Za-z]+)"\)/g)].map((m) => m[1]);
     expect(sorted([...RULES_EVERY_1X, ...RULES_SINCE_1_14])).toEqual(sorted(runtime));
   });
 
   it("the operators are the ConditionOperator union", () => {
-    const src = read("packages/core/src/types/conditions.ts");
+    const src = read("packages/core-old/src/types/conditions.ts");
     const union = src.slice(src.indexOf("export type ConditionOperator ="));
     expect(sorted(OPERATORS)).toEqual(sorted(quoted(union.slice(0, union.indexOf(";")))));
   });

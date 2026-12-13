@@ -34,7 +34,7 @@ function isRateLimited(ip: string): boolean {
   return entry.count > MAX_REQUESTS_PER_MINUTE;
 }
 
-/** Mirrors signPayload() in packages/core/src/engine/telemetry.ts. */
+/** Mirrors signPayload() in packages/core-old/src/engine/telemetry.ts. */
 function signPayload(body: string, timestamp: number): string {
   const input = `${SIGNING_KEY}.${timestamp}.${body}`;
   let h1 = 0x811c9dc5;
