@@ -45,6 +45,8 @@ export const coreMessages = {
   "status.renderError": "Something went wrong rendering this section.",
   "status.renderErrorHelp": "Please refresh the page. If the problem persists, contact support.",
   "errors.summary": "Validation errors",
+  "errors.headingOne": "Please fix 1 error before submitting",
+  "errors.headingMany": "Please fix {count} errors before submitting",
 
   "draft.title": "Resume draft",
   "draft.found": "You have a saved draft.",

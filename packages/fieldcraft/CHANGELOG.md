@@ -119,6 +119,16 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Fixes from the first agent round** (six tasks, six agents working only
+  from the tarball and the docs; reports in `acceptance/findings/`):
+  - **Fixed: Submit after an Edit round trip on the review step sent only
+    the edited step's answers** (the review showed them all). The review now
+    returns the engine to the end of the path before it opens.
+  - **Fixed: the error summary's heading was fixed English.** New messages
+    `errors.headingOne` / `errors.headingMany` (`{count}`).
+  - **`/react` re-exports `FormEngineSchema`, `FormEngineTheme`,
+    `FormResponse`, `FormState`**, which the docs imported from there. A test
+    now checks every name any docs-v2 page imports from `/react`.
 - **Consumer acceptance kit** (`acceptance/`, 2026-12-13): the packed
   tarball installed with plain npm into a Node app, a Vite + React app and a
   Next.js app outside the monorepo, with browser checks; plus a kit

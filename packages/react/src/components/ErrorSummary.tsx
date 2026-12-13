@@ -30,8 +30,9 @@ export function ErrorSummary({
       aria-label={t("errors.summary")}
     >
       <AlertTitle>
-        Please fix {fieldIds.length} error{fieldIds.length > 1 ? "s" : ""} before
-        submitting
+        {fieldIds.length === 1
+          ? t("errors.headingOne")
+          : t("errors.headingMany", { count: fieldIds.length })}
       </AlertTitle>
       <AlertDescription>
         <ul className="flex flex-col gap-1 list-none">

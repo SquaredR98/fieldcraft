@@ -531,6 +531,13 @@ export function FormRenderer({
       if (target && engine.canGoToStep(target)) engine.goToStep(target);
       return;
     }
+    // After an Edit the engine sits on the edited step; move it back to the
+    // end of the path, or Submit would send only the answers up to that step.
+    const { footprint, footprintIndex } = engine.getState();
+    const last = footprint[footprint.length - 1];
+    if (last && footprintIndex < footprint.length - 1 && engine.canGoToStep(last)) {
+      engine.goToStep(last);
+    }
     setReturnToReview(false);
     setReviewing(true);
   }

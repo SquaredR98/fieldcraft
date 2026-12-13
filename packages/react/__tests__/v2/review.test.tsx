@@ -157,3 +157,29 @@ describe("the review step", () => {
     expect(screen.getByTestId("mine")).toHaveTextContent("About you: Ada,");
   });
 });
+
+// Found by acceptance agent T1 (2026-12-13): after Edit and "Back to review",
+// the review still listed every answer but Submit sent only the edited
+// step's. The response must match what the review shows.
+describe("submitting after an Edit round trip", () => {
+  it.each(["stepped", "conversational"])("%s: sends every answer the review shows", async (mode) => {
+    const { engine, click, review, onSubmit } = draw(mode);
+    if (mode === "stepped") {
+      fillAndReachEnd(engine, click);
+    } else {
+      fireEvent.change(screen.getByLabelText(/^Full name/), { target: { value: "Ada" } });
+      click("Next");
+      click("Next");
+      fireEvent.click(screen.getByRole("radio", { name: /Express/ }));
+    }
+    click("Review answers");
+    fireEvent.click(within(review()!.querySelector("[data-section-id='you']") as HTMLElement).getByRole("button", { name: /Edit/ }));
+    fireEvent.change(screen.getByLabelText(/^Full name/), { target: { value: "Ada L." } });
+    click("Back to review");
+    expect(review()).toHaveTextContent("Express");
+    click("Submit");
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+    const values = onSubmit.mock.calls[0][0].values;
+    expect(values).toMatchObject({ name: "Ada L.", speed: "exp" });
+  });
+});

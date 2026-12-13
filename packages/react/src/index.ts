@@ -143,3 +143,11 @@ export { CompletionScreen, type CompletionScreenProps } from "./components/Compl
 // "@squaredr/fieldcraft/react/fields". The renderer loads built-in fields on
 // demand (REACT-17); exporting them here would put every field back into
 // every app's initial download.
+
+// The engine's types most React code needs, so one import line is enough.
+export type {
+  FormEngineSchema,
+  FormEngineTheme,
+  FormResponse,
+  FormState,
+} from "@squaredr/fieldcraft";
