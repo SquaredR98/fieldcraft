@@ -1,4 +1,9 @@
-import { formatMessage, type Message, type MessageVars } from "@squaredr/fieldcraft";
+import {
+  formatMessage,
+  type Message,
+  type MessageVars,
+  type ValidationMessageKey,
+} from "@squaredr/fieldcraft";
 import type { fieldMessages } from "./field-messages";
 
 export type { Message, MessageVars };
@@ -63,12 +68,13 @@ export type MessageKey = keyof typeof coreMessages | keyof typeof fieldMessages;
 export type Messages = Record<MessageKey, Message>;
 
 /**
- * What `messages` accepts: some keys, or a function (for a translation
+ * What `messages` accepts: some keys (the renderer's, and on `<Form>` the
+ * engine's validation keys too: they never collide), or a function (for a translation
  * library) that returns `undefined` to keep the default.
  */
 export type MessagesInput =
-  | Partial<Messages>
-  | ((key: MessageKey, vars?: MessageVars) => string | undefined);
+  | Partial<Messages & Record<ValidationMessageKey, Message>>
+  | ((key: MessageKey | ValidationMessageKey, vars?: MessageVars) => string | undefined);
 
 export { formatMessage };
 

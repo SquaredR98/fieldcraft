@@ -18,7 +18,17 @@ Every string the renderer draws on its own (button labels, progress, placeholder
 />
 ```
 
-Keys you leave out keep their English default. Keys are typed, so a misspelt key fails to compile.
+Keys you leave out keep their English default, so a full translation covers every key a form can show: the table at the end lists them all, grouped by what uses them (a form without an address field never shows `address.*`). Keys are typed, so a misspelt key fails to compile.
+
+### Validation messages too
+
+On `<Form>`, the same `messages` also translates the engine's validation messages ("This field is required"): their keys (`required`, `min`, `email`…, listed on [Validation](/docs/core-concepts/validation#changing-or-translating-the-messages)) never collide with the renderer's, which all have a dot.
+
+```tsx
+<Form schema={schema} messages={{ 'nav.submit': 'Absenden', required: 'Pflichtfeld' }} />
+```
+
+A translation function gets both kinds of key. With `useEngine` and `<FormRenderer>`, the engine already exists when the renderer gets it, so give its messages to the engine: `useEngine(schema, { messages })`.
 
 ## Placeholders and functions
 

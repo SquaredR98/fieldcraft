@@ -142,6 +142,12 @@ Jump rules and `showIf` work together but serve different purposes:
 - `showIf` controls whether a section exists in the form
 - `onExit` controls which section comes next when leaving
 
+## A review before Submit
+
+`settings: { review: true }` adds a review of every answer, grouped by step
+with an Edit button for each, after the last step; Submit happens from there.
+See [Layouts: the review step](/docs/react/layouts#the-review-step).
+
 ## Using hooks for navigation UI
 
 The `useSectionProgress` hook provides reactive navigation state for custom UI:

@@ -65,6 +65,13 @@ function MyButtons({ navigation, labels, showBack, className }: NavigationSlotPr
 }
 ```
 
+| Prop | What it is |
+|---|---|
+| `navigation` | `back()` and `next()` (each returns whether it moved; `next()` never submits), `canGoBack`, `canGoForward`, `isLast` (forward means submit), `isSubmitting` |
+| `labels.back`, `labels.next`, `labels.submit`, `labels.submitting` | The button text, from your label props or `messages` (`nav.back`, `nav.next`, `nav.submit`, `nav.submitting`), already translated |
+| `showBack` | Whether to draw Back here |
+| `className` | Our positioning class, for your outer element |
+
 Make the forward button `type="submit"`. The form then advances on Next, and on the last step submits with your `onSubmit` and error handling; Enter works too. Calling `navigation.next()` yourself moves a step but never submits.
 
 `showBack` is `false` when Back is drawn elsewhere (the `focus` header) or the schema hides it. `className` carries our positioning class, `fc-nav--sticky`, when the layout pins the bar to the bottom: put it on your outer element to keep that, or leave it off to place the bar yourself.

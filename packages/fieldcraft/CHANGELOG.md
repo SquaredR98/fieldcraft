@@ -119,6 +119,16 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **One `messages` on `<Form>` translates everything** (acceptance rerun
+  T4): it now also gives the engine its validation keys (`required`, `min`…),
+  which never collide with the renderer's dotted keys, so a German form no
+  longer says "This field is required". A translation function receives
+  both kinds of key. With `useEngine` + `<FormRenderer>`, the engine's
+  messages still go to `useEngine`.
+- **Agent reruns: T1 and T4 now complete clean** (5 and 15 minutes). Docs:
+  the review step linked from multi-step forms, Vite's 500 kB chunk warning
+  explained, the Navigation slot's props as a table, a note that untranslated
+  keys stay English.
 - **The stylesheet import typechecks**: `@squaredr/fieldcraft/react/styles.css`
   ships a declaration, so strict setups (`noUncheckedSideEffectImports`)
   accept it (acceptance agents T4, T5). The Vite acceptance app now builds

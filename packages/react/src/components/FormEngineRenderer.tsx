@@ -14,6 +14,7 @@ import type {
   FieldCraftEvent,
   SubmitErrorDetail,
   LeanEngine,
+  ValidationMessagesInput,
 } from "@squaredr/fieldcraft";
 import { useEngine } from "../hooks/useEngine";
 import { useContentStatus, useEngineState } from "../hooks/useEngineState";
@@ -255,6 +256,9 @@ export function FormEngineRenderer({
     onEvent,
     metadata,
     ...(telemetry !== undefined && { telemetry }),
+    // One messages for the whole form: the engine reads its validation keys
+    // (required, min…), the renderer its own (nav.next…); they never collide.
+    ...(ui.messages !== undefined && { messages: ui.messages as ValidationMessagesInput }),
   });
   return <FormRenderer engine={engine} {...ui} />;
 }

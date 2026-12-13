@@ -74,6 +74,16 @@ One package, MIT-licensed, with these parts:
 
 Everything after `@squaredr/fieldcraft` is optional: an app downloads only what it imports. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
 
+## Bundle size
+
+A form's field types and layout pieces load only when it uses them, as
+separate chunks. The first chunk still holds the renderer, React and the
+Radix parts it uses, so Vite and other bundlers may warn that a chunk is over
+500 kB: that limit is measured before compression, and the warning is
+expected. Silence it with `build.chunkSizeWarningLimit`. Avoid a
+`manualChunks` rule that puts all of `@squaredr/fieldcraft` in one chunk: it
+would merge the field types that otherwise load on demand.
+
 ## Verify the install
 
 The engine validates a schema when it is created. The quickest check is a minimal form:
