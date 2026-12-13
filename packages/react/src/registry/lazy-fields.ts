@@ -1,5 +1,7 @@
 import type { FormEngineSchema, QuestionType } from "@squaredr/fieldcraft";
 import type { FieldComponent, FieldRegistry } from "./field-registry";
+import { layouts, type Layout, type LayoutName } from "../layouts/layout";
+import { preloadParts, type PartName } from "./lazy-parts";
 
 // Field components load when a form needs them (REACT-17), so a form ships
 // only its own fields, and heavy dependencies (the date libraries) only with
@@ -106,16 +108,33 @@ export function typesIn(schema: FormEngineSchema): string[] {
 }
 
 /**
- * Load the field components a form needs ahead of time, so it renders at
- * once: for server rendering, or to warm a form before it opens. Pass a
- * schema, a list of types, or "all".
+ * Load what a form needs ahead of time, so it renders at once: for server
+ * rendering, or to warm a form before it opens. Pass a schema (with the
+ * layout it is drawn in, for the layout's own pieces), a list of types, or
+ * "all" (every field and every piece).
  */
 export async function preloadFields(
   what: FormEngineSchema | QuestionType[] | string[] | "all",
+  options: { layout?: LayoutName | Partial<Layout> } = {},
 ): Promise<void> {
   const types =
     what === "all" ? Object.keys(loaders) : Array.isArray(what) ? what : typesIn(what);
-  await Promise.all(types.map(loadField));
+  const parts: PartName[] | "all" =
+    what === "all" ? "all" : Array.isArray(what) ? [] : partsFor(what, options.layout);
+  await Promise.all([...types.map(loadField), preloadParts(parts)]);
+}
+
+/** The renderer's own pieces a schema drawn in a layout uses. */
+function partsFor(schema: FormEngineSchema, layout: LayoutName | Partial<Layout> | undefined): PartName[] {
+  const frame: Partial<Layout> = typeof layout === "string" ? layouts[layout] : (layout ?? {});
+  const mode = schema.settings?.displayMode ?? "stepped";
+  const parts: PartName[] = [];
+  if (mode === "conversational") parts.push("conversational");
+  if (frame.shell === "stepper") parts.push("stepper");
+  if (frame.shell === "split") parts.push("split");
+  if (frame.header === "chapters" && mode !== "classic") parts.push("chapters");
+  if (schema.settings?.review) parts.push("review");
+  return parts;
 }
 
 /** Clears the loaded components. Testing only. */

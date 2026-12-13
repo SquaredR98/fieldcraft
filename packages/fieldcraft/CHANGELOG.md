@@ -119,6 +119,17 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **The renderer's optional pieces load on demand** (size pass; owner,
+  2026-12-13). The stepper rail, split panel, chapter header, review step,
+  conversational renderer and the skeleton shapes load with the fields, in
+  the same batch, and only when a form uses them; nothing is drawn until a
+  form's frame is in, so a skeleton never shows outside it.
+  `preloadFields(schema, { layout })` also loads the layout's pieces;
+  `"all"` loads them all. Measured: an app's first download went from
+  31.4 to 28.5 KB gzipped (the layouts L1-L6 had grown it from 18.7);
+  budgets re-anchored to the measurement (initial 30, contact form 34,
+  styles 14). `tailwind-merge` (6.4 KB of it) stays, so `className`
+  overrides keep replacing our classes as in 1.x.
 - **`card` pins its buttons to the bottom on phones** (`navigation:
   "responsive"`; owner, 2026-12-13). Wider screens draw exactly as 1.x;
   `navigation: "inline"` keeps 1.x on phones too. Card baseline re-recorded:

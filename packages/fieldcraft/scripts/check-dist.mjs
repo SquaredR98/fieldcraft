@@ -16,7 +16,8 @@ const gz = (path) => gzipSync(readFileSync(join(root, path))).length;
 
 /** Budgets in gzipped bytes. Re-anchor to measurements, never to a published claim. */
 const BUDGETS = {
-  "dist/react/styles.css": 12 * 1024,
+  // Measured 2026-12-13: 13.3 (the layouts' CSS: split, stepper, dialog, review, skeleton).
+  "dist/react/styles.css": 14 * 1024,
 };
 
 /**
@@ -26,11 +27,15 @@ const BUDGETS = {
  */
 const APP_BUDGETS = {
   /** Before any field: the renderer, hooks and shared parts. */
-  initial: 21 * 1024,
+  initial: 30 * 1024,
   /** A contact form: initial plus the short text, email and long text fields. */
-  contact: 25 * 1024,
+  contact: 34 * 1024,
   /** The largest single field chunk (the date picker and its libraries). */
   // Measured 2026-12-12: initial 18.7, contact 22.2, largest (date range) 33.1.
+  // Measured 2026-12-13, after the layouts (L1-L6), with the pieces only some
+  // forms use loading on demand: initial 28.5, contact 32.0, largest 33.3.
+  // (As one file the initial would be 25.4: esbuild splits shared code into
+  // small chunks; Rollup-based bundlers split less.)
   largestField: 37 * 1024,
 };
 

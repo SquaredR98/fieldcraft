@@ -7,7 +7,7 @@ import { useText } from "../messages/MessagesContext";
 import { fieldMessages } from "../messages/field-messages";
 import { skeletonShape } from "../utils/skeleton-shape";
 import { useFormActions } from "./FormActionsContext";
-import { ControlShape, DisplayShape, Masked } from "./SkeletonShapes";
+import { usePart } from "../registry/lazy-parts";
 
 const bar = (modifier: string) => <span className={`fc-skeleton fc-skeleton--${modifier}`} />;
 
@@ -24,12 +24,15 @@ export function SkeletonField({ field }: FieldProps) {
   const frame = useLayout();
   const t = useText(fieldMessages);
   const { atEnd } = useFormActions();
+  // The shapes load on demand, from the moment fields start loading.
+  const shapes = usePart("skeleton");
   if (FieldSkeleton) {
     return <FieldSkeleton field={field} shape={skeletonShape(field.type)} />;
   }
-  if (field.type === "hidden") {
+  if (field.type === "hidden" || !shapes) {
     return null;
   }
+  const { ControlShape, DisplayShape, Masked } = shapes;
   const showText = ghost !== "bars";
   const body = isDisplayType(field.type) ? (
     <DisplayShape field={field} t={t} atEnd={atEnd} />

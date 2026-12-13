@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type {
   FormEngineSchema,
   FormEngineTheme,
@@ -20,13 +20,13 @@ import { useContentStatus, useEngineState } from "../hooks/useEngineState";
 import { StepPlaceholder } from "./StepPlaceholder";
 import { FormEngineThemeProvider, useTheme } from "../theme/ThemeProvider";
 import { useFieldComponents } from "../registry/use-field-components";
+import { getPart, loadPart, useParts, type PartName } from "../registry/lazy-parts";
 import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
 import { ProgressBar } from "./ProgressBar";
 import { FormHeader } from "./FormHeader";
 import { MessagesProvider, useText } from "../messages/MessagesContext";
 import type { MessagesInput } from "../messages/default-messages";
-import { ChapterHeader } from "./ChapterHeader";
 import { StepFrame } from "./StepFrame";
 import { navClass, type StickyNav } from "../utils/nav-class";
 import { InterpolationProvider, type Fill } from "../interpolation/InterpolationContext";
@@ -38,9 +38,6 @@ import {
   type Slots,
   type StepperSlotProps,
 } from "../slots/SlotsContext";
-import { SplitFrame } from "./SplitFrame";
-import { StepperFrame } from "./StepperFrame";
-import { ReviewStep } from "./ReviewStep";
 import { SkeletonField } from "./SkeletonField";
 import { LoadingProvider, useFormLoading, type FormLoading } from "../loading/LoadingContext";
 import { useLoadingPhase } from "../hooks/useLoadingPhase";
@@ -60,7 +57,6 @@ import {
   type UnsupportedFieldHandler,
 } from "../registry/FieldRegistryContext";
 import { ClassicModeRenderer } from "./ClassicModeRenderer";
-import { ConversationalRenderer } from "./conversational/ConversationalRenderer";
 import { cn } from "../utils/cn";
 import { frameStyle, resolveLayout, type Layout, type LayoutInput } from "../layouts/layout";
 import type { Placement } from "../layouts/placement";
@@ -346,15 +342,35 @@ export function FormRenderer({
   // Built-in fields load when the form needs them (REACT-17).
   const fields = useFieldComponents(schema, components);
   const registry = fields.registry;
-  const ready = contentStatus === "ready" && fields.status === "ready";
+  // The renderer's own pieces this form uses load in the same wave; nothing is
+  // drawn until they are in, so a skeleton never shows outside its frame.
+  const partNames: PartName[] = [];
+  if (displayMode === "conversational") partNames.push("conversational");
+  if (frame.shell === "stepper") partNames.push("stepper");
+  if (frame.shell === "split") partNames.push("split");
+  if (chapters && displayMode !== "classic" && !slots?.Header) partNames.push("chapters");
+  if (review) partNames.push("review");
+  const parts = useParts(partNames);
+  const fieldsPending = fields.status !== "ready";
+  useEffect(() => {
+    if (fieldsPending) loadPart("skeleton").catch(() => {});
+  }, [fieldsPending]);
+  const framed = parts.status === "ready";
+  const ready = contentStatus === "ready" && framed && fields.status === "ready";
   const waiting =
     contentStatus !== "ready"
       ? { status: contentStatus, retry: () => (engine as Partial<LeanEngine>).retryContent?.() }
-      : fields.status !== "ready"
-        ? { status: fields.status, retry: fields.retry }
-        : null;
+      : parts.status !== "ready"
+        ? { status: parts.status, retry: parts.retry }
+        : fields.status !== "ready"
+          ? { status: fields.status, retry: fields.retry }
+          : null;
   const loadingReason: "content" | "fields" | null =
-    contentStatus !== "ready" ? "content" : fields.status !== "ready" ? "fields" : null;
+    contentStatus !== "ready" ? "content" : !framed || fields.status !== "ready" ? "fields" : null;
+  const Chapter = getPart("chapters");
+  const SplitShell = getPart("split") ?? PassFrame;
+  const StepperShell = getPart("stepper") ?? PassFrame;
+  const Review = getPart("review");
   const loadingAnimation = frame.loading?.animation ?? "shimmer";
   const phase = useLoadingPhase(
     waiting?.status === "loading",
@@ -605,8 +621,8 @@ export function FormRenderer({
                 {pinnedHeader && (
                   <FormHeader title={fill(schema.title)} step={stepProgress(engine, state) ?? undefined} />
                 )}
-                {chapters && displayMode !== "classic" && (
-                  <ChapterHeader
+                {chapters && displayMode !== "classic" && Chapter && (
+                  <Chapter
                     current={chapterNow.current}
                     total={chapterNow.total}
                     title={chapterNow.title}
@@ -617,8 +633,8 @@ export function FormRenderer({
                 )}
                   </>
                 )}
-                <SplitFrame panel={splitPanel}>
-                <StepperFrame panel={stepperPanel}>
+                <SplitShell panel={splitPanel}>
+                <StepperShell panel={stepperPanel}>
                 {waiting && slots?.Loading && (
                   <slots.Loading
                     status={waiting.status}
@@ -637,8 +653,8 @@ export function FormRenderer({
                   </span>
                 )}
 
-                {reviewing ? (
-                  <ReviewStep
+                {reviewing && Review ? (
+                  <Review
                     sections={reviewSections(engine, state)}
                     onEdit={(section) => {
                       section.edit();
@@ -654,7 +670,7 @@ export function FormRenderer({
                   />
                 ) : (
                   <>
-                {(ready || skeleton) && displayMode === "classic" && (
+                {framed && (ready || skeleton) && displayMode === "classic" && (
                   <ClassicModeContent
                     engine={engine}
                     state={state}
@@ -672,7 +688,7 @@ export function FormRenderer({
                   />
                 )}
 
-                {(ready || skeleton) && displayMode === "stepped" && (
+                {framed && (ready || skeleton) && displayMode === "stepped" && (
                   <SteppedModeContent
                     engine={engine}
                     state={state}
@@ -696,7 +712,7 @@ export function FormRenderer({
                   />
                 )}
 
-                {(ready || skeleton) && displayMode === "conversational" && (
+                {framed && (ready || skeleton) && displayMode === "conversational" && (
                   <ConversationalModeContent
                     engine={engine}
                     registry={drawRegistry}
@@ -716,8 +732,8 @@ export function FormRenderer({
                 )}
                   </>
                 )}
-                </StepperFrame>
-                </SplitFrame>
+                </StepperShell>
+                </SplitShell>
               </FormErrorBoundary>
             </FormActionsProvider>
           </FieldRegistryProvider>
@@ -958,6 +974,8 @@ function ConversationalModeContent({
   submitErrorLabel?: string;
 }) {
   const theme = useTheme();
+  const ConversationalRenderer = getPart("conversational");
+  if (!ConversationalRenderer) return null;
   return (
     <>
       {submitError && <SubmitErrorNotice message={submitErrorLabel} />}
@@ -979,6 +997,11 @@ function ConversationalModeContent({
       />
     </>
   );
+}
+
+/** Stands in for a frame this form does not use (or that has not loaded). */
+function PassFrame({ children }: { panel: unknown; children: ReactNode }) {
+  return <>{children}</>;
 }
 
 /** Every field type in the schema drawn as its skeleton. */

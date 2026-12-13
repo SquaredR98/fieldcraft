@@ -19,8 +19,9 @@ const PKG = resolve(__dirname, "..");
 const BUDGETS = [
   {
     file: "dist/index.mjs",
-    budgetKb: 30,
-    note: "The public claim is ~27 KB. 30 gives headroom without letting it double.",
+    budgetKb: 32,
+    // No public KB claim since 2026-11-25; anchored to the measurement (30.2 at 1.14.0).
+    note: "Measured 30.2 KB at 1.14.0; 32 gives headroom without letting it drift.",
   },
 ];
 

@@ -149,15 +149,17 @@ The placeholder is exported as `StepPlaceholder` for your own UI, and `useConten
 
 ## Field loading
 
-The renderer loads the built-in field components a form uses, in one batch, before it draws, so an app downloads only the fields its forms contain (a form without a date field never downloads the date picker). While they load, the same fixed-size placeholder stands in, with Retry if loading fails. Field types already loaded render at once.
+The renderer loads the built-in field components a form uses, in one batch, before it draws, so an app downloads only the fields its forms contain (a form without a date field never downloads the date picker). The renderer's own pieces that only some forms use load the same way, in the same batch: the `stepper` rail, the `split` panel, the `focus` chapter header, the review step and the conversational renderer. A `card` form never downloads the stepper. While anything loads, the skeleton stands in (see [Loading](/docs/react/loading)), with Retry if loading fails. Anything already loaded renders at once.
 
 To load ahead of time, for server rendering or to warm a form before it opens:
 
 ```ts
 import { preloadFields } from '@squaredr/fieldcraft/react'
 
-await preloadFields(schema)   // or a list of types, or 'all'
+await preloadFields(schema, { layout: 'stepper' })   // or a list of types, or 'all'
 ```
+
+Pass the `layout` you render with, so its pieces load too; `'all'` loads every field and every piece.
 
 Components you pass through `components` are used as given and never fetched.
 
