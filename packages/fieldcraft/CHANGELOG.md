@@ -119,6 +119,18 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Drafts resume after a reload** (owner, 2026-12-13, after acceptance
+  agent T2). In a browser with drafts allowed, the engine keeps one session
+  id per form (`fc_session__<form id>`, forgotten after a successful
+  submit), saves the draft a second after the last change (or on
+  `autoSaveIntervalMs` when set), and never overwrites a draft it found
+  until that draft is resumed or discarded (autosave used to replace it with
+  the empty form while the Resume prompt showed). A `sessionToken` you pass
+  is used as is. The renderer's new `resumeDraft="auto"` resumes without
+  asking; the default still asks.
+- **Webhook headers renamed** (owner, 2026-12-13): `X-FieldCraft-Signature`
+  (`sha256=<hex>`), `X-FieldCraft-Event`, `X-FieldCraft-Timestamp`; they
+  were `X-FormEngine-*`, and the docs named neither correctly.
 - **Fixes from the first agent round** (six tasks, six agents working only
   from the tarball and the docs; reports in `acceptance/findings/`):
   - **Fixed: Submit after an Edit round trip on the review step sent only

@@ -45,8 +45,9 @@ describe("createWebhookAdapter", () => {
     expect(url).toBe("https://example.com/hook");
     expect(options.method).toBe("POST");
     expect(options.headers["Content-Type"]).toBe("application/json");
-    expect(options.headers["X-FormEngine-Signature"]).toMatch(/^sha256=[a-f0-9]{64}$/);
-    expect(options.headers["X-FormEngine-Event"]).toBe("submit");
+    expect(options.headers["X-FieldCraft-Signature"]).toMatch(/^sha256=[a-f0-9]{64}$/);
+    expect(options.headers["X-FieldCraft-Event"]).toBe("submit");
+    expect(options.headers["X-FieldCraft-Timestamp"]).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(onSuccess).toHaveBeenCalledWith(mockResponse, 200);
   });
 

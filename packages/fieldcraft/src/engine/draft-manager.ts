@@ -184,11 +184,16 @@ export function createDraftManager(config: DraftManagerConfig) {
    * @param getSnapshot - Function that returns the current draft snapshot.
    * @since 1.4.0
    */
-  function startAutoSave(getSnapshot: () => DraftSnapshot): void {
+  /** `getSnapshot` returning null skips that save (a draft is pending). */
+  function startAutoSave(getSnapshot: () => DraftSnapshot | null): void {
     if (!config.autoSaveIntervalMs || config.autoSaveIntervalMs <= 0) return;
     stopAutoSave();
     autoSaveTimer = setInterval(() => {
-      save(getSnapshot()).catch(() => {
+      const snapshot = getSnapshot();
+      if (!snapshot) {
+        return;
+      }
+      save(snapshot).catch(() => {
         // Silently ignore auto-save failures
       });
     }, config.autoSaveIntervalMs);

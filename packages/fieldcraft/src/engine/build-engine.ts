@@ -10,9 +10,10 @@ import { createValidatorRegistry } from "../validators/registry";
 import { evaluate } from "./condition-evaluator";
 import { validateSection as runValidateSection, validateAll } from "./validation-runner";
 import { resolvePrefill } from "./prefill-resolver";
-import { createDraftManager } from "./draft-manager";
+import { createDraftManager, type DraftSnapshot } from "./draft-manager";
 import { runSubmission } from "./submission-pipeline";
 import { generateSessionToken } from "../utils/session-token";
+import { forgetSessionToken, hasLocalStorage, stableSessionToken } from "../utils/stable-session";
 import { isTelemetryEnabled, collectTelemetryData, sendTelemetryEvent } from "./telemetry";
 import { createAnalyticsEmitter } from "./analytics-emitter";
 import type { FieldCraftEvent } from "./analytics-emitter";
@@ -539,8 +540,12 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
   const prefilled = resolvePrefill(schema, options?.prefillValues, schema.settings?.prefill);
   const initialValues = { ...prefilled, ...(options?.initialValues ?? {}) };
 
-  // Session token
-  const sessionToken = options?.sessionToken ?? generateSessionToken();
+  // Session token: in a browser with drafts allowed, one kept per form, so a
+  // reload finds its draft; otherwise a new one per engine.
+  const draftsOn = schema.settings?.allowDraftSave !== false;
+  const keptToken = !options?.sessionToken && draftsOn && hasLocalStorage();
+  const sessionToken =
+    options?.sessionToken ?? (keptToken ? stableSessionToken(schema.id) : generateSessionToken());
 
   // Track form start time
   const startedAt = Date.now();
@@ -579,26 +584,12 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
 
   // Check for existing draft
   const draftInfo = draftManager.getDraftInfo();
-  if (schema.settings?.allowDraftSave !== false && draftInfo.hasDraft) {
+  if (draftsOn && draftInfo.hasDraft) {
     stateManager.setDraftState(true, draftInfo.savedAt);
   }
+  // A found draft is kept as it is until it is resumed or discarded.
+  let draftPending = draftsOn && draftInfo.hasDraft;
 
-  // Start auto-save if configured
-  const autoSaveIntervalMs = options?.autoSaveIntervalMs;
-  if (schema.settings?.allowDraftSave !== false && autoSaveIntervalMs && autoSaveIntervalMs > 0) {
-    draftManager.startAutoSave(() => {
-      const state = stateManager.getState();
-      return {
-        values: state.values,
-        currentSectionId: state.currentSectionId,
-        visitedSectionIds: state.visitedSectionIds,
-        footprint: [...state.footprint],
-        footprintIndex: state.footprintIndex,
-        savedAt: new Date().toISOString(),
-        schemaVersion: schema.version,
-      };
-    });
-  }
 
   // Cleanup tracking
   let destroyed = false;
@@ -861,12 +852,14 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         { footprint: snapshot.footprint, footprintIndex: snapshot.footprintIndex },
       );
       stateManager.setDraftState(true, snapshot.savedAt);
+      draftPending = false;
       analytics.draftResume();
       return true;
     },
 
     clearDraft() {
       draftManager.clear();
+      draftPending = false;
       stateManager.setDraftState(false);
     },
 
@@ -1001,8 +994,11 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
 
       if (result.success) {
         stateManager.setSubmitted(true);
-        // Clear draft on successful submission
+        // Clear draft on successful submission; the next visit starts fresh.
         draftManager.clear();
+        if (keptToken) {
+          forgetSessionToken(schema.id);
+        }
         stateManager.setDraftState(false);
         analytics.formSubmit(Date.now() - startedAt, Object.keys(state.values).length);
       } else {
@@ -1055,19 +1051,43 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
     },
   };
 
-  // Start auto-save if configured and drafts are allowed
-  if (schema.settings?.allowDraftSave !== false && options?.autoSaveIntervalMs) {
-    draftManager.startAutoSave(() => {
-      const state = stateManager.getState();
-      return {
-        values: state.values,
-        currentSectionId: state.currentSectionId,
-        visitedSectionIds: state.visitedSectionIds,
-        footprint: [...state.footprint],
-        footprintIndex: state.footprintIndex,
-        savedAt: new Date().toISOString(),
-        schemaVersion: schema.version,
-      };
+  // Drafts save on a timer (autoSaveIntervalMs), or else a second after the
+  // last change wherever they can be stored; never over a pending draft.
+  const snapshotNow = (): DraftSnapshot | null => {
+    if (draftPending || destroyed) {
+      return null;
+    }
+    const state = stateManager.getState();
+    return {
+      values: state.values,
+      currentSectionId: state.currentSectionId,
+      visitedSectionIds: state.visitedSectionIds,
+      footprint: [...state.footprint],
+      footprintIndex: state.footprintIndex,
+      savedAt: new Date().toISOString(),
+      schemaVersion: schema.version,
+    };
+  };
+  const storage = schema.settings?.draftStorage ?? "local";
+  const canStore =
+    (storage !== "server" && hasLocalStorage()) || (storage !== "local" && !!options?.draftAdapter);
+  if (draftsOn && options?.autoSaveIntervalMs && options.autoSaveIntervalMs > 0) {
+    draftManager.startAutoSave(snapshotNow);
+  } else if (draftsOn && canStore) {
+    let lastValues = stateManager.getState().values;
+    let saveTimer: ReturnType<typeof setTimeout> | undefined;
+    stateManager.subscribe((state) => {
+      if (state.values === lastValues || state.isSubmitted) {
+        return;
+      }
+      lastValues = state.values;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const snapshot = snapshotNow();
+        if (snapshot && !stateManager.getState().isSubmitted) {
+          draftManager.save(snapshot).catch(() => {});
+        }
+      }, 1000);
     });
   }
 

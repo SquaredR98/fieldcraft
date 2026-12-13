@@ -28,9 +28,9 @@ export function createWebhookAdapter(config: WebhookAdapterConfig): SubmitAdapte
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "X-FormEngine-Signature": `sha256=${signature}`,
-              "X-FormEngine-Event": "submit",
-              "X-FormEngine-Timestamp": new Date().toISOString(),
+              "X-FieldCraft-Signature": `sha256=${signature}`,
+              "X-FieldCraft-Event": "submit",
+              "X-FieldCraft-Timestamp": new Date().toISOString(),
               ...config.headers,
             },
             body,

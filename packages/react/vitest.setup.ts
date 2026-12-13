@@ -36,3 +36,10 @@ Object.defineProperty(window, "matchMedia", {
 // itself is covered by __tests__/v2/lazy-fields.test.tsx, which starts cold.
 import { preloadFields } from "./src/registry/lazy-fields";
 await preloadFields("all");
+
+// Drafts save themselves in a browser (2.0); start every test without one, so
+// a draft from an earlier test never opens a "Resume?" prompt in the next.
+import { beforeEach } from "vitest";
+beforeEach(() => {
+  localStorage.clear();
+});

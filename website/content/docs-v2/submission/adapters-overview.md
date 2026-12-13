@@ -90,13 +90,18 @@ const adapter = createWebhookAdapter({
 The webhook adapter signs the payload with HMAC-SHA256. Verify the signature on your server:
 
 ```ts
+import { timingSafeEqual } from 'node:crypto'
 import { signPayload } from '@squaredr/fieldcraft/adapters/webhook'
 
-// On your webhook endpoint
-const signature = req.headers['x-fieldcraft-signature']
-const expected = signPayload(JSON.stringify(req.body), process.env.WEBHOOK_SECRET!)
-const valid = signature === expected
+// On your webhook endpoint. Sign the raw body exactly as received:
+// re-serialising parsed JSON can change the bytes.
+const header = req.headers['x-fieldcraft-signature'] ?? ''        // "sha256=<hex>"
+const expected = `sha256=${signPayload(rawBody, process.env.WEBHOOK_SECRET!)}`
+const valid =
+  header.length === expected.length && timingSafeEqual(Buffer.from(header), Buffer.from(expected))
 ```
+
+Each request also carries `x-fieldcraft-event` (`submit`) and `x-fieldcraft-timestamp` (ISO 8601). `createWebhookAdapter(...).submit()` resolves with nothing and throws on failure; `engine.submit()` gives the result for every adapter.
 
 ## Multiple adapters
 

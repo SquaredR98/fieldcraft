@@ -98,6 +98,12 @@ export type FormEngineRendererProps = {
    */
   addressLookup?: AddressLookup;
 
+  /**
+   * A saved draft found when the form opens: `"ask"` (the default) offers
+   * Resume or Start over; `"auto"` resumes it without asking.
+   */
+  resumeDraft?: "ask" | "auto";
+
   /** Your own components for the UI around the fields: `Header`, `Navigation`, `ChoiceKey`, `Notice`. */
   slots?: Partial<Slots>;
 
@@ -186,6 +192,7 @@ export type FormRendererProps = { engine: FormEngine } & Pick<
   | "messages"
   | "data"
   | "addressLookup"
+  | "resumeDraft"
   | "slots"
   | "components"
   | "onUnsupportedField"
@@ -269,6 +276,7 @@ export function FormRenderer({
   messages,
   data,
   addressLookup,
+  resumeDraft = "ask",
   slots,
   components,
   onUnsupportedField,
@@ -360,10 +368,15 @@ export function FormRenderer({
     onReady?.(engine);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Draft detection
+  // A saved draft found on load: ask (the default), or resume it at once.
   const [showDraftPrompt, setShowDraftPrompt] = useState(false);
   useEffect(() => {
-    if (state.hasDraft) setShowDraftPrompt(true);
+    if (!state.hasDraft) return;
+    if (resumeDraft === "auto") {
+      void engine.loadDraft();
+    } else {
+      setShowDraftPrompt(true);
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Built-in fields load when the form needs them (REACT-17).
