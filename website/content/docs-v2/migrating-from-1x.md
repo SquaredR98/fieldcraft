@@ -11,14 +11,14 @@ description: What changes when you move from @squaredr/fieldcraft-core and -reac
 | `@squaredr/fieldcraft-react` | `@squaredr/fieldcraft/react` |
 | `@squaredr/fieldcraft-react/styles.css` | `@squaredr/fieldcraft/react/styles.css` |
 | `@squaredr/fieldcraft-adapters` | `@squaredr/fieldcraft/adapters` (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) |
-| `@squaredr/fieldcraft-templates` | unchanged for now |
+| `@squaredr/fieldcraft-templates` | `@squaredr/fieldcraft/templates` |
 
 ```bash
 npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
 npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
 ```
 
-Using the adapters? Uninstall `@squaredr/fieldcraft-adapters` too, and keep your database client installed (`postgres`, `drizzle-orm` and `@paralleldrive/cuid2` for Postgres, `@supabase/supabase-js` for Supabase): they are optional peers of `@squaredr/fieldcraft`.
+Using the adapters or templates? Uninstall `@squaredr/fieldcraft-adapters` and `@squaredr/fieldcraft-templates` too (both are part of `@squaredr/fieldcraft` now); and keep your database client installed (`postgres`, `drizzle-orm` and `@paralleldrive/cuid2` for Postgres, `@supabase/supabase-js` for Supabase): they are optional peers of `@squaredr/fieldcraft`.
 
 Then change the imports. Engine types and functions come from `@squaredr/fieldcraft`; components and hooks from `@squaredr/fieldcraft/react`; the country and timezone lists (`COUNTRIES`, `TIMEZONES`) from `@squaredr/fieldcraft/data`.
 

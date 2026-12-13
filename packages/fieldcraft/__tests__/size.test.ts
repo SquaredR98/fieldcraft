@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { allTemplates } from "@squaredr/fieldcraft-templates";
+import { allTemplates } from "../src/templates";
 import type { FormEngineSchema } from "../src";
 import { compile, expand, validateFlow } from "../src/flow";
 import { makeSyntheticForm } from "../bench/synthetic";

@@ -7,24 +7,21 @@ description: How FieldCraft is organised, what each package does, and how to str
 
 FieldCraft is a monorepo with strict dependency boundaries. Each package depends only on the one beneath it.
 
-```
-@squaredr/fieldcraft         Zero UI dependencies. Pure TypeScript.
-        ↑
-@squaredr/fieldcraft/react        Depends on core. React + shadcn + Tailwind.
-        ↑
-@squaredr/fieldcraft-pro          Depends on core + react. Commercial licence.
+`@squaredr/fieldcraft` is one package. The engine has no UI dependencies; the React renderer, adapters, templates and reference data are subpaths you import only if you use them:
 
-@squaredr/fieldcraft-adapters     Depends on core types only. No React.
-@squaredr/fieldcraft-templates   Depends on core types only. No React.
-```
+| Import | What it gives you | Needs |
+|---|---|---|
+| `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill | `zod` (installed with it) |
+| `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | — |
+| `@squaredr/fieldcraft/react` | `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields` | The field components, to use or wrap in your own | as `/react` |
+| `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
+| `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |
+| `@squaredr/fieldcraft/data` | Reference lists: countries, timezones, address formats | — |
+| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) | that adapter's database client |
+| `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | — |
 
-| Package | What it contains | Size |
-|---------|-----------------|------|
-| `fieldcraft-core` | Schema types, engine factory (`createEngine`), state manager, condition evaluator, validation runner, expression parser, draft manager, prefill resolver, schema validator | ~27 KB gzip |
-| `fieldcraft-react` | `<FormEngineRenderer />`, 44 field components (34 input + 10 structural), 10 hooks, CSS variable theming with auto-inherit, field registry, UI primitives (shadcn/Radix) | ~96 KB gzip |
-| `fieldcraft-adapters` | HTTP adapter, Supabase adapter, Postgres adapter, webhook adapter. Each with encryption, retry logic | ~1 KB gzip |
-| `fieldcraft-templates` | 16 production-ready form schemas across 5 categories | ~13 KB gzip |
-| `fieldcraft-pro` | FormBuilder — visual drag-drop designer, JSON editor, preview, logic map | Commercial |
+Everything after `@squaredr/fieldcraft` is optional: an app downloads only what it imports. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
 
 ## Recommended project structure
 
@@ -85,7 +82,7 @@ Keep adapter configuration in a dedicated file:
 
 ```ts title="lib/adapters.ts"
 import { createHttpAdapter } from '@squaredr/fieldcraft'
-import { createSupabaseAdapter } from '@squaredr/fieldcraft-adapters'
+import { createSupabaseAdapter } from '@squaredr/fieldcraft/adapters/supabase'
 import { supabase } from './supabase'
 
 export const httpAdapter = createHttpAdapter({

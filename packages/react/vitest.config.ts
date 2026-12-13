@@ -9,6 +9,7 @@ export default defineConfig({
     alias: [
       { find: /^@\//, replacement: `${path.resolve(__dirname, "src")}/` },
       // The 2.0 engine from source, not dist: tests never run on a stale build.
+      { find: /^@squaredr\/fieldcraft\/templates$/, replacement: path.resolve(__dirname, "../fieldcraft/src/templates/index.ts") },
       { find: /^@squaredr\/fieldcraft\/data$/, replacement: path.resolve(__dirname, "../fieldcraft/src/data/index.ts") },
       { find: /^@squaredr\/fieldcraft$/, replacement: path.resolve(__dirname, "../fieldcraft/src/index.ts") },
     ],

@@ -24,8 +24,8 @@ table.
 Created 2026-12-12 as a copy of the 1.x docs. Package names were changed
 mechanically: `@squaredr/fieldcraft-core` → `@squaredr/fieldcraft`,
 `@squaredr/fieldcraft-react` → `@squaredr/fieldcraft/react`, install lines
-add the optional peers. `-adapters` and `-templates` keep their 1.x names
-until they are folded into the package. `-pro` is a separate product.
+add the optional peers. `-adapters` and `-templates` were folded into the
+package on 2026-12-13 (`/adapters`, `/templates`). `-pro` is a separate product.
 
 ## Pages
 
@@ -47,7 +47,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `react/hooks.md` | partial | Done 2026-12-12: `useStepProgress`, `useChapters`, `useStepNavigation`, `useChoiceKeys` (control pass C4). Todo: `useEngine`, `useEngineState`, `useContentStatus`, `useStepUrl` |
 | `react/theming.md` | todo | `theme.layout` all four work; warning / success colours |
 | `react/custom-field-types.md` | renamed | Check examples |
-| `react/templates.md` | renamed | Templates still a separate package |
+| `react/templates.md` | done | `@squaredr/fieldcraft/templates` (2026-12-13) |
 | `submission/drafts-and-prefill.md` | todo | Drafts save the path. Database adapters store it, with the `alter table` (2026-12-13); the rest of the page still to check |
 | `submission/adapters-overview.md` | done | Imports from `/adapters/*` subpaths (2026-12-13) |
 | `submission/server-validation.md` | renamed | Check examples |

@@ -55,12 +55,19 @@ Core is framework-agnostic. You could build a Vue or Svelte renderer on top of i
 
 ## Packages at a glance
 
-| Package | npm | Licence |
-|---------|-----|---------|
-| `@squaredr/fieldcraft` | v1.4.1 | MIT |
-| `@squaredr/fieldcraft/react` | v1.3.0 | MIT |
-| `@squaredr/fieldcraft-adapters` | v1.0.1 | MIT |
-| `@squaredr/fieldcraft-templates` | v1.1.1 | MIT |
+| Import | What it gives you | Needs |
+|---|---|---|
+| `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill | `zod` (installed with it) |
+| `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | — |
+| `@squaredr/fieldcraft/react` | `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields` | The field components, to use or wrap in your own | as `/react` |
+| `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
+| `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |
+| `@squaredr/fieldcraft/data` | Reference lists: countries, timezones, address formats | — |
+| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) | that adapter's database client |
+| `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | — |
+
+Everything after `@squaredr/fieldcraft` is optional: an app downloads only what it imports. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
 
 ## Next steps
 

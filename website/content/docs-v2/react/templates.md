@@ -5,11 +5,7 @@ description: 16 production-ready form schemas included with the free templates p
 
 ## Free templates
 
-`@squaredr/fieldcraft-templates` includes 16 production-ready schemas. These are MIT-licensed — use them in any project.
-
-```bash
-pnpm add @squaredr/fieldcraft-templates
-```
+`@squaredr/fieldcraft/templates` has 16 ready-made schemas in 5 categories, MIT-licensed like the rest of the package. Nothing extra to install; only apps that import it download it.
 
 ## Available templates
 
@@ -54,7 +50,7 @@ pnpm add @squaredr/fieldcraft-templates
 Each template exports a schema, metadata, and a combined template object:
 
 ```ts
-import { contactForm } from '@squaredr/fieldcraft-templates'
+import { contactForm } from '@squaredr/fieldcraft/templates'
 
 // The schema — pass directly to FormEngineRenderer
 contactForm.schema   // FormEngineSchema
@@ -63,14 +59,14 @@ contactForm.schema   // FormEngineSchema
 contactForm.meta     // { id, name, description, category, fieldCount, sectionCount, tags }
 
 // Or import individually
-import { contactFormSchema, contactFormMeta } from '@squaredr/fieldcraft-templates'
+import { contactFormSchema, contactFormMeta } from '@squaredr/fieldcraft/templates'
 ```
 
 ### Render a template
 
 ```tsx
 import { FormEngineRenderer } from '@squaredr/fieldcraft/react'
-import { contactForm } from '@squaredr/fieldcraft-templates'
+import { contactForm } from '@squaredr/fieldcraft/templates'
 
 export default function ContactPage() {
   return (
@@ -87,7 +83,7 @@ export default function ContactPage() {
 ### List all templates
 
 ```ts
-import { allTemplates } from '@squaredr/fieldcraft-templates'
+import { allTemplates } from '@squaredr/fieldcraft/templates'
 
 // allTemplates is Template[] — all 16 templates
 allTemplates.forEach((t) => {
@@ -113,7 +109,7 @@ type TemplateCategory =
 Templates are standard `FormEngineSchema` objects. Copy and modify them:
 
 ```ts
-import { contactForm } from '@squaredr/fieldcraft-templates'
+import { contactForm } from '@squaredr/fieldcraft/templates'
 
 const myContactForm = {
   ...contactForm.schema,

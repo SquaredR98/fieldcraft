@@ -119,6 +119,14 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **Templates moved into the package: `@squaredr/fieldcraft/templates`**
+  (owner, 2026-12-13). The 16 schemas in 5 categories, unchanged; their
+  104 tests pass on the 2.0 engine, and a new renderer test draws each one
+  in classic, stepped and conversational mode with no field crashing or
+  unsupported (48 cases). The engine's own tests now use this copy instead
+  of the 1.x templates package. Docs: the package tables on the home,
+  installation and project-structure pages list the subpaths (no KB
+  figures).
 - **Adapters moved into the package: `@squaredr/fieldcraft/adapters`**
   (owner, 2026-12-13: everything ships in 2.0). Postgres, Supabase and
   webhook adapters, each also its own subpath (`/adapters/postgres`,

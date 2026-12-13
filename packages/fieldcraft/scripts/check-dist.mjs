@@ -73,7 +73,7 @@ const reach = (file, seen = new Set()) => {
   const local = [...code.matchAll(/from\s*["'](\.{1,2}\/[^"']+)["']/g)].map((m) => join(dirname(file), m[1]).replaceAll("\\", "/"));
   return [...importsOf(code), ...local.flatMap((f) => reach(f, seen))];
 };
-for (const entry of ["dist/index.mjs", "dist/lean.mjs", "dist/data.mjs"]) {
+for (const entry of ["dist/index.mjs", "dist/lean.mjs", "dist/data.mjs", "dist/templates.mjs"]) {
   const bad = reach(entry).filter(isDb);
   check(bad.length === 0, `${entry} reaches database clients: ${[...new Set(bad)].join(", ")}`);
 }

@@ -98,9 +98,6 @@ importers:
       '@squaredr/fieldcraft-scenarios':
         specifier: workspace:*
         version: link:../../tooling/scenarios
-      '@squaredr/fieldcraft-templates':
-        specifier: workspace:*
-        version: link:../templates
       '@squaredr/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig

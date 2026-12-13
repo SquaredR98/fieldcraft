@@ -41,6 +41,11 @@
       "import": "./dist/adapters/webhook.mjs",
       "require": "./dist/adapters/webhook.js"
     },
+    "./templates": {
+      "types": "./dist/templates.d.ts",
+      "import": "./dist/templates.mjs",
+      "require": "./dist/templates.js"
+    },
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.mjs",
@@ -121,7 +126,6 @@
     "@paralleldrive/cuid2": "^2.2",
     "@squaredr/eslint-config": "workspace:^",
     "@squaredr/fieldcraft-scenarios": "workspace:*",
-    "@squaredr/fieldcraft-templates": "workspace:*",
     "@squaredr/tsconfig": "workspace:*",
     "@supabase/supabase-js": "^2.0",
     "@types/node": "^22",

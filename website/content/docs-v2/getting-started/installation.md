@@ -58,13 +58,21 @@ The engine entries never import React, so they are safe in server code. Its one 
 
 ## Other packages
 
-These are still separate in 2.0:
+One package, MIT-licensed, with these parts:
 
-| Package | What it adds | Licence |
+| Import | What it gives you | Needs |
 |---|---|---|
-| `@squaredr/fieldcraft-adapters` | Submission targets: HTTP, Supabase, Postgres, webhooks. | MIT |
-| `@squaredr/fieldcraft-templates` | 16 ready-made form schemas across 5 categories. | MIT |
-| `@squaredr/fieldcraft-pro` | Visual builder, theme editor, response viewer. | Commercial |
+| `@squaredr/fieldcraft` | The engine: schema types, `createEngine`, validation, conditions, drafts, prefill | `zod` (installed with it) |
+| `@squaredr/fieldcraft/lean` | The engine running on a compiled flow map, loading each step's text on demand | — |
+| `@squaredr/fieldcraft/react` | `<FormRenderer>`, hooks, layouts, slots, messages | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields` | The field components, to use or wrap in your own | as `/react` |
+| `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
+| `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |
+| `@squaredr/fieldcraft/data` | Reference lists: countries, timezones, address formats | — |
+| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) | that adapter's database client |
+| `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | — |
+
+Everything after `@squaredr/fieldcraft` is optional: an app downloads only what it imports. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
 
 ## Verify the install
 
