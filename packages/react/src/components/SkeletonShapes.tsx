@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Question } from "@squaredr/fieldcraft";
 import { cn } from "../utils/cn";
 import { choiceKey, type ChoiceKeys } from "../utils/choice-keys";
+import { ADDRESS_ROW_CLASS, addressLabelKey, addressLayout, type AddressPart } from "../utils/address-layout";
+import { useReferenceData } from "../data/ReferenceDataContext";
 import type { MessageKey } from "../messages/default-messages";
 
 // Each shape repeats its real component's element classes, so it takes the
@@ -256,24 +258,8 @@ export function ControlShape({
         </div>
       );
     }
-    case "address": {
-      const parts = (config?.fields as string[] | undefined) ?? ["street", "city", "state", "zip", "country"];
-      const row = parts.filter((p) => p === "city" || p === "state" || p === "zip");
-      return (
-        <div className="flex flex-col gap-3">
-          {parts.includes("street") && <Fill className={INPUT} />}
-          {parts.includes("street2") && <Fill className={INPUT} />}
-          {row.length > 0 && (
-            <div className="flex gap-3">
-              {row.map((p) => (
-                <Fill key={p} className={cn("h-9 rounded-md border", p === "zip" ? "w-32 shrink-0" : "flex-1")} />
-              ))}
-            </div>
-          )}
-          {parts.includes("country") && <Fill className={INPUT} />}
-        </div>
-      );
-    }
+    case "address":
+      return <AddressShape config={config} t={t} />;
     case "payment":
       return (
         <Outline className="flex flex-col gap-3 rounded-xl border py-4">
@@ -518,4 +504,25 @@ export function DisplayShape({ field, t, atEnd }: { field: Question; t: Text; at
     default:
       return null;
   }
+}
+
+/** The address field's shape: the same layout and labels, for the country it starts on. */
+function AddressShape({ config, t }: { config: Record<string, unknown> | undefined; t: Text }) {
+  const { addressFormats } = useReferenceData();
+  const country = (config?.defaultCountry as string | undefined)?.toUpperCase();
+  const format = country ? addressFormats?.[country] : undefined;
+  const { has, row } = addressLayout(config?.fields as AddressPart[] | undefined, format);
+  const cell = (part: AddressPart) => (
+    <div key={part} className="flex min-w-0 flex-col gap-1.5">
+      <Masked className="self-start text-xs leading-none font-medium">{t(addressLabelKey(part, format))}</Masked>
+      <Fill className={INPUT} />
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-3">
+      {has("street") && cell("street")}
+      {has("street2") && cell("street2")}
+      {row.length > 0 && <div className={ADDRESS_ROW_CLASS}>{row.map(cell)}</div>}
+    </div>
+  );
 }

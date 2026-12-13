@@ -23,6 +23,8 @@ export {
   useReferenceData,
   type ReferenceData,
   type CountryData,
+  type AddressFormatData,
+  type AddressLookup,
 } from "./data/ReferenceDataContext";
 
 // ---- Theme ----

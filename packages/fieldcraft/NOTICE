@@ -1,0 +1,15 @@
+@squaredr/fieldcraft
+Copyright (c) SquaredR. Licensed under the MIT License (see LICENSE).
+
+This package includes third-party data:
+
+Address formats (@squaredr/fieldcraft/data, ADDRESS_FORMATS;
+src/data/address-formats.ts)
+  Google libaddressinput metadata
+  https://github.com/google/libaddressinput
+  Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  Changes: reshaped into FieldCraft's format (address parts, label kinds,
+  postcode patterns and examples, regions with Latin-script names).
+  Extracted with addressfield-ts (MIT License,
+  https://github.com/tobimori/addressfield-ts).

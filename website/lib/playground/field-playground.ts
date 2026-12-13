@@ -116,7 +116,7 @@ export const playgroundSchema = {
       id: "advanced",
       title: "Advanced",
       questions: [
-        q("address", "address", "Address"),
+        q("address", "address", "Address", { config: { type: "address", defaultCountry: "IN" } }),
         q("payment", "payment", "Payment"),
         q(
           "matrix",

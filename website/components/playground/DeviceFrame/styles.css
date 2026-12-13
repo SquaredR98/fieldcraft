@@ -56,6 +56,8 @@
   flex: 1;
   min-height: 0;
   container-type: size;
+  /* Screen-based rules (the address row) follow this box as the screen. */
+  container-name: fc-viewport;
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--pg-bg);

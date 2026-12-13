@@ -1516,3 +1516,43 @@
     font-style: italic;
   }
 }
+
+/* ─── Address: postcode, city, state and country in one row ───────
+   One row on desktop, two columns on tablets (960px and narrower), one on
+   phones (640px and narrower). By the screen, not the form's width; a
+   preview that stands in for a screen names its box `fc-viewport`
+   (container-type plus container-name) and the row follows that. */
+@layer components {
+  .fc-address-row {
+    display: grid;
+    gap: 0.75rem;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 960px) {
+    .fc-address-row {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container fc-viewport (max-width: 960px) {
+    .fc-address-row {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .fc-address-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container fc-viewport (max-width: 640px) {
+    .fc-address-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -143,7 +143,7 @@ FieldCraft OSS handles local client-side size and MIME validation cleanly. Cloud
 
 | Type | Description | Key config |
 |------|-------------|-----------|
-| `address` | Structured address input | `provider` ("google" \| "mapbox" \| "radar" \| "none"), `apiKey`, `fields`, `defaultCountry` |
+| `address` | Street lines, then postcode, city, state and country in one row (two columns on tablets, one on phones), each part labelled. The country is a searchable picker and stores its code. With the address formats passed to the renderer, each country's names (ZIP code, PIN code, Province, Prefecture), its states as a list, and its postcode check; a complete postcode picks the state, and an `addressLookup` fills the city. See [Reference data](/docs/react/form-renderer#reference-data) | `fields`, `defaultCountry` |
 | `payment` | Payment metadata preview | `provider`, `publicKey`, `amount` \| `amountField`, `currency`, `serverUrl` |
 | `matrix` | Grid of rows × columns | `rows` (required), `columns` (required), `inputType` ("radio" \| "checkbox" \| "text" \| "number") |
 | `repeater` | Dynamic list of sub-fields | `fields` (required), `minEntries`, `maxEntries`, `addLabel`, `removeLabel` |

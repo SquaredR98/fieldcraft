@@ -43,7 +43,7 @@ until they are folded into the package. `-pro` is a separate product.
 | `core-concepts/computed-fields.md` | renamed | Check examples |
 | `core-concepts/conditional-logic.md` | partly done | Hidden answers count as unanswered (done); examples still to check |
 | `core-concepts/telemetry.md` | renamed | Check examples |
-| `react/form-renderer.md` | done | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading; reference data (`data`, `/data`) 2026-12-13 |
+| `react/form-renderer.md` | done | `<Form>`, `useEngine` + `<FormRenderer engine>`, `layout`, lean loading; reference data (`data`, `/data`) 2026-12-13; address formats and `addressLookup` 2026-12-13 |
 | `react/hooks.md` | partial | Done 2026-12-12: `useStepProgress`, `useChapters`, `useStepNavigation`, `useChoiceKeys` (control pass C4). Todo: `useEngine`, `useEngineState`, `useContentStatus`, `useStepUrl` |
 | `react/theming.md` | todo | `theme.layout` all four work; warning / success colours |
 | `react/custom-field-types.md` | renamed | Check examples |

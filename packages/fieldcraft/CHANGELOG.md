@@ -119,6 +119,24 @@ options)` creates the engine once and returns the real object: full or
   border colour) on all four sides, so a card shows on a page the same
   colour as the card. A deliberate change from 1.x; the frozen card
   baseline was re-recorded for it (owner, 2026-12-12).
+- **The address field follows the country** (owner, 2026-12-13). Street
+  lines, then one row of postcode, city, state and country: four across on
+  desktop, two on tablets (960px and narrower), one on phones (640px); by
+  the screen, or a container named `fc-viewport` in a preview. Each part has
+  a visible label. The country is the searchable picker and stores its code
+  (1.x stored the typed text). New in `/data`: `ADDRESS_FORMATS` for 252
+  countries and territories (Google libaddressinput data, CC BY 4.0,
+  vendored; credited in the new `NOTICE` file, which `check-dist` requires).
+  Passed in (`data={{ addressFormats }}`), the parts take the country's
+  names (ZIP code, PIN code, Province, Prefecture, Post town...), only the
+  parts it uses, its states as a list (Latin script unless the form's locale
+  is the country's language), and a postcode check with its example; a
+  complete postcode picks the state offline. `addressLookup` (a renderer
+  prop) asks your own service for the city; FieldCraft calls none itself,
+  and a typed city is never replaced. `provider`, `apiKey` and
+  `autocomplete` in the address config were never used, and still are not.
+  The address skeleton shares the field's layout. `LICENSE` now ships in
+  the package (it was listed in `files` but missing).
 - **Reference lists moved to `@squaredr/fieldcraft/data`** (the data move;
   owner, 2026-12-11/12). `COUNTRIES` and `TIMEZONES` are no longer exported
   from the engine (4.7 KB gzipped that every app carried); import them from

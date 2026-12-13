@@ -115,6 +115,7 @@ Drafts are on unless the schema sets `settings.allowDraftSave: false`. A draft r
 | `className` | `string` | A class on the `<form>` element. |
 | `components` | `FieldRegistry` | Your field components, merged over the built-in ones. |
 | `data` | `ReferenceData` | Reference lists for the fields that use them, such as `{ countries: COUNTRIES }` from `@squaredr/fieldcraft/data`. See [Reference data](#reference-data). |
+| `addressLookup` | `({ country, postcode }) => Promise<{ city?, state? } \| null>` | Your address service, asked when a complete postcode is entered. See [Reference data](#reference-data). |
 | `onUnsupportedField` | `(fieldType, fieldId) => void` | The schema names a type with no component. That field renders nothing in production, so this is how you find out. |
 | `onReady` | `(engine) => void` | Called once, with the engine. |
 | `onValidationError` | `(errors: Record<string, string[]>) => void` | A submit failed validation. |
@@ -169,9 +170,9 @@ Components you pass through `components` are used as given and never fetched.
 Fields that need a list work without one, from what the browser knows, and do more when you pass the list in. Only apps that import a list download it.
 
 ```tsx
-import { COUNTRIES } from '@squaredr/fieldcraft/data'
+import { ADDRESS_FORMATS, COUNTRIES } from '@squaredr/fieldcraft/data'
 
-<FormRenderer engine={engine} data={{ countries: COUNTRIES }} />
+<FormRenderer engine={engine} data={{ countries: COUNTRIES, addressFormats: ADDRESS_FORMATS }} />
 ```
 
 | Field | Without data | With `countries` |
@@ -179,7 +180,30 @@ import { COUNTRIES } from '@squaredr/fieldcraft/data'
 | `country_select` | All 244 countries, named by the browser in `settings.locale` (English when unset) | The list's names, or your own list |
 | `phone` | The `dialCode` from its config (`{ country: 'GB', dialCode: '+44' }`), or a plain phone input | A searchable country picker; the dial code follows the country |
 
+| Field | Without data | With `addressFormats` |
+|---|---|---|
+| `address` | Generic parts: Street address, City, State / Province, ZIP / Postal; the state is typed | The country's own names (ZIP code, PIN code, Province, Prefecture, Post town…), only the parts it uses, its states as a list (in Latin script unless the form's `settings.locale` is the country's language), and a postcode check with the country's example. A complete postcode picks the state |
+
 Pass any list of the same shape (`{ code, name, phone }`) to rename, translate or shorten it. `useReferenceData()` gives your own fields what was passed in. `@squaredr/fieldcraft/data` also has `TIMEZONES`.
+
+The address formats come from Google's open address data (libaddressinput, the data Chrome and Android use), licensed CC BY 4.0; the credit is in the package's `NOTICE` file. They are part of the package: nothing is fetched while a form runs.
+
+### Filling the city from the postcode
+
+The data knows which state a postcode belongs to, not which city. To fill the city, pass your own address service; FieldCraft never calls one by itself:
+
+```tsx
+<FormRenderer
+  engine={engine}
+  data={{ countries: COUNTRIES, addressFormats: ADDRESS_FORMATS }}
+  addressLookup={async ({ country, postcode }) => {
+    const res = await fetch(`/api/postcode?country=${country}&code=${postcode}`)
+    return res.ok ? res.json() : null   // { city?, state? }
+  }}
+/>
+```
+
+It is asked once the postcode is complete and valid for the country. A city the respondent typed is never replaced. The labels are messages (`address.label.zip`, `address.label.pin`, `address.label.province`…, and `address.postalInvalid`).
 
 ## Your own navigation
 

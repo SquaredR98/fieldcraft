@@ -2,14 +2,14 @@
 
 import type { ComponentProps } from "react";
 import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
-import { COUNTRIES } from "@squaredr/fieldcraft/data";
+import { ADDRESS_FORMATS, COUNTRIES } from "@squaredr/fieldcraft/data";
 import { FormRenderer } from "@squaredr/fieldcraft/react";
 import { useFitScale } from "@/hooks/playground/useFitScale";
 import { DEVICE_SIZES, type Stage } from "@/lib/playground/stage";
 import "./styles.css";
 
 // The playground shows the fields with the data pack passed in (the richer tier).
-const REFERENCE_DATA = { countries: COUNTRIES };
+const REFERENCE_DATA = { countries: COUNTRIES, addressFormats: ADDRESS_FORMATS };
 
 type Props = {
   engine: FormEngine | null;

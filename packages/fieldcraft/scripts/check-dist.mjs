@@ -84,6 +84,15 @@ check(
   `sideEffects must list ./${css}, or bundlers drop the import`,
 );
 
+// 4b. The licence and the third-party credit ship (CC BY 4.0 requires the credit).
+for (const file of ["LICENSE", "NOTICE"]) {
+  check(existsSync(join(root, file)) && pkg.files.includes(file), `${file} must exist and be listed in "files"`);
+}
+check(
+  existsSync(join(root, "NOTICE")) && /libaddressinput[\s\S]*CC BY 4\.0/.test(read("NOTICE")),
+  "NOTICE must credit Google libaddressinput (CC BY 4.0) for the address formats",
+);
+
 // 5. The React side is optional peers: engine-only installs stay at zod.
 for (const name of REACT_SIDE) {
   check(pkg.peerDependencies?.[name], `peerDependencies is missing ${name}`);

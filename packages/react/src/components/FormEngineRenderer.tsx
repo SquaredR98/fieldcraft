@@ -20,7 +20,7 @@ import { useContentStatus, useEngineState } from "../hooks/useEngineState";
 import { StepPlaceholder } from "./StepPlaceholder";
 import { FormEngineThemeProvider, useTheme } from "../theme/ThemeProvider";
 import { useFieldComponents } from "../registry/use-field-components";
-import { ReferenceDataProvider, type ReferenceData } from "../data/ReferenceDataContext";
+import { ReferenceDataProvider, type AddressLookup, type ReferenceData } from "../data/ReferenceDataContext";
 import { getPart, loadPart, useParts, type PartName } from "../registry/lazy-parts";
 import type { FieldRegistry } from "../registry/field-registry";
 import { SectionRenderer } from "./SectionRenderer";
@@ -89,6 +89,13 @@ export type FormEngineRendererProps = {
    * what the browser knows (see the country and phone fields).
    */
   data?: ReferenceData;
+
+  /**
+   * Your address service: given a country and a complete postcode, it returns
+   * the city (and state) to fill in. Called by the address field only; never
+   * by FieldCraft on its own.
+   */
+  addressLookup?: AddressLookup;
 
   /** Your own components for the UI around the fields: `Header`, `Navigation`, `ChoiceKey`, `Notice`. */
   slots?: Partial<Slots>;
@@ -172,6 +179,7 @@ export type FormRendererProps = { engine: FormEngine } & Pick<
   | "layout"
   | "messages"
   | "data"
+  | "addressLookup"
   | "slots"
   | "components"
   | "onUnsupportedField"
@@ -252,6 +260,7 @@ export function FormRenderer({
   layout,
   messages,
   data,
+  addressLookup,
   slots,
   components,
   onUnsupportedField,
@@ -579,7 +588,7 @@ export function FormRenderer({
       <MessagesProvider messages={messages}>
       <SlotsProvider slots={slots}>
       <InterpolationProvider fill={fill}>
-      <ReferenceDataProvider data={data} locale={schema.settings?.locale}>
+      <ReferenceDataProvider data={data} locale={schema.settings?.locale} addressLookup={addressLookup}>
       {/* A real <form>, in every display mode. Password managers detect a form
           submit event, Enter works natively, and screen readers get the form
           landmark — none of which a <div> provides.
