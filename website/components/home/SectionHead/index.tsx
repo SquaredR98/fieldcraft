@@ -7,12 +7,14 @@ type Props = {
   /** The half in teal, after it. */
   accent: string;
   children?: ReactNode;
+  /** Centred over the section (default), or at the start of a column. */
+  align?: 'center' | 'start';
 };
 
 /** A centred section heading, as every full-width homepage section has it. */
-export function SectionHead({ title, accent, children }: Props) {
+export function SectionHead({ title, accent, children, align = 'center' }: Props) {
   return (
-    <div className="fc-section-head">
+    <div className="fc-section-head" data-align={align}>
       <h2>
         {title}
         <span> {accent}</span>

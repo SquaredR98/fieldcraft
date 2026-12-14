@@ -35,3 +35,13 @@
 .fc-section-head p a:hover {
   text-decoration: underline;
 }
+
+.fc-section-head[data-align='start'] {
+  width: auto;
+  margin: 0 0 32px;
+  text-align: left;
+}
+
+.fc-section-head[data-align='start'] h2 span {
+  display: block;
+}

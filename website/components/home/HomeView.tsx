@@ -1,3 +1,4 @@
+import { BuildSection } from '@/components/home/BuildSection';
 import { ControlSection } from '@/components/home/ControlSection';
 import { DataSection } from '@/components/home/DataSection';
 import { DetailsSection } from '@/components/home/DetailsSection';
@@ -15,6 +16,7 @@ export function HomeView() {
       <TemplatesSection />
       <DetailsSection />
       <ScopeSection />
+      <BuildSection />
     </>
   );
 }
