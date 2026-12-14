@@ -1,6 +1,7 @@
 .fc-dataflow {
   display: grid;
-  grid-template-columns: auto 80px minmax(0, 1fr);
+  grid-template-columns: auto minmax(80px, 180px) minmax(0, 520px);
+  justify-content: center;
   align-items: center;
   padding: 22px;
 }
