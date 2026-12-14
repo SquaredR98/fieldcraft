@@ -551,6 +551,13 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Removed
 
+- **`Calendar` and `CalendarDayButton` are no longer exported** from
+  `/react/fields`. They wrap the bundled `react-day-picker`, so their props
+  could not be typed without it; use `react-day-picker` directly. The date
+  fields still use them.
+- **The 1.x `/testing` and `/validators` subpaths** are not in 2.0.
+  `createValidatorRegistry` comes from the package root.
+
 - **`FormEngineSchemaError.issues` are no longer zod objects.** Each is a
   plain `{ path, message, code }` (exported type `SchemaIssue`), so a future
   zod upgrade cannot change them. Default messages are zod 4's wording.
@@ -571,6 +578,13 @@ Zeichen" }`, with placeholders, or a function per key) or one function
   machine, not a banner.
 
 ### Fixed
+
+- **Types check with `skipLibCheck: false`.** The `/react/fields`
+  declarations imported types from libraries bundled into the package (clsx,
+  class-variance-authority, react-day-picker), which users do not install.
+  `cn` and the variant props of `Button`, `Badge`, `Alert` and `Toggle` now
+  have their own types, and the build fails if a declaration imports a
+  package that is not a dependency or a peer.
 
 - **Telemetry reports the version actually installed.** `coreVersion` was a
   hardcoded `1.12.0`, so every 2.0 event claimed to come from 1.x. It is now

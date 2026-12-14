@@ -27,7 +27,7 @@ import { validateAll } from "../engine/validation-runner";
  *
  * @example
  * ```ts
- * import { validateFormValues } from "@squaredr/fieldcraft-core";
+ * import { validateFormValues } from "@squaredr/fieldcraft";
  *
  * const result = validateFormValues(schema, submittedValues);
  * if (!result.valid) {

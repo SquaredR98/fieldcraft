@@ -74,7 +74,6 @@ export { fieldDomId } from "./hooks/useDomId";
 export { Alert, AlertTitle, AlertDescription } from "./components/ui/alert";
 export { Badge, badgeVariants } from "./components/ui/badge";
 export { Button, buttonVariants } from "./components/ui/button";
-export { Calendar, CalendarDayButton } from "./components/ui/calendar";
 export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent } from "./components/ui/card";
 export { Checkbox } from "./components/ui/checkbox";
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from "./components/ui/collapsible";

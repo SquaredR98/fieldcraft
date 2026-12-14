@@ -1,6 +1,6 @@
 // @squaredr/fieldcraft — the 2.0 engine.
-// Everything @squaredr/fieldcraft-core exports, unchanged (the authoring format
-// and the createEngine API stay the same), plus the flow map.
+// The engine: the authoring format and createEngine (as in 1.x, with the
+// changes in the migration guide), plus the flow map.
 
 // Types — Schema
 export type {

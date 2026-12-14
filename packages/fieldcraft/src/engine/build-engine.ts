@@ -504,7 +504,7 @@ export type FormEngine = {
  *
  * @example
  * ```typescript
- * import { createEngine } from "@squaredr/fieldcraft-core";
+ * import { createEngine } from "@squaredr/fieldcraft";
  *
  * const engine = createEngine(schema, {
  *   onSubmit: async (response) => {

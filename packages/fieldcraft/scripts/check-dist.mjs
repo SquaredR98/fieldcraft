@@ -246,6 +246,40 @@ check(
   );
 }
 
+// 4f. Declarations import only what a user has installed: this package, its
+// dependencies and its peers. A bundled library's types (clsx, cva,
+// react-day-picker…) are not installed, so with skipLibCheck: false they fail.
+{
+  const declarations = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        return declarations(path);
+      }
+      return /\.d\.m?ts$/.test(entry.name) ? [path] : [];
+    });
+  const installed = new Set([
+    pkg.name,
+    ...Object.keys(pkg.dependencies ?? {}),
+    ...Object.keys(pkg.peerDependencies ?? {}),
+  ]);
+  const packageOf = (spec) => spec.split("/").slice(0, spec.startsWith("@") ? 2 : 1).join("/");
+  const COMMENTS = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
+  const stray = new Set();
+  for (const file of declarations(join(root, "dist"))) {
+    const types = readFileSync(file, "utf8").replace(COMMENTS, "");
+    for (const [, spec] of types.matchAll(/(?:from|import)\s*\(?\s*["']([^"'.][^"']*)["']/g)) {
+      if (!installed.has(packageOf(spec))) {
+        stray.add(`${spec} (${file.slice(root.length + 1)})`);
+      }
+    }
+  }
+  check(
+    stray.size === 0,
+    `declarations import packages users do not install: ${[...stray].join(", ")}`,
+  );
+}
+
 // 5. The React side is optional peers: engine-only installs stay at zod.
 for (const name of REACT_SIDE) {
   check(pkg.peerDependencies?.[name], `peerDependencies is missing ${name}`);

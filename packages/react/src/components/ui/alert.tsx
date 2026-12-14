@@ -1,8 +1,12 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 
 import { cn } from "../../utils/index"
+import type { VariantFunction } from "../../utils/variant-types"
 
+type AlertVariantProps = { variant?: "default" | "destructive" | null }
+
+// Typed as our own contract, so cva's types stay out of the public declarations.
 const alertVariants = cva(
   "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[1rem_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
   {
@@ -17,13 +21,13 @@ const alertVariants = cva(
       variant: "default",
     },
   }
-)
+) as VariantFunction<AlertVariantProps>
 
 function Alert({
   className,
   variant,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: React.ComponentProps<"div"> & AlertVariantProps) {
   return (
     <div
       data-slot="alert"

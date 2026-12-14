@@ -1,9 +1,16 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
 import { cn } from "../../utils/index"
+import type { VariantFunction } from "../../utils/variant-types"
 
+type ButtonVariantProps = {
+  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" | null
+  size?: "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg" | null
+}
+
+// Typed as our own contract, so cva's types stay out of the public declarations.
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -36,7 +43,7 @@ const buttonVariants = cva(
       size: "default",
     },
   }
-)
+) as VariantFunction<ButtonVariantProps>
 
 function Button({
   className,
@@ -46,7 +53,7 @@ function Button({
   type,
   ...props
 }: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+  ButtonVariantProps & {
     asChild?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"

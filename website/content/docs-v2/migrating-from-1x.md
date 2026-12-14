@@ -32,7 +32,7 @@ Then change the imports. Engine types and functions come from `@squaredr/fieldcr
 
 ## Field components moved
 
-Field components (`ShortTextField`…), `defaultRegistry`, the UI parts (`Button`, `Input`, `Calendar`…), `FieldWrapper`, `fieldAria` and `FormattedText` now come from `@squaredr/fieldcraft/react/fields`:
+Field components (`ShortTextField`…), `defaultRegistry`, the UI parts (`Button`, `Input`, `Select`…), `FieldWrapper`, `fieldAria` and `FormattedText` now come from `@squaredr/fieldcraft/react/fields`:
 
 ```ts
 import { defaultRegistry, FieldWrapper } from '@squaredr/fieldcraft/react/fields'
@@ -45,6 +45,8 @@ Forms need nothing: the renderer loads the built-in fields a form uses by itself
 - `DEPRECATED_FIELD_TYPES`, `REPLACED_FIELD_TYPES` and `DEPRECATION_REMOVAL_DATE`. The plan to move field types out of the free package was cancelled; every field type stays.
 - The deprecation warnings 1.x printed for those field types.
 - The console banner printed on import.
+- The `/testing` subpath (`createTestSchema`, `createMockAdapter`) and the `/validators` subpath. `createValidatorRegistry` and the `ValidatorRegistry` type come from `@squaredr/fieldcraft`; `runBuiltInRule` is no longer public.
+- `Calendar` and `CalendarDayButton` from the UI parts. They wrap `react-day-picker`, which is bundled, so their props could not be typed without it; for a calendar in your own field, use `react-day-picker` directly.
 
 ## Behaviour that changes
 
