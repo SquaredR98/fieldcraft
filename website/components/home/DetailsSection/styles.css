@@ -35,18 +35,19 @@
   font-size: 14px;
 }
 
-/* Each demo is its own screen: fields that follow the screen's width (the
-   address row) follow this panel instead. */
-.fc-details__demo {
-  container-type: inline-size;
-  container-name: fc-viewport;
-  flex: 1;
-  min-height: 250px;
-  padding: 16px;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--plate);
+/* Each demo on a real-size phone rising from the foot of its stage; the
+   lower part of the phone is cut away by the stage edge. */
+.fc-details__stage.fc-stage-canvas {
+  flex: none;
+  height: 460px;
+  padding: 22px 14px 0;
+}
+
+/* 438px of it shows (460 less the top padding); it fades out where the stage cuts it. */
+.fc-details__phone {
+  display: flex;
+  height: 600px;
+  mask-image: linear-gradient(#000 360px, transparent 438px);
 }
 
 .fc-details__foot {

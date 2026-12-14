@@ -1,0 +1,162 @@
+/* The backdrop behind a preview form, tinted by its theme (--fc-preview-accent).
+   Painted on the viewport so it stays put while the screen scrolls. Each flavour
+   draws glows under everything and a pattern that fades out before the form. */
+
+.fc-form-backdrop .fc-pg-device__viewport {
+  --tint: var(--fc-preview-accent, var(--teal));
+  --tint-2: oklch(from var(--tint) l calc(c * 0.7) calc(h + 70));
+  --tint-3: oklch(from var(--tint) l c calc(h + 140));
+  position: relative;
+  background: var(--pg-bg);
+}
+
+.fc-form-backdrop .fc-pg-device__viewport::before,
+.fc-form-backdrop .fc-pg-device__viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── rings: concentric rings and dots in the corners ── */
+
+.fc-form-backdrop[data-flavour='rings'] .fc-pg-device__viewport {
+  background:
+    radial-gradient(55% 70% at 0% 0%, color-mix(in srgb, var(--tint) 30%, transparent), transparent 72%),
+    radial-gradient(50% 65% at 100% 100%, color-mix(in srgb, var(--tint-2) 24%, transparent), transparent 72%),
+    radial-gradient(40% 50% at 60% 55%, color-mix(in srgb, var(--tint) 12%, transparent), transparent 70%),
+    var(--pg-bg);
+}
+
+.fc-form-backdrop[data-flavour='rings'] .fc-pg-device__viewport::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--tint) 42%, transparent) 1px, transparent 1.6px) 0 0 / 20px
+    20px;
+  mask-image: radial-gradient(60% 70% at 100% 0%, #000, transparent 75%);
+}
+
+.fc-form-backdrop[data-flavour='rings'] .fc-pg-device__viewport::after {
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      transparent 0 130px,
+      color-mix(in srgb, var(--tint) 40%, transparent) 130px 131px,
+      transparent 132px 200px,
+      color-mix(in srgb, var(--tint) 28%, transparent) 200px 201px,
+      transparent 202px 280px,
+      color-mix(in srgb, var(--tint) 18%, transparent) 280px 281px,
+      transparent 282px
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      transparent 0 110px,
+      color-mix(in srgb, var(--tint-2) 32%, transparent) 110px 111px,
+      transparent 112px 170px,
+      color-mix(in srgb, var(--tint-2) 20%, transparent) 170px 171px,
+      transparent 172px
+    );
+  mask-image:
+    radial-gradient(45% 60% at 100% 0%, #000 40%, transparent 100%),
+    radial-gradient(35% 50% at 0% 100%, #000 40%, transparent 100%);
+}
+
+/* ── aurora: three colour blooms and a soft sweep of light ── */
+
+.fc-form-backdrop[data-flavour='aurora'] .fc-pg-device__viewport {
+  background:
+    radial-gradient(70% 45% at 15% 0%, color-mix(in srgb, var(--tint) 40%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 100% 40%, color-mix(in srgb, oklch(from var(--tint) l c calc(h + 70)) 30%, transparent), transparent 70%),
+    radial-gradient(80% 45% at 25% 100%, color-mix(in srgb, var(--tint-3) 26%, transparent), transparent 70%),
+    var(--pg-bg);
+}
+
+.fc-form-backdrop[data-flavour='aurora'] .fc-pg-device__viewport::before {
+  background: linear-gradient(
+    120deg,
+    transparent 25%,
+    color-mix(in srgb, var(--pg-bg) 55%, transparent) 42%,
+    transparent 58%
+  );
+}
+
+/* ── blueprint: a drafting grid fading out from the top-left ── */
+
+.fc-form-backdrop[data-flavour='blueprint'] .fc-pg-device__viewport {
+  background:
+    radial-gradient(60% 60% at 0% 0%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 75%),
+    radial-gradient(45% 55% at 100% 100%, color-mix(in srgb, var(--tint-2) 16%, transparent), transparent 75%),
+    var(--pg-bg);
+}
+
+.fc-form-backdrop[data-flavour='blueprint'] .fc-pg-device__viewport::before {
+  background:
+    linear-gradient(color-mix(in srgb, var(--tint) 16%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, color-mix(in srgb, var(--tint) 16%, transparent) 1px, transparent 1px) 0 0 / 16px 16px;
+  mask-image: radial-gradient(70% 80% at 0% 0%, #000 10%, transparent 70%);
+}
+
+.fc-form-backdrop[data-flavour='blueprint'] .fc-pg-device__viewport::after {
+  background:
+    linear-gradient(color-mix(in srgb, var(--tint) 30%, transparent) 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(90deg, color-mix(in srgb, var(--tint) 30%, transparent) 1px, transparent 1px) 0 0 / 80px 80px;
+  mask-image:
+    radial-gradient(70% 80% at 0% 0%, #000 10%, transparent 70%),
+    radial-gradient(40% 50% at 100% 100%, #000 10%, transparent 80%);
+}
+
+/* ── contours: topographic lines rising from two corners ── */
+
+.fc-form-backdrop[data-flavour='contours'] .fc-pg-device__viewport {
+  background:
+    radial-gradient(60% 50% at 100% 0%, color-mix(in srgb, var(--tint) 26%, transparent), transparent 72%),
+    radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--tint-2) 24%, transparent), transparent 72%),
+    var(--pg-bg);
+}
+
+.fc-form-backdrop[data-flavour='contours'] .fc-pg-device__viewport::before {
+  background: repeating-radial-gradient(
+    ellipse 120% 90% at 110% -10%,
+    transparent 0 17px,
+    color-mix(in srgb, var(--tint) 48%, transparent) 17px 18px
+  );
+  mask-image: radial-gradient(65% 55% at 100% 0%, #000 20%, transparent 80%);
+}
+
+.fc-form-backdrop[data-flavour='contours'] .fc-pg-device__viewport::after {
+  background: repeating-radial-gradient(
+    ellipse 90% 120% at -10% 110%,
+    transparent 0 15px,
+    color-mix(in srgb, var(--tint-2) 48%, transparent) 15px 16px
+  );
+  mask-image: radial-gradient(60% 50% at 0% 100%, #000 20%, transparent 80%);
+}
+
+.fc-form-backdrop .fc-pg-device__screen {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* card: the form on a lifted card, so it stays crisp over the backdrop. */
+.fc-form-backdrop[data-card] .fc-pg-device__screen > .fc-root {
+  margin-bottom: 32px;
+  padding: 28px 32px;
+  border: 1px solid color-mix(in srgb, var(--tint) 18%, var(--border));
+  border-radius: 16px;
+  /* Frosted: the backdrop shows through, blurred. */
+  background: color-mix(in srgb, var(--card) 68%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    0 1px 2px rgba(15, 26, 31, 0.06),
+    0 24px 48px -28px color-mix(in srgb, var(--tint) 45%, rgba(15, 26, 31, 0.5));
+}
+
+.fc-form-backdrop[data-card] .fc-pg-device[data-device='phone'] .fc-pg-device__screen {
+  padding-inline: 12px;
+}
+
+.fc-form-backdrop[data-card] .fc-pg-device[data-device='phone'] .fc-pg-device__screen > .fc-root {
+  margin-top: 4px;
+  padding: 18px 16px;
+  border-radius: 14px;
+}

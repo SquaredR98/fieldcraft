@@ -6,6 +6,7 @@ import { FormRenderer, useEngine } from '@squaredr/fieldcraft/react';
 import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { detailsLayout } from '@/lib/home/details-layout';
 import { playgroundThemes } from '@/lib/playground/theme';
+import { PhoneMock } from './PhoneMock';
 import { packFor } from '@/utils/home/content-pack';
 import { delay } from '@/utils/home/delay';
 
@@ -28,11 +29,12 @@ function SlowForm({ flow, content }: Props) {
 
 export function LoadingDemo({ flow, content }: Props) {
   const [run, setRun] = useState(0);
+  const scheme = useSiteScheme();
   return (
     <>
-      <div className="fc-details__demo">
+      <PhoneMock theme={playgroundThemes[scheme]}>
         <SlowForm key={run} flow={flow} content={content} />
-      </div>
+      </PhoneMock>
       <div className="fc-details__foot">
         <span>text loads on demand</span>
         <button type="button" onClick={() => setRun((r) => r + 1)}>

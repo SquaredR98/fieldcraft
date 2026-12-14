@@ -7,6 +7,7 @@ import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { pathPrefill, pathSchema } from '@/lib/home/details';
 import { detailsLayout } from '@/lib/home/details-layout';
 import { playgroundThemes } from '@/lib/playground/theme';
+import { PhoneMock } from './PhoneMock';
 import { pathCounts } from '@/utils/home/path-counts';
 
 export function PathDemo() {
@@ -21,9 +22,9 @@ export function PathDemo() {
 
   return (
     <>
-      <div className="fc-details__demo">
+      <PhoneMock theme={playgroundThemes[scheme]}>
         <FormRenderer engine={engine} theme={playgroundThemes[scheme]} layout={detailsLayout} />
-      </div>
+      </PhoneMock>
       <div className="fc-details__foot">
         <span aria-live="polite">
           sent <b>{sent}</b> &middot; kept aside <b>{kept}</b>

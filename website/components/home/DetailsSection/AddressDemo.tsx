@@ -8,6 +8,7 @@ import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { addressSamples, addressSchema } from '@/lib/home/details';
 import { detailsLayout } from '@/lib/home/details-layout';
 import { playgroundThemes } from '@/lib/playground/theme';
+import { PhoneMock } from './PhoneMock';
 
 const DATA = { countries: COUNTRIES, addressFormats: ADDRESS_FORMATS };
 const CODES = ['IN', 'US', 'GB'] as const;
@@ -23,9 +24,9 @@ export function AddressDemo() {
 
   return (
     <>
-      <div className="fc-details__demo">
+      <PhoneMock theme={playgroundThemes[scheme]}>
         <FormRenderer engine={engine} theme={playgroundThemes[scheme]} layout={detailsLayout} data={DATA} />
-      </div>
+      </PhoneMock>
       <div className="fc-details__foot">
         <span>252 address formats</span>
         <span className="fc-details__seg" role="group" aria-label="Country">

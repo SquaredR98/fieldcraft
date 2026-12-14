@@ -42,14 +42,34 @@ export const controlPrefill = { name: 'Elena Rostova' };
 export type ControlLevel = {
   id: 'dropin' | 'frame' | 'own';
   name: string;
+  /** One line under the name in the level list. */
+  summary: string;
   tag: string;
   layout: LayoutName;
 };
 
 export const controlLevels: ControlLevel[] = [
-  { id: 'dropin', name: 'Drop in', tag: '<Form>', layout: 'card' },
-  { id: 'frame', name: 'Your frame', tag: 'slots + messages', layout: 'app-shell' },
-  { id: 'own', name: 'Your UI', tag: 'useField', layout: 'card' },
+  {
+    id: 'dropin',
+    name: 'Drop in',
+    summary: 'One component and a schema. The whole form, drawn for you.',
+    tag: '<Form>',
+    layout: 'card',
+  },
+  {
+    id: 'frame',
+    name: 'Your frame',
+    summary: 'Your header, your buttons, your words. Our fields inside.',
+    tag: 'slots + messages',
+    layout: 'app-shell',
+  },
+  {
+    id: 'own',
+    name: 'Your UI',
+    summary: 'Draw every field yourself. The engine still validates and branches.',
+    tag: 'useField',
+    layout: 'card',
+  },
 ];
 
 /** Level 2's own words for the built-in buttons. */

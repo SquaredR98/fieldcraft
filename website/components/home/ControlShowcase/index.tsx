@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import '@squaredr/fieldcraft/react/styles.css';
 import { DeviceFrame } from '@/components/playground/DeviceFrame';
+import { FormBackdrop } from '@/components/shared/FormBackdrop';
 import { StageCanvas } from '@/components/shared/StageCanvas';
 import { useResettingEngine } from '@/hooks/home/useResettingEngine';
 import { useSiteScheme } from '@/hooks/site/useSiteScheme';
@@ -27,9 +28,11 @@ const FRAME_PROPS = {
 type Props = {
   /** Each level's code, highlighted on the server. */
   code: Record<ControlLevel['id'], ReactNode>;
+  /** The section heading, at the top of the left column. */
+  head: ReactNode;
 };
 
-export function ControlShowcase({ code }: Props) {
+export function ControlShowcase({ code, head }: Props) {
   const [levelId, setLevelId] = useState<ControlLevel['id']>('dropin');
   const [showCode, setShowCode] = useState(false);
   const { engine, run } = useResettingEngine(controlSchema, controlPrefill, 3000);
@@ -37,34 +40,17 @@ export function ControlShowcase({ code }: Props) {
 
   const level = controlLevels.find((l) => l.id === levelId) ?? controlLevels[0];
   const theme = level.id === 'frame' ? heroTheme('studio', scheme) : playgroundThemes[scheme];
-  const screen = { '--pg-bg': theme.colors?.background } as CSSProperties;
+  const accent = { '--fc-preview-accent': theme.colors?.primary } as CSSProperties;
 
   return (
-    <StageCanvas className="fc-control">
-      <div className="fc-control__stage" style={screen} data-level={level.id}>
-        <DeviceFrame
-          engine={engine}
-          runId={`${level.id}-${run}`}
-          theme={theme}
-          stage={{ device: 'desktop', layout: level.layout }}
-          rendererProps={level.id === 'frame' ? FRAME_PROPS : undefined}
-        >
-          {level.id === 'own' ? <ChatForm key={run} engine={engine} /> : undefined}
-        </DeviceFrame>
-      </div>
-
-      {showCode && (
-        <div className="fc-control__code" id="fc-control-code">
-          <span className="fc-control__tag">{level.tag}</span>
-          {code[level.id]}
-        </div>
-      )}
-
-      <div className="fc-control__controls">
-        <div className="fc-control__seg" role="group" aria-label="Level of control">
+    <div className="fc-control" style={accent}>
+      <div className="fc-control__side">
+        {head}
+        <div className="fc-control__levels" role="group" aria-label="Level of control">
           {controlLevels.map((l) => (
             <button key={l.id} type="button" aria-pressed={l.id === level.id} onClick={() => setLevelId(l.id)}>
-              {l.name}
+              <span className="fc-control__level-name">{l.name}</span>
+              <span className="fc-control__level-summary">{l.summary}</span>
             </button>
           ))}
         </div>
@@ -78,6 +64,33 @@ export function ControlShowcase({ code }: Props) {
           {showCode ? 'Hide code' : 'Show code'}
         </button>
       </div>
-    </StageCanvas>
+
+      <StageCanvas className="fc-control__canvas">
+        <FormBackdrop
+          className="fc-control__stage"
+          theme={theme}
+          flavour="blueprint"
+          card={level.id === 'dropin'}
+          data-level={level.id}
+        >
+          <DeviceFrame
+            engine={engine}
+            runId={`${level.id}-${run}`}
+            theme={theme}
+            stage={{ device: 'desktop', layout: level.layout }}
+            rendererProps={level.id === 'frame' ? FRAME_PROPS : undefined}
+          >
+            {level.id === 'own' ? <ChatForm key={run} engine={engine} /> : undefined}
+          </DeviceFrame>
+        </FormBackdrop>
+
+        {showCode && (
+          <div className="fc-control__code" id="fc-control-code">
+            <span className="fc-control__tag">{level.tag}</span>
+            {code[level.id]}
+          </div>
+        )}
+      </StageCanvas>
+    </div>
   );
 }

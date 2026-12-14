@@ -3,6 +3,7 @@
 import { useCallback, useState, type CSSProperties } from 'react';
 import type { FormResponse } from '@squaredr/fieldcraft';
 import '@squaredr/fieldcraft/react/styles.css';
+import { FormBackdrop } from '@/components/shared/FormBackdrop';
 import { StageCanvas } from '@/components/shared/StageCanvas';
 import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { seedRows, type ResponseRow } from '@/lib/home/data-flow';
@@ -23,7 +24,7 @@ export function DataFlow() {
   const [run, setRun] = useState(0);
   const scheme = useSiteScheme();
   const theme = playgroundThemes[scheme];
-  const screen = { '--pg-bg': theme.colors?.background } as CSSProperties;
+  const accent = { '--fc-preview-accent': theme.colors?.primary } as CSSProperties;
 
   const send = useCallback(async (response: FormResponse) => {
     setFlight((f) => f + 1);
@@ -35,10 +36,10 @@ export function DataFlow() {
   }, []);
 
   return (
-    <StageCanvas className="fc-dataflow">
-      <div className="fc-dataflow__form" style={screen}>
+    <StageCanvas className="fc-dataflow" style={accent}>
+      <FormBackdrop className="fc-dataflow__form" theme={theme} flavour="aurora">
         <DataForm key={run} theme={theme} onSubmit={send} />
-      </div>
+      </FormBackdrop>
       <div className="fc-dataflow__route" aria-hidden="true">
         <span className="fc-dataflow__skip">FieldCraft</span>
         <span className="fc-dataflow__line">

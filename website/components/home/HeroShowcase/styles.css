@@ -37,12 +37,12 @@
 }
 
 .fc-hero-stage__seg button[aria-pressed='true'] {
-  background: var(--wash);
-  color: var(--teal);
+  background: color-mix(in srgb, var(--fc-preview-accent, var(--teal)) 12%, var(--surface));
+  color: var(--fc-preview-accent, var(--teal));
 }
 
 .fc-hero-stage__seg button:focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--fc-preview-accent, var(--teal));
   outline-offset: 1px;
 }
 

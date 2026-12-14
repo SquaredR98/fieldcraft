@@ -7,6 +7,7 @@ import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { HERO_START_SECTION, heroPrefill, heroWorlds } from '@/lib/home/hero-showcase';
 import { heroTheme } from '@/lib/home/hero-themes';
 import type { Device } from '@/lib/playground/stage';
+import { FormBackdrop } from '@/components/shared/FormBackdrop';
 import { StageCanvas } from '@/components/shared/StageCanvas';
 import { HeroPreview } from './HeroPreview';
 import '@squaredr/fieldcraft/react/styles.css';
@@ -27,11 +28,11 @@ export function HeroShowcase() {
   const world = heroWorlds[index];
   const device = narrow ? 'phone' : (chosen ?? world.device);
   const theme = heroTheme(world.brand, scheme);
-  const screen = { '--pg-bg': theme.colors?.background } as CSSProperties;
+  const accent = { '--fc-preview-accent': theme.colors?.primary } as CSSProperties;
 
   return (
-    <StageCanvas className="fc-hero-stage">
-      <div className="fc-hero-stage__stage" style={screen}>
+    <StageCanvas className="fc-hero-stage" style={accent}>
+      <FormBackdrop className="fc-hero-stage__stage" theme={theme} flavour="rings">
         <HeroPreview
           key={world.layout}
           world={world}
@@ -39,7 +40,7 @@ export function HeroShowcase() {
           theme={theme}
           device={device}
         />
-      </div>
+      </FormBackdrop>
       <div className="fc-hero-stage__controls">
         <div className="fc-hero-stage__seg" role="group" aria-label="Variation">
           {heroWorlds.map((w, i) => (
