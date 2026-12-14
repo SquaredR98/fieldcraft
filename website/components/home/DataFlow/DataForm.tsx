@@ -5,6 +5,7 @@ import { createEngine, type FormEngineTheme, type FormResponse } from '@squaredr
 import { layouts } from '@squaredr/fieldcraft/react';
 import { DeviceFrame } from '@/components/playground/DeviceFrame';
 import { dataFlowPrefill, dataFlowSchema } from '@/lib/home/data-flow';
+import { FILL_PHONE } from '@/utils/home/phone-size';
 
 const COMPACT = {
   name: 'embed',
@@ -25,8 +26,10 @@ export function DataForm({ theme, onSubmit }: Props) {
       engine={engine}
       runId="data-flow"
       theme={theme}
-      stage={{ device: 'desktop', layout: 'embed' }}
+      stage={{ device: 'phone', layout: 'embed' }}
       override={COMPACT}
+      sizes={FILL_PHONE}
+      scaleToFit={false}
     />
   );
 }

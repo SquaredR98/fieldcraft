@@ -38,6 +38,6 @@ export const dataFlowPrefill = { name: 'Elena Rostova', email: 'elena@rostova.ex
 export type ResponseRow = { id: string; name: string; email: string; plan: string; at: string };
 
 export const seedRows: ResponseRow[] = [
-  { id: 'r1', name: 'Kai Moreno', email: 'kai@moreno.example', plan: 'starter', at: '2h ago' },
-  { id: 'r2', name: 'Priya Nair', email: 'priya@nair.example', plan: 'team', at: '40m ago' },
+  { id: 'r1', name: 'Kai Moreno', email: 'kai@moreno.example', plan: 'starter', at: '2h' },
+  { id: 'r2', name: 'Priya Nair', email: 'priya@nair.example', plan: 'team', at: '40m' },
 ];

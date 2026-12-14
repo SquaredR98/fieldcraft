@@ -9,6 +9,6 @@ export function toResponseRow(response: FormResponse, id: string): ResponseRow {
     name: String(v.name ?? ''),
     email: String(v.email ?? ''),
     plan: String(v.plan ?? ''),
-    at: 'just now',
+    at: 'now',
   };
 }
