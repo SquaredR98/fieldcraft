@@ -1,0 +1,58 @@
+.fc-home-spec {
+  padding: calc(var(--fc-section-y) * 0.75) 0;
+}
+
+.fc-spec__strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--rule);
+  box-shadow: var(--e1);
+}
+
+/* Number first on screen, label first for screen readers (dt before dd). */
+.fc-spec__cell {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 26px 22px;
+  background: var(--surface);
+}
+
+.fc-spec__cell dd {
+  margin: 0;
+  color: var(--ink-strong);
+  font: 700 clamp(30px, 3vw, 40px) / 1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-spec__cell dt {
+  color: var(--soft);
+  font: 500 12.5px var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.fc-spec__note {
+  margin: 14px 0 0;
+  text-align: center;
+  color: var(--soft);
+  font: 500 12.5px var(--font-mono);
+}
+
+@media (max-width: 1023px) {
+  .fc-spec__strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .fc-spec__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

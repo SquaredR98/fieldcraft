@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { SpecCounter } from './SpecCounter';
+import { SpecCounter } from '@/components/shared/SpecCounter';
 
 /*
  * Rule 1 — every figure is counted from source. Where to re-count:
