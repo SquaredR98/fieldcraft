@@ -7,6 +7,7 @@ import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { HERO_START_SECTION, heroPrefill, heroWorlds } from '@/lib/home/hero-showcase';
 import { heroTheme } from '@/lib/home/hero-themes';
 import type { Device } from '@/lib/playground/stage';
+import { StageCanvas } from '@/components/shared/StageCanvas';
 import { HeroPreview } from './HeroPreview';
 import '@squaredr/fieldcraft/react/styles.css';
 import './styles.css';
@@ -29,7 +30,7 @@ export function HeroShowcase() {
   const screen = { '--pg-bg': theme.colors?.background } as CSSProperties;
 
   return (
-    <div className="fc-showcase">
+    <StageCanvas className="fc-showcase">
       <div className="fc-showcase__stage" style={screen}>
         <HeroPreview
           key={world.layout}
@@ -71,6 +72,6 @@ export function HeroShowcase() {
         )}
       </div>
 
-    </div>
+    </StageCanvas>
   );
 }
