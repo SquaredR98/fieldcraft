@@ -1,4 +1,5 @@
 import { ControlShowcase } from '@/components/home/ControlShowcase';
+import { SectionHead } from '@/components/home/SectionHead';
 import { CodeBlock } from '@/components/shared/CodeBlock';
 import { controlCode } from '@/lib/home/control-levels';
 import './styles.css';
@@ -12,13 +13,9 @@ export function ControlSection() {
 
   return (
     <section className="fc-home-control fc-ground-surface2">
-      <div className="fc-home-control__head">
-        <h2>
-          Use ours. Swap any part.
-          <span> Or draw it all yourself.</span>
-        </h2>
-        <p>One engine underneath. Take as much of the drawing as you want.</p>
-      </div>
+      <SectionHead title="Use ours. Swap any part." accent="Or draw it all yourself.">
+        One engine underneath. Take as much of the drawing as you want.
+      </SectionHead>
       <div className="fc-home-control__body">
         <ControlShowcase code={code} />
       </div>

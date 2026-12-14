@@ -1,17 +1,17 @@
-.fc-showcase {
+.fc-hero-stage {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.fc-showcase__controls {
+.fc-hero-stage__controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
 }
 
-.fc-showcase__seg {
+.fc-hero-stage__seg {
   display: flex;
   padding: 3px;
   border: 1px solid var(--rule);
@@ -19,7 +19,7 @@
   background: var(--surface);
 }
 
-.fc-showcase__seg button {
+.fc-hero-stage__seg button {
   padding: 6px 12px;
   border: 0;
   border-radius: 7px;
@@ -32,21 +32,21 @@
     color var(--motion-hover);
 }
 
-.fc-showcase__seg button:hover {
+.fc-hero-stage__seg button:hover {
   color: var(--ink);
 }
 
-.fc-showcase__seg button[aria-pressed='true'] {
+.fc-hero-stage__seg button[aria-pressed='true'] {
   background: var(--wash);
   color: var(--teal);
 }
 
-.fc-showcase__seg button:focus-visible {
+.fc-hero-stage__seg button:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 1px;
 }
 
-.fc-showcase__stage {
+.fc-hero-stage__stage {
   display: flex;
   height: 580px;
   min-height: 0;
@@ -54,11 +54,11 @@
 }
 
 @media (max-width: 900px) {
-  .fc-showcase__seg {
+  .fc-hero-stage__seg {
     flex: 1;
   }
 
-  .fc-showcase__seg button {
+  .fc-hero-stage__seg button {
     flex: 1;
     padding: 7px 4px;
     white-space: nowrap;
@@ -66,11 +66,11 @@
 }
 
 @media (max-width: 760px) {
-  .fc-showcase__stage {
+  .fc-hero-stage__stage {
     height: 620px;
   }
 
-  .fc-showcase__seg button {
+  .fc-hero-stage__seg button {
     font-size: 12px;
   }
 }

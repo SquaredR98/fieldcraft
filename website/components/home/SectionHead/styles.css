@@ -1,0 +1,37 @@
+.fc-section-head {
+  width: min(100% - 3rem, 46rem);
+  margin: 0 auto 2.5rem;
+  text-align: center;
+}
+
+.fc-section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fc-h2);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.fc-section-head h2 span {
+  color: var(--teal);
+}
+
+.fc-section-head p {
+  margin: 1rem 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--soft);
+}
+
+.fc-section-head p a {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fc-section-head p a:hover {
+  text-decoration: underline;
+}

@@ -30,8 +30,8 @@ export function HeroShowcase() {
   const screen = { '--pg-bg': theme.colors?.background } as CSSProperties;
 
   return (
-    <StageCanvas className="fc-showcase">
-      <div className="fc-showcase__stage" style={screen}>
+    <StageCanvas className="fc-hero-stage">
+      <div className="fc-hero-stage__stage" style={screen}>
         <HeroPreview
           key={world.layout}
           world={world}
@@ -40,8 +40,8 @@ export function HeroShowcase() {
           device={device}
         />
       </div>
-      <div className="fc-showcase__controls">
-        <div className="fc-showcase__seg" role="group" aria-label="Variation">
+      <div className="fc-hero-stage__controls">
+        <div className="fc-hero-stage__seg" role="group" aria-label="Variation">
           {heroWorlds.map((w, i) => (
             <button
               key={w.layout}
@@ -57,7 +57,7 @@ export function HeroShowcase() {
           ))}
         </div>
         {!narrow && (
-          <div className="fc-showcase__seg" role="group" aria-label="Device">
+          <div className="fc-hero-stage__seg" role="group" aria-label="Device">
             {DEVICES.map((d) => (
               <button
                 key={d.id}

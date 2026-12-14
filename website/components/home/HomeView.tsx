@@ -1,6 +1,7 @@
 import { ControlSection } from '@/components/home/ControlSection';
 import { DataSection } from '@/components/home/DataSection';
 import { Hero } from '@/components/home/Hero';
+import { TemplatesSection } from '@/components/home/TemplatesSection';
 
 // The 2.0 homepage, built one section at a time with the owner's review.
 export function HomeView() {
@@ -9,6 +10,7 @@ export function HomeView() {
       <Hero />
       <DataSection />
       <ControlSection />
+      <TemplatesSection />
     </>
   );
 }

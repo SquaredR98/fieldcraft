@@ -2,34 +2,6 @@
   padding: var(--fc-section-y) 0;
 }
 
-.fc-home-control__head {
-  width: min(100% - 3rem, 46rem);
-  margin: 0 auto 2.5rem;
-  text-align: center;
-}
-
-.fc-home-control__head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--fc-h2);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: var(--ink-strong);
-  text-wrap: balance;
-}
-
-.fc-home-control__head h2 span {
-  color: var(--teal);
-}
-
-.fc-home-control__head p {
-  margin: 1rem 0 0;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--soft);
-}
-
 .fc-home-control__body {
   width: min(100% - 3rem, 1100px);
   margin: 0 auto;

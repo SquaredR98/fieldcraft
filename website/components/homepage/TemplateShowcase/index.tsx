@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Template } from '@/lib/templates';
+import { TemplateStrip, type ShowcaseTemplate } from '@/components/shared/TemplateStrip';
 import './styles.css';
 
 /*
@@ -21,7 +21,7 @@ import './styles.css';
  */
 
 interface TemplateShowcaseProps {
-  templates: Template[];
+  templates: ShowcaseTemplate[];
   total: number;
 }
 
@@ -46,45 +46,7 @@ export function TemplateShowcase({ templates, total }: TemplateShowcaseProps) {
           </Link>
         </div>
 
-        <div className="fc-showcase__strip">
-          {templates.map((t) => (
-            <Link
-              key={t.meta.id}
-              href={`/templates/${t.meta.id}`}
-              className="fc-showcase__cell"
-            >
-              <div className="fc-showcase__cell-head">
-                <span className="fc-showcase__cell-cat">{t.meta.category}</span>
-                <span className="fc-showcase__cell-stats">
-                  {t.meta.fieldCount} fields &middot; {t.meta.sectionCount}{' '}
-                  {t.meta.sectionCount === 1 ? 'section' : 'sections'}
-                </span>
-              </div>
-
-              <h3 className="fc-showcase__cell-name">{t.meta.name}</h3>
-              <p className="fc-showcase__cell-desc">{t.meta.description}</p>
-
-              <div className="fc-showcase__cell-foot">
-                <div className="fc-showcase__cell-tags">
-                  {t.meta.tags.slice(0, 2).map((tag) => (
-                    <span key={tag} className="fc-showcase__cell-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <span className="fc-showcase__cell-id">
-                  <span
-                    className="fc-showcase__cell-id-pip"
-                    aria-hidden="true"
-                  />
-                  <span className="fc-showcase__cell-id-text">
-                    {t.meta.id}
-                  </span>
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <TemplateStrip templates={templates} />
 
         {remaining > 0 && (
           <div className="fc-showcase__foot">

@@ -1,0 +1,8 @@
+.fc-home-templates {
+  padding: var(--fc-section-y) 0;
+}
+
+.fc-home-templates__body {
+  width: min(100% - 3rem, 1100px);
+  margin: 0 auto;
+}
