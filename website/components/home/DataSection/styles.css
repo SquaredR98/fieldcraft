@@ -7,8 +7,6 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   align-items: center;
   gap: clamp(28px, 3vw, 48px);
-  width: min(100% - 3rem, 1400px);
-  margin: 0 auto;
 }
 
 .fc-home-data__copy h2 {

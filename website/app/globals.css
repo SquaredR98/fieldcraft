@@ -506,6 +506,11 @@ body::-webkit-scrollbar-corner,
 
 /* ── Section shell ───────────────────────────────────────────── */
 
+/* The site's content width, as the nav has it: one value for every section. */
+.fc-v2-container {
+  @apply max-w-310 mx-auto px-4 sm:px-6 lg:px-0;
+}
+
 .fc-v2-section {
   @apply border-b border-fc-rule;
   background: var(--surface);

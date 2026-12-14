@@ -16,7 +16,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(42px, 4.5vw, 70px);
+  font-size: clamp(40px, 4vw, 60px);
   line-height: 0.98;
   letter-spacing: -0.045em;
   color: var(--ink-strong);
@@ -57,11 +57,9 @@
 
 .fc-home-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
   align-items: center;
-  gap: clamp(28px, 3vw, 48px);
-  width: min(100% - 3rem, 1400px);
-  margin: 0 auto;
+  gap: clamp(24px, 2.4vw, 36px);
 }
 
 .fc-home-hero__copy {
@@ -78,7 +76,7 @@
   margin: 2rem 0 1rem;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .fc-home-hero__grid {
     grid-template-columns: minmax(0, 1fr);
   }

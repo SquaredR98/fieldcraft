@@ -16,7 +16,7 @@ export function ControlSection() {
       <SectionHead title="Use ours. Swap any part." accent="Or draw it all yourself.">
         One engine underneath. Take as much of the drawing as you want.
       </SectionHead>
-      <div className="fc-home-control__body">
+      <div className="fc-v2-container">
         <ControlShowcase code={code} />
       </div>
     </section>

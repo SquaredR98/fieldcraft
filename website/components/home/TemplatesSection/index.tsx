@@ -11,7 +11,7 @@ export function TemplatesSection() {
         Open one to try it. Each is a schema you import and change.{' '}
         <Link href="/templates">Browse all {templateCount} &rarr;</Link>
       </SectionHead>
-      <div className="fc-home-templates__body">
+      <div className="fc-v2-container">
         <TemplateDrawerStrip templates={featuredTemplates} />
       </div>
     </section>

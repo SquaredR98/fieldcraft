@@ -7,7 +7,7 @@ export function Hero() {
   return (
     <section id="top" className="fc-home-hero">
       <div className="fc-v2-grid" aria-hidden="true" />
-      <div className="fc-home-hero__grid">
+      <div className="fc-home-hero__grid fc-v2-container">
         <div className="fc-home-hero__copy">
           <Link className="fc-home-hero__release" href="/changelog">
             <strong>2.0</strong>

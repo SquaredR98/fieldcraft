@@ -4,7 +4,7 @@ import './styles.css';
 export function DataSection() {
   return (
     <section className="fc-home-data fc-ground-surface">
-      <div className="fc-home-data__grid">
+      <div className="fc-home-data__grid fc-v2-container">
         <DataFlow />
         <div className="fc-home-data__copy">
           <h2>
