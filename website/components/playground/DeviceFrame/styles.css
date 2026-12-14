@@ -20,10 +20,31 @@
   animation: fc-pg-device-in var(--pg-slow) var(--pg-ease);
 }
 
+/* Both devices are sized in pixels, so switching one morphs into the other. */
 .fc-pg-device__shell {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transform-origin: top left;
+}
+
+.fc-pg-device__fit,
+.fc-pg-device__shell,
+.fc-pg-device__glass {
+  transition-duration: 420ms;
+  transition-timing-function: var(--pg-ease);
+  transition-property: width, height, transform, padding, border-radius, background-color;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-pg-device__fit,
+  .fc-pg-device__shell,
+  .fc-pg-device__glass {
+    transition: none;
+  }
 }
 
 .fc-pg-device__glass {
@@ -66,12 +87,6 @@
 }
 
 /* Desktop: a browser window that fills the canvas. */
-
-.fc-pg-device[data-device="desktop"] .fc-pg-device__fit,
-.fc-pg-device[data-device="desktop"] .fc-pg-device__shell {
-  width: 100%;
-  height: 100%;
-}
 
 .fc-pg-device[data-device="desktop"] .fc-pg-device__shell {
   border: 1px solid var(--pg-rule);
@@ -135,15 +150,11 @@
 /* Tablet and phone: real proportions, scaled to fit. */
 
 .fc-pg-device:is([data-device="tablet"], [data-device="phone"]) .fc-pg-device__shell {
-  position: absolute;
-  top: 0;
-  left: 0;
   padding: 12px;
   background: #0b1418;
   box-shadow:
     0 0 0 1px var(--pg-rule),
     var(--pg-shadow);
-  transform-origin: top left;
 }
 
 .fc-pg-device[data-device="tablet"] .fc-pg-device__shell {
