@@ -35,7 +35,7 @@ function draw(displayMode: string, layout: "spread" | Partial<Layout> = "spread"
 }
 
 const section = (container: HTMLElement, id: string) =>
-  container.querySelector<HTMLElement>(`section[aria-labelledby="fc-section-title-${id}"]`)!;
+  container.querySelector<HTMLElement>(`section[aria-labelledby$="fc-section-title-${id}"]`)!;
 
 describe("layouts.spread", () => {
   it("is a page of compact sections, placed automatically, with no progress", () => {

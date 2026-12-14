@@ -3,6 +3,7 @@ import { useSlots, type StepperSlotProps } from "../slots/SlotsContext";
 import { useText } from "../messages/MessagesContext";
 import { useFormLoading } from "../loading/LoadingContext";
 import type { StepItem } from "../utils/steps";
+import { useDomId } from "../hooks/useDomId";
 
 const STATUS_KEY = {
   done: "stepper.status.done",
@@ -34,6 +35,7 @@ function Marker({ step, index }: { step: StepItem; index: number }) {
 
 /** The `stepper` rail: each step with its status; on a phone, a strip that opens the list. */
 function StepperRail({ steps, current, total, displayMode, reviewing }: StepperSlotProps) {
+  const domId = useDomId();
   const t = useText();
   const loading = useFormLoading().status === "loading";
   const [open, setOpen] = useState(false);
@@ -101,7 +103,7 @@ function StepperRail({ steps, current, total, displayMode, reviewing }: StepperS
                 aria-current={!classic && step.status === "current" ? "step" : undefined}
               >
                 {classic ? (
-                  <a className="fc-stepper__item" href={`#fc-section-title-${step.id}`}>
+                  <a className="fc-stepper__item" href={`#${domId(`fc-section-title-${step.id}`)}`}>
                     {body}
                   </a>
                 ) : step.canGo ? (

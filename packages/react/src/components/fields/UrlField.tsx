@@ -4,6 +4,7 @@ import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
 import { GROUPED_INPUT, InputGroup } from "../ui/input-group";
 import { joinUrl, splitUrl } from "../../utils/prefixed-value";
+import { fieldDomId } from "../../hooks/useDomId";
 
 export function UrlField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
   const config = field.config as UrlConfig | undefined;
@@ -32,7 +33,7 @@ export function UrlField({ field, value, error, touched, disabled, readonly, onC
   }
 
   const shown = splitUrl(stored, prefix);
-  const prefixId = `${field.id}-prefix`;
+  const prefixId = `${fieldDomId(field)}-prefix`;
 
   return (
     <FieldWrapper field={field} error={error} touched={touched}>

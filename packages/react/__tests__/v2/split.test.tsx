@@ -84,7 +84,7 @@ describe("the side panel", () => {
   it("in classic mode lists every section as a link, with no intro", () => {
     const { aside } = draw("classic");
     const links = within(aside()!).getAllByRole("link");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["#fc-section-title-team", "#fc-section-title-goals"]);
+    expect(links.map((l) => l.getAttribute("href")!.replace(/^#fc_[A-Za-z0-9]+_/, "#"))).toEqual(["#fc-section-title-team", "#fc-section-title-goals"]);
     expect(aside()!.querySelector(".fc-split__title")).toBeNull();
   });
 

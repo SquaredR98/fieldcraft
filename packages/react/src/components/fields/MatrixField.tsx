@@ -2,6 +2,7 @@ import type { MatrixConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../ui/table";
+import { fieldDomId } from "../../hooks/useDomId";
 
 type MatrixValue = Record<string, string | string[]>;
 
@@ -55,7 +56,7 @@ export function MatrixField({ field, value, error, touched, disabled, readonly, 
                     <TableCell key={col.value} className="text-center">
                       <input
                         type={inputType === "checkbox" ? "checkbox" : "radio"}
-                        name={`${field.id}-${row.value}`}
+                        name={`${fieldDomId(field)}-${row.value}`}
                         checked={checked}
                         disabled={disabled || readonly}
                         onChange={() => updateCell(row.value, col.value)}

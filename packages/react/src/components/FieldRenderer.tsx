@@ -1,4 +1,5 @@
 import type { FormEngineTheme, FormState, Question } from "@squaredr/fieldcraft";
+import { useDomId } from "../hooks/useDomId";
 import type { FieldRegistry } from "../registry/field-registry";
 import { cn } from "../utils/cn";
 import { isDev, warnUnsupportedField } from "../utils/dev-warnings";
@@ -45,7 +46,8 @@ export function FieldRenderer({
   placement,
 }: FieldRendererProps) {
   const { Notice } = useSlots();
-  const shown = interpolateField(field, useInterpolate());
+  const domId = useDomId();
+  const shown = { ...interpolateField(field, useInterpolate()), domId: domId(field.id) };
   // Called before any early return — hooks cannot be conditional.
   const onUnsupportedField = useUnsupportedFieldHandler();
 

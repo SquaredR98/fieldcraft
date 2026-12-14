@@ -11,6 +11,7 @@ import { choiceKey } from "../../utils/choice-keys";
 import { useSlots } from "../../slots/SlotsContext";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
+import { fieldDomId } from "../../hooks/useDomId";
 
 const LAYOUT_CLASSES: Record<string, string> = {
   vertical: "flex flex-col gap-2",
@@ -84,7 +85,7 @@ export function MultiSelectField({
       >
         {options.map((opt, index) => {
           const checked = selected.includes(opt.value);
-          const optId = `${field.id}-${opt.value}`;
+          const optId = `${fieldDomId(field)}-${opt.value}`;
           return (
             <Label
               key={String(opt.value)}
@@ -128,7 +129,7 @@ export function MultiSelectField({
         })}
         {allowOther && (
           <Label
-            htmlFor={`${field.id}-other`}
+            htmlFor={`${fieldDomId(field)}-other`}
             className={cn(
               "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
               hasOtherSelected ? "fc-option-active" : "border-input hover:bg-accent",
@@ -136,7 +137,7 @@ export function MultiSelectField({
             )}
           >
             <Checkbox
-              id={`${field.id}-other`}
+              id={`${fieldDomId(field)}-other`}
               checked={hasOtherSelected}
               disabled={disabled || readonly}
               onCheckedChange={toggleOther}

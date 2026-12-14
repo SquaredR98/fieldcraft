@@ -8,6 +8,7 @@ import { Label } from "../ui/label";
 import { cn } from "../../utils/cn";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
+import { fieldDomId } from "../../hooks/useDomId";
 
 export function BooleanField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
   const t = useText(fieldMessages);
@@ -33,7 +34,7 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
             disabled={disabled || readonly}
             onFocus={onFocus}
           />
-          <Label htmlFor={field.id} className="text-sm cursor-pointer">
+          <Label htmlFor={fieldDomId(field)} className="text-sm cursor-pointer">
             {current ? trueLabel : falseLabel}
           </Label>
         </div>
@@ -52,7 +53,7 @@ export function BooleanField({ field, value, error, touched, disabled, readonly,
             disabled={disabled || readonly}
             onFocus={onFocus}
           />
-          <Label htmlFor={field.id} className="text-sm cursor-pointer">
+          <Label htmlFor={fieldDomId(field)} className="text-sm cursor-pointer">
             {trueLabel}
           </Label>
         </div>

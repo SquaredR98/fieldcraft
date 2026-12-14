@@ -11,6 +11,7 @@ import type { Layout } from "../layouts/layout";
 import { cn } from "../utils/cn";
 import { useInterpolate } from "../interpolation/InterpolationContext";
 import { useFormLoading, useGhost } from "../loading/LoadingContext";
+import { useDomId } from "../hooks/useDomId";
 
 export type SectionRendererProps = {
   section: Section;
@@ -48,6 +49,7 @@ export function SectionRenderer({
   shell = "card",
   sections = "full",
 }: SectionRendererProps) {
+  const domId = useDomId();
   const state = engine.getState();
   const visibleFields = engine.getVisibleFields(section.id);
   const sectionRef = useRef<HTMLElement>(null);
@@ -77,10 +79,10 @@ export function SectionRenderer({
     <Frame
       ref={sectionRef as React.RefObject<HTMLDivElement>}
       className={cn("flex flex-col gap-6", frameClass)}
-      aria-labelledby={shell === "embed" ? undefined : `fc-section-title-${section.id}`}
+      aria-labelledby={shell === "embed" ? undefined : domId(`fc-section-title-${section.id}`)}
     >
       {section.title && !ghost && (
-        <h2 id={`fc-section-title-${section.id}`} className={TITLE_CLASS[presentation]}>
+        <h2 id={domId(`fc-section-title-${section.id}`)} className={TITLE_CLASS[presentation]}>
           {fill(section.title)}
         </h2>
       )}

@@ -98,8 +98,8 @@ boolean, the condition worked out) rather than passing `field.required` to
 To keep the built-in look (label, help, error under the field), wrap your
 control in `FieldWrapper` from `@squaredr/fieldcraft/react/fields`, and give
 the control `fieldAria(field, hasError)`. That helper points
-`aria-describedby` at `{id}-help` when the field has help text, so render
-the help (FieldWrapper does) or leave the helper out.
+`aria-describedby` at the field's help id when the field has help text, so render
+the help (FieldWrapper does) or leave the helper out. For ids of your own (extra inputs, as a legal-name field has), build them from `fieldDomId(field)`, so they stay unique when the page has more than one form.
 
 ## Replacing a built-in field
 

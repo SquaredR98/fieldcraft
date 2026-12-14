@@ -172,7 +172,7 @@ describe("useField inside a form", () => {
     }
     render(<Form schema={schema} telemetry={false} components={{ email: Mine as never }} />);
     expect(seen).toContain("Email for ");
-    const input = document.getElementById("email") as HTMLInputElement;
+    const input = document.querySelector('[id$="email"]') as HTMLInputElement;
     fireEvent.change(input, { target: { value: "a@b.co" } });
     expect(input).toHaveValue("a@b.co");
   });

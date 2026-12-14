@@ -131,7 +131,7 @@ describe("REACT-02 — every input type, as rendered", () => {
 
   it.each(named)("%s: the help text describes the named control", (_, type, extra) => {
     draw(type, extra);
-    expect(controls().some((el) => ids(el, "aria-describedby").includes("f1-help"))).toBe(true);
+    expect(controls().some((el) => ids(el, "aria-describedby").some((id) => id.endsWith("f1-help")))).toBe(true);
   });
 
   it.each(fillable)(
@@ -141,11 +141,11 @@ describe("REACT-02 — every input type, as rendered", () => {
       fireEvent.click(screen.getByRole("button", { name: /submit/i }));
 
       // Submitting validates asynchronously.
-      await waitFor(() => expect(container.querySelector("#f1-error"), "error shown").not.toBeNull());
+      await waitFor(() => expect(container.querySelector('[id$="f1-error"]'), "error shown").not.toBeNull());
       const announced = controls().filter(
         (el) =>
           el.getAttribute("aria-invalid") === "true" &&
-          ids(el, "aria-describedby").includes("f1-error"),
+          ids(el, "aria-describedby").some((id) => id.endsWith("f1-error")),
       );
       expect(announced).not.toHaveLength(0);
     },

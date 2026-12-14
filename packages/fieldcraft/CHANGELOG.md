@@ -534,6 +534,15 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **Two forms on one page no longer share DOM ids.** Field ids were the
+  question ids, so a page with two forms asking for `email` had two
+  `id="email"` elements, and the second form's label pointed at the first
+  form's field (clicks and screen readers went to the wrong form). Each form
+  now prefixes its ids (labels, help, errors, options, section titles,
+  `useField` props); `field.id` stays the question id. `fieldDomId(field)` is
+  exported from `/react/fields` for a custom field's own ids. Breaking for
+  CSS or scripts that select `#questionId`: the migration guide says what to
+  use instead.
 - **The stylesheet styles the form, not the page.** `react/styles.css` shipped
   Tailwind's page reset (`margin: 0` on every element, the `html` font,
   `body` colours) and the default colour variables on `:root`, so importing

@@ -16,6 +16,7 @@ import {
 import { countriesFor } from "../../utils/country-names";
 import { codeToFlag } from "../../utils/prefixed-value";
 import { ADDRESS_ROW_CLASS, addressLabelKey, addressLayout, type AddressPart } from "../../utils/address-layout";
+import { fieldDomId } from "../../hooks/useDomId";
 
 // Owner, 2026-12-13: street lines, then one row of postcode, city, state and
 // country (4 across, 2 on tablets, 1 on phones). With the address formats
@@ -122,7 +123,7 @@ export function AddressField({ field, value, error, touched, disabled, readonly,
     );
   };
 
-  const id = (part: Part) => `${field.id}-${part}`;
+  const id = (part: Part) => `${fieldDomId(field)}-${part}`;
   const label = (part: Part) => t(addressLabelKey(part, format));
 
   const control = (part: Part) => {

@@ -24,7 +24,11 @@ function schema(displayMode: string, settings: Record<string, unknown> = {}): Fo
 
 function html(displayMode: string, props: Record<string, unknown> = {}, settings = {}) {
   const engine = createEngine(schema(displayMode, settings), { telemetry: false });
-  return render(<FormRenderer engine={engine} {...props} />).container.innerHTML;
+  // Each form gets its own id prefix; compare the markup without it.
+  return render(<FormRenderer engine={engine} {...props} />).container.innerHTML.replace(
+    /fc_[A-Za-z0-9]+_/g,
+    "",
+  );
 }
 
 const progress = () => screen.queryByRole("progressbar");

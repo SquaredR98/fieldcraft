@@ -9,6 +9,7 @@ import { codeToFlag } from "../../utils/prefixed-value";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
 import { useReferenceData, type CountryData } from "../../data/ReferenceDataContext";
+import { fieldDomId } from "../../hooks/useDomId";
 
 // One phone field (owner, 2026-12-12): the country's flag and dial code sit
 // inside the field. `country` sets where it starts, `lockCountry` fixes it;
@@ -97,7 +98,7 @@ export function PhoneField({
     }));
   }, [countries, config?.priorityCountries]);
 
-  const prefixId = `${field.id}-prefix`;
+  const prefixId = `${fieldDomId(field)}-prefix`;
   const dialOf = (c?: Country) => (
     <>
       {c?.code && <span aria-hidden="true">{codeToFlag(c.code)}</span>}
@@ -109,7 +110,7 @@ export function PhoneField({
     dialOf(country)
   ) : (
     <Combobox
-      id={`${field.id}-country`}
+      id={`${fieldDomId(field)}-country`}
       aria-label={t("phone.countryCode")}
       items={items}
       value={country?.code}

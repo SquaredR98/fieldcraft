@@ -3,9 +3,11 @@ import type { AsideSlotProps } from "../slots/SlotsContext";
 import { useSlots } from "../slots/SlotsContext";
 import { useText } from "../messages/MessagesContext";
 import { useFormLoading } from "../loading/LoadingContext";
+import { useDomId } from "../hooks/useDomId";
 
 /** The `split` side panel: the section's intro over the journey. */
 function SplitAside({ show, intro, chapters, displayMode }: AsideSlotProps) {
+  const domId = useDomId();
   const t = useText();
   const loading = useFormLoading().status === "loading";
   const classic = displayMode === "classic";
@@ -47,7 +49,7 @@ function SplitAside({ show, intro, chapters, displayMode }: AsideSlotProps) {
               {!section.title && (loading || section.pending) ? (
                 <span className="fc-skeleton fc-skeleton--line-short" aria-hidden="true" />
               ) : classic ? (
-                <a href={`#fc-section-title-${section.id}`}>{section.title}</a>
+                <a href={`#${domId(`fc-section-title-${section.id}`)}`}>{section.title}</a>
               ) : (
                 section.title
               )}

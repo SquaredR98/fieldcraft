@@ -39,7 +39,7 @@ const phone = (country?: string) => ({
 const input = (name: string) => screen.getByLabelText(name) as HTMLInputElement;
 const typeInto = (name: string, text: string) =>
   fireEvent.change(input(name), { target: { value: text } });
-const prefixOf = (container: HTMLElement, id: string) => container.querySelector(`#${id}-prefix`);
+const prefixOf = (container: HTMLElement, id: string) => container.querySelector(`[id$="${id}-prefix"]`);
 
 describe("url", () => {
   it("shows https:// inside the field and stores it with what was typed", () => {

@@ -99,7 +99,7 @@ describe("a field shows every error it has", () => {
     fireEvent.change(input, { target: { value: "ab" } });
     fireEvent.blur(input);
 
-    const message = container.querySelector("#code-error");
+    const message = container.querySelector('[id$="code-error"]');
     expect(message?.textContent).toContain("At least 5 characters");
     expect(message?.textContent).toContain("Digits only");
   });

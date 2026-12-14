@@ -11,6 +11,7 @@ import { choiceKey } from "../../utils/choice-keys";
 import { useSlots } from "../../slots/SlotsContext";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
+import { fieldDomId } from "../../hooks/useDomId";
 
 const OTHER_VALUE = "__fc_other__";
 
@@ -68,7 +69,7 @@ export function SingleSelectField({
         {...(hasError ? { "aria-invalid": true } : {})}
       >
         {options.map((opt, index) => {
-          const optId = `${field.id}-${opt.value}`;
+          const optId = `${fieldDomId(field)}-${opt.value}`;
           const isSelected = current === String(opt.value);
           return (
             <Label
@@ -108,14 +109,14 @@ export function SingleSelectField({
         })}
         {allowOther && (
           <Label
-            htmlFor={`${field.id}-other`}
+            htmlFor={`${fieldDomId(field)}-other`}
             className={cn(
               "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
               isOtherSelected ? "fc-option-active" : "border-input hover:bg-accent",
               disabled && "cursor-not-allowed opacity-50",
             )}
           >
-            <RadioGroupItem value={OTHER_VALUE} id={`${field.id}-other`} />
+            <RadioGroupItem value={OTHER_VALUE} id={`${fieldDomId(field)}-other`} />
             <span className="text-sm font-medium">{otherLabel}</span>
             {isOtherSelected && (
               <Input

@@ -68,6 +68,7 @@ export { SpacerField } from "./components/fields/SpacerField";
 
 // ---- Shared ----
 export { FieldWrapper, fieldAria } from "./components/fields/FieldWrapper";
+export { fieldDomId } from "./hooks/useDomId";
 
 // ---- UI Primitives (shadcn/Radix) ----
 export { Alert, AlertTitle, AlertDescription } from "./components/ui/alert";

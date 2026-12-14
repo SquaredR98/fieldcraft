@@ -109,7 +109,7 @@ describe("other display modes", () => {
   it("classic: every section as a link to it", () => {
     const { rail } = draw("classic");
     const links = within(rail()).getAllByRole("link");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["#fc-section-title-policy", "#fc-section-title-evidence"]);
+    expect(links.map((l) => l.getAttribute("href")!.replace(/^#fc_[A-Za-z0-9]+_/, "#"))).toEqual(["#fc-section-title-policy", "#fc-section-title-evidence"]);
   });
 });
 

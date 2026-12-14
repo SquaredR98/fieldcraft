@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import type { FormEngine, Question } from "@squaredr/fieldcraft";
 import { useFieldOptions, type FieldOption } from "./useFieldOptions";
 import { useFormEngineInContext } from "../engine/EngineContext";
+import { useDomId } from "./useDomId";
 
 type Notice = { message: string; severity: "warning" | "info" };
 
@@ -129,11 +130,12 @@ export function useField(engineOrId: FormEngine | string, maybeId?: string): Use
   }, [engine, fieldId]);
   const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const options = useFieldOptions(engine, fieldId);
+  const dom = useDomId()(fieldId);
 
   return useMemo(() => {
     const field = engine.getQuestionById(fieldId);
     const shown = snap.touched && snap.errors.length > 0;
-    const ids = { label: `${fieldId}-label`, help: `${fieldId}-help`, error: `${fieldId}-error` };
+    const ids = { label: `${dom}-label`, help: `${dom}-help`, error: `${dom}-error` };
     const describedBy =
       [snap.helpText ? ids.help : undefined, shown ? ids.error : undefined].filter(Boolean).join(" ") ||
       undefined;
@@ -150,9 +152,9 @@ export function useField(engineOrId: FormEngine | string, maybeId?: string): Use
       error: shown ? snap.errors[0] : undefined,
       setValue: (value: unknown) => engine.setValue(fieldId, value),
       touch,
-      labelProps: { id: ids.label, htmlFor: fieldId },
+      labelProps: { id: ids.label, htmlFor: dom },
       inputProps: {
-        id: fieldId,
+        id: dom,
         name: fieldId,
         onBlur: touch,
         required: snap.required || undefined,
@@ -173,5 +175,5 @@ export function useField(engineOrId: FormEngine | string, maybeId?: string): Use
       helpProps: { id: ids.help },
       errorProps: { id: ids.error, role: "alert" as const },
     };
-  }, [engine, fieldId, snap, options]);
+  }, [engine, fieldId, snap, options, dom]);
 }

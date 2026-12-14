@@ -57,7 +57,8 @@ function schema(displayMode: string): FormEngineSchema {
 function draw(displayMode: string) {
   const engine = createEngine(schema(displayMode), { telemetry: false });
   const view = render(<FormRenderer engine={engine} />);
-  return { engine, html: () => view.container.innerHTML };
+  // Each form's DOM-id prefix depends on React's id counter; the baseline is the markup without it.
+  return { engine, html: () => view.container.innerHTML.replace(/fc_[A-Za-z0-9]+_/g, "") };
 }
 
 describe("card baseline (1.x output, frozen)", () => {

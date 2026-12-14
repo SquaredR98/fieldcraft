@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { HiddenConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
+import { fieldDomId } from "../../hooks/useDomId";
 
 /**
  * Hidden fields render nothing visible but still hold a value in form state.
@@ -46,7 +47,7 @@ export function HiddenField({ field, value, onChange }: FieldProps) {
   return (
     <input
       type="hidden"
-      id={field.id}
+      id={fieldDomId(field)}
       name={field.id}
       value={value != null ? String(value) : ""}
     />

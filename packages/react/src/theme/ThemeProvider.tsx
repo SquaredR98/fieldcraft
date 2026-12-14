@@ -1,6 +1,7 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useId, useMemo, useState } from "react";
 import type { FormEngineTheme } from "@squaredr/fieldcraft";
 import { themeToCssVars } from "./theme-to-css-vars";
+import { DomIdContext } from "../hooks/useDomId";
 
 const ThemeContext = createContext<FormEngineTheme>({});
 
@@ -32,12 +33,13 @@ export function FormEngineThemeProvider({
   const resolved = theme ?? NO_THEME;
   const cssVars = useMemo(() => themeToCssVars(resolved), [resolved]);
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  const domPrefix = `fc_${useId().replace(/[^a-zA-Z0-9]/g, "")}_`;
 
   return (
     <div ref={setContainer} style={cssVars} className="fc-root w-full">
       <ThemeContext.Provider value={resolved}>
         <PortalContainerContext.Provider value={container}>
-          {children}
+          <DomIdContext.Provider value={domPrefix}>{children}</DomIdContext.Provider>
         </PortalContainerContext.Provider>
       </ThemeContext.Provider>
     </div>
