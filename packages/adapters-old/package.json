@@ -45,7 +45,7 @@
   "peerDependencies": {
     "@supabase/supabase-js": "^2.0",
     "@paralleldrive/cuid2": "^2.2",
-    "drizzle-orm": "^0.35",
+    "drizzle-orm": ">=0.45.2 <1",
     "postgres": "^3.4"
   },
   "peerDependenciesMeta": {
@@ -66,7 +66,7 @@
     "@paralleldrive/cuid2": "^2.2",
     "@supabase/supabase-js": "^2.0",
     "@types/node": "^22",
-    "drizzle-orm": "^0.35",
+    "drizzle-orm": "^0.45.4",
     "postgres": "^3.4",
     "typescript": "^5.5",
     "tsup": "^8.0",

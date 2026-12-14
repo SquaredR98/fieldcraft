@@ -13,6 +13,10 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **`drizzle-orm` 0.45.2 or later.** Earlier versions escape SQL identifiers
+  improperly (GHSA-gpj5-g38j-94v9), so a table name could carry SQL; the peer
+  range started at 0.35.
+
 - **Slow schema regexes are refused.** A regex that repeats a group ending
   in an open-ended repeat, such as `(a+)+`, takes exponential time on some
   answers: `validateSchema` refuses it in pattern rules and `matches`

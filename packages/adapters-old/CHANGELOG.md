@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.1.1] - 2026-12-14
 
 ### Security
+- **`drizzle-orm` peer range is now `>=0.45.2 <1`.** It was `^0.35`, which for a 0.x version allows 0.35.x only: every allowed version escapes SQL identifiers improperly (GHSA-gpj5-g38j-94v9), and upgrading drizzle gave a peer warning. Tested against 0.45.4.
 - **Adapters no longer store plain text they were asked to encrypt.** `createPostgresAdapter` and `createSupabaseAdapter` throw when created if `encryptFields` is set without a key, if `encryptionKey` is passed but empty (an unset environment variable), or if the key is not 32 bytes; the Supabase adapter also refuses a key without `encryptFields`, which encrypted nothing. Before, each of these stored the answers in plain text without a word. What the adapters store is unchanged.
 - Decryption requires the full 16-byte authentication tag, and rejects a value too short to hold one.
 
