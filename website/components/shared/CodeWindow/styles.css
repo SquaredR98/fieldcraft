@@ -208,6 +208,27 @@
   content: '';
 }
 
+/* fill: in a panel of fixed height the content area is the scroller, both ways,
+   so its scrollbars sit at the visible edges and the bar stays in view. */
+.fc-code-window[data-fill] {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fc-code-window[data-fill] .fc-code-window__content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+.fc-code-window[data-fill] pre {
+  overflow: visible;
+}
+
 /* Shiki's two themes: light is the inline colour, dark is --shiki-dark. */
 :root[data-theme='dark'] .fc-code-window .shiki,
 :root[data-theme='dark'] .fc-code-window .shiki span {

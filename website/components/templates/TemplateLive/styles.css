@@ -117,9 +117,6 @@
   gap: 10px;
   min-height: 0;
   padding-bottom: 14px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 
 /* Phones: one pane at a time, the switch above them. */

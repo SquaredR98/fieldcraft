@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { CodeWindow } from '.';
 import { SHIKI_THEMES, getHighlighter, type CodeLang } from '@/utils/code/highlight';
 
-type Props = { code: string; lang: CodeLang; title?: string };
+type Props = { code: string; lang: CodeLang; title?: string; fill?: boolean };
 
 /** A code window highlighted in the browser, for code that changes as the visitor picks. */
-export function CodeWindowClient({ code, lang, title }: Props) {
+export function CodeWindowClient({ code, lang, title, fill }: Props) {
   const [html, setHtml] = useState('');
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export function CodeWindowClient({ code, lang, title }: Props) {
   }, [code, lang]);
 
   return (
-    <CodeWindow code={code} lang={lang} title={title}>
+    <CodeWindow code={code} lang={lang} title={title} fill={fill}>
       {html ? (
         <div dangerouslySetInnerHTML={{ __html: html }} />
       ) : (

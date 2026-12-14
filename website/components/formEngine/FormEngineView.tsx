@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CodeWindowServer } from '@/components/shared/CodeWindow/CodeWindowServer';
+import { formEngineExample } from '@/lib/form-engine-example';
 import './styles.css';
 
 interface FormEngineViewProps {
@@ -8,35 +9,6 @@ interface FormEngineViewProps {
   validatorCount: number;
   templateCount: number;
 }
-
-const SCHEMA_EXAMPLE = `{
-  "version": "1.0",
-  "sections": [
-    {
-      "id": "contact",
-      "title": "Get in touch",
-      "questions": [
-        { "id": "name",  "type": "short_text", "label": "Name", "required": true },
-        { "id": "email", "type": "email",      "label": "Email", "required": true },
-        {
-          "id": "budget",
-          "type": "single_select",
-          "label": "Budget",
-          "options": [
-            { "value": "small", "label": "Under $5k" },
-            { "value": "large", "label": "$5k+" }
-          ]
-        },
-        {
-          "id": "details",
-          "type": "long_text",
-          "label": "Tell us more",
-          "showIf": { "field": "budget", "operator": "eq", "value": "large" }
-        }
-      ]
-    }
-  ]
-}`;
 
 export function FormEngineView({
   fieldCount,
@@ -113,7 +85,7 @@ export function FormEngineView({
             component code, and the conditional rule is a property rather
             than a branch.
           </p>
-          <CodeWindowServer code={SCHEMA_EXAMPLE} lang="json" />
+          <CodeWindowServer code={formEngineExample} lang="json" />
         </section>
 
         <section className="fc-fe__section">

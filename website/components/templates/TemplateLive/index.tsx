@@ -106,10 +106,10 @@ export function TemplateLive({ template, dressing }: { template: Template; dress
           {tab === 'use' ? (
             <>
               <CodeWindowClient code={INSTALL} lang="bash" />
-              <CodeWindowClient code={templateSnippet(template.meta.id, layout)} lang="tsx" />
+              <CodeWindowClient code={templateSnippet(template.meta.id, layout)} lang="tsx" fill />
             </>
           ) : (
-            <CodeWindowClient code={schemaJson} lang="json" />
+            <CodeWindowClient code={schemaJson} lang="json" fill />
           )}
         </div>
       </div>

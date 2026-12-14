@@ -96,6 +96,6 @@ const heroSchema = `{
  */
 export async function SchemaPanel() {
   return (
-    <CodeWindowServer code={heroSchema} lang="json" title="schema.json" />
+    <CodeWindowServer code={heroSchema} lang="json" title="schema.json" fill />
   );
 }

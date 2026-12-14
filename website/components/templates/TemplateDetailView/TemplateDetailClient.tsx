@@ -110,7 +110,7 @@ export function TemplateDetailClient({ schema, schemaJson }: TemplateDetailClien
         <div className={`fc-tpl-detail__panel fc-tpl-detail__panel--schema ${activeTab !== 'schema' ? 'fc-tpl-detail__panel--hidden' : ''}`}>
           <div className="fc-tpl-detail__panel-label">Schema</div>
           <div className="fc-tpl-detail__schema">
-            <CodeWindowClient code={schemaJson} lang="json" />
+            <CodeWindowClient code={schemaJson} lang="json" fill />
           </div>
         </div>
       </div>
