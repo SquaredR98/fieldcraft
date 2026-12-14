@@ -727,6 +727,15 @@
     background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
   }
 
+  /* The panel's content stays in view while a long step scrolls beside it. */
+  .fc-split__aside-body {
+    position: sticky;
+    top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
   .fc-split__main {
     justify-self: center;
     width: 100%;
@@ -832,6 +841,11 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .fc-split__aside-body {
+      position: static;
+      gap: 0;
+    }
+
     .fc-split__aside:not(:has(.fc-split__intro)),
     .fc-split__journey,
     .fc-split__description {
@@ -858,6 +872,11 @@
       padding: 0.875rem 1.25rem;
       border-right: 0;
       border-bottom: 1px solid var(--border);
+    }
+
+    .fc-split__aside-body {
+      position: static;
+      gap: 0;
     }
 
     .fc-split__aside:not(:has(.fc-split__intro)),
@@ -1021,6 +1040,12 @@
   .fc-stepper__rail {
     padding: 2.5rem 1.5rem;
     border-right: 1px solid var(--border);
+  }
+
+  /* The rail's steps stay in view while a long step scrolls beside them. */
+  .fc-stepper__panel {
+    position: sticky;
+    top: 2.5rem;
   }
 
   .fc-stepper__main {
@@ -1190,6 +1215,7 @@
 
     /* Spacing on a div, not the list: host pages often reset list padding. */
     .fc-stepper__panel {
+      position: static;
       display: none;
       padding: 1rem 1.25rem 0;
     }
@@ -1242,6 +1268,7 @@
 
     /* Spacing on a div, not the list: host pages often reset list padding. */
     .fc-stepper__panel {
+      position: static;
       display: none;
       padding: 1rem 1.25rem 0;
     }

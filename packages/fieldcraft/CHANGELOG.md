@@ -534,6 +534,10 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **The split panel and the stepper rail stay in view.** On a step taller
+  than the screen, the whole side scrolled away with the fields. The split
+  panel's content and the stepper's steps are now sticky beside a long step;
+  on phones, where each becomes a strip, nothing changes.
 - **Two forms on one page no longer share DOM ids.** Field ids were the
   question ids, so a page with two forms asking for `email` had two
   `id="email"` elements, and the second form's label pointed at the first
