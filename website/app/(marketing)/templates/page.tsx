@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://fieldcraft.squaredr.tech/templates' },
   title: 'Form Templates — FieldCraft',
   description:
-    'Free, production-ready JSON form schemas. Contact forms, NPS surveys, job applications, patient intake, and more. Copy the schema, drop it into your React app.',
+    'Free, production-ready JSON form schemas. Contact forms, NPS surveys, job applications, event registration, and more. Copy the schema, drop it into your React app.',
   openGraph: {
     title: 'Free form templates for React — FieldCraft',
     description:

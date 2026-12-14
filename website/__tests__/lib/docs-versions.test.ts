@@ -42,9 +42,9 @@ describe('the 1.x docs sidebar', () => {
 });
 
 describe('the switches', () => {
-  it('serve 2.0 at /docs and the playground outside production only', () => {
+  it('serve 2.0 everywhere; the playground check pages stay out of production', () => {
     const dev = process.env.NODE_ENV !== 'production';
-    expect(v2Live).toBe(dev || process.env.FC_V2 === '1');
+    expect(v2Live).toBe(true); // 2.0 shipped 2026-12-14
     expect(docsPreviewEnabled).toBe(dev);
   });
 });

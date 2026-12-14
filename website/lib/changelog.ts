@@ -3,7 +3,7 @@ export type ChangeType = 'added' | 'fixed' | 'changed';
 export type ChangelogEntry = {
   version: string;
   date: string;
-  package: 'core' | 'react' | 'pro';
+  package: 'fieldcraft' | 'core' | 'react' | 'pro';
   packageLabel: string;
   /** Committed and documented, but never published to npm. */
   unreleased?: true;
@@ -20,7 +20,59 @@ export type PlannedGroup = {
 };
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2.0 (first: on a same-day tie the homepage shows the first entry) ──
+
+  {
+    version: '2.0.0',
+    date: '2026-12-14',
+    package: 'fieldcraft',
+    packageLabel: '@squaredr/fieldcraft',
+    changes: [
+      {
+        type: 'added',
+        text: 'One package replaces core, react, adapters and templates: the engine at @squaredr/fieldcraft, the renderer at /react, plus /lean, /data, /adapters/* and /templates. Migration guide: /docs/migrating-from-1x.',
+      },
+      {
+        type: 'added',
+        text: 'Eight layouts from one schema: card, spread, focus, app-shell, stepper, split, embed and dialog (with FormDialog), each working on phones.',
+      },
+      {
+        type: 'added',
+        text: 'Every part of the drawing can be yours: messages for every word, slots for header, buttons, rail and review, and hooks (useField, useStepProgress, useChapters, useStepNavigation) to draw it all yourself.',
+      },
+      {
+        type: 'added',
+        text: 'A review step, answers in text ({{name}}), loading that looks like the form, addresses that fit the country (252 formats), screens that ask nothing, and step transitions.',
+      },
+      {
+        type: 'changed',
+        text: 'Answers follow the path: conditions read only the answers on the current path and submit sends only those; the step counter follows the route.',
+      },
+      {
+        type: 'changed',
+        text: 'A form loads only the field types and layout pieces it uses. Telemetry stays on by default on Node and edge runtimes and off in the browser; FIELDCRAFT_TELEMETRY_ENABLED=false or telemetry: false turns it off.',
+      },
+    ],
+  },
+
   // ── Core ──────────────────────────────────────────────
+
+  {
+    version: '1.14.0',
+    date: '2026-12-14',
+    package: 'core',
+    packageLabel: '@squaredr/fieldcraft-core',
+    changes: [
+      {
+        type: 'changed',
+        text: 'The last 1.x feature release: 1.x is maintained until 31 December 2027 (security fixes and fixes for serious bugs). It carries 1.12.0 and 1.13.0, never published on their own: telemetry is on by default on Node and edge runtimes, off in browsers.',
+      },
+      {
+        type: 'fixed',
+        text: 'All 21 validation rule types load (seven were typed but rejected), applyIf and severity work, and the schema check no longer drops keys such as readonly and metadata.',
+      },
+    ],
+  },
 
   {
     version: '1.12.0',
@@ -48,6 +100,22 @@ export const changelog: ChangelogEntry[] = [
     ],
   },
 
+  {
+    version: '1.15.0',
+    date: '2026-12-14',
+    package: 'react',
+    packageLabel: '@squaredr/fieldcraft-react',
+    changes: [
+      {
+        type: 'changed',
+        text: 'The last 1.x feature release: 1.x is maintained until 31 December 2027 (security fixes and fixes for serious bugs). It carries 1.14.0, never published on its own.',
+      },
+      {
+        type: 'added',
+        text: 'Notices under fields: severity warning and info messages show without blocking (needs core 1.14.0).',
+      },
+    ],
+  },
   {
     version: '1.14.0',
     date: '2026-10-23',

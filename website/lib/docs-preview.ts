@@ -1,6 +1,6 @@
 /**
- * Development-only pages (the /playground): 404 in a production build, so a
- * deploy never publishes them before they are ready (workspace Rule 9). The
- * 2.0 switch for the docs and homepage is lib/v2-release.ts.
+ * Development-only pages (the playground's check pages): 404 in a production
+ * build, so a deploy never publishes them. The playground itself, the 2.0 docs
+ * and the homepage go live with lib/v2-release.ts.
  */
 export const docsPreviewEnabled = process.env.NODE_ENV !== 'production';

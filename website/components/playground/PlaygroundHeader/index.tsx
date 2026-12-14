@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { LayoutTemplate, Moon, PanelsTopLeft, Presentation, Sun } from "lucide-react";
 import type { Scheme } from "@/lib/playground/theme";
 import type { View } from "@/lib/playground/stage";
@@ -27,12 +28,16 @@ export function PlaygroundHeader({ view, links, scheme, onScheme, tools }: Props
   return (
     <div className="fc-pg-header">
       <div className="fc-pg-header__brand">
-        <span className="fc-pg-header__mark" aria-hidden="true" />
+        <Link href="/" className="fc-pg-header__home" aria-label="FieldCraft home">
+          <span className="fc-pg-header__mark" aria-hidden="true" />
+        </Link>
         <span className="fc-pg-header__name">
-          <span>
+          <Link href="/" className="fc-pg-header__title">
             FieldCraft <span className="fc-pg-header__tool">Playground</span>
-          </span>
-          <span className="fc-pg-header__tag">2.0 · development only</span>
+          </Link>
+          <Link href="/docs" className="fc-pg-header__tag">
+            2.0 · Docs →
+          </Link>
         </span>
       </div>
       <div className="fc-pg-header__controls">

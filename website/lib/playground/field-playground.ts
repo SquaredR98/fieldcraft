@@ -203,7 +203,7 @@ export const playgroundSchema = {
           "Image",
           cfg("image", { src: IMAGE, alt: "A sample image", caption: "An image field" }),
         ),
-        q("video", "video", "Video", cfg("video", { src: "/lab-sample.mp4", provider: "url" })),
+        q("video", "video", "Video", cfg("video", { src: "/samples/video.mp4", provider: "url" })),
         q("divider", "divider", "Divider"),
         q("spacer", "spacer", "Spacer"),
         q("page_break", "page_break", "Page break"),

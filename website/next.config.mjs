@@ -4,6 +4,8 @@ import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // A check build can write elsewhere (FC_DIST_DIR=.next-v2) without touching a running dev server's .next.
+  distDir: process.env.FC_DIST_DIR || '.next',
   /*
    * Lets a phone on the same WiFi load the dev server by LAN IP.
    *
