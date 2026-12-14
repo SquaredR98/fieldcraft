@@ -160,9 +160,35 @@
 
 /* Tablet: two columns. Mobile: one, and the block fills the width
    because a single column has nothing to be narrower than. */
+/* An unfinished last row left its empty slots showing the grid's --rule
+   ground as grey panels. The last card fills the row instead: alone, it spans
+   all three columns; with one beside it, two. Only below a full row, so a
+   category of one or two still ends at its last card. */
+@media (min-width: 1024px) {
+  .fc-tpl-list__grid > :last-child:nth-child(3n + 1):nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .fc-tpl-list__grid > :last-child:nth-child(3n + 2):nth-child(n + 4) {
+    grid-column: span 2;
+  }
+}
+
 @media (max-width: 1023px) {
   .fc-tpl-list__grid {
     grid-template-columns: repeat(2, minmax(0, calc((77.5rem - 3px) / 2)));
+  }
+
+  /* A lone template gets one column, not one column and an empty one. */
+  .fc-tpl-list__grid:has(> :only-child) {
+    grid-template-columns: minmax(0, calc((77.5rem - 3px) / 2));
+  }
+}
+
+/* Two columns only between the phone and desktop widths. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .fc-tpl-list__grid > :last-child:nth-child(odd):nth-child(n + 3) {
+    grid-column: span 2;
   }
 }
 
