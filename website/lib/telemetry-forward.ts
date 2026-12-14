@@ -10,7 +10,6 @@ export type ForwardEnv = {
   GA4_API_SECRET?: string;
   /** "1": send to GA4's validation endpoint and log what it says, to check the setup. */
   GA4_DEBUG?: string;
-  TELEMETRY_WEBHOOK_URL?: string;
 };
 
 async function toGa4(
@@ -43,35 +42,21 @@ async function toGa4(
   }
 }
 
-async function toWebhook(raw: string, url: string, fetchImpl: typeof fetch): Promise<void> {
-  await fetchImpl(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: raw,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-}
-
 /**
- * Sends one accepted event on: to GA4 (if configured) and to the optional
- * webhook. Never throws. The route runs it in after(), once it has answered.
+ * Sends one accepted event to GA4, if configured, and nowhere else (the
+ * privacy policy, section 3.6, says so). Never throws. The route runs it in
+ * after(), once it has answered.
  */
 export async function forwardTelemetry(
   event: IncomingTelemetry,
-  raw: string,
   env: ForwardEnv = process.env as ForwardEnv,
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> {
-  const tasks: Promise<void>[] = [toGa4(event, env, fetchImpl)];
-  if (env.TELEMETRY_WEBHOOK_URL) {
-    tasks.push(toWebhook(raw, env.TELEMETRY_WEBHOOK_URL, fetchImpl));
-  }
-  const results = await Promise.allSettled(tasks);
-  for (const result of results) {
-    if (result.status === "rejected") {
-      // The reason only: the request URL carries the API secret.
-      const reason = result.reason instanceof Error ? result.reason.name : "error";
-      console.warn(`[telemetry] forwarding failed: ${reason}`);
-    }
+  try {
+    await toGa4(event, env, fetchImpl);
+  } catch (error) {
+    // The reason only: the request URL carries the API secret.
+    const reason = error instanceof Error ? error.name : "error";
+    console.warn(`[telemetry] forwarding failed: ${reason}`);
   }
 }

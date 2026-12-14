@@ -1,6 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { isPlausibleTelemetry } from "@/lib/telemetry-ga4";
 import { forwardTelemetry } from "@/lib/telemetry-forward";
+import { createRateLimiter } from "@/lib/rate-limit";
 
 /*
  * Telemetry intake.
@@ -18,22 +19,9 @@ const SIGNING_KEY = "fc_pk_2026_tel_v1";
 /** A captured request is useless after this. */
 const MAX_SKEW_MS = 5 * 60 * 1000;
 
-// Simple in-memory rate limiter: IP → { count, resetAt }
-const rateLimits = new Map<string, { count: number; resetAt: number }>();
-const MAX_REQUESTS_PER_MINUTE = 100;
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateLimits.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    rateLimits.set(ip, { count: 1, resetAt: now + 60_000 });
-    return false;
-  }
-
-  entry.count++;
-  return entry.count > MAX_REQUESTS_PER_MINUTE;
-}
+// 100 requests a minute per IP, in memory only. An IP is kept for its
+// one-minute window and no longer (privacy policy, section 3.6).
+const rateLimit = createRateLimiter({ max: 100, windowMs: 60_000 });
 
 /** Mirrors signPayload() in packages/fieldcraft/src/engine/telemetry.ts (1.x core signs the same way). */
 function signPayload(body: string, timestamp: number): string {
@@ -51,7 +39,7 @@ function signPayload(body: string, timestamp: number): string {
 export async function POST(request: NextRequest) {
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (isRateLimited(ip)) {
+  if (rateLimit.limited(ip)) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
@@ -85,7 +73,7 @@ export async function POST(request: NextRequest) {
   // The GA4 api_secret stays in the server environment and never reaches a
   // client, which makes it a real secret, unlike the signing key above.
   const event = body;
-  after(() => forwardTelemetry(event, raw));
+  after(() => forwardTelemetry(event));
 
   return NextResponse.json({ ok: true });
 }
