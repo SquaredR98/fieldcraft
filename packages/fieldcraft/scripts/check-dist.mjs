@@ -230,6 +230,16 @@ check(
   check(leaking.length === 0, `dist holds local paths: ${leaking.slice(0, 3).join(", ")}`);
 }
 
+// 4e. Telemetry reports the version being published (set by tsup's define).
+{
+  const code = engineFiles.map((f) => read(`dist/${f}`)).join("\n");
+  check(!code.includes("__PKG_VERSION__"), "dist holds an unreplaced __PKG_VERSION__");
+  check(
+    code.includes(`"${pkg.version}" : "dev"`),
+    `telemetry does not report ${pkg.version}`,
+  );
+}
+
 // 5. The React side is optional peers: engine-only installs stay at zod.
 for (const name of REACT_SIDE) {
   check(pkg.peerDependencies?.[name], `peerDependencies is missing ${name}`);

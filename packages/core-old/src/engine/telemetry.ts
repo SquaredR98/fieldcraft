@@ -10,11 +10,12 @@ export type { TelemetryEvent };
 
 const TELEMETRY_ENDPOINT = "https://fieldcraft.squaredr.tech/api/telemetry";
 const RATE_LIMIT_MS = 24 * 60 * 60 * 1000; // 24 hours
-// Hardcoded because resolveJsonModule is off, so package.json cannot be
-// imported. It had drifted to 1.3.14 while core shipped 1.11.0, which made
-// the one field telemetry exists to answer — version adoption — useless.
-// Bump with the package version until CORE-17 wires it from the build.
-const CORE_VERSION = "1.12.0";
+// Set from package.json at build time. A hardcoded copy drifted twice
+// (1.3.14, then 1.12.0) and made version adoption unanswerable. Unbuilt
+// source reports "dev", which the endpoint rejects, so dev runs never count.
+declare const __PKG_VERSION__: string | undefined;
+const CORE_VERSION =
+  typeof __PKG_VERSION__ === "string" ? __PKG_VERSION__ : "dev";
 
 // In-memory rate limit: schemaId hash → last sent timestamp
 const sentEvents = new Map<string, number>();

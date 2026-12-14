@@ -1,4 +1,5 @@
 import { defineConfig } from "tsup";
+import pkg from "./package.json";
 
 export default defineConfig({
   // The full package, /lean (runtime only, no zod), /data (reference lists)
@@ -21,4 +22,7 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   outDir: "dist",
+  define: {
+    __PKG_VERSION__: JSON.stringify(pkg.version),
+  },
 });

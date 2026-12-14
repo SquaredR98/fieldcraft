@@ -26,6 +26,9 @@ turn it off.
 
 ### Fixed
 
+- Telemetry's `coreVersion` read `1.12.0` in this release. It is now set
+  from `package.json` at build time, so it cannot drift again.
+
 - Keys the schema check did not list were dropped before the engine saw
   them: `validateSchema` returned a parsed copy, so `readonly`,
   `validateOn`, `ariaLabel`, `ariaDescription`, the form's `metadata`

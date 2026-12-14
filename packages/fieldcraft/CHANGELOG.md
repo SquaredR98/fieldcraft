@@ -562,6 +562,10 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **Telemetry reports the version actually installed.** `coreVersion` was a
+  hardcoded `1.12.0`, so every 2.0 event claimed to come from 1.x. It is now
+  set from `package.json` at build time, and the build fails if it is not.
+
 - **A conversational form no longer pulls the page to itself on load.** Its
   opening question took focus on mount, and the browser scrolled to it, so a
   form further down a page jumped the visitor there. The opening question is
