@@ -61,6 +61,56 @@
   container: fc-bento-app / inline-size;
 }
 
+/* embed: the form has no frame, so it sits in a page (a faded changelog) on the
+   brand's own background. The page scrolls; fields follow its width. */
+.fc-bento__site {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 26px 26px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--pg-bg);
+  container-type: inline-size;
+  container-name: fc-viewport;
+  scrollbar-width: thin;
+}
+
+.fc-bento__site-faded {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--card-accent) 22%, transparent);
+  opacity: 0.55;
+}
+
+.fc-bento__site-faded b {
+  color: var(--ink-strong);
+  font: 600 16px var(--font-display);
+}
+
+.fc-bento__site-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.fc-bento__site-entry em {
+  color: var(--card-accent);
+  font: 600 12px var(--font-mono);
+  font-style: normal;
+}
+
+.fc-bento__site-embed h4 {
+  margin: 18px 0 12px;
+  color: var(--card-accent);
+  font: 600 15px var(--font-display);
+}
+
 /* The app fills the space beside the drawer, so nothing hides under it. */
 .fc-bento__app-page {
   width: calc(100% - var(--drawer-width));
@@ -161,10 +211,17 @@
 
 .fc-bento__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 16px 20px;
+}
+
+/* The name keeps its line; the actions drop below it when the card is narrow. */
+.fc-bento__foot > div:first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .fc-bento__foot h3 {
@@ -177,6 +234,30 @@
   margin: 3px 0 0;
   color: var(--soft);
   font: 500 12px var(--font-mono);
+}
+
+.fc-bento__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.fc-bento__schema {
+  color: var(--soft);
+  font: 600 13px var(--font-body);
+  text-decoration: none;
+  transition: color var(--motion-hover);
+}
+
+.fc-bento__schema:hover {
+  color: var(--teal);
+}
+
+.fc-bento__schema:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .fc-bento__foot button {

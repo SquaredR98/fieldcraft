@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SectionHead } from '@/components/home/SectionHead';
-import { TemplateBento } from '@/components/home/TemplateBento';
+import { TemplateBento } from '@/components/shared/TemplateBento';
 import { bentoCards } from '@/lib/home/bento';
 import { allTemplates } from '@squaredr/fieldcraft/templates';
 import { templateCount } from '@/lib/home/featured-templates';

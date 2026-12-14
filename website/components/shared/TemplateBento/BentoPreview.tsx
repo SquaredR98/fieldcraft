@@ -5,8 +5,8 @@ import type { FormEngineTheme } from '@squaredr/fieldcraft';
 import { FormRenderer } from '@squaredr/fieldcraft/react';
 import type { Template } from '@squaredr/fieldcraft/templates';
 import { DeviceFrame } from '@/components/playground/DeviceFrame';
-import type { BentoCard } from '@/lib/home/bento';
-import { templateEngine } from '@/utils/home/template-engine';
+import type { BentoCard } from '@/lib/bento';
+import { templateEngine } from '@/utils/templates/template-engine';
 
 // A preview never takes focus: it sits mid-page and resets itself, and focus would move the page.
 const NO_FOCUS = { autoFocus: false };
@@ -23,6 +23,11 @@ const REQUESTS = [
   { title: 'Plan upgrade', status: 'Closed' },
 ];
 
+const RELEASES = [
+  { version: 'v2.4', note: 'Dark mode for reports' },
+  { version: 'v2.3', note: 'Faster CSV export' },
+];
+
 /** The template running live, dressed as the card says and opened mid-journey. */
 export function BentoPreview({ card, template, theme }: Props) {
   const [engine] = useState(() =>
@@ -34,6 +39,26 @@ export function BentoPreview({ card, template, theme }: Props) {
     }),
   );
   const screen = { '--pg-bg': theme.colors?.background } as CSSProperties;
+
+  if (card.device === 'page') {
+    return (
+      <div className="fc-bento__site" style={screen}>
+        <div className="fc-bento__site-faded" aria-hidden="true">
+          <b>Changelog</b>
+          {RELEASES.map((r) => (
+            <div key={r.version} className="fc-bento__site-entry">
+              <em>{r.version}</em>
+              <span>{r.note}</span>
+            </div>
+          ))}
+        </div>
+        <section className="fc-bento__site-embed" aria-label={`${template.meta.name}, embedded in a page`}>
+          <h4>Missing something? Ask for it.</h4>
+          <FormRenderer engine={engine} theme={theme} layout={card.layout} autoFocus={false} />
+        </section>
+      </div>
+    );
+  }
 
   if (card.device === 'drawer') {
     return (

@@ -1,4 +1,5 @@
 import { TemplateCard } from '@/components/templates/TemplateCard';
+import { TemplateBento, type BentoEntry } from '@/components/shared/TemplateBento';
 import type { Template, TemplateCategory } from '@/lib/templates';
 import { categoryLabels } from '@/lib/templates';
 import './styles.css';
@@ -7,12 +8,15 @@ interface TemplateListViewProps {
   templatesByCategory: Partial<Record<TemplateCategory, Template[]>>;
   categories: TemplateCategory[];
   totalCount: number;
+  /** 2.0: templates running live above the list (the list then holds the rest). */
+  featured?: BentoEntry[];
 }
 
 export function TemplateListView({
   templatesByCategory,
   categories,
   totalCount,
+  featured,
 }: TemplateListViewProps) {
   return (
     <div className="fc-tpl-list">
@@ -36,11 +40,17 @@ export function TemplateListView({
             Production-ready form schemas
           </h1>
           <p className="fc-tpl-list__sub">
-            MIT-licensed. Copy a schema, edit the fields, render with
-            FieldCraft.
+            {featured
+              ? `MIT-licensed. Copy any schema, edit the fields, render it. The top ${featured.length} run live, each in its own layout and theme.`
+              : 'MIT-licensed. Copy a schema, edit the fields, render with FieldCraft.'}
           </p>
         </div>
       </header>
+      {featured && (
+        <div className="fc-tpl-list__featured fc-v2-container">
+          <TemplateBento entries={featured} schemaLinks />
+        </div>
+      )}
       <div className="fc-tpl-list__inner">
         {categories.map((cat) => {
           const templates = templatesByCategory[cat];

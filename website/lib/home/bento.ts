@@ -1,20 +1,4 @@
-import type { LayoutName } from '@squaredr/fieldcraft/react';
-import type { HeroBrand } from '@/lib/home/hero-themes';
-
-/** One template in the homepage bento: how it is dressed and where it opens. */
-export type BentoCard = {
-  templateId: string;
-  layout: LayoutName;
-  displayMode: 'stepped' | 'conversational';
-  review: boolean;
-  brand: HeroBrand;
-  device: 'phone' | 'desktop' | 'drawer';
-  span: 4 | 6 | 8;
-  /** Answers already given, so the form opens mid-journey. */
-  prefill: Record<string, unknown>;
-  /** Steps (or questions, in conversational mode) to move forward after prefill. */
-  advance: number;
-};
+import type { BentoCard } from '@/lib/bento';
 
 export const bentoCards: BentoCard[] = [
   {

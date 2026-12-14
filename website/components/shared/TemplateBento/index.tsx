@@ -1,24 +1,31 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
+import Link from 'next/link';
 import type { FormEngine, FormEngineTheme } from '@squaredr/fieldcraft';
 import { FormDialog, FormRenderer } from '@squaredr/fieldcraft/react';
 import '@squaredr/fieldcraft/react/styles.css';
 import type { Template } from '@squaredr/fieldcraft/templates';
 import { StageCanvas } from '@/components/shared/StageCanvas';
 import { useSiteScheme } from '@/hooks/site/useSiteScheme';
-import type { BentoCard } from '@/lib/home/bento';
+import type { BentoCard } from '@/lib/bento';
 import { heroTheme } from '@/lib/home/hero-themes';
-import { templateEngine } from '@/utils/home/template-engine';
+import { templateEngine } from '@/utils/templates/template-engine';
 import { BentoPreview } from './BentoPreview';
 import './styles.css';
 
-type Entry = { card: BentoCard; template: Template };
+export type BentoEntry = { card: BentoCard; template: Template };
 type Open = { template: Template; engine: FormEngine; theme: FormEngineTheme };
 
 const BRAND_NAMES = { clinic: 'Clinic', studio: 'Studio', bank: 'Bank', desk: 'Desk' } as const;
 
-export function TemplateBento({ entries }: { entries: Entry[] }) {
+type Props = {
+  entries: BentoEntry[];
+  /** Each card also links to its template's page (the schema to copy). */
+  schemaLinks?: boolean;
+};
+
+export function TemplateBento({ entries, schemaLinks = false }: Props) {
   const [open, setOpen] = useState<Open | null>(null);
   const scheme = useSiteScheme();
 
@@ -40,6 +47,12 @@ export function TemplateBento({ entries }: { entries: Entry[] }) {
                     {card.layout} &middot; {BRAND_NAMES[card.brand]} theme &middot; {card.device}
                   </p>
                 </div>
+                <div className="fc-bento__actions">
+                  {schemaLinks && (
+                    <Link href={`/templates/${template.meta.id}`} className="fc-bento__schema">
+                      Schema
+                    </Link>
+                  )}
                 <button
                   type="button"
                   aria-haspopup="dialog"
@@ -53,6 +66,7 @@ export function TemplateBento({ entries }: { entries: Entry[] }) {
                 >
                   Open live <span aria-hidden="true">&rarr;</span>
                 </button>
+                </div>
               </footer>
             </article>
           );

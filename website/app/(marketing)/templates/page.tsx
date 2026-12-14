@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { getTemplatesByCategory, categoryOrder } from '@/lib/templates';
 import { TemplateListView } from '@/components/templates/TemplateListView';
+import { allTemplates } from '@squaredr/fieldcraft/templates';
+import { featuredCards } from '@/lib/templates-featured';
+import { v2Live } from '@/lib/v2-release';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://fieldcraft.squaredr.tech/templates' },
@@ -18,6 +21,21 @@ export default function TemplatesPage() {
   const templatesByCategory = getTemplatesByCategory();
   const all = Object.values(templatesByCategory).flat();
   const totalCount = all.length;
+
+  // 2.0: four run live at the top; the list below holds the other twelve.
+  const featured = v2Live
+    ? featuredCards.flatMap((card) => {
+        const template = allTemplates.find((t) => t.meta.id === card.templateId);
+        return template ? [{ card, template }] : [];
+      })
+    : undefined;
+  const featuredIds = new Set(featured?.map((f) => f.card.templateId));
+  const listed = Object.fromEntries(
+    Object.entries(templatesByCategory).map(([category, list]) => [
+      category,
+      list.filter((t) => !featuredIds.has(t.meta.id)),
+    ]),
+  ) as typeof templatesByCategory;
 
   /* ItemList of every template. A gallery of free, named schemas is
      the shape search engines can show as a rich result, and each
@@ -45,9 +63,10 @@ export default function TemplatesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <TemplateListView
-        templatesByCategory={templatesByCategory}
+        templatesByCategory={listed}
         categories={categoryOrder}
         totalCount={totalCount}
+        featured={featured}
       />
     </>
   );

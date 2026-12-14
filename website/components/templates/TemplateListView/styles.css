@@ -91,6 +91,12 @@
   @apply max-w-310 mx-auto px-4 sm:px-6 lg:px-0 pb-20;
 }
 
+/* 2.0: the live templates, between the masthead and the list. */
+.fc-tpl-list__featured {
+  position: relative;
+  margin-bottom: 3.5rem;
+}
+
 .fc-tpl-list__eyebrow {
   @apply font-mono text-[10.5px] tracking-[0.16em] uppercase text-fc-muted mb-4;
 }
