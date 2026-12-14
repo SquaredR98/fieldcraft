@@ -65,12 +65,39 @@
   letter-spacing: -0.02em;
 }
 
+.fc-status2__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: auto;
+}
+
 .fc-status2__link {
   margin-top: auto;
   padding-top: 8px;
   color: var(--teal);
   font: 600 14px var(--font-display);
   text-decoration: none;
+}
+
+.fc-status2__links .fc-status2__link {
+  margin-top: 0;
+}
+
+.fc-status2__cell .fc-status2__from {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
+}
+
+.fc-status2__from a {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fc-status2__from a:hover {
+  text-decoration: underline;
 }
 
 .fc-status2__link:hover {

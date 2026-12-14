@@ -4,6 +4,7 @@ import { BlogPostBody } from '../BlogPostBody';
 import { PostFooter } from '../PostFooter';
 import { PostSidebar } from '../PostSidebar';
 import { MobileToc } from '../MobileToc';
+import { VersionNote } from '../VersionNote';
 import './styles.css';
 
 interface Heading {
@@ -73,6 +74,8 @@ export function BlogPostView({
                 `-order-1`, which opened every post on a phone with a
                 list of headings before the title. */}
             <MobileToc headings={headings} />
+
+            {post.writtenFor1x && <VersionNote />}
 
             <BlogPostBody content={post.content} />
 

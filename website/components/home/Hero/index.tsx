@@ -9,7 +9,7 @@ export function Hero() {
       <div className="fc-v2-grid" aria-hidden="true" />
       <div className="fc-home-hero__grid fc-v2-container">
         <div className="fc-home-hero__copy">
-          <Link className="fc-home-hero__release" href="/changelog">
+          <Link className="fc-home-hero__release" href="/blog/fieldcraft-2-0">
             <strong>2.0</strong>
             One package, eight layouts
             <span className="fc-v2-link__arrow">&rarr;</span>

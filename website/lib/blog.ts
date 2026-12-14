@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import readingTime from 'reading-time';
+import { v2Live } from './v2-release';
 
 const BLOG_DIR = path.join(process.cwd(), 'content/blog');
 
@@ -25,20 +26,28 @@ export type BlogPost = {
   readingTime: string;
   author?: string;
   coverImage?: string;
+  /** Shows 1.x code, and 2.0 is live: the page says so and links the way forward. */
+  writtenFor1x: boolean;
   content: string;
 };
 
 export type BlogPostMeta = Omit<BlogPost, 'content'>;
+
+/** A post with `release: "2.0"` stays out of the list, its page and the sitemap until 2.0 is live. */
+function isPublished(data: { release?: string }): boolean {
+  return data.release !== '2.0' || v2Live;
+}
 
 export function getAllPosts(): BlogPostMeta[] {
   if (!fs.existsSync(BLOG_DIR)) return [];
 
   const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith('.mdx'));
 
-  const posts = files.map((filename) => {
+  const posts = files.flatMap((filename) => {
     const filePath = path.join(BLOG_DIR, filename);
     const raw = fs.readFileSync(filePath, 'utf-8');
     const { data, content } = matter(raw);
+    if (!isPublished(data)) return [];
     const stats = readingTime(content);
 
     return {
@@ -51,6 +60,7 @@ export function getAllPosts(): BlogPostMeta[] {
       readingTime: stats.text,
       author: data.author || undefined,
       coverImage: data.coverImage || undefined,
+      writtenFor1x: data.writtenFor === '1.x' && v2Live,
     };
   });
 
@@ -68,7 +78,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     const { data, content } = matter(raw);
     const fileSlug = data.slug || filename.replace(/\.mdx$/, '');
 
-    if (fileSlug === slug) {
+    if (fileSlug === slug && isPublished(data)) {
       const stats = readingTime(content);
       return {
         slug: fileSlug,
@@ -80,6 +90,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
         readingTime: stats.text,
         author: data.author || undefined,
         coverImage: data.coverImage || undefined,
+        writtenFor1x: data.writtenFor === '1.x' && v2Live,
         content,
       };
     }
@@ -100,10 +111,11 @@ export function getAllSlugs(): string[] {
   return fs
     .readdirSync(BLOG_DIR)
     .filter((f) => f.endsWith('.mdx'))
-    .map((filename) => {
+    .flatMap((filename) => {
       const raw = fs.readFileSync(path.join(BLOG_DIR, filename), 'utf-8');
       const { data } = matter(raw);
-      return data.slug || filename.replace(/\.mdx$/, '');
+      if (!isPublished(data)) return [];
+      return [data.slug || filename.replace(/\.mdx$/, '')];
     });
 }
 

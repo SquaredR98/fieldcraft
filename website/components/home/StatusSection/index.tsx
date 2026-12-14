@@ -23,9 +23,18 @@ export function StatusSection({ release }: { release: LatestRelease }) {
               {release.packageLabel} <b>{release.version}</b>
             </p>
             <p>Published {release.date}. Every change is in the changelog.</p>
-            <Link href="/changelog" className="fc-status2__link">
-              Changelog <span className="fc-v2-link__arrow">&rarr;</span>
-            </Link>
+            <div className="fc-status2__links">
+              <Link href="/blog/fieldcraft-2-0" className="fc-status2__link">
+                What&rsquo;s new in 2.0 <span className="fc-v2-link__arrow">&rarr;</span>
+              </Link>
+              <Link href="/changelog" className="fc-status2__link">
+                Changelog <span className="fc-v2-link__arrow">&rarr;</span>
+              </Link>
+            </div>
+            <p className="fc-status2__from">
+              Coming from 1.x? <Link href="/docs/migrating-from-1x">Migration guide</Link> &middot;{' '}
+              <Link href="/docs/v1">1.x docs</Link>
+            </p>
           </div>
           <div className="fc-status2__cell" data-arrive>
             <span className="fc-status2__label">Help it along</span>
