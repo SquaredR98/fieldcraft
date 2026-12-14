@@ -31,7 +31,7 @@ When telemetry is enabled, the following data is sent when an engine is created,
 | Schema ID (hashed) | `fc_a7x9k2` | Deduplicate events — the original ID is never sent |
 | Field count | `12` | Understand form complexity |
 | Section count | `3` | Understand form structure |
-| Field type distribution | `{ short_text: 5, email: 2 }` | Prioritize field type development |
+| Field type distribution | `{ short_text: 5, email: 2, custom: 1 }`: built-in types by name; your own types counted together as `custom`, never named | Prioritize field type development |
 | Feature flags | `usesConditions: true` | Know which features are adopted |
 | Package version | the installed version | Track version adoption |
 | Node version | `20.11.0` | Ensure compatibility |

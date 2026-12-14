@@ -31,7 +31,7 @@ When telemetry is enabled, the following data is sent once per `createEngine()` 
 | Schema ID (hashed) | `fc_a7x9k2` | Deduplicate events — the original ID is never sent |
 | Field count | `12` | Understand form complexity |
 | Section count | `3` | Understand form structure |
-| Field type distribution | `{ short_text: 5, email: 2 }` | Prioritize field type development |
+| Field type distribution | `{ short_text: 5, email: 2, custom: 1 }`: built-in types by name; from 1.14.0 your own types are counted together as `custom`, never named | Prioritize field type development |
 | Feature flags | `usesConditions: true` | Know which features are adopted |
 | Core version | `1.4.1` | Track version adoption |
 | Node version | `20.11.0` | Ensure compatibility |

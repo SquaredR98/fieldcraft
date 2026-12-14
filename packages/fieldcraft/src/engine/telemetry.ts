@@ -17,6 +17,20 @@ declare const __PKG_VERSION__: string | undefined;
 const CORE_VERSION =
   typeof __PKG_VERSION__ === "string" ? __PKG_VERSION__ : "dev";
 
+// Built-in field types are counted by name. A custom type's name is the
+// developer's own and may say something about their product, so it is only
+// counted, as "custom". Kept in step with the registry by a test.
+const BUILT_IN_TYPES = new Set([
+  "short_text", "long_text", "email", "phone", "phone_international", "url", "legal_name",
+  "number", "slider", "rating", "nps", "likert", "opinion_scale",
+  "single_select", "multi_select", "dropdown", "boolean", "country_select", "ranking",
+  "date", "date_range", "time", "appointment",
+  "file_upload", "signature", "image_capture",
+  "address", "payment", "matrix", "repeater", "calculated", "hidden", "scoring",
+  "section_header", "consent", "info_block", "page_break",
+  "welcome-screen", "thank-you-screen", "rich-text", "image", "video", "divider", "spacer",
+]);
+
 // In-memory rate limit: schemaId hash → last sent timestamp
 const sentEvents = new Map<string, number>();
 
@@ -208,7 +222,8 @@ export function collectTelemetryData(
   // Count field types
   const fieldTypes: Record<string, number> = {};
   for (const q of allQuestions) {
-    fieldTypes[q.type] = (fieldTypes[q.type] || 0) + 1;
+    const type = BUILT_IN_TYPES.has(q.type) ? q.type : "custom";
+    fieldTypes[type] = (fieldTypes[type] || 0) + 1;
   }
 
   // Detect feature usage

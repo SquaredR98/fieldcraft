@@ -20,6 +20,9 @@ turn it off.
 
 ### Security
 
+- **Telemetry no longer names custom field types.** Built-in types are still
+  counted by name; a developer's own types are counted together as `custom`.
+
 - **An answer over 10,000 characters is not tested against a schema regex**
   (pattern rules fail it, `matches` conditions are false), bounding how long a
   slow regex can take on a server checking submissions.

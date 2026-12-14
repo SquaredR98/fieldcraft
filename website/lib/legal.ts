@@ -274,7 +274,7 @@ export const legalPages: LegalPage[] = [
 <p>Each event contains only:</p>
 <ul>
 <li>a short identifier computed from the form schema&rsquo;s <code>id</code> (for example <code>fc_w2u5w4</code>) &mdash; the id itself is not sent. The identifier is a simple, non-cryptographic hash, so someone who already knows or guesses a schema id could match it;</li>
-<li>the number of fields and sections, and how many of each field type the schema uses;</li>
+<li>the number of fields and sections, and how many of each built-in field type the schema uses (field types you define yourself are counted together, not named);</li>
 <li>whether the schema uses conditions, calculated fields, drafts, scoring, submit adapters, or prefill;</li>
 <li>the FieldCraft core version, the Node.js version, and the runtime type;</li>
 <li>whether the schema passed validation, and a timestamp.</li>

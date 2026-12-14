@@ -13,6 +13,10 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **Telemetry no longer names custom field types.** It counted field types
+  by name, so a developer's own type (`acme_salary_band`) was sent as written;
+  built-in types are still named, the rest are counted as `custom`.
+
 - **`drizzle-orm` 0.45.2 or later.** Earlier versions escape SQL identifiers
   improperly (GHSA-gpj5-g38j-94v9), so a table name could carry SQL; the peer
   range started at 0.35.
