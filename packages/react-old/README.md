@@ -11,6 +11,8 @@ React renderer for `@squaredr/fieldcraft-core` — 34 pre-built input field type
 
 ## Moving to 2.0
 
+> **1.x is maintained until 31 December 2027:** security fixes and fixes for serious bugs (forms that break, answers that are lost), and no new features. For the new layouts, the review step, addresses by country and the rest, move to 2.0: [what's new in 2.0](https://fieldcraft.squaredr.tech/blog/fieldcraft-2-0).
+
 ```bash
 npm uninstall @squaredr/fieldcraft-core @squaredr/fieldcraft-react
 npm install @squaredr/fieldcraft react react-dom radix-ui dompurify

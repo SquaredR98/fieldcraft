@@ -7,6 +7,19 @@
 
 > **Website:** [fieldcraft.squaredr.tech](https://fieldcraft.squaredr.tech) · **Docs:** [fieldcraft.squaredr.tech/docs](https://fieldcraft.squaredr.tech/docs) · **GitHub:** [github.com/SquaredR98/fieldcraft](https://github.com/SquaredR98/fieldcraft)
 
+## Moving to 2.0
+
+> **1.x is maintained until 31 December 2027:** security fixes and fixes for serious bugs (forms that break, answers that are lost), and no new features. For the new layouts, the review step, addresses by country and the rest, move to 2.0: [what's new in 2.0](https://fieldcraft.squaredr.tech/blog/fieldcraft-2-0).
+
+In 2.0 the templates are part of the single package:
+
+```bash
+npm uninstall @squaredr/fieldcraft-templates
+npm install @squaredr/fieldcraft
+```
+
+Import from `@squaredr/fieldcraft/templates`; the 16 schemas are the same. The guide lists every other change: [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x).
+
 ## Install
 
 ```bash

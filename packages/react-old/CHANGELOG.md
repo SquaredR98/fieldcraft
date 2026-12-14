@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.15.0] - 2026-12-12
 
-> **The final 1.x release.** FieldCraft 2.0 replaces this package with
+> **The last 1.x feature release.** FieldCraft 2.0 replaces this package with
 > `@squaredr/fieldcraft/react` (and the engine with `@squaredr/fieldcraft`).
-> 1.x gets no further releases. How to move: https://fieldcraft.squaredr.tech/docs/migrating-from-1x
+> 1.x is maintained until 31 December 2027: security fixes and fixes for
+> serious bugs, no new features. How to move: https://fieldcraft.squaredr.tech/docs/migrating-from-1x
 
 This release also carries 1.14.0, which was never published on its own.
 
