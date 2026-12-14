@@ -291,6 +291,9 @@ export class FormEngineSchemaError extends Error {
 
 // ---- Cross-field validations ----
 
+// Answers are kept in objects keyed by these ids, where these keys are unsafe.
+const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype"]);
+
 function validateCrossReferences(schema: FormEngineSchema): string[] {
   const errors: string[] = [];
   const sectionIds = new Set<string>();
@@ -298,12 +301,18 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
 
   // Collect all IDs and check for duplicates
   for (const section of schema.sections) {
+    if (RESERVED_IDS.has(section.id)) {
+      errors.push(`Section ID "${section.id}" is reserved: choose another`);
+    }
     if (sectionIds.has(section.id)) {
       errors.push(`Duplicate section ID: "${section.id}"`);
     }
     sectionIds.add(section.id);
 
     for (const question of section.questions) {
+      if (RESERVED_IDS.has(question.id)) {
+        errors.push(`Question ID "${question.id}" is reserved: choose another`);
+      }
       if (questionIds.has(question.id)) {
         errors.push(`Duplicate question ID: "${question.id}"`);
       }

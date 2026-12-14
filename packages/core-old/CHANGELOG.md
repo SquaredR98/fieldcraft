@@ -20,6 +20,10 @@ turn it off.
 
 ### Security
 
+- **`validateSchema` refuses `__proto__`, `constructor` and `prototype` as
+  section and question ids**: answers are kept in objects keyed by these ids,
+  where those keys are unsafe.
+
 - **Schema ids are encoded in `createHttpSchemaAdapter` URLs**, so an id such as
   `a/../b` cannot change which endpoint is called.
 

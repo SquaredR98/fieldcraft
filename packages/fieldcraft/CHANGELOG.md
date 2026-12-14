@@ -13,6 +13,10 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **`__proto__`, `constructor` and `prototype` are refused as section and
+  question ids** by `validateSchema`. Answers are kept in objects keyed by
+  these ids, where those keys are unsafe; the flow compiler already refused them.
+
 - **Requests no longer follow redirects.** The HTTP, webhook and schema
   adapters send `redirect: "manual"` and fail at once on a redirect, which
   would carry their headers (an API key, a token) to another address.

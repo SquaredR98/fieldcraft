@@ -101,6 +101,8 @@ FormEngineSchemaError: Invalid FormEngine schema:
   - Duplicate question ID: "email"
 ```
 
+`__proto__`, `constructor` and `prototype` are reserved and cannot be section or question ids.
+
 ### Type-specific config
 
 Every field type can have a `config` object. Its shape depends on `type`. A slider needs `min`, `max`, `step`. An email field doesn't. This keeps the generic `Question` type clean while allowing type-specific options.
