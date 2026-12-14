@@ -96,6 +96,12 @@ for (const [name, allowed] of Object.entries(ADAPTER_CLIENTS)) {
   );
 }
 
+// 2c. /lean never reaches zod, by any subpath: leaving it out is its purpose.
+{
+  const zod = reach("dist/lean.mjs").filter((s) => s === "zod" || s.startsWith("zod/"));
+  check(zod.length === 0, `dist/lean.mjs reaches ${[...new Set(zod)].join(", ")}`);
+}
+
 // 3. /react: client-only, one engine (imported by name, not bundled).
 for (const file of ["dist/react/index.mjs", "dist/react/index.js"]) {
   if (!existsSync(join(root, file))) {

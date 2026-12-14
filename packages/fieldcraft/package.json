@@ -110,7 +110,7 @@
     "engine-report": "vitest run --config vitest.report.config.ts bench/engine.report.ts"
   },
   "dependencies": {
-    "zod": "^3.23"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "@paralleldrive/cuid2": "^2.2 || ^3",

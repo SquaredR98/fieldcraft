@@ -1,4 +1,8 @@
-import { z } from "zod";
+// zod/mini: tree-shakable, about a tenth the size of zod's full build.
+import * as z from "zod/mini";
+// English messages for this parse only: z.config() would change them for
+// every zod schema in the host app too.
+import en from "zod/v4/locales/en.js";
 import type { FormEngineSchema } from "../types/schema";
 import { textRefs } from "../engine/interpolate";
 
@@ -16,6 +20,10 @@ const NON_INPUT_TYPES = [
   "divider",
   "spacer",
 ];
+
+const english = en();
+
+const nonEmpty = (message?: string) => z.string().check(z.minLength(1, message));
 
 // ---- Condition Expression (recursive) ----
 
@@ -47,24 +55,34 @@ const conditionOperator = z.enum([
   "lengthLessThan",
 ]);
 
-const conditionExpression: z.ZodType<unknown> = z.lazy(() =>
+interface ConditionShape {
+  combine?: "AND" | "OR";
+  conditions?: unknown[];
+  field?: string;
+  operator?: string;
+  value?: unknown;
+}
+
+const conditionExpression: z.ZodMiniType<unknown> = z.lazy(() =>
   z
     .object({
-      combine: z.enum(["AND", "OR"]).optional(),
-      conditions: z.array(conditionExpression).optional(),
-      field: z.string().optional(),
-      operator: conditionOperator.optional(),
-      value: z.unknown().optional(),
+      combine: z.optional(z.enum(["AND", "OR"])),
+      conditions: z.optional(z.array(conditionExpression)),
+      field: z.optional(z.string()),
+      operator: z.optional(conditionOperator),
+      value: z.optional(z.unknown()),
     })
-    .refine(
-      (expr) => {
-        // Must be either a leaf (field+operator) or a group (conditions)
-        const isLeaf = expr.field !== undefined && expr.operator !== undefined;
-        const isGroup = expr.conditions !== undefined && expr.conditions.length > 0;
-        const isEmpty = expr.field === undefined && expr.conditions === undefined;
-        return isLeaf || isGroup || isEmpty;
-      },
-      { message: "Condition must be a leaf (field+operator), a group (conditions[]), or empty" },
+    .check(
+      z.refine(
+        (expr: ConditionShape) => {
+          // Must be either a leaf (field+operator) or a group (conditions)
+          const isLeaf = expr.field !== undefined && expr.operator !== undefined;
+          const isGroup = expr.conditions !== undefined && expr.conditions.length > 0;
+          const isEmpty = expr.field === undefined && expr.conditions === undefined;
+          return isLeaf || isGroup || isEmpty;
+        },
+        { message: "Condition must be a leaf (field+operator), a group (conditions[]), or empty" },
+      ),
     ),
 );
 
@@ -72,9 +90,9 @@ const conditionExpression: z.ZodType<unknown> = z.lazy(() =>
 
 // Every rule carries these. Declared here, not inferred, because the parsed schema is what the engine runs.
 const ruleMeta = {
-  message: z.string().optional(),
-  applyIf: conditionExpression.optional(),
-  severity: z.enum(["error", "warning", "info"]).optional(),
+  message: z.optional(z.string()),
+  applyIf: z.optional(conditionExpression),
+  severity: z.optional(z.enum(["error", "warning", "info"])),
 };
 
 const validationRule = z.discriminatedUnion("type", [
@@ -86,7 +104,7 @@ const validationRule = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("pattern"),
     regex: z.string(),
-    flags: z.string().optional(),
+    flags: z.optional(z.string()),
     ...ruleMeta,
   }),
   z.object({ type: z.literal("email"), ...ruleMeta }),
@@ -94,8 +112,8 @@ const validationRule = z.discriminatedUnion("type", [
   z.object({ type: z.literal("url"), ...ruleMeta }),
   z.object({
     type: z.literal("date"),
-    min: z.string().optional(),
-    max: z.string().optional(),
+    min: z.optional(z.string()),
+    max: z.optional(z.string()),
     ...ruleMeta,
   }),
   z.object({ type: z.literal("fileSize"), maxMb: z.number(), ...ruleMeta }),
@@ -119,47 +137,45 @@ const validationRule = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("custom"),
     name: z.string(),
-    params: z.record(z.unknown()).optional(),
+    params: z.optional(z.record(z.string(), z.unknown())),
     ...ruleMeta,
   }),
   z.object({
     type: z.literal("async"),
     endpoint: z.string(),
-    debounceMs: z.number().optional(),
+    debounceMs: z.optional(z.number()),
     ...ruleMeta,
   }),
 ]);
 
 // ---- Question Config (permissive — each type has its own shape but we validate loosely) ----
-// We use passthrough so extra fields from vertical packs are allowed.
+// Loose so extra fields from vertical packs are allowed.
 
-const questionConfig = z
-  .object({
-    type: z.string(),
-  })
-  .passthrough();
+const questionConfig = z.looseObject({
+  type: z.string(),
+});
 
 // ---- Option ----
 
 const optionSchema = z.object({
   label: z.string(),
   value: z.union([z.string(), z.number(), z.boolean()]),
-  helpText: z.string().optional(),
-  icon: z.string().optional(),
-  exclusive: z.boolean().optional(),
+  helpText: z.optional(z.string()),
+  icon: z.optional(z.string()),
+  exclusive: z.optional(z.boolean()),
 });
 
 // ---- Question Layout ----
 
 const questionLayout = z.object({
-  width: z.enum(["full", "half", "third"]).optional(),
-  columns: z.number().optional(),
-  span: z.number().int().min(1).max(12).optional(),
-  newRow: z.boolean().optional(),
-  order: z.number().int().optional(),
+  width: z.optional(z.enum(["full", "half", "third"])),
+  columns: z.optional(z.number()),
+  span: z.optional(z.int().check(z.gte(1), z.lte(12))),
+  newRow: z.optional(z.boolean()),
+  order: z.optional(z.int()),
   // Listed so parsing keeps them: zod drops keys a schema does not name.
-  className: z.string().optional(),
-  style: z.record(z.string()).optional(),
+  className: z.optional(z.string()),
+  style: z.optional(z.record(z.string(), z.string())),
 });
 
 // ---- Question ----
@@ -167,131 +183,149 @@ const questionLayout = z.object({
 const textFormat = z.enum(["plain", "markdown"]);
 
 const questionSchema = z.object({
-  id: z.string().min(1, "Question ID is required"),
-  type: z.string().min(1, "Question type is required"),
+  id: nonEmpty("Question ID is required"),
+  type: nonEmpty("Question type is required"),
   label: z.string(),
-  labelFormat: textFormat.optional(),
-  helpText: z.string().optional(),
-  helpTextFormat: textFormat.optional(),
-  placeholder: z.string().optional(),
-  required: z.union([z.boolean(), conditionExpression]).optional(),
-  showIf: conditionExpression.optional(),
-  disabled: z.union([z.boolean(), conditionExpression]).optional(),
-  step: z.boolean().optional(),
-  validation: z.array(validationRule).optional(),
-  prefillKey: z.string().optional(),
-  config: questionConfig.optional(),
-  options: z.array(optionSchema).optional(),
-  layout: questionLayout.optional(),
-  customProps: z.record(z.unknown()).optional(),
+  labelFormat: z.optional(textFormat),
+  helpText: z.optional(z.string()),
+  helpTextFormat: z.optional(textFormat),
+  placeholder: z.optional(z.string()),
+  required: z.optional(z.union([z.boolean(), conditionExpression])),
+  showIf: z.optional(conditionExpression),
+  disabled: z.optional(z.union([z.boolean(), conditionExpression])),
+  step: z.optional(z.boolean()),
+  validation: z.optional(z.array(validationRule)),
+  prefillKey: z.optional(z.string()),
+  config: z.optional(questionConfig),
+  options: z.optional(z.array(optionSchema)),
+  layout: z.optional(questionLayout),
+  customProps: z.optional(z.record(z.string(), z.unknown())),
 });
 
 // ---- Jump Rule + Section Exit ----
 
 const jumpRule = z.object({
   condition: conditionExpression,
-  jumpTo: z.string().min(1),
+  jumpTo: nonEmpty(),
 });
 
 const sectionExitAction = z.object({
   rules: z.array(jumpRule),
-  default: z.string().optional(),
+  default: z.optional(z.string()),
 });
 
 // ---- Section ----
 
 const sectionSchema = z.object({
-  id: z.string().min(1, "Section ID is required"),
+  id: nonEmpty("Section ID is required"),
   title: z.string(),
-  description: z.string().optional(),
-  presentation: z.enum(["full", "compact", "hidden"]).optional(),
-  showIf: conditionExpression.optional(),
-  questions: z.array(questionSchema).min(1, "Section must have at least one question"),
-  onExit: sectionExitAction.optional(),
+  description: z.optional(z.string()),
+  presentation: z.optional(z.enum(["full", "compact", "hidden"])),
+  showIf: z.optional(conditionExpression),
+  questions: z.array(questionSchema).check(z.minLength(1, "Section must have at least one question")),
+  onExit: z.optional(sectionExitAction),
 });
 
 // ---- Branding ----
 
 const brandingConfig = z.object({
-  logoUrl: z.string().optional(),
-  logoAlt: z.string().optional(),
-  faviconUrl: z.string().optional(),
-  poweredBy: z.boolean().optional(),
+  logoUrl: z.optional(z.string()),
+  logoAlt: z.optional(z.string()),
+  faviconUrl: z.optional(z.string()),
+  poweredBy: z.optional(z.boolean()),
 });
 
 // ---- Settings ----
 
 const prefillConfig = z.object({
   source: z.enum(["props", "url", "both"]),
-  paramPrefix: z.string().optional(),
+  paramPrefix: z.optional(z.string()),
   // transform is a function — can't validate with Zod, skipped
 });
 
 const formSettings = z.object({
-  displayMode: z.enum(["classic", "stepped", "conversational"]).optional(),
-  review: z.boolean().optional(),
-  allowDraftSave: z.boolean().optional(),
-  draftStorage: z.enum(["local", "server", "both"]).optional(),
-  draftTtlHours: z.number().optional(),
-  showProgress: z.boolean().optional(),
-  progressStyle: z.enum(["bar", "steps", "percentage"]).optional(),
-  prefill: prefillConfig.optional(),
-  noPiiInLogs: z.boolean().optional(),
-  locale: z.string().optional(),
-  submitButton: z
-    .object({
-      label: z.string().optional(),
-      loadingLabel: z.string().optional(),
-      successLabel: z.string().optional(),
-    })
-    .optional(),
-  navigation: z
-    .object({
-      showBack: z.boolean().optional(),
-      showSectionList: z.boolean().optional(),
-      nextLabel: z.string().optional(),
-      backLabel: z.string().optional(),
-      allowSkip: z.boolean().optional(),
-    })
-    .optional(),
+  displayMode: z.optional(z.enum(["classic", "stepped", "conversational"])),
+  review: z.optional(z.boolean()),
+  allowDraftSave: z.optional(z.boolean()),
+  draftStorage: z.optional(z.enum(["local", "server", "both"])),
+  draftTtlHours: z.optional(z.number()),
+  showProgress: z.optional(z.boolean()),
+  progressStyle: z.optional(z.enum(["bar", "steps", "percentage"])),
+  prefill: z.optional(prefillConfig),
+  noPiiInLogs: z.optional(z.boolean()),
+  locale: z.optional(z.string()),
+  submitButton: z.optional(
+    z.object({
+      label: z.optional(z.string()),
+      loadingLabel: z.optional(z.string()),
+      successLabel: z.optional(z.string()),
+    }),
+  ),
+  navigation: z.optional(
+    z.object({
+      showBack: z.optional(z.boolean()),
+      showSectionList: z.optional(z.boolean()),
+      nextLabel: z.optional(z.string()),
+      backLabel: z.optional(z.string()),
+      allowSkip: z.optional(z.boolean()),
+    }),
+  ),
 });
 
 // ---- Submit / Complete actions ----
 
 const submitAction = z.object({
   type: z.enum(["http", "callback", "adapter"]),
-  url: z.string().optional(),
-  method: z.enum(["POST", "PUT", "PATCH"]).optional(),
-  headers: z.record(z.string()).optional(),
+  url: z.optional(z.string()),
+  method: z.optional(z.enum(["POST", "PUT", "PATCH"])),
+  headers: z.optional(z.record(z.string(), z.string())),
 });
 
 const completeAction = z.object({
   type: z.enum(["redirect", "message", "callback"]),
-  url: z.string().optional(),
-  message: z.string().optional(),
-  showSummary: z.boolean().optional(),
+  url: z.optional(z.string()),
+  message: z.optional(z.string()),
+  showSummary: z.optional(z.boolean()),
 });
 
 // ---- Root Schema ----
 
 const formEngineSchemaZod = z.object({
-  id: z.string().min(1, "Schema ID is required"),
-  version: z.string().min(1, "Schema version is required"),
-  title: z.string().min(1, "Schema title is required"),
-  description: z.string().optional(),
-  branding: brandingConfig.optional(),
-  settings: formSettings.optional(),
-  sections: z.array(sectionSchema).min(1, "Schema must have at least one section"),
+  id: nonEmpty("Schema ID is required"),
+  version: nonEmpty("Schema version is required"),
+  title: nonEmpty("Schema title is required"),
+  description: z.optional(z.string()),
+  branding: z.optional(brandingConfig),
+  settings: z.optional(formSettings),
+  sections: z.array(sectionSchema).check(z.minLength(1, "Schema must have at least one section")),
   submitAction: submitAction,
-  onComplete: completeAction.optional(),
+  onComplete: z.optional(completeAction),
 });
 
 // ---- Custom Error Class ----
 
-export class FormEngineSchemaError extends Error {
-  public readonly issues: z.ZodIssue[];
+/**
+ * One problem found in a schema. Our own shape, so the validator behind it
+ * can change without changing this type.
+ */
+export interface SchemaIssue {
+  /** Where the problem is, e.g. `["sections", 0, "questions", 2]`; empty for the whole schema. */
+  path: (string | number)[];
+  message: string;
+  /** A short machine-readable kind, e.g. `"invalid_type"`; `"custom"` for cross-reference checks. */
+  code: string;
+}
 
-  constructor(issues: z.ZodIssue[]) {
+const toIssue = (issue: { path: PropertyKey[]; message: string; code: string }): SchemaIssue => ({
+  path: issue.path.map((key) => (typeof key === "symbol" ? String(key) : key)),
+  message: issue.message,
+  code: issue.code,
+});
+
+export class FormEngineSchemaError extends Error {
+  public readonly issues: SchemaIssue[];
+
+  constructor(issues: SchemaIssue[]) {
     const messages = issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
     super(`Invalid FormEngine schema:\n${messages.join("\n")}`);
     this.name = "FormEngineSchemaError";
@@ -481,9 +515,9 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
  */
 export function validateSchema(schema: unknown): FormEngineSchema {
   // Step 1: Structural validation with Zod
-  const result = formEngineSchemaZod.safeParse(schema);
+  const result = formEngineSchemaZod.safeParse(schema, { error: english.localeError });
   if (!result.success) {
-    throw new FormEngineSchemaError(result.error.issues);
+    throw new FormEngineSchemaError(result.error.issues.map(toIssue));
   }
 
   const parsed = result.data as FormEngineSchema;
@@ -493,7 +527,7 @@ export function validateSchema(schema: unknown): FormEngineSchema {
   if (crossErrors.length > 0) {
     throw new FormEngineSchemaError(
       crossErrors.map((message) => ({
-        code: "custom" as const,
+        code: "custom",
         path: [],
         message,
       })),

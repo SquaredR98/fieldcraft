@@ -20,6 +20,12 @@ turn it off.
 
 ### Security
 
+- **An oversized schema is refused before zod reads it.** zod 3 builds an
+  issue for every failing array item with no cap (GHSA-mrhx-c7xc-m3w5), so a
+  schema with a huge array could run a server out of memory. `validateSchema`
+  now counts the values first and throws `FormEngineSchemaError` past 200,000;
+  a 1,000-question form uses about 30,000.
+
 - **Drafts never store passwords, card details, signatures, photos or files**
   (`short_text` with `inputType: "password"`, `payment`, `signature`,
   `image_capture`, `file_upload`), when drafts are on.

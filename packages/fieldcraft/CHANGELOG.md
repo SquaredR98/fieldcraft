@@ -13,6 +13,12 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **zod 4.6.7, validated through `zod/mini`.** zod before 4.6.6 could run a
+  server out of memory on a schema with a huge array (GHSA-mrhx-c7xc-m3w5).
+  The engine is also smaller for it: 30.0 KB gzipped with the schema check,
+  against 30.6 KB for 1.x core on zod 3. Messages stay in English without
+  touching the zod configuration of the app around it.
+
 - **URLs from a schema can no longer run script.** Links, redirects and media
   sources (thank-you `redirectUrl`, image `link`/`src`, video `src`, welcome
   and thank-you images, completion links, captured images) accept only
@@ -544,6 +550,10 @@ Zeichen" }`, with placeholders, or a function per key) or one function
   restored draft starts the path at the section it resumes on.
 
 ### Removed
+
+- **`FormEngineSchemaError.issues` are no longer zod objects.** Each is a
+  plain `{ path, message, code }` (exported type `SchemaIssue`), so a future
+  zod upgrade cannot change them. Default messages are zod 4's wording.
 
 - **The field-split deprecation notices and exports.** The split was
   cancelled (2026-11-25), and every field type stays. 1.x still warned, in

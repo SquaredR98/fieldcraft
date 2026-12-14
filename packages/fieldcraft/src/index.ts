@@ -156,6 +156,7 @@ export type { ValidatorRegistry, ValidatorMetadata } from "./validators/registry
 
 // Schema Validation
 export { validateSchema, FormEngineSchemaError } from "./schema/schema-validator";
+export type { SchemaIssue } from "./schema/schema-validator";
 
 // Utils
 export { deepEqual } from "./utils/deep-equal";

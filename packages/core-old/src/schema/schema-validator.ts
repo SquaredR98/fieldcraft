@@ -428,6 +428,33 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
   return errors;
 }
 
+// ---- Size guard ----
+
+/** Far above any real form (1,000 questions use about 30,000 values). */
+export const MAX_SCHEMA_VALUES = 200_000;
+
+/**
+ * zod 3 records an issue for every failing array item with no cap
+ * (GHSA-mrhx-c7xc-m3w5), so an oversized schema can exhaust memory. Count
+ * the values first, stopping at the limit, and refuse before zod runs.
+ */
+function exceedsSize(input: unknown, limit: number): boolean {
+  const stack: unknown[] = [input];
+  const seen = new Set<object>();
+  let count = 1;
+  while (stack.length > 0) {
+    const value = stack.pop();
+    if (typeof value !== "object" || value === null || seen.has(value)) continue;
+    seen.add(value);
+    const children: unknown[] = Array.isArray(value) ? value : Object.values(value);
+    // Counted before pushing, so a huge array stops here, not on the stack.
+    count += children.length;
+    if (count > limit) return true;
+    for (const child of children) stack.push(child);
+  }
+  return false;
+}
+
 // ---- Public API ----
 
 /**
@@ -436,6 +463,16 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
  * Returns the schema itself, unchanged, on success.
  */
 export function validateSchema(schema: unknown): FormEngineSchema {
+  if (exceedsSize(schema, MAX_SCHEMA_VALUES)) {
+    throw new FormEngineSchemaError([
+      {
+        code: "custom",
+        path: [],
+        message: `Schema is too large: more than ${MAX_SCHEMA_VALUES.toLocaleString("en")} values`,
+      },
+    ]);
+  }
+
   // Step 1: Structural validation with Zod
   const result = formEngineSchemaZod.safeParse(schema);
   if (!result.success) {

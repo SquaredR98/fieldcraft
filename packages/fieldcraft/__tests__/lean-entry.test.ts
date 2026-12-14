@@ -24,6 +24,9 @@ function runtimeImports(file: string): string[] {
   return [...code.matchAll(pattern)].map((m) => m[1]);
 }
 
+// zod itself or any subpath of it (the engine imports zod/mini).
+const isZod = (spec: string) => spec === "zod" || spec.startsWith("zod/");
+
 function reachable(entry: string): { files: Set<string>; packages: Set<string> } {
   const files = new Set<string>();
   const packages = new Set<string>();
@@ -51,7 +54,7 @@ describe("the /lean entry", () => {
   const relative = [...files].map((f) => f.slice(src.length + 1).replace(/\\/g, "/"));
 
   it("never imports zod", () => {
-    expect([...packages]).not.toContain("zod");
+    expect([...packages].filter(isZod)).toEqual([]);
   });
 
   it("never reaches the authoring-schema validator or the compiler", () => {
@@ -66,7 +69,7 @@ describe("the /lean entry", () => {
 
   it("is checked against a graph the walker really sees (sanity)", () => {
     const main = reachable(resolve(src, "index.ts"));
-    expect([...main.packages]).toContain("zod");
+    expect([...main.packages].some(isZod)).toBe(true);
   });
 });
 

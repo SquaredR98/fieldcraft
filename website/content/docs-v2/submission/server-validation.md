@@ -24,6 +24,23 @@ try {
 }
 ```
 
+### Reading the problems
+
+`error.issues` lists each problem as a plain object, to show next to a schema editor or return from an API:
+
+```ts
+import type { SchemaIssue } from '@squaredr/fieldcraft'
+
+// { path: ['sections', 0, 'questions', 2, 'type'],
+//   message: 'Invalid input: expected string, received number',
+//   code: 'invalid_type' }
+error.issues.forEach((issue: SchemaIssue) => {
+  console.log(issue.path.join('.'), issue.message)
+})
+```
+
+`path` is empty for problems with the whole schema, such as a duplicate id (`code: 'custom'`). The shape is FieldCraft's own: in 1.x, `issues` were zod's objects, which carried extra fields.
+
 ### What it checks
 
 | Check | Description |
@@ -64,7 +81,7 @@ export async function POST(req: Request) {
     return Response.json({ success: true })
   } catch (error) {
     if (error instanceof FormEngineSchemaError) {
-      return Response.json({ error: error.message }, { status: 400 })
+      return Response.json({ error: error.message, issues: error.issues }, { status: 400 })
     }
     throw error
   }

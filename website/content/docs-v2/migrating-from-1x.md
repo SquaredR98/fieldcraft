@@ -78,6 +78,7 @@ Check these if your forms use them:
 - **Section cards have a hairline border** in the theme's border colour (`theme.colors.border`). In 1.x a card was only a background and a faint shadow, so it disappeared on a page the same colour as the card. If you styled your own border around sections, remove one of the two.
 - **Back follows the path the respondent took** in stepped mode, rather than the list of sections visited.
 - **Drafts save the path**, so a resumed form opens at the exact step. Drafts saved by 1.x still load.
+- **`FormEngineSchemaError.issues` are plain `{ path, message, code }` objects** (type `SchemaIssue`). In 1.x they were zod's issue objects with extra fields such as `expected` or `minimum`; read only these three. The wording of the default messages changed too (`Invalid input: expected string, received number`), so do not match on message text. See [Server validation](/docs/submission/server-validation#reading-the-problems).
 
 ## New in 2.0
 
