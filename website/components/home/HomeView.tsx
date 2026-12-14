@@ -1,3 +1,4 @@
+import { ControlSection } from '@/components/home/ControlSection';
 import { DataSection } from '@/components/home/DataSection';
 import { Hero } from '@/components/home/Hero';
 
@@ -7,6 +8,7 @@ export function HomeView() {
     <>
       <Hero />
       <DataSection />
+      <ControlSection />
     </>
   );
 }

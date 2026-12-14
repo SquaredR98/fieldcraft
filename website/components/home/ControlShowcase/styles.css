@@ -1,0 +1,265 @@
+.fc-control {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fc-control__stage {
+  display: flex;
+  height: 520px;
+  min-height: 0;
+  padding: 10px 4px 4px;
+}
+
+.fc-control__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fc-control__seg {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.fc-control__seg button,
+.fc-control__toggle {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--soft);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-hover),
+    color var(--motion-hover);
+}
+
+.fc-control__toggle {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.fc-control__seg button:hover,
+.fc-control__toggle:hover {
+  color: var(--ink);
+}
+
+.fc-control__seg button[aria-pressed='true'],
+.fc-control__toggle[aria-expanded='true'] {
+  background: var(--wash);
+  color: var(--teal);
+}
+
+.fc-control__seg button:focus-visible,
+.fc-control__toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+@keyframes fc-control-code-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.fc-control__code {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  animation: fc-control-code-in 220ms ease-out;
+}
+
+.fc-control__code .fc-code-block {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.fc-control__tag {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--wash);
+  color: var(--teal);
+  font: 500 11.5px var(--font-mono);
+}
+
+/* ── Level 2: your brand's header and buttons ── */
+
+.fc-brand-header {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.fc-brand-header__mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 700 14px var(--font-display);
+}
+
+.fc-brand-header__name {
+  color: var(--foreground);
+  font: 700 15px var(--font-display);
+}
+
+.fc-brand-header__dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.fc-brand-header__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.fc-brand-header__dots i[data-on] {
+  width: 22px;
+  border-radius: 4px;
+  background: var(--primary);
+}
+
+.fc-brand-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 1rem;
+}
+
+.fc-brand-buttons button {
+  padding: 11px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 600 14px var(--font-display);
+  cursor: pointer;
+}
+
+.fc-brand-buttons button[data-ghost] {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+}
+
+/* ── Level 3: the same engine as a chat ── */
+
+.fc-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px 0 24px;
+  font-family: var(--font-body);
+}
+
+.fc-chat__turn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fc-chat__bot {
+  align-self: flex-start;
+  max-width: 80%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--plate);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.fc-chat__me {
+  align-self: flex-end;
+  width: min(100%, 320px);
+  padding: 10px 14px;
+  border: 1px solid var(--teal-border);
+  border-radius: 16px 16px 4px 16px;
+  background: var(--wash);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: right;
+}
+
+.fc-chat__me:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
+.fc-chat__chips {
+  display: flex;
+  align-self: flex-end;
+  gap: 8px;
+}
+
+.fc-chat__chips button {
+  padding: 8px 14px;
+  border: 1px solid var(--teal-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--teal);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+
+.fc-chat__chips button[aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--teal-on);
+}
+
+.fc-chat__error {
+  align-self: flex-end;
+  margin: 0;
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+.fc-chat__send {
+  align-self: flex-end;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--teal-on);
+  font: 600 14px var(--font-display);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .fc-control__stage {
+    height: 560px;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft";
 import { ADDRESS_FORMATS, COUNTRIES } from "@squaredr/fieldcraft/data";
 import { FormRenderer } from "@squaredr/fieldcraft/react";
@@ -23,6 +23,13 @@ type Props = {
   sizes?: Partial<Record<Device, DeviceSize | ((room: BoxSize) => DeviceSize)>>;
   /** Shrink a device larger than the canvas to fit (default). Off: draw at 1:1, cut to the canvas. */
   scaleToFit?: boolean;
+  /** More props for the renderer: slots, messages, labels. */
+  rendererProps?: Omit<
+    Partial<ComponentProps<typeof FormRenderer>>,
+    "engine" | "theme" | "layout" | "data"
+  >;
+  /** Your own UI, drawn on the screen in place of the renderer. */
+  children?: ReactNode;
 };
 
 export function DeviceFrame({
@@ -33,6 +40,8 @@ export function DeviceFrame({
   override,
   sizes,
   scaleToFit = true,
+  rendererProps,
+  children,
 }: Props) {
   const { ref, box } = useBoxSize<HTMLDivElement>();
 
@@ -80,15 +89,17 @@ export function DeviceFrame({
               )}
               <div className="fc-pg-device__viewport">
                 <section className="fc-pg-device__screen" aria-label="Form">
-                  {engine && (
-                    <FormRenderer
-                      key={runId}
-                      engine={engine}
-                      theme={theme}
-                      layout={override?.layout ?? stage.layout}
-                      data={REFERENCE_DATA}
-                    />
-                  )}
+                  {children ??
+                    (engine && (
+                      <FormRenderer
+                        key={runId}
+                        {...rendererProps}
+                        engine={engine}
+                        theme={theme}
+                        layout={override?.layout ?? stage.layout}
+                        data={REFERENCE_DATA}
+                      />
+                    ))}
                 </section>
               </div>
               {stage.device === "phone" && (
