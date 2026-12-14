@@ -129,6 +129,8 @@ validation: [
 ]
 ```
 
+The engine refuses a regex that repeats a group ending in an open-ended repeat, such as `(a+)+` or `(\w+\s?)+`: on some answers it takes exponential time, so one respondent could stall a server that checks submissions. `validateSchema` names the regex. End each repeat with a fixed character instead, as in `([a-z]+\.)+`. This catches the common shape, not every slow regex, so keep patterns simple. An answer over 10,000 characters is not tested and fails the rule; limit long text with `maxLength`. The same applies to the `matches` condition operators.
+
 ### Numeric bounds
 
 ```ts

@@ -4,6 +4,7 @@ import * as z from "zod/mini";
 // every zod schema in the host app too.
 import en from "zod/v4/locales/en.js";
 import type { FormEngineSchema } from "../types/schema";
+import { hasNestedRepeat } from "../utils/safe-regex";
 import { textRefs } from "../engine/interpolate";
 
 // ---- Non-input types (content/visual blocks that don't collect user input) ----
@@ -335,6 +336,26 @@ export class FormEngineSchemaError extends Error {
 
 // ---- Cross-field validations ----
 
+/** Every schema regex (pattern rules, `matches` conditions) with a nested repeat. */
+function unsafeRegexes(schema: unknown): string[] {
+  const found: string[] = [];
+  const stack: unknown[] = [schema];
+  while (stack.length > 0) {
+    const node = stack.pop();
+    if (typeof node !== "object" || node === null) continue;
+    const o = node as Record<string, unknown>;
+    const source =
+      o.type === "pattern" && typeof o.regex === "string"
+        ? o.regex
+        : (o.operator === "matches" || o.operator === "matchesRegex") && typeof o.value === "string"
+          ? o.value
+          : undefined;
+    if (source !== undefined && hasNestedRepeat(source)) found.push(source);
+    stack.push(...Object.values(o));
+  }
+  return found;
+}
+
 // Answers are kept in objects keyed by these ids, where these keys are unsafe.
 const RESERVED_IDS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -342,6 +363,14 @@ function validateCrossReferences(schema: FormEngineSchema): string[] {
   const errors: string[] = [];
   const sectionIds = new Set<string>();
   const questionIds = new Set<string>();
+
+  for (const source of unsafeRegexes(schema)) {
+    errors.push(
+      `Regex "${source}" has a nested repeat (a repeated group ending in +, * or {n,}): ` +
+        "it can take exponential time on some answers. End each repeat with a fixed " +
+        "character, as in ([a-z]+\\.)+, or drop the outer repeat",
+    );
+  }
 
   // Collect all IDs and check for duplicates
   for (const section of schema.sections) {

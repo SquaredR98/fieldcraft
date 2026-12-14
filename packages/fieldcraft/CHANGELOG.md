@@ -13,6 +13,12 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **Slow schema regexes are refused.** A regex that repeats a group ending
+  in an open-ended repeat, such as `(a+)+`, takes exponential time on some
+  answers: `validateSchema` refuses it in pattern rules and `matches`
+  conditions, and the engine does not run one it meets anyway. An answer over
+  10,000 characters is not tested against a schema regex.
+
 - **Video embeds are sandboxed.** YouTube and Vimeo iframes get only what
   their players need (scripts, same-origin, presentation, popups), so an embed
   cannot navigate the page. A `poster` URL is checked like `src`, and `muted`

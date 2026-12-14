@@ -1,4 +1,5 @@
 import type { ValidationRule } from "../types/validation";
+import { testSchemaRegex } from "../utils/safe-regex";
 import type { ValidatorRegistry } from "./registry";
 import { validationMessage, type MessageVars, type ValidationMessageKey } from "./messages";
 
@@ -242,15 +243,7 @@ function validatePattern(
   say: Say,
 ): string | null {
   if (isEmpty(value)) return null;
-  try {
-    const re = new RegExp(regex, flags);
-    if (!re.test(String(value))) {
-      return say("pattern");
-    }
-  } catch {
-    return say("pattern");
-  }
-  return null;
+  return testSchemaRegex(regex, flags, String(value)) ? null : say("pattern");
 }
 
 /**

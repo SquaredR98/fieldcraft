@@ -73,7 +73,7 @@ Compound conditions nest arbitrarily — you can put `AND` inside `OR` inside `A
 | `lengthGreaterThan` | has more than `value` characters or items | `{ field: 'bio', operator: 'lengthGreaterThan', value: 50 }` |
 | `lengthLessThan` | has fewer than `value` characters or items | `{ field: 'tags', operator: 'lengthLessThan', value: 4 }` |
 
-For a multi-select answer, use `arrayContains`, not `contains`: `contains` compares text. An empty list counts as given for `exists`; to test "nothing picked", use `{ operator: 'lengthLessThan', value: 1 }`. A regular expression that does not compile makes `matches` false.
+For a multi-select answer, use `arrayContains`, not `contains`: `contains` compares text. An empty list counts as given for `exists`; to test "nothing picked", use `{ operator: 'lengthLessThan', value: 1 }`. A regular expression that does not compile makes `matches` false, as does one with a nested repeat (see [Regex pattern](/docs/core-concepts/validation#regex-pattern)) or an answer over 10,000 characters.
 
 ## Where conditions are used
 

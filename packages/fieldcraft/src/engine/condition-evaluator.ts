@@ -1,4 +1,5 @@
 import type { ConditionExpression, ConditionOperator } from "../types/conditions";
+import { testSchemaRegex } from "../utils/safe-regex";
 
 /**
  * Evaluates a condition expression against current form values.
@@ -123,14 +124,8 @@ function evaluateOperator(
     }
 
     case "matches":
-    case "matchesRegex": {
-      try {
-        const regex = new RegExp(String(conditionValue ?? ""));
-        return regex.test(String(fieldValue ?? ""));
-      } catch {
-        return false;
-      }
-    }
+    case "matchesRegex":
+      return testSchemaRegex(String(conditionValue ?? ""), undefined, String(fieldValue ?? ""));
 
     case "dateAfter": {
       const fieldDate = toDate(fieldValue);

@@ -124,6 +124,8 @@ function evaluateOperator(
 
     case "matches":
     case "matchesRegex": {
+      // An answer over 10,000 characters is not tested: it bounds a slow regex.
+      if (String(fieldValue ?? "").length > 10_000) return false;
       try {
         const regex = new RegExp(String(conditionValue ?? ""));
         return regex.test(String(fieldValue ?? ""));

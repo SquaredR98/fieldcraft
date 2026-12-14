@@ -100,6 +100,8 @@ validation: [
 ]
 ```
 
+From 1.14.0, an answer over 10,000 characters is not tested and fails the rule (and is false for `matches` conditions): it bounds how long a slow regex can take. Avoid regexes that repeat a group ending in `+` or `*`, such as `(a+)+`: on some answers they take exponential time.
+
 ### Numeric bounds
 
 ```ts

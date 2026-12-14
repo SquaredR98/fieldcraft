@@ -235,6 +235,8 @@ function validatePattern(
   message?: string,
 ): string | null {
   if (isEmpty(value)) return null;
+  // An answer over 10,000 characters is not tested: it bounds a slow regex.
+  if (String(value).length > 10_000) return message ?? "Invalid format";
   try {
     const re = new RegExp(regex, flags);
     if (!re.test(String(value))) {

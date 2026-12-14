@@ -20,6 +20,10 @@ turn it off.
 
 ### Security
 
+- **An answer over 10,000 characters is not tested against a schema regex**
+  (pattern rules fail it, `matches` conditions are false), bounding how long a
+  slow regex can take on a server checking submissions.
+
 - **`validateSchema` refuses `__proto__`, `constructor` and `prototype` as
   section and question ids**: answers are kept in objects keyed by these ids,
   where those keys are unsafe.
