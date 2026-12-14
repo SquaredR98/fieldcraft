@@ -55,13 +55,13 @@ export const metadata: Metadata = {
     siteName: 'FieldCraft',
     title: 'FieldCraft — Schema-driven form engine for React',
     description:
-      'Define a form once in JSON — 18 input field types, conditional logic, multi-step navigation, validation, and submission. Open source, MIT licensed.',
+      'Define a form once in JSON — 34 input field types, conditional logic, multi-step navigation, validation, and submission. Open source, MIT licensed.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'FieldCraft — Schema-driven form engine for React',
     description:
-      'Define a form once in JSON — 18 input field types, conditional logic, multi-step navigation, validation, and submission. Open source, MIT licensed.',
+      'Define a form once in JSON — 34 input field types, conditional logic, multi-step navigation, validation, and submission. Open source, MIT licensed.',
   },
 };
 
@@ -76,6 +76,9 @@ export default function RootLayout({
       /* In the markup, not applied after hydration — this is what the
          first paint reads. */
       data-theme="dark"
+      /* globals.css scrolls smoothly for in-page links; this tells Next to
+         jump, not glide, when it scrolls to the top of a new page. */
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
     >
@@ -128,7 +131,10 @@ export default function RootLayout({
           the markup before any CSS loads. The light tokens are left
           untouched: this stops the switcher, it does not remove a theme.
         */}
+        {/* fumadocs' own search dialog is off: the docs top bar has its
+            own, which searches only the version being read. */}
         <RootProvider
+          search={{ enabled: false }}
           theme={{
             attribute: 'data-theme',
             storageKey: 'fieldcraft-theme',

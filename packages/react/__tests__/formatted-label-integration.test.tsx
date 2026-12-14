@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { FormEngineRenderer } from "../src/components/FormEngineRenderer";
 
 /**
@@ -45,14 +45,14 @@ describe("formatted labels through the real renderer", () => {
 
     // The label still points at the input — the whole reason formatting lives
     // on the question rather than in a block beside it.
-    expect(container.querySelector("label")).toHaveAttribute("for", "q1");
+    expect(container.querySelector("label")?.getAttribute("for")).toMatch(/q1$/);
   });
 
   it("formats help text too", () => {
     const { container } = render(
       <FormEngineRenderer schema={schema} onSubmit={vi.fn()} />,
     );
-    expect(container.querySelector("#q1-help em")?.textContent).toBe("your");
+    expect(container.querySelector('[id$="q1-help"] em')?.textContent).toBe("your");
   });
 
   it("leaves an unformatted label literal", () => {

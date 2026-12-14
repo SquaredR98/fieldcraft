@@ -1,4 +1,4 @@
-import type { SectionHeaderConfig } from "@squaredr/fieldcraft-core";
+import type { SectionHeaderConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { cn } from "../../utils/cn";
 

@@ -26,7 +26,7 @@ showIf: { field: 'role', operator: 'eq', value: 'developer' }
 
 ```ts
 type ConditionExpression = {
-  combine: 'and' | 'or'
+  combine: 'AND' | 'OR'
   conditions: ConditionExpression[]    // Recursive — can nest arbitrarily
 }
 ```
@@ -34,7 +34,7 @@ type ConditionExpression = {
 ```ts
 // Show when role is developer AND experience is 5+ years
 showIf: {
-  combine: 'and',
+  combine: 'AND',
   conditions: [
     { field: 'role', operator: 'eq', value: 'developer' },
     { field: 'years_experience', operator: 'gte', value: 5 },

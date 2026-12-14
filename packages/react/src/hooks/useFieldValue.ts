@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useCallback } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 
 /**
  * Subscribes to a single field's current value inside the engine state.

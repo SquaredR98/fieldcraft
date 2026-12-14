@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import type { DropdownConfig } from "@squaredr/fieldcraft-core";
+import type { DropdownConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -8,6 +8,8 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 const OTHER_VALUE = "__fc_other__";
 
@@ -22,6 +24,8 @@ export function DropdownField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as DropdownConfig | undefined;
   const options = field.options ?? [];
   const hasError = !!(touched && error?.length);
@@ -95,7 +99,7 @@ export function DropdownField({
           onBlur={onBlur}
           onFocus={onFocus}
         >
-          <SelectValue placeholder={field.placeholder ?? "Select..."} />
+          <SelectValue placeholder={field.placeholder ?? t("choice.select")} />
         </SelectTrigger>
         <SelectContent>
           {options.map((opt) => (
@@ -103,14 +107,14 @@ export function DropdownField({
               {opt.label}
             </SelectItem>
           ))}
-          {allowOther && <SelectItem value={OTHER_VALUE}>Other...</SelectItem>}
+          {allowOther && <SelectItem value={OTHER_VALUE}>{t("choice.otherOption")}</SelectItem>}
         </SelectContent>
       </Select>
       {isOtherSelected && (
         <Input
           type="text"
           value={current ?? ""}
-          placeholder="Please specify..."
+          placeholder={t("choice.otherPlaceholder")}
           className="mt-2"
           disabled={disabled || readonly}
           onChange={(e) => onChange(e.target.value)}
@@ -147,6 +151,7 @@ function MultiDropdown({
   onBlur: FieldProps["onBlur"];
   onFocus: FieldProps["onFocus"];
 }) {
+  const t = useText(fieldMessages);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const selected = Array.isArray(value) ? (value as string[]) : [];
@@ -170,10 +175,10 @@ function MultiDropdown({
 
   const summary =
     selectedLabels.length === 0
-      ? (field.placeholder ?? "Select...")
+      ? (field.placeholder ?? t("choice.select"))
       : selectedLabels.length <= 2
         ? selectedLabels.join(", ")
-        : `${selectedLabels.length} selected`;
+        : t("choice.selectedCount", { count: selectedLabels.length });
 
   return (
     <FieldWrapper field={field} error={error} touched={touched}>
@@ -220,7 +225,7 @@ function MultiDropdown({
           <div className="p-2">
             <Input
               type="text"
-              placeholder="Search..."
+              placeholder={t("choice.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-8 text-sm"
@@ -229,7 +234,7 @@ function MultiDropdown({
           </div>
           <div className="max-h-60 overflow-y-auto">
             {filtered.length === 0 && (
-              <p className="p-2 text-sm text-muted-foreground text-center">No results.</p>
+              <p className="p-2 text-sm text-muted-foreground text-center">{t("choice.noResults")}</p>
             )}
             {filtered.map((opt) => {
               const optVal = String(opt.value);
@@ -282,6 +287,7 @@ function SearchableDropdown({
   onBlur: FieldProps["onBlur"];
   onFocus: FieldProps["onFocus"];
 }) {
+  const t = useText(fieldMessages);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -313,7 +319,7 @@ function SearchableDropdown({
             onFocus={onFocus}
             type="button"
           >
-            {isOtherSelected ? value : (selectedLabel ?? field.placeholder ?? "Select...")}
+            {isOtherSelected ? value : (selectedLabel ?? field.placeholder ?? t("choice.select"))}
             <svg
               className="ml-2 size-4 shrink-0 opacity-50"
               viewBox="0 0 24 24"
@@ -329,7 +335,7 @@ function SearchableDropdown({
           <div className="p-2">
             <Input
               type="text"
-              placeholder="Search..."
+              placeholder={t("choice.search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-8 text-sm"
@@ -338,7 +344,7 @@ function SearchableDropdown({
           </div>
           <div className="max-h-60 overflow-y-auto">
             {filtered.length === 0 && !allowOther && (
-              <p className="p-2 text-sm text-muted-foreground text-center">No results.</p>
+              <p className="p-2 text-sm text-muted-foreground text-center">{t("choice.noResults")}</p>
             )}
             {filtered.map((opt) => {
               const isSelected = String(opt.value) === value;
@@ -382,7 +388,7 @@ function SearchableDropdown({
                 >
                   ✓
                 </span>
-                {search ? `Use "${search}"` : "Other..."}
+                {search ? t("choice.useTyped", { text: search }) : t("choice.otherOption")}
               </button>
             )}
           </div>
@@ -392,7 +398,7 @@ function SearchableDropdown({
         <Input
           type="text"
           value={value ?? ""}
-          placeholder="Please specify..."
+          placeholder={t("choice.otherPlaceholder")}
           className="mt-2"
           disabled={disabled || readonly}
           onChange={(e) => onChange(e.target.value)}

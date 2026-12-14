@@ -148,109 +148,6 @@
   @apply font-mono text-fc-2xs tracking-fc-mono-sm text-fc-muted flex gap-3;
 }
 
-/* ── Panels ──
-   `display: contents` so the two panels become direct grid items of
-   the CARD rather than children of a nested box. That is what lets the
-   1px gap between them come from the same grid that separates them
-   from the header — one continuous rule down and across, instead of a
-   nested container drawing its own.
-
-   The wrapper still exists in the markup because the tab bar and the
-   panels are siblings produced by one client component. */
-.fc-tpl-detail__panels {
-  display: contents;
-}
-
-/* ── Tab bar (mobile only) ── */
-.fc-tpl-detail__tabs {
-  @apply hidden;
-}
-
-/* ── Individual panels ──
-   Each carries its own ground so the card's rule colour shows only
-   through the 1px gaps. No borders: the gap IS the divider. */
-.fc-tpl-detail__panel {
-  @apply min-w-0;
-  background: var(--surface);
-}
-
-/* Schema panel — a flex column so the label stays put and the code
-   area below it is the only thing that scrolls.
-
-   The scrolling moved OFF this element and onto .fc-tpl-detail__schema
-   inside it. When the panel itself scrolled, the horizontal scrollbar
-   belonged to the full content height, so reaching it meant scrolling
-   to the bottom of the JSON first. Now the inner box is the scroll
-   container in both axes and its bar sits at the visible edge. */
-.fc-tpl-detail__panel--schema {
-  @apply flex flex-col overflow-hidden;
-  /* Match the sibling's height instead of expanding to content. */
-  height: 0;
-  min-height: 100%;
-}
-
-/* Preview panel — drives the row height. A flex column too, so its
-   label is measured the same way as the schema's. */
-.fc-tpl-detail__panel--form {
-  @apply flex flex-col overflow-visible;
-}
-
-/* Fixed height on BOTH labels. The preview label carries the mode
-   toggle — a bordered control — while the schema label holds only
-   text, so letting them size to content made the two panel heads sit
-   at different heights and the rule between the columns stepped.
-   py-3 is replaced by a height plus centring so the toggle no longer
-   drives the measurement. */
-.fc-tpl-detail__panel-label {
-  @apply font-mono text-[10.5px] tracking-[0.16em] uppercase text-fc-muted;
-  @apply sticky top-0 z-10 bg-fc-surface px-5 border-b border-fc-rule;
-  @apply flex items-center justify-between;
-  height: 46px;
-  flex: none;
-}
-
-.fc-tpl-detail__mode-toggle {
-  @apply flex gap-0 border border-fc-rule overflow-hidden rounded-full;
-}
-
-.fc-tpl-detail__mode-btn {
-  @apply px-2.5 py-1 text-[10px] tracking-fc-mono uppercase text-fc-muted bg-transparent border-0 cursor-pointer;
-  transition: color var(--motion-hover), background-color var(--motion-hover);
-}
-
-.fc-tpl-detail__mode-btn:not(:last-child) {
-  @apply border-r border-fc-rule;
-}
-
-.fc-tpl-detail__mode-btn:hover {
-  @apply text-fc-ink bg-fc-wash;
-}
-
-.fc-tpl-detail__mode-btn--active {
-  @apply text-fc-teal bg-fc-wash;
-}
-
-/* The scroll container: takes the height left by the label and scrolls
-   in both axes, so both bars sit at the panel's visible edges. */
-.fc-tpl-detail__schema {
-  @apply flex-1 min-h-0 overflow-auto;
-}
-
-/* The shared CodeBlock draws its own border on all four sides. Inside
-   a shared-border card that stacks against the 1px gap and reads as a
-   thicker, doubled rule. Neutralised HERE rather than in the shared
-   component, which still needs its border everywhere else it is used.
-   Its ground goes too — the panel already supplies --surface. */
-.fc-tpl-detail__schema .fc-code-block {
-  @apply border-0 overflow-visible;
-  background: transparent;
-}
-
-/* Form panel */
-.fc-tpl-detail__form {
-  @apply p-6;
-}
-
 /* ── Mobile ── */
 @media (max-width: 1023px) {
   .fc-tpl-detail__inner {
@@ -271,54 +168,76 @@
   .fc-tpl-detail__header {
     @apply p-6;
   }
+}
 
-  .fc-tpl-detail__panel,
-  .fc-tpl-detail__panel--schema,
-  .fc-tpl-detail__panel--form {
-    @apply overflow-visible;
+/* 2.0: the card fits the screen (the inner's top padding and the card's margin
+   above it, a little air below), so the mockup and the code never run past it. */
+.fc-tpl-detail__card[data-live] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: calc(100dvh - 8.5rem);
+  min-height: 620px;
+}
+
+.fc-tpl-detail__card[data-live] .fc-tpl-detail__header {
+  /* Compact, so the mockup gets the height: name on the left, what it is on the right. */
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  grid-template-areas:
+    'badge desc'
+    'title desc'
+    'back stats';
+  column-gap: clamp(24px, 4vw, 64px);
+  align-items: end;
+  padding-block: 20px;
+}
+
+.fc-tpl-detail__card[data-live] .fc-tpl-detail__badge {
+  grid-area: badge;
+  justify-self: start;
+  margin-bottom: 8px;
+}
+
+.fc-tpl-detail__card[data-live] .fc-tpl-detail__title {
+  grid-area: title;
+  margin-bottom: 4px;
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+
+.fc-tpl-detail__card[data-live] .fc-tpl-detail__breadcrumb {
+  grid-area: back;
+  margin: 0;
+}
+
+.fc-tpl-detail__card[data-live] .fc-tpl-detail__desc {
+  grid-area: desc;
+  align-self: end;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.fc-tpl-detail__card[data-live] .fc-tpl-detail__stats {
+  grid-area: stats;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .fc-tpl-detail__card[data-live] {
     height: auto;
     min-height: 0;
   }
 
-  /* The page scrolls here, not the panel, so the schema grows to its
-     content. overflow-y stays `auto` rather than `visible`: pairing
-     visible with auto is invalid and the browser computes it back to
-     auto anyway. With no height constraint there is nothing to scroll
-     vertically, so only the horizontal bar appears. */
-  .fc-tpl-detail__schema {
-    @apply flex-none overflow-x-auto;
+  .fc-tpl-detail__card[data-live] .fc-tpl-detail__header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'badge' 'title' 'back' 'desc' 'stats';
   }
 
-  /* Height released: one panel shows at a time here, so there is no
-     sibling to align with, and the toggle wraps below the label on
-     narrow screens — a fixed 46px would clip it. */
-  .fc-tpl-detail__panel-label {
-    @apply static bg-transparent px-6 pt-5 pb-0 border-b-0 mb-3 flex-wrap gap-2;
-    height: auto;
-  }
-
-  /* A grid row of the card, not a free-floating bar — so the 1px gap
-     separates it from the header above and the panel below, the same
-     as every other division in the card. */
-  .fc-tpl-detail__tabs {
-    @apply flex mb-0 px-6;
-    background: var(--surface);
-  }
-
-  .fc-tpl-detail__tab {
-    @apply font-mono text-[10.5px] tracking-[0.16em] uppercase text-fc-muted px-4 py-2.5 border-b-2 border-transparent cursor-pointer bg-transparent;
-    transition: color var(--motion-hover), border-color var(--motion-hover);
-  }
-
-  .fc-tpl-detail__tab:hover {
-    @apply text-fc-ink;
-  }
-
-  .fc-tpl-detail__tab--active {
-    @apply text-fc-teal border-fc-teal;
-  }
-
-  .fc-tpl-detail__panel--hidden {
-    @apply hidden;
+  .fc-tpl-detail__card[data-live] .fc-tpl-detail__desc {
+    margin-top: 12px;
   }
 }

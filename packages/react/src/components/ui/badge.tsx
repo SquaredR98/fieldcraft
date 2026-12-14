@@ -1,9 +1,15 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
-import { cn } from "@/utils/index"
+import { cn } from "../../utils/index"
+import type { VariantFunction } from "../../utils/variant-types"
 
+type BadgeVariantProps = {
+  variant?: "default" | "secondary" | "destructive" | "outline" | "ghost" | "link" | null
+}
+
+// Typed as our own contract, so cva's types stay out of the public declarations.
 const badgeVariants = cva(
   "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
   {
@@ -24,7 +30,7 @@ const badgeVariants = cva(
       variant: "default",
     },
   }
-)
+) as VariantFunction<BadgeVariantProps>
 
 function Badge({
   className,
@@ -32,7 +38,7 @@ function Badge({
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  BadgeVariantProps & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "span"
 
   return (

@@ -1,5 +1,6 @@
-import type { Section } from "@squaredr/fieldcraft-core";
+import type { Section } from "@squaredr/fieldcraft";
 import { cn } from "../utils/cn";
+import { useText } from "../messages/MessagesContext";
 
 export type SectionNavigationProps = {
   sections: Section[];
@@ -16,8 +17,10 @@ export function SectionNavigation({
   onJumpTo,
   className,
 }: SectionNavigationProps) {
+  const t = useText();
+
   return (
-    <nav className={cn(className)} aria-label="Form sections">
+    <nav className={cn(className)} aria-label={t("sections.label")}>
       <ol className="flex flex-col gap-1 list-none">
         {sections.map((section, index) => {
           const isCurrent = section.id === currentSectionId;

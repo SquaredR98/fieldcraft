@@ -5,7 +5,6 @@ import { ShortTextField } from "../components/fields/ShortTextField";
 import { LongTextField } from "../components/fields/LongTextField";
 import { EmailField } from "../components/fields/EmailField";
 import { PhoneField } from "../components/fields/PhoneField";
-import { PhoneInternationalField } from "../components/fields/PhoneInternationalField";
 import { UrlField } from "../components/fields/UrlField";
 import { LegalNameField } from "../components/fields/LegalNameField";
 
@@ -66,7 +65,8 @@ export const defaultRegistry: FieldRegistry = {
   long_text: LongTextField,
   email: EmailField,
   phone: PhoneField,
-  phone_international: PhoneInternationalField,
+  // An alias: one phone field (owner, 2026-12-12).
+  phone_international: PhoneField,
   url: UrlField,
   legal_name: LegalNameField,
 

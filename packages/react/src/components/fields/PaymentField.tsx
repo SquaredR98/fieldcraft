@@ -1,8 +1,10 @@
-import type { PaymentConfig } from "@squaredr/fieldcraft-core";
+import type { PaymentConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
 import { Badge } from "../ui/badge";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function PaymentField({
   field,
@@ -15,6 +17,8 @@ export function PaymentField({
   onBlur: _onBlur,
   onFocus: _onFocus,
 }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const hasError = !!(touched && error?.length);
   const config = field.config as PaymentConfig | undefined;
 
@@ -28,7 +32,7 @@ export function PaymentField({
               <line x1="1" y1="10" x2="23" y2="10" />
             </svg>
             <CardTitle className="text-sm font-medium">
-              Payment Checkout
+              {t("payment.title")}
             </CardTitle>
           </div>
           {config?.provider && (

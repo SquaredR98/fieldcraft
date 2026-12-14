@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useCallback } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 
 export type UseFormSubmitReturn = {
   submit: () => Promise<{ success: boolean }>;

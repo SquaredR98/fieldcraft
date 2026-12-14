@@ -3,7 +3,8 @@ import remarkGfm from 'remark-gfm';
 import rehypePrettyCode from 'rehype-pretty-code';
 import type { MDXComponents } from 'mdx/types';
 import { isValidElement, type ComponentPropsWithoutRef, type ReactNode } from 'react';
-import { BlogCodeBlock } from '../BlogCodeBlock';
+import { CodeWindow } from '@/components/shared/CodeWindow';
+import { extractText } from '@/utils/code/code-label';
 import './styles.css';
 
 function slugify(text: string): string {
@@ -44,9 +45,9 @@ const mdxComponents: MDXComponents = {
     if (!isCode) return <figure {...props} />;
 
     return (
-      <BlogCodeBlock language={figureLanguage(props.children)}>
+      <CodeWindow lang={figureLanguage(props.children)} code={extractText(props.children).trimEnd()}>
         {props.children}
-      </BlogCodeBlock>
+      </CodeWindow>
     );
   },
 };

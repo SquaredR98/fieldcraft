@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getAllPosts } from '@/lib/blog';
 import { getAllTemplateIds } from '@/lib/templates';
 import { source } from '@/lib/source';
+import { v2Live } from '@/lib/v2-release';
 
 const BASE_URL = 'https://fieldcraft.squaredr.tech';
 
@@ -40,6 +41,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    // Public with 2.0, like the playground itself (app/playground/layout.tsx).
+    ...(v2Live
+      ? [{ url: `${BASE_URL}/playground`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.8 }]
+      : []),
     {
       url: `${BASE_URL}/blog`,
       lastModified: now,

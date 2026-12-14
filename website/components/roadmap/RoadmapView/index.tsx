@@ -6,9 +6,9 @@ interface ChangelogViewProps {
 }
 
 const packageColors: Record<string, string> = {
+  fieldcraft: 'fc-roadmap__pkg--fieldcraft',
   core: 'fc-roadmap__pkg--core',
   react: 'fc-roadmap__pkg--react',
-  pro: 'fc-roadmap__pkg--pro',
 };
 
 const changeTypeLabels: Record<ChangeType, string> = {
@@ -80,6 +80,7 @@ export function ChangelogView({ entries }: ChangelogViewProps) {
                     v{entry.version}
                   </span>
                   <PackageBadge pkg={entry.package} />
+                  {entry.unreleased && <span className="fc-roadmap__unreleased">Not on npm</span>}
                 </div>
                 <span className="fc-roadmap__date">
                   {formatDate(entry.date)}

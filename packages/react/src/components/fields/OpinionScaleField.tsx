@@ -1,4 +1,5 @@
-import type { OpinionScaleConfig } from "@squaredr/fieldcraft-core";
+import { onRadioGroupKeyDown, radioTabIndex } from "../../utils/radio-keys";
+import type { OpinionScaleConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
@@ -17,9 +18,9 @@ export function OpinionScaleField({ field, value, error, touched, disabled, read
 
   return (
     <FieldWrapper field={field} error={error} touched={touched} composite>
-      <div className="flex flex-col gap-2" role="radiogroup" {...groupAria(field, hasError)} onFocus={onFocus}>
+      <div className="flex flex-col gap-2" role="radiogroup" {...groupAria(field, hasError)} onFocus={onFocus} onKeyDown={onRadioGroupKeyDown}>
         <div className="flex gap-1">
-          {steps.map((n) => {
+          {steps.map((n, index) => {
             const isSelected = current === n;
             return (
               <Button
@@ -27,6 +28,7 @@ export function OpinionScaleField({ field, value, error, touched, disabled, read
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={radioTabIndex(isSelected, index, current !== undefined && current !== null)}
                 variant={isSelected ? "default" : "outline"}
                 size="sm"
                 className={cn(

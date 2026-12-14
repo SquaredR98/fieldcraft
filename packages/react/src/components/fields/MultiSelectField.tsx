@@ -1,11 +1,17 @@
 import { useState } from "react";
-import type { MultiSelectConfig } from "@squaredr/fieldcraft-core";
+import type { MultiSelectConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { cn } from "../../utils/cn";
+import { useLayout } from "../../layouts/LayoutContext";
+import { choiceKey } from "../../utils/choice-keys";
+import { useSlots } from "../../slots/SlotsContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
+import { fieldDomId } from "../../hooks/useDomId";
 
 const LAYOUT_CLASSES: Record<string, string> = {
   vertical: "flex flex-col gap-2",
@@ -13,15 +19,30 @@ const LAYOUT_CLASSES: Record<string, string> = {
   grid: "grid grid-cols-2 gap-2",
 };
 
-export function MultiSelectField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+export function MultiSelectField({
+  field,
+  value,
+  error,
+  touched,
+  disabled,
+  readonly,
+  onChange,
+  onBlur,
+  onFocus,
+}: FieldProps) {
+  const t = useText(fieldMessages);
+
   const hasError = !!(touched && error?.length);
   const config = field.config as MultiSelectConfig | undefined;
   const options = field.options ?? [];
   const selected = (value as (string | number | boolean)[]) ?? [];
   const maxSelections = config?.maxSelections;
-  const layout = config?.layout ?? "vertical";
+  // The field's own layout wins; otherwise the form's (vertical in card).
+  const frame = useLayout();
+  const { ChoiceKey } = useSlots();
+  const layout = config?.layout ?? frame.choices;
   const allowOther = config?.allowOther === true;
-  const otherLabel = config?.otherLabel ?? "Other";
+  const otherLabel = config?.otherLabel ?? t("choice.other");
 
   const optionValues = new Set(options.map((o) => String(o.value)));
   const otherValues = selected.filter((v) => !optionValues.has(String(v)));
@@ -35,9 +56,7 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
     } else if (selected.includes(optValue)) {
       next = selected.filter((v) => v !== optValue);
     } else {
-      const nonExclusive = selected.filter(
-        (v) => !options.find((o) => o.value === v)?.exclusive,
-      );
+      const nonExclusive = selected.filter((v) => !options.find((o) => o.value === v)?.exclusive);
       if (maxSelections && nonExclusive.length >= maxSelections) return;
       next = [...nonExclusive, optValue];
     }
@@ -58,22 +77,38 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
 
   return (
     <FieldWrapper field={field} error={error} touched={touched} composite>
-      <div className={LAYOUT_CLASSES[layout] ?? LAYOUT_CLASSES.vertical} role="group" {...groupAria(field, hasError)} onFocus={onFocus}>
-        {options.map((opt) => {
+      <div
+        className={LAYOUT_CLASSES[layout] ?? LAYOUT_CLASSES.vertical}
+        role="group"
+        {...groupAria(field, hasError)}
+        onFocus={onFocus}
+      >
+        {options.map((opt, index) => {
           const checked = selected.includes(opt.value);
-          const optId = `${field.id}-${opt.value}`;
+          const optId = `${fieldDomId(field)}-${opt.value}`;
           return (
             <Label
               key={String(opt.value)}
               htmlFor={optId}
               className={cn(
                 "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
-                checked
-                  ? "fc-option-active"
-                  : "border-input hover:bg-accent",
+                checked ? "fc-option-active" : "border-input hover:bg-accent",
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
+              {choiceKey(frame.keys, index) !== undefined && (
+                <span
+                  className={ChoiceKey ? undefined : "fc-choice-key"}
+                  data-slot="choice-key"
+                  aria-hidden="true"
+                >
+                  {ChoiceKey ? (
+                    <ChoiceKey label={choiceKey(frame.keys, index)!} index={index} selected={checked} />
+                  ) : (
+                    choiceKey(frame.keys, index)
+                  )}
+                </span>
+              )}
               <Checkbox
                 id={optId}
                 checked={checked}
@@ -94,17 +129,15 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
         })}
         {allowOther && (
           <Label
-            htmlFor={`${field.id}-other`}
+            htmlFor={`${fieldDomId(field)}-other`}
             className={cn(
               "flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors font-normal",
-              hasOtherSelected
-                ? "fc-option-active"
-                : "border-input hover:bg-accent",
+              hasOtherSelected ? "fc-option-active" : "border-input hover:bg-accent",
               disabled && "cursor-not-allowed opacity-50",
             )}
           >
             <Checkbox
-              id={`${field.id}-other`}
+              id={`${fieldDomId(field)}-other`}
               checked={hasOtherSelected}
               disabled={disabled || readonly}
               onCheckedChange={toggleOther}
@@ -114,7 +147,7 @@ export function MultiSelectField({ field, value, error, touched, disabled, reado
               <Input
                 type="text"
                 value={otherText}
-                placeholder="Please specify..."
+                placeholder={t("choice.otherPlaceholder")}
                 className="ml-2 h-7 text-sm flex-1"
                 disabled={disabled || readonly}
                 onClick={(e) => e.stopPropagation()}

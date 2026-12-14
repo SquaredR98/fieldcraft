@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { FormEngineRenderer } from "../src/components/FormEngineRenderer";
 
 /**
@@ -136,7 +136,8 @@ describe("REACT-11 — conversational mode", () => {
 
     fireEvent.submit(container.querySelector("form")!);
 
-    await waitFor(() => expect(screen.getByText("2 / 2")).toBeInTheDocument());
+    // The second question's own field, not the counter: showProgress is false.
+    await waitFor(() => expect(screen.getByLabelText("B")).toBeInTheDocument());
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

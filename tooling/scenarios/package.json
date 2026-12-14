@@ -1,0 +1,26 @@
+{
+  "name": "@squaredr/fieldcraft-scenarios",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@squaredr/eslint-config": "workspace:^",
+    "@squaredr/tsconfig": "workspace:*",
+    "eslint": "^9",
+    "prettier": "^3",
+    "typescript": "^5.5",
+    "vitest": "^2.0"
+  },
+  "description": "Shared form scenarios. Imports the engine's types by relative path, not as a dependency: the engine's tests use these scenarios, so a dependency would be a cycle."
+}

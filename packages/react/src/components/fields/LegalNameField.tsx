@@ -1,10 +1,15 @@
-import type { LegalNameConfig } from "@squaredr/fieldcraft-core";
+import type { LegalNameConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { FieldWrapper, fieldAria } from "./FieldWrapper";
+import { FieldWrapper, fieldAria, groupAria } from "./FieldWrapper";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
+import { fieldDomId } from "../../hooks/useDomId";
 
 export function LegalNameField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as LegalNameConfig | undefined;
   const hasError = !!(touched && error?.length);
   const nameValue = (value as { first?: string; middle?: string; last?: string; suffix?: string }) ?? {};
@@ -16,15 +21,15 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
   };
 
   return (
-    <FieldWrapper field={field} error={error} touched={touched}>
-      <div className="flex gap-3">
+    <FieldWrapper field={field} error={error} touched={touched} composite>
+      <div className="flex gap-3" role="group" {...groupAria(field, hasError)}>
         <div className="flex flex-col gap-1.5 flex-1">
-          <Label htmlFor={`${field.id}-first`} className="text-xs">
-            First name
+          <Label htmlFor={`${fieldDomId(field)}-first`} className="text-xs">
+            {t("name.first")}
           </Label>
           <Input
             {...fieldAria(field, hasError)}
-            id={`${field.id}-first`}
+            id={`${fieldDomId(field)}-first`}
             type="text"
             value={nameValue.first ?? ""}
             disabled={disabled}
@@ -37,12 +42,12 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
         </div>
         {showMiddle && (
           <div className="flex flex-col gap-1.5 flex-1">
-            <Label htmlFor={`${field.id}-middle`} className="text-xs">
-              Middle name
+            <Label htmlFor={`${fieldDomId(field)}-middle`} className="text-xs">
+              {t("name.middle")}
             </Label>
             <Input
               {...fieldAria(field, hasError)}
-              id={`${field.id}-middle`}
+              id={`${fieldDomId(field)}-middle`}
               type="text"
               value={nameValue.middle ?? ""}
               disabled={disabled}
@@ -55,12 +60,12 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
           </div>
         )}
         <div className="flex flex-col gap-1.5 flex-1">
-          <Label htmlFor={`${field.id}-last`} className="text-xs">
-            Last name
+          <Label htmlFor={`${fieldDomId(field)}-last`} className="text-xs">
+            {t("name.last")}
           </Label>
           <Input
             {...fieldAria(field, hasError)}
-            id={`${field.id}-last`}
+            id={`${fieldDomId(field)}-last`}
             type="text"
             value={nameValue.last ?? ""}
             disabled={disabled}
@@ -73,14 +78,14 @@ export function LegalNameField({ field, value, error, touched, disabled, readonl
         </div>
         {showSuffix && (
           <div className="flex flex-col gap-1.5 w-24">
-            <Label htmlFor={`${field.id}-suffix`} className="text-xs">
-              Suffix
+            <Label htmlFor={`${fieldDomId(field)}-suffix`} className="text-xs">
+              {t("name.suffix")}
             </Label>
             <Input
               {...fieldAria(field, hasError)}
-              id={`${field.id}-suffix`}
+              id={`${fieldDomId(field)}-suffix`}
               type="text"
-              placeholder="Jr., Sr., III"
+              placeholder={t("name.suffixPlaceholder")}
               value={nameValue.suffix ?? ""}
               disabled={disabled}
               readOnly={readonly}

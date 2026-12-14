@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useFormEngine } from "../../src/hooks/useFormEngine";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 // useFormProgress reads from engine.getState() which is the same data
 // exposed by useFormEngine's `state`. Testing through useFormEngine avoids

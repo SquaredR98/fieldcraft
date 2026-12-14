@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useCallback, useRef } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 
 /**
  * Subscribes to the visibility state of all fields in the form.

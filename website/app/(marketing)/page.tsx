@@ -1,21 +1,18 @@
 import type { Metadata } from 'next';
-import { HomepageView } from '@/components/homepage/HomepageView';
-import { getAllTemplates, getTemplateById } from '@/lib/templates';
+import { HomeView } from '@/components/home/HomeView';
 import { changelog } from '@/lib/changelog';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://fieldcraft.squaredr.tech' },
   title: 'FieldCraft — Self-hosted form engine for React',
   description:
-    'Responses go straight from the browser to infrastructure you control — no vendor in the path. Schema-driven form engine for React with 18 input field types, conditional logic, multi-step forms and validation. MIT licensed.',
+    'Responses go straight from the browser to infrastructure you control — no vendor in the path. Schema-driven form engine for React with 34 input field types, conditional logic, multi-step forms and validation. MIT licensed.',
   openGraph: {
     title: 'FieldCraft — Self-hosted form engine for React',
     description:
-      'Your forms, your database, nobody in the middle. 18 input field types, conditional logic, multi-step navigation and validation, defined once in JSON. MIT licensed.',
+      'Your forms, your database, nobody in the middle. 34 input field types, conditional logic, multi-step navigation and validation, defined once in JSON. MIT licensed.',
   },
 };
-
-const showcaseIds = ['contact-form', 'feedback-survey', 'job-application'];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -24,7 +21,7 @@ const jsonLd = {
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Any',
   description:
-    'A self-hosted, schema-driven form engine for React. 18 input field types, validation, conditional logic, multi-step navigation, and draft persistence.',
+    'A self-hosted, schema-driven form engine for React. 34 input field types, validation, conditional logic, multi-step navigation, and draft persistence.',
   url: 'https://fieldcraft.squaredr.tech',
   author: {
     '@type': 'Organization',
@@ -40,19 +37,13 @@ const jsonLd = {
   programmingLanguage: ['TypeScript', 'React'],
 };
 
-export default async function HomePage() {
-  const showcaseTemplates = showcaseIds
-    .map((id) => getTemplateById(id))
-    .filter((t) => t !== undefined);
-
-  // Counted, not hardcoded — the showcase footer states how many exist
-  // beyond the three shown. See Rule 1 in CLAUDE.md.
-  const templateCount = getAllTemplates().length;
-
+export default function HomePage() {
   // Latest shipped release, newest first — drives the Status section.
-  const latest = [...changelog].sort((a, b) =>
-    b.date.localeCompare(a.date)
-  )[0];
+  // Only what reached npm: an unreleased entry is not a release.
+  const latest = changelog
+    .filter((entry) => !entry.unreleased)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest) throw new Error('lib/changelog.ts has no published release for the Status section');
 
   return (
     <>
@@ -60,13 +51,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomepageView
-        showcaseTemplates={showcaseTemplates}
-        templateCount={templateCount}
-        latestVersion={latest.version}
-        latestDate={latest.date}
-        latestPackage={latest.packageLabel}
-      />
+      <HomeView release={latest} />
     </>
   );
 }

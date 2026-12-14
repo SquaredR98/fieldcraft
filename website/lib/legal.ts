@@ -21,7 +21,7 @@ export const legalPages: LegalPage[] = [
   {
     slug: 'terms',
     title: 'Terms of Service',
-    lastUpdated: '2026-08-21',
+    lastUpdated: '2026-12-14',
     content: `
 <h2>1. What This Covers</h2>
 <p>These Terms of Service (&ldquo;Terms&rdquo;) govern your use of the FieldCraft npm packages, documentation, and the FieldCraft website at fieldcraft.squaredr.tech (collectively, &ldquo;the Service&rdquo;). By installing any FieldCraft package, visiting the website, or purchasing a licence, you agree to these Terms in full. If you do not agree, do not use the Service.</p>
@@ -30,7 +30,7 @@ export const legalPages: LegalPage[] = [
 <h2>2. The Software</h2>
 <p>FieldCraft is a JSON-driven form engine distributed as npm packages. It includes:</p>
 <ul>
-<li><strong>Open-source packages</strong> (<code>@squaredr/fieldcraft-core</code>, <code>@squaredr/fieldcraft-react</code>, <code>@squaredr/fieldcraft-adapters</code>, <code>@squaredr/fieldcraft-templates</code>) released under the <a href="/legal/license">MIT License</a>.</li>
+<li><strong>Open-source packages</strong> (<code>@squaredr/fieldcraft</code>, and the 1.x packages <code>@squaredr/fieldcraft-core</code>, <code>@squaredr/fieldcraft-react</code>, <code>@squaredr/fieldcraft-adapters</code> and <code>@squaredr/fieldcraft-templates</code>) released under the <a href="/legal/license">MIT License</a>.</li>
 <li><strong>Commercial packages</strong> (<code>@squaredr/fieldcraft-pro</code>) that require a paid licence for production use. The commercial software is licensed, not sold. All intellectual property rights remain with SquaredR.</li>
 </ul>
 
@@ -38,6 +38,7 @@ export const legalPages: LegalPage[] = [
 <p>The open-source packages are governed by the MIT License. Your rights and obligations for those packages are defined entirely by the MIT License &mdash; these Terms do not restrict or expand those rights.</p>
 
 <h2 id="pro-licence">4. FieldCraft Pro &mdash; Commercial Licence</h2>
+<p><strong>Note: FieldCraft Pro (<code>@squaredr/fieldcraft-pro</code>) will be discontinued soon.</strong> It is not currently offered for sale. The terms in this section continue to apply to any licence already purchased.</p>
 
 <h3>4.1 Licence Grant</h3>
 <p>Upon purchase, SquaredR grants you a revocable, non-exclusive, non-transferable, limited licence to use the FieldCraft Pro package (<code>@squaredr/fieldcraft-pro</code>) on <strong>one (1) production domain</strong> per licence key purchased. This licence is perpetual for the version purchased &mdash; you may continue to use the version you bought indefinitely.</p>
@@ -97,8 +98,6 @@ export const legalPages: LegalPage[] = [
 <li>The complete package is available on npm for free installation.</li>
 <li>Every component (FormBuilder, ResponseViewer, ThemeEditor) works fully on <code>localhost</code> and non-production environments.</li>
 <li>There is no time limit on evaluation. You can test for days, weeks, or months before deciding to buy.</li>
-<li>Live interactive demos are available on this website at <a href="/pro">/pro</a>.</li>
-<li>Full documentation and API reference are available at <a href="/docs">/docs</a>.</li>
 </ul>
 <p>By completing your purchase, you acknowledge that you have had ample opportunity to evaluate the software and that you are making an informed decision. The purchase price is for a production licence key only &mdash; not for the software itself, which you already have.</p>
 
@@ -201,14 +200,14 @@ export const legalPages: LegalPage[] = [
 <p>Questions about these Terms, licence enquiries, or dispute resolution:</p>
 <ul>
 <li>Email: <a href="mailto:hello@squaredr.tech">hello@squaredr.tech</a></li>
-<li>Website: <a href="/pro">/pro</a> (contact form)</li>
+<li>Website: <a href="/#build">the enquiry form</a> on the homepage</li>
 </ul>
     `.trim(),
   },
   {
     slug: 'privacy',
     title: 'Privacy Policy',
-    lastUpdated: '2026-08-21',
+    lastUpdated: '2026-12-14',
     content: `
 <h2>1. Who We Are</h2>
 <p>FieldCraft is maintained by <strong>SquaredR</strong>, based in India. For the purposes of data protection law (including the EU General Data Protection Regulation and the India Digital Personal Data Protection Act, 2023), SquaredR is the <strong>data controller</strong> for personal data collected through this website (contact form submissions and support correspondence). SquaredR does not store any personally identifiable information from licence purchases &mdash; buyer identity and payment data are held exclusively by Gumroad.</p>
@@ -223,8 +222,8 @@ export const legalPages: LegalPage[] = [
 <h3>3.1 Website Visits</h3>
 <p>The FieldCraft website does not:</p>
 <ul>
-<li>Set cookies (tracking, analytics, session, or otherwise).</li>
-<li>Run third-party tracking scripts (no Google Analytics, no Facebook Pixel, no ad networks).</li>
+<li>Set analytics cookies unless you accept them. Until you do, the only cookie it sets is <code>fc_consent</code>, which records your choice. Page-view analytics (Google Analytics) runs only with your consent: see <a href="#cookies">Section 3.7</a>.</li>
+<li>Run advertising or other third-party tracking scripts (no Facebook Pixel, no ad networks).</li>
 <li>Require user accounts or logins.</li>
 <li>Use fingerprinting or any other tracking technique.</li>
 </ul>
@@ -232,7 +231,7 @@ export const legalPages: LegalPage[] = [
 <p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; necessary for website security, stability, and abuse prevention. This processing is performed by Vercel as a data processor on our behalf.</p>
 
 <h3>3.2 Contact Form Submissions</h3>
-<p>The <a href="/pro">Pro page</a> includes a contact form built with FieldCraft itself. When you submit this form, we collect the information you provide (typically your name, email address, company, area of interest, and message).</p>
+<p>The homepage&rsquo;s <a href="/#build">custom builds section</a> includes an enquiry form built with FieldCraft itself. When you submit it, we collect the information you provide: what you need built, your name, your email address, and an optional message.</p>
 <p>Your submission is forwarded as an email via <strong>Resend</strong>, a third-party transactional email service. The email is sent from our verified domain (<code>noreply@squaredr.tech</code>) to our internal address. <strong>SquaredR does not operate a persistent mailbox or email inbox.</strong> Resend acts as a relay: it delivers the email and retains a copy on its infrastructure for up to <strong>thirty (30) days</strong>, after which it is automatically and permanently deleted by Resend. SquaredR does not separately store, back up, or archive contact form submissions in any database.</p>
 <p>This means that if you contact us, your name, email address, and message will exist only within the Resend platform for up to 30 days. If we have not read and responded to your enquiry within that window, the submission is permanently lost.</p>
 <p><strong>Purpose:</strong> To respond to your enquiry.</p>
@@ -270,15 +269,34 @@ export const legalPages: LegalPage[] = [
 <p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; necessary to provide support and resolve potential disputes.</p>
 
 <h3>3.6 npm Package Telemetry</h3>
-<p>The FieldCraft npm packages display a console banner showing the version number on first load. This is a local <code>console.log</code> statement only &mdash; no network request is made and no data is sent to SquaredR or any third party.</p>
-<p>The website hosts an optional, anonymous telemetry endpoint that counts aggregate installs. This endpoint receives <strong>no personally identifiable information</strong> &mdash; only a package name and version string. No IP addresses are logged by this endpoint. This telemetry can be fully disabled by setting the <code>FIELDCRAFT_TELEMETRY_DISABLED</code> environment variable before importing the package.</p>
-<p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; understanding aggregate adoption to prioritise development.</p>
+<p>The FieldCraft npm packages print a version banner to the developer console on first load. This is a local <code>console.log</code> only and sends nothing.</p>
+<p><strong>Usage telemetry.</strong> In <code>@squaredr/fieldcraft</code> (2.0) and from <code>@squaredr/fieldcraft-core</code> 1.12.0, the engine sends one usage event when a form engine is created on a <strong>server-side runtime</strong> (Node.js or an edge runtime) &mdash; for example during a build, a server-side render, or a test run. It is <strong>on by default</strong> in those environments. It <strong>never runs in a respondent&rsquo;s browser</strong> unless a developer explicitly enables it. Events are limited to one per form schema every 24 hours for each running process, and the first one prints a notice to the console explaining what is sent and how to turn it off.</p>
+<p>Each event contains only:</p>
+<ul>
+<li>a short identifier computed from the form schema&rsquo;s <code>id</code> (for example <code>fc_w2u5w4</code>) &mdash; the id itself is not sent. The identifier is a simple, non-cryptographic hash, so someone who already knows or guesses a schema id could match it;</li>
+<li>the number of fields and sections, and how many of each built-in field type the schema uses (field types you define yourself are counted together, not named);</li>
+<li>whether the schema uses conditions, calculated fields, drafts, scoring, submit adapters, or prefill;</li>
+<li>the FieldCraft version, the Node.js version, and the runtime type;</li>
+<li>whether the schema passed validation, and a timestamp.</li>
+</ul>
+<p>Events never contain form content: no labels, question text, answers, respondent data, file names, or environment variables.</p>
+<p><strong>Where it goes.</strong> Events are sent to <code>https://fieldcraft.squaredr.tech/api/telemetry</code>. That endpoint forwards a subset &mdash; core version, runtime, a field-count range, section count, schema validity, and three feature flags &mdash; to Google Analytics 4 through its server-side Measurement Protocol, using the identifier above as the GA4 client ID. The request to Google is made by our server, so Google does not receive your IP address. Events are not forwarded anywhere else.</p>
+<p><strong>IP addresses.</strong> The endpoint reads the sending machine&rsquo;s IP address only to rate-limit requests. It is held in memory for its one-minute rate-limit window and discarded after it; it is never written to storage or sent anywhere. Our hosting provider&rsquo;s standard request logs are described in section 3.1.</p>
+<p><strong>How to turn it off.</strong> Set the environment variable <code>FIELDCRAFT_TELEMETRY_ENABLED=false</code> (or <code>0</code>). When creating an engine directly, you can also pass <code>telemetry: false</code> to <code>createEngine()</code>. To see exactly what would be sent without sending anything, set <code>FIELDCRAFT_TELEMETRY_DEBUG=true</code>.</p>
+<p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; understanding aggregate adoption to prioritise development. Events contain no information about respondents and are not used to identify developers.</p>
 
 <h3 id="cookies">3.7 Cookies and Analytics Consent</h3>
-<p>This website uses <strong>Google Analytics</strong> (via Google Tag Manager) for basic page-view analytics only. We do <strong>not</strong> use Google Analytics for advertising, remarketing, user profiling, or cross-site tracking. Google Analytics uses cookies to distinguish unique visitors and track page views.</p>
+<p>This website uses <strong>Google Analytics</strong> (via Google Tag Manager) to count page views and a few actions on the site:</p>
+<ul>
+<li>copying the install command (the command copied);</li>
+<li>copying a code block (the block&rsquo;s file name or language, not its contents);</li>
+<li>switching a control in the playground (which control, and which option);</li>
+<li>sending the custom-build enquiry (only the kind of build chosen &mdash; never your name, email address or message).</li>
+</ul>
+<p>We do <strong>not</strong> use Google Analytics for advertising, remarketing, user profiling, or cross-site tracking. Google Analytics uses cookies to distinguish unique visitors and track page views.</p>
 <p>In compliance with the EU ePrivacy Directive, UK PECR, and Google&rsquo;s Consent Mode v2 requirements, analytics cookies are <strong>blocked by default</strong> until you provide explicit consent. When you first visit the site, a consent banner appears at the bottom of the page. You may:</p>
 <ul>
-<li><strong>Accept:</strong> Analytics cookies are enabled. Google Analytics receives anonymised page-view data (page URL, referrer, browser type, screen resolution, approximate geographic region). No personally identifiable information is collected or sent to Google.</li>
+<li><strong>Accept:</strong> Analytics cookies are enabled. Google Analytics receives anonymised page-view data (page URL, referrer, browser type, screen resolution, approximate geographic region) and the actions listed above. No personally identifiable information is collected or sent to Google.</li>
 <li><strong>Decline:</strong> Analytics cookies remain blocked. Google Analytics receives no data. Your choice is recorded in a cookie (<code>fc_consent</code>) so the banner does not reappear.</li>
 </ul>
 <p>The consent cookie (<code>fc_consent</code>) itself is a first-party, strictly necessary cookie that records your consent preference (granted or denied). It contains no personal data, does not track you, and expires after one (1) year. You can change your preference at any time by clearing the <code>fc_consent</code> cookie from your browser and reloading the page.</p>
@@ -292,7 +310,7 @@ export const legalPages: LegalPage[] = [
 <li>Collect or store credit card numbers, bank account details, or any payment instrument data.</li>
 <li>Maintain user accounts with email/password credentials. Your licence key and TOTP authenticator are your sole credentials.</li>
 <li>Access, collect, or store any data submitted through forms you build with FieldCraft. All form submission data stays on your infrastructure.</li>
-<li>Track your browsing behaviour across websites. On-site page-view analytics (Google Analytics) are consent-gated and anonymised &mdash; see <a href="#cookies">Section 3.7</a>.</li>
+<li>Track your browsing behaviour across websites. On-site analytics (Google Analytics) are consent-gated and anonymised &mdash; see <a href="#cookies">Section 3.7</a>.</li>
 <li>Log IP addresses during licence validation requests.</li>
 <li>Sell, rent, or share personal data with advertisers or data brokers.</li>
 <li>Create user profiles or segments for advertising purposes.</li>
@@ -310,7 +328,8 @@ export const legalPages: LegalPage[] = [
 <tr><td><strong>Vercel</strong></td><td>Website hosting</td><td>IP address, request metadata (server logs, auto-deleted after 24h)</td><td><a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a></td></tr>
 <tr><td><strong>Gumroad</strong></td><td>Payment processing and buyer identity</td><td>Name, email, payment details (held exclusively by Gumroad; SquaredR receives only a transaction reference ID)</td><td><a href="https://gumroad.com/privacy" target="_blank" rel="noopener noreferrer">Gumroad Privacy Policy</a></td></tr>
 <tr><td><strong>Resend</strong></td><td>Transactional email relay (contact form)</td><td>Name, email address, message content (retained for up to 30 days, then auto-deleted; no persistent mailbox)</td><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend Privacy Policy</a></td></tr>
-<tr><td><strong>Google Analytics</strong></td><td>Page-view analytics (consent-gated)</td><td>Anonymised page views, browser type, screen resolution, approximate region (only with your consent; no PII)</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></td></tr>
+<tr><td><strong>Google Analytics</strong></td><td>Site analytics (consent-gated)</td><td>Anonymised page views, browser type, screen resolution, approximate region, and the site actions listed in Section 3.7 (only with your consent; no PII)</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></td></tr>
+<tr><td><strong>Google Analytics</strong> (a separate property)</td><td>npm package telemetry</td><td>The subset described in Section 3.6, sent by our server: no IP address, no personal data</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></td></tr>
 <tr><td><strong>npm (GitHub/Microsoft)</strong></td><td>Package distribution</td><td>Standard registry access logs</td><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a></td></tr>
 </tbody>
 </table>
@@ -324,7 +343,7 @@ export const legalPages: LegalPage[] = [
 <li><strong>Vercel:</strong> EU Standard Contractual Clauses (SCCs) and EU-US Data Privacy Framework certification.</li>
 <li><strong>Gumroad:</strong> EU Standard Contractual Clauses (SCCs) as part of their terms of service.</li>
 <li><strong>Resend:</strong> EU-US Data Privacy Framework certification. Contact form data is retained for up to 30 days, then auto-deleted.</li>
-<li><strong>Google (Analytics):</strong> EU-US Data Privacy Framework certification. Analytics data is only transmitted with your explicit consent.</li>
+<li><strong>Google (Analytics):</strong> EU-US Data Privacy Framework certification. Website analytics data is only transmitted with your explicit consent. Package telemetry (Section 3.6) contains no personal data.</li>
 <li><strong>SquaredR (India):</strong> Where we process personal data of EEA residents, we rely on the EU Standard Contractual Clauses. India has not received an EU adequacy decision as of the date of this policy.</li>
 </ul>
 
@@ -403,7 +422,7 @@ export const legalPages: LegalPage[] = [
 <p>No method of transmission or storage is 100% secure. If we become aware of a data breach affecting personal data (e.g. contact form submissions or support correspondence), we will notify affected individuals and the relevant supervisory authorities as required by applicable law (including the Data Protection Board of India under the DPDP Act and supervisory authorities under the GDPR) without undue delay. A breach of our licence database would not constitute a personal data breach, as it contains no information that can identify a natural person.</p>
 
 <h2>12. Changes to This Policy</h2>
-<p>We may update this Privacy Policy if our data practices change (e.g. if we add analytics, a newsletter, or a new payment processor). Changes will be posted on this page with an updated &ldquo;Last updated&rdquo; date. Since SquaredR does not store email addresses, we cannot notify you directly of changes. For material changes, we will provide notice through Gumroad&rsquo;s product update notifications and through the FieldCraft Pro package itself (e.g. a console notice on update). Check this page periodically if you are concerned.</p>
+<p>We may update this Privacy Policy if our data practices change (e.g. if we add a newsletter or a new payment processor). Changes will be posted on this page with an updated &ldquo;Last updated&rdquo; date. Since SquaredR does not store email addresses, we cannot notify you directly of changes. For material changes, we will provide notice through Gumroad&rsquo;s product update notifications and through the FieldCraft Pro package itself (e.g. a console notice on update). Check this page periodically if you are concerned.</p>
 
 <h2>13. Grievance Officer (India DPDP Act)</h2>
 <p>In accordance with the Digital Personal Data Protection Act, 2023, the following person is designated as the Grievance Officer for the purposes of this policy:</p>
@@ -417,7 +436,7 @@ export const legalPages: LegalPage[] = [
 <p>For any questions, concerns, or requests related to this Privacy Policy or your personal data:</p>
 <ul>
 <li><strong>Email:</strong> <a href="mailto:hello@squaredr.tech">hello@squaredr.tech</a></li>
-<li><strong>Website:</strong> <a href="/pro">/pro</a> (contact form)</li>
+<li><strong>Website:</strong> <a href="/#build">the enquiry form</a> on the homepage</li>
 <li><strong>Subject line for data requests:</strong> &ldquo;Data Subject Request&rdquo;</li>
 </ul>
     `.trim(),

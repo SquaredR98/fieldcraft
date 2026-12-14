@@ -1,10 +1,15 @@
 import { useRef, useState } from "react";
-import type { ImageCaptureConfig } from "@squaredr/fieldcraft-core";
+import type { ImageCaptureConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
+import { safeUrl } from "../../utils/safe-url";
 
 export function ImageCaptureField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const hasError = !!(touched && error?.length);
   const config = field.config as ImageCaptureConfig | undefined;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -17,7 +22,7 @@ export function ImageCaptureField({ field, value, error, touched, disabled, read
     const file = fileList[0];
     const maxSizeMb = config?.maxSizeMb;
     if (maxSizeMb && maxSizeMb > 0 && file.size > maxSizeMb * 1024 * 1024) {
-      setSizeError(`File exceeds ${maxSizeMb} MB limit`);
+      setSizeError(t("image.tooLarge", { max: maxSizeMb }));
       return;
     }
     setSizeError(null);
@@ -46,7 +51,7 @@ export function ImageCaptureField({ field, value, error, touched, disabled, read
 
         {imageUrl ? (
           <div className="flex flex-col gap-2">
-            <img src={imageUrl} alt="Captured" className="max-w-full rounded-md border border-input" />
+            <img src={safeUrl(imageUrl, "media")} alt="Captured" className="max-w-full rounded-md border border-input" />
             <Button
               type="button"
               variant="outline"
@@ -54,7 +59,7 @@ export function ImageCaptureField({ field, value, error, touched, disabled, read
               onClick={() => onChange(undefined)}
               disabled={disabled || readonly}
             >
-              Remove
+              {t("image.remove")}
             </Button>
           </div>
         ) : (
@@ -63,7 +68,7 @@ export function ImageCaptureField({ field, value, error, touched, disabled, read
             onClick={() => inputRef.current?.click()}
             disabled={disabled || readonly}
           >
-            {allowGallery ? "Take photo or choose from gallery" : "Take photo"}
+            {allowGallery ? t("image.takeOrChoose") : t("image.takePhoto")}
           </Button>
         )}
         {sizeError && (

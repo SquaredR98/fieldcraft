@@ -1,10 +1,14 @@
 import { useRef, useEffect, useCallback } from "react";
-import type { SignatureConfig } from "@squaredr/fieldcraft-core";
+import type { SignatureConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function SignatureField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const hasError = !!(touched && error?.length);
   const config = field.config as SignatureConfig | undefined;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -94,7 +98,7 @@ export function SignatureField({ field, value, error, touched, disabled, readonl
           onTouchMove={draw}
           onTouchEnd={endDraw}
           onFocus={onFocus}
-          aria-label={`${field.label} signature pad`}
+          aria-label={t("signature.pad", { label: field.label })}
         />
         <Button
           type="button"
@@ -104,7 +108,7 @@ export function SignatureField({ field, value, error, touched, disabled, readonl
           onClick={clear}
           disabled={disabled || readonly}
         >
-          Clear signature
+          {t("signature.clear")}
         </Button>
       </div>
     </FieldWrapper>

@@ -1,0 +1,158 @@
+---
+title: "FieldCraft 2.0: One Schema, Eight Layouts"
+slug: "fieldcraft-2-0"
+date: "2026-12-14"
+description: "FieldCraft 2.0 is one package. The same typed schema now draws as eight layouts, from one question at a time on a phone to a dense back-office screen, and every part of the drawing can be yours."
+category: "Release"
+tags: ["fieldcraft", "react", "forms", "release", "2.0"]
+release: "2.0"
+---
+
+> **TL;DR**: FieldCraft 2.0 is one package, `@squaredr/fieldcraft`. Write a form once as a typed schema, then present it as any of eight layouts: a single question at a time, a guided application with a step rail, an app screen, a drawer, a dense back-office page. Use our renderer, swap any part of it, or draw everything yourself on the same engine. Coming from 1.x? The [migration guide](/docs/migrating-from-1x) covers every change, and the [1.x docs](/docs/v1) stay online.
+
+## Install
+
+```bash
+npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
+```
+
+One package replaces the four of 1.x. The engine is the package root; the React renderer, the field components, the reference data, the adapters and the templates are subpaths of it:
+
+| Import from | What is there |
+|---|---|
+| `@squaredr/fieldcraft` | The engine: `createEngine`, schema types, validation |
+| `@squaredr/fieldcraft/react` | `Form`, `FormRenderer`, the layouts, the hooks |
+| `@squaredr/fieldcraft/react/styles.css` | The stylesheet, scoped to the form |
+| `@squaredr/fieldcraft/data` | Country lists and address formats, only if you pass them in |
+| `@squaredr/fieldcraft/adapters/*` | Postgres, Supabase and webhook delivery |
+| `@squaredr/fieldcraft/templates` | 16 ready schemas |
+
+## One schema, eight layouts
+
+The schema says what the form asks. The layout says how it looks. In 1.x those were tied together; in 2.0 the layout is one prop.
+
+```tsx
+import type { FormEngineSchema } from '@squaredr/fieldcraft'
+import { Form } from '@squaredr/fieldcraft/react'
+import '@squaredr/fieldcraft/react/styles.css'
+
+const intake = {
+  id: 'intake',
+  version: '1.0.0',
+  title: 'Open an account',
+  submitAction: { type: 'callback' },
+  settings: { displayMode: 'stepped', review: true },
+  sections: [
+    {
+      id: 'you',
+      title: 'About you',
+      questions: [
+        { id: 'name', type: 'short_text', label: 'What should we call you?', required: true },
+        { id: 'email', type: 'email', label: 'Your work email, {{name|friend}}', required: true },
+      ],
+    },
+    {
+      id: 'plan',
+      title: 'Plan',
+      questions: [
+        {
+          id: 'plan',
+          type: 'single_select',
+          label: 'Which plan fits?',
+          required: true,
+          options: [
+            { value: 'starter', label: 'Starter' },
+            { value: 'team', label: 'Team' },
+          ],
+        },
+      ],
+    },
+  ],
+} satisfies FormEngineSchema
+
+export function Intake() {
+  return (
+    <Form
+      schema={intake}
+      layout="stepper"
+      onSubmit={async (response) => {
+        await fetch('/api/intake', { method: 'POST', body: JSON.stringify(response) })
+      }}
+    />
+  )
+}
+```
+
+Change `layout="stepper"` to any of the eight and the same form, with the same answers and the same rules, draws differently:
+
+| Layout | What it is for |
+|---|---|
+| `card` | The 1.x look, and the default |
+| `spread` | Wide screens: fields placed side by side on a 12-column grid |
+| `focus` | One question at a time, large and centred, with lettered choices picked by key |
+| `app-shell` | App screens like checkout or booking: title pinned above, actions pinned below |
+| `stepper` | A rail of steps with their status, clickable where the engine allows |
+| `split` | A side panel with the section's intro and the journey, fields beside it |
+| `embed` | Drop a form into any page with no frame around it |
+| `dialog` | Any modal or drawer, or the ready-made `FormDialog` |
+
+Every layout works on a phone. Buttons sit within reach at the bottom of the screen, the stepper and split panels become a strip, and a layout is a plain object you can adjust setting by setting. See [Layouts](/docs/react/layouts).
+
+## As much of the drawing as you want
+
+FieldCraft is a library, not a hosted product. Each part of the renderer can be replaced on its own:
+
+- **Words.** `messages` changes or translates every piece of renderer text, or connects an i18n library. `createEngine(schema, { messages })` does the same for validation messages. See [Messages](/docs/react/messages).
+- **Pieces.** `slots` replace the header, the buttons, the step rail, the side panel, the review summary or the step transition with your own components. See [Slots](/docs/react/slots).
+- **Everything.** `useField(engine, id)` gives a control you build yourself everything it needs, including the label and error wiring, so it stays accessible. `useStepProgress`, `useChapters` and `useStepNavigation` do the same for headers and footers. See [Hooks](/docs/react/hooks).
+
+The engine underneath does not change: validation, conditions, computed values and routing run the same however the form is drawn.
+
+## The details you would otherwise build
+
+- **A review step.** `settings.review: true` shows every answer, grouped by section with Edit, before Submit, in every layout.
+- **Answers in text.** `{{name}}` in labels, help text and screens, updated as the respondent types and escaped. See [Answers in text](/docs/core-concepts/answers-in-text).
+- **Loading that looks like the form.** While a step's content loads, a skeleton of that step appears in its own layout, then the step fades in.
+- **Addresses that fit the country.** Postcode, city, state and country in one row, with each country's own names (ZIP code, PIN code, Province), its states as a list, its postcode check, and the state picked from the postcode, all offline. 252 address formats. Address data: Google libaddressinput, CC BY 4.0.
+- **Answers follow the path.** Conditions read only the answers on the current path, and submit sends only those. An answer on a branch the respondent left is held, and comes back if they return.
+- **A step counter that tells the truth.** After a jump skips a section, the counter reads "Step 2 of 2", not "Step 3 of 3", and it updates as answers change the route.
+- **Screens that ask nothing.** Welcome screens, chapter cards and explainers can be steps of their own in a one-question-at-a-time form.
+- **Transitions.** Steps slide in by direction, and back slides the other way. Reduced motion is respected.
+
+## Your data still goes to you
+
+Responses go from the respondent's browser to your own endpoint or database, as they did in 1.x. The adapters are now part of the package (`@squaredr/fieldcraft/adapters/postgres`, `/supabase`, `/webhook`). Drafts save a second after the last change and resume on the same path after a reload.
+
+## Smaller where it counts
+
+A form now loads only the field types it uses, and only the layout pieces it uses. A three-field contact form does not download the signature pad, the date range picker or the stepper rail.
+
+## Fixed on the way
+
+- All 21 validation rule types load. Seven of them (`integer`, `positiveNumber`, `alphanumeric`, `noSpecialChars`, `minItems`, `maxItems`, `compareToField`) were in the 1.x types but rejected by the schema check.
+- `applyIf` runs a rule only while a condition holds, and `severity: "warning"` or `"info"` shows a message without blocking. Both were in the 1.x types and never worked.
+- The schema check no longer drops keys it does not list (`readonly`, `ariaLabel`, `metadata` and others).
+- Two forms on one page no longer share element ids.
+
+## Telemetry
+
+FieldCraft collects anonymous usage data (which field types are used, how large schemas get, which versions are live) to decide what to build next. **It is on by default on Node and edge runtimes, and off in the browser**, so it never sends anything from the people filling in your forms. The first event prints a one-time console notice. To turn it off, set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass `telemetry: false`. See [Telemetry](/docs/core-concepts/telemetry) for exactly what is sent.
+
+## Coming from 1.x
+
+Most apps change their install line and their imports:
+
+| 1.x | 2.0 |
+|---|---|
+| `@squaredr/fieldcraft-core` | `@squaredr/fieldcraft` |
+| `@squaredr/fieldcraft-react` | `@squaredr/fieldcraft/react` |
+| `@squaredr/fieldcraft-adapters` | `@squaredr/fieldcraft/adapters/postgres`, `/supabase`, `/webhook` |
+| `@squaredr/fieldcraft-templates` | `@squaredr/fieldcraft/templates` |
+
+`<FormEngineRenderer>` and `useFormEngine` still work. A few behaviours change on purpose: half-width fields now share a row, URL fields store `https://`, the phone field stores one string with its dial code, the Postgres drafts table needs two new columns, and webhook headers are now `X-FieldCraft-*`. The [migration guide](/docs/migrating-from-1x) lists every one, with what to check.
+
+The [1.x documentation](/docs/v1) stays online. The last 1.x feature releases, `@squaredr/fieldcraft-core` 1.14.0 and `@squaredr/fieldcraft-react` 1.15.0, are published today with the fixes above that apply to 1.x. From here, 1.x is maintained until 31 December 2027: security fixes and fixes for serious bugs, and no new features. Everything new lands in 2.0.
+
+## Try it
+
+Open the [playground](/playground) to switch one form between all eight layouts, on a phone or a desktop, in light or dark. The [docs](/docs) start from installation. If something breaks, [open an issue](https://github.com/SquaredR98/fieldcraft/issues). A bug report with the schema attached is the most useful thing you can send.

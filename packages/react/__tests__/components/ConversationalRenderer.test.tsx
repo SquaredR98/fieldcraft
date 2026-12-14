@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ConversationalRenderer } from "../../src/components/conversational/ConversationalRenderer";
-import { createEngine } from "@squaredr/fieldcraft-core";
+import { createEngine } from "@squaredr/fieldcraft";
 import { defaultRegistry } from "../../src/registry/default-registry";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 const conversationalSchema: FormEngineSchema = {
   id: "conversational-form",

@@ -1,0 +1,206 @@
+.fc-pg {
+  --pg-bg: #f4f7f8;
+  --pg-surface: #ffffff;
+  --pg-surface-2: #f7fafa;
+  --pg-ink: #12222a;
+  --pg-muted: #556870;
+  --pg-rule: #dce4e8;
+  --pg-dot: #d3dde0;
+  --pg-teal: #1f6b6e;
+  --pg-teal-on: #ffffff;
+  --pg-teal-border: #a9cbcb;
+  --pg-wash: #e4f0f0;
+  --pg-amber: #8f5206;
+  --pg-amber-wash: #fbf2e4;
+  --pg-amber-border: #d6ae75;
+  --pg-fail: #b04a3c;
+  --pg-fail-wash: #fbefed;
+  --pg-path: #2f4b86;
+  --pg-path-wash: #e7ecf7;
+  --pg-shadow: 0 1px 2px rgba(15, 26, 31, 0.06), 0 16px 36px -16px rgba(15, 26, 31, 0.22);
+  --pg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pg-fast: var(--pg-fast);
+  --pg-base: 240ms;
+  --pg-slow: 320ms;
+
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--pg-bg);
+  color: var(--pg-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fc-pg[data-scheme="dark"] {
+  --pg-bg: #0f1a1f;
+  --pg-surface: #16242a;
+  --pg-surface-2: #132026;
+  --pg-ink: #e8eff1;
+  --pg-muted: #93a7ae;
+  --pg-rule: #2a3b42;
+  --pg-dot: #1d2d33;
+  --pg-teal: #63bdb4;
+  --pg-teal-on: #0f1a1f;
+  --pg-teal-border: #2f5a57;
+  --pg-wash: #18302f;
+  --pg-amber: #e0a94f;
+  --pg-amber-wash: #2a2416;
+  --pg-amber-border: #6b5428;
+  --pg-fail: #e08072;
+  --pg-fail-wash: #2a1d1b;
+  --pg-path: #9db4e6;
+  --pg-path-wash: #1c2740;
+  --pg-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -16px rgba(0, 0, 0, 0.6);
+}
+
+.fc-pg *,
+.fc-pg *::before,
+.fc-pg *::after {
+  box-sizing: border-box;
+}
+
+:where(.fc-pg) :where(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.fc-pg) :where(ul, ol) {
+  list-style: none;
+}
+
+.fc-pg :where(button, a):focus-visible {
+  outline: 2px solid var(--pg-teal);
+  outline-offset: 2px;
+}
+
+@keyframes fc-pg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.fc-pg-enter {
+  animation: fc-pg-enter var(--pg-base) var(--pg-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-pg *,
+  .fc-pg *::before,
+  .fc-pg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.fc-pg-eyebrow {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-teal);
+}
+
+.fc-pg-body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 360px;
+  min-height: 0;
+}
+
+.fc-pg[data-view="present"] .fc-pg-body {
+  display: flex;
+}
+
+@keyframes fc-pg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--pg-base, 240ms);
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ── Phones (data-compact): one column. The page scrolls, the stage takes the
+   screen below the top bar, the inspector follows it, and the scenario or
+   layout list slides in as a drawer from the menu button. ── */
+
+.fc-pg[data-compact] {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  font-size: 13.5px;
+}
+
+.fc-pg[data-compact] .fc-pg-body {
+  display: block;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.fc-pg[data-compact] :is(.fc-pg-list, .fc-pg-layouts) {
+  position: fixed;
+  top: 56px;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  width: min(320px, 86vw);
+  border-right: 1px solid var(--pg-rule);
+  box-shadow: var(--pg-shadow);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--pg-base) var(--pg-ease),
+    visibility 0s linear var(--pg-base);
+}
+
+.fc-pg[data-compact][data-nav="open"] :is(.fc-pg-list, .fc-pg-layouts) {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--pg-base) var(--pg-ease);
+}
+
+.fc-pg-scrim {
+  position: fixed;
+  inset: 56px 0 0;
+  z-index: 44;
+  border: 0;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.fc-pg[data-compact] :is(.fc-pg-stage, .fc-pg-lstage) {
+  /* Leaves a strip below the form for the floating controls button, so it
+     never sits over the form's own buttons. */
+  height: calc(100dvh - 56px - 76px - env(safe-area-inset-bottom));
+}
+
+.fc-pg[data-compact] :is(.fc-pg-side, .fc-pg-linfo) {
+  border-top: 1px solid var(--pg-rule);
+  border-left: 0;
+}
+
+.fc-pg[data-compact] .fc-pg-present {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 16px;
+}
+
+.fc-pg[data-compact] .fc-pg-present__device {
+  height: calc(100dvh - 96px);
+}
+
+.fc-pg[data-compact] .fc-pg-present__title {
+  font-size: 30px;
+}
+
+.fc-pg[data-compact] .fc-pg-present__lede {
+  font-size: 16px;
+}
+
+.fc-pg[data-compact] .fc-pg-present__device {
+  height: min(720px, calc(100dvh - 120px));
+}

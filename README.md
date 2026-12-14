@@ -1,6 +1,6 @@
 # FieldCraft
 
-A headless, pure TypeScript form engine with a React renderer. Define forms as JSON schemas, render them with 41 pre-built field components, and get multi-step flows, conditional visibility, validation, and computed fields out of the box.
+A headless, pure TypeScript form engine with a React renderer. Define forms as JSON schemas, render them with 44 pre-built field components (34 input types plus 10 layout blocks), and get multi-step flows, conditional visibility, validation, and computed fields out of the box.
 
 I built this to learn how to publish and maintain npm packages. It works and I use it, but it's a spare-time project — releases are irregular and there are [known gaps](https://fieldcraft.squaredr.tech/#gaps). MIT, so it's yours if it's useful.
 
@@ -15,9 +15,13 @@ I built this to learn how to publish and maintain npm packages. It works and I u
 | Package | Description | Version |
 |---------|-------------|---------|
 | [`@squaredr/fieldcraft-core`](packages/core) | Headless TypeScript engine — schema, validation, conditional visibility, state management | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-core)](https://www.npmjs.com/package/@squaredr/fieldcraft-core) |
-| [`@squaredr/fieldcraft-react`](packages/react) | React renderer — 44 field components (34 input + 10 structural), hooks, theming, pluggable field registry | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-react)](https://www.npmjs.com/package/@squaredr/fieldcraft-react) |
+| [`@squaredr/fieldcraft-react`](packages/react-old) | React renderer — 44 field components (34 input + 10 structural), hooks, theming, pluggable field registry | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-react)](https://www.npmjs.com/package/@squaredr/fieldcraft-react) |
 | [`@squaredr/fieldcraft-adapters`](packages/adapters) | Submission adapters — HTTP, Postgres, Supabase, Webhook | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-adapters)](https://www.npmjs.com/package/@squaredr/fieldcraft-adapters) |
 | [`@squaredr/fieldcraft-templates`](packages/templates) | 16 free form templates — general, HR, and more | [![npm](https://img.shields.io/npm/v/@squaredr/fieldcraft-templates)](https://www.npmjs.com/package/@squaredr/fieldcraft-templates) |
+
+**2.0 is in development** as one package, [`@squaredr/fieldcraft`](packages/fieldcraft), with the React renderer at `@squaredr/fieldcraft/react`. It is not published yet; install the packages above until it is.
+
+**1.x is in maintenance.** One final 1.x release (core 1.14.0, react 1.15.0) ships alongside 2.0, with the last fixes and a guide to moving across. After that, 1.x gets no further releases.
 
 ## Install
 
@@ -135,10 +139,12 @@ Contact form, feedback survey, NPS, job application, event registration, bug rep
 ```
 fieldcraft/
 ├── packages/
-│   ├── core/                  # Form engine (pure TypeScript)
-│   ├── react/                 # React renderer + 44 field components
+│   ├── core/                  # 1.x form engine (pure TypeScript)
+│   ├── react-old/             # 1.x React renderer + 44 field components
+│   ├── fieldcraft/            # 2.0: @squaredr/fieldcraft (engine, /lean, /react)
+│   ├── react/                 # 2.0: source of @squaredr/fieldcraft/react
 │   ├── adapters/              # Submission adapters (HTTP, Postgres, Supabase, Webhook)
-│   └── templates/        # 16 free form schemas
+│   └── templates/             # 16 free form schemas
 ├── website/                   # Docs site (fieldcraft.squaredr.tech)
 └── tooling/                   # Shared configs (TypeScript, Tailwind, ESLint)
 ```

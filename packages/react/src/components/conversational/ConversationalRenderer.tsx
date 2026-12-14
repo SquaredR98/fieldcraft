@@ -1,32 +1,33 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { FormEngine, FormEngineTheme } from "@squaredr/fieldcraft-core";
+import { isDisplayType, type FormEngine, type FormEngineTheme, type Question } from "@squaredr/fieldcraft";
 import type { FieldRegistry } from "../../registry/field-registry";
 import { FieldRenderer } from "../FieldRenderer";
 import { cn } from "../../utils/cn";
+import { useText } from "../../messages/MessagesContext";
+import { useSlots } from "../../slots/SlotsContext";
+import { useFormLoading } from "../../loading/LoadingContext";
+import { StepFrame } from "../StepFrame";
+import { stepCompanions, stepNavigation } from "../../utils/steps";
+import { navClass, type StickyNav } from "../../utils/nav-class";
+import { resolveAutoAdvance, type AutoAdvance } from "../../utils/auto-advance";
 
-/** Field types that auto-advance in conversational mode after selection. */
-const AUTO_ADVANCE_TYPES = new Set([
-  "single_select",
-  "boolean",
-  "rating",
-  "nps",
-  "opinion_scale",
-  "likert",
-  "dropdown",
-  "country_select",
-]);
 
 export type ConversationalRendererProps = {
   engine: FormEngine;
   theme: FormEngineTheme;
   registry: FieldRegistry;
   autoFocus?: boolean;
-  autoAdvance?: boolean;
+  /** Move on by itself once a choice is made: `true`, `false`, or `{ delay, types }`. */
+  autoAdvance?: AutoAdvance;
   prevLabel?: string;
   nextLabel?: string;
   submitLabel?: string;
   onSubmit: () => void;
+  /** Where the counter and bar go. Default `top`. */
+  progress?: "top" | "bottom" | "none";
   hideNavigation?: boolean;
+  /** The buttons in a bar that stays at the bottom of the screen. */
+  stickyNavigation?: StickyNav;
   /**
    * Set when rendered inside a `<form>` whose submit handler already advances
    * or submits — as `FormEngineRenderer` does.
@@ -39,7 +40,14 @@ export type ConversationalRendererProps = {
    * @since 1.12.0
    */
   insideForm?: boolean;
+  /** No Back in the footer: the form shows it elsewhere. @since 2.0.0 */
+  hidePrev?: boolean;
 };
+
+function onScreen(el: HTMLElement): boolean {
+  const box = el.getBoundingClientRect();
+  return box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+}
 
 /**
  * Conversational mode: renders ONE question at a time with prev/next
@@ -51,18 +59,48 @@ export function ConversationalRenderer({
   registry,
   autoFocus = true,
   autoAdvance = true,
-  prevLabel = "Back",
-  nextLabel = "Next",
-  submitLabel = "Submit",
+  prevLabel: prevLabelProp,
+  nextLabel: nextLabelProp,
+  submitLabel: submitLabelProp,
   onSubmit,
+  progress = "top",
   hideNavigation,
+  stickyNavigation,
   insideForm = false,
+  hidePrev = false,
 }: ConversationalRendererProps) {
+  const t = useText();
+  const { Navigation } = useSlots();
+  const busy = useFormLoading().status !== "ready";
+  const prevLabel = prevLabelProp ?? t("nav.back");
+  const nextLabel = nextLabelProp ?? t("nav.next");
+  const submitLabel = submitLabelProp ?? t("nav.submit");
+
   const state = engine.getState();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const currentQuestion = engine.getQuestionById(state.currentQuestionId);
   const isLastQuestion = !state.canGoNextQuestion;
+  const isPresentation = !!currentQuestion && isDisplayType(currentQuestion.type);
+  const forwardLabel = isLastQuestion ? submitLabel : isPresentation ? t("nav.continue") : nextLabel;
+  const companions = stepCompanions(engine.getVisibleFields(state.currentSectionId), state.currentQuestionId);
+  const renderDisplay = (field: Question) => (
+    <FieldRenderer
+      key={field.id}
+      field={field}
+      value={undefined}
+      touched={false}
+      disabled={false}
+      readonly={false}
+      onChange={() => {}}
+      onBlur={() => {}}
+      onFocus={() => {}}
+      theme={theme}
+      registry={registry}
+      fieldValues={state.values}
+    />
+  );
+  const [hintBefore, hintAfter = ""] = t("nav.enterHint", { key: "{key}" }).split("{key}");
 
   const handleNext = useCallback(() => {
     if (isLastQuestion) {
@@ -84,15 +122,16 @@ export function ConversationalRenderer({
     (fieldId: string, value: unknown) => {
       engine.setValue(fieldId, value);
 
-      if (!autoAdvance || !currentQuestion) return;
-      if (!AUTO_ADVANCE_TYPES.has(currentQuestion.type)) return;
+      const advance = resolveAutoAdvance(autoAdvance);
+      if (!advance || !currentQuestion) return;
+      if (!advance.types.includes(currentQuestion.type)) return;
       // Only advance if a value was actually selected (not cleared)
       if (value === undefined || value === null || value === "") return;
 
       if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = setTimeout(() => {
         handleNext();
-      }, 350);
+      }, advance.delay);
     },
     [engine, autoAdvance, currentQuestion, handleNext],
   );
@@ -110,24 +149,32 @@ export function ConversationalRenderer({
   // listener did — including leaving Enter alone inside a textarea — so that
   // listener was removed rather than left to fight the form for the event.
 
-  // Auto-focus on question change
+  // The opening question is focused only when its field is on screen, and without scrolling:
+  // a form further down a page otherwise pulled the page to itself on load.
+  const openingQuestionId = useRef(state.currentQuestionId);
   useEffect(() => {
     if (!autoFocus || !containerRef.current) return;
     const focusable = containerRef.current.querySelector<HTMLElement>(
       'input:not([type="hidden"]), select, textarea, [tabindex="0"]',
     );
-    focusable?.focus();
+    if (!focusable) return;
+    const opening = state.currentQuestionId === openingQuestionId.current;
+    if (opening && !onScreen(focusable)) return;
+    focusable.focus(opening ? { preventScroll: true } : undefined);
   }, [autoFocus, state.currentQuestionId]);
 
   if (!currentQuestion) {
     return null;
   }
 
-  return (
-    <div ref={containerRef} className="fc-mode-conversational flex flex-col gap-6">
+  const progressBlock = (
+    <>
       {/* Question counter */}
       <div className="text-sm text-muted-foreground">
-        {state.currentQuestionIndex + 1} / {state.totalVisibleQuestions}
+        {t("progress.questionCount", {
+          current: state.stepNumber,
+          total: state.stepCount,
+        })}
       </div>
 
       {/* Progress bar */}
@@ -137,20 +184,30 @@ export function ConversationalRenderer({
         aria-valuenow={state.questionProgressPercent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`Question ${state.currentQuestionIndex + 1} of ${state.totalVisibleQuestions}`}
+        aria-label={t("progress.questionOf", {
+          current: state.stepNumber,
+          total: state.stepCount,
+        })}
       >
         <div
           className="h-full bg-primary rounded-full transition-[width] duration-300 ease-in-out"
           style={{ width: `${state.questionProgressPercent}%` }}
         />
       </div>
+    </>
+  );
 
-      {/* Single question */}
-      <div className={cn("transition-opacity duration-200")}>
+  return (
+    <div ref={containerRef} className="fc-mode-conversational flex flex-col gap-6">
+      {progress === "top" && progressBlock}
+
+      <StepFrame engine={engine}>
+        {companions.before.map(renderDisplay)}
         <FieldRenderer
           field={currentQuestion}
           value={state.values[currentQuestion.id]}
           error={state.errors[currentQuestion.id]}
+          notices={state.notices[currentQuestion.id]}
           touched={!!state.touched[currentQuestion.id]}
           disabled={engine.isFieldDisabled(currentQuestion.id)}
           readonly={engine.isFieldReadonly(currentQuestion.id)}
@@ -161,54 +218,74 @@ export function ConversationalRenderer({
           registry={registry}
           fieldValues={state.values}
         />
-      </div>
+        {companions.after.map(renderDisplay)}
+      </StepFrame>
 
       {/* Navigation */}
-      {!hideNavigation && (
+      {!hideNavigation && Navigation && (
+        <Navigation
+          navigation={stepNavigation(engine, state)}
+          labels={{
+            back: prevLabel,
+            next: isPresentation ? t("nav.continue") : nextLabel,
+            submit: submitLabel,
+            submitting: t("nav.submitting"),
+          }}
+          showBack={!hidePrev}
+          className={navClass(stickyNavigation)}
+        />
+      )}
+      {!hideNavigation && !Navigation && (
         <>
-          <div className="flex justify-between gap-3 pt-4">
-            <button
-              type="button"
-              onClick={handlePrev}
-              disabled={!state.canGoPrevQuestion}
-              className={cn(
-                "px-4 py-2 text-sm rounded-md border border-border",
-                "transition-colors",
-                state.canGoPrevQuestion
-                  ? "hover:bg-accent text-foreground"
-                  : "text-muted-foreground opacity-50 cursor-not-allowed",
-              )}
-              aria-label={prevLabel}
-            >
-              {prevLabel}
-            </button>
+          <div
+            className={cn(
+              hidePrev ? "flex justify-end gap-3 pt-4" : "flex justify-between gap-3 pt-4",
+              navClass(stickyNavigation),
+            )}
+          >
+            {!hidePrev && (
+              <button
+                type="button"
+                onClick={handlePrev}
+                disabled={!state.canGoPrevQuestion || busy}
+                className={cn(
+                  "px-4 py-2 text-sm rounded-md border border-border",
+                  "transition-colors",
+                  state.canGoPrevQuestion
+                    ? "hover:bg-accent text-foreground"
+                    : "text-muted-foreground opacity-50 cursor-not-allowed",
+                )}
+                aria-label={prevLabel}
+              >
+                {prevLabel}
+              </button>
+            )}
 
             <button
               type={insideForm ? "submit" : "button"}
               onClick={insideForm ? undefined : handleNext}
-              disabled={state.isSubmitting}
+              disabled={state.isSubmitting || busy}
               className={cn(
                 "px-6 py-2 text-sm rounded-md",
                 "bg-primary text-primary-foreground",
                 "hover:bg-primary/90 transition-colors",
                 state.isSubmitting && "opacity-50 cursor-not-allowed",
               )}
-              aria-label={isLastQuestion ? submitLabel : nextLabel}
+              aria-label={forwardLabel}
             >
-              {state.isSubmitting
-                ? "Submitting\u2026"
-                : isLastQuestion
-                  ? submitLabel
-                  : nextLabel}
+              {state.isSubmitting ? t("nav.submitting") : forwardLabel}
             </button>
           </div>
 
           {/* Keyboard hint */}
           <p className="text-xs text-muted-foreground text-center">
-            Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">Enter</kbd> to continue
+            {hintBefore}
+            <kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px] font-mono">{t("nav.enterKey")}</kbd>
+            {hintAfter}
           </p>
         </>
       )}
+      {progress === "bottom" && progressBlock}
     </div>
   );
 }

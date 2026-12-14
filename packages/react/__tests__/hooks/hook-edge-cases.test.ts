@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import { useFormEngine } from "../../src/hooks/useFormEngine";
 import { useFormProgress } from "../../src/hooks/useFormProgress";
 import { useSectionProgress } from "../../src/hooks/useSectionProgress";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 function makeSchema(): FormEngineSchema {
   return {

@@ -1,4 +1,4 @@
-import type { CalculatedConfig } from "@squaredr/fieldcraft-core";
+import type { CalculatedConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 

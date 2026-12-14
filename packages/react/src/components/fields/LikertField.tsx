@@ -1,9 +1,10 @@
-import type { LikertConfig } from "@squaredr/fieldcraft-core";
+import type { LikertConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { cn } from "../../utils/cn";
+import { fieldDomId } from "../../hooks/useDomId";
 
 export function LikertField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
   const config = field.config as LikertConfig | undefined;
@@ -26,7 +27,7 @@ export function LikertField({ field, value, error, touched, disabled, readonly, 
         {...(hasError ? { "aria-invalid": true } : {})}
       >
         {options.map((opt) => {
-          const optId = `${field.id}-${opt.value}`;
+          const optId = `${fieldDomId(field)}-${opt.value}`;
           const isSelected = current != null && String(current) === String(opt.value);
           return (
             <Label

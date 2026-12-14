@@ -1,4 +1,4 @@
-import type { DividerConfig } from "@squaredr/fieldcraft-core";
+import type { DividerConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { Separator } from "../ui/separator";
 

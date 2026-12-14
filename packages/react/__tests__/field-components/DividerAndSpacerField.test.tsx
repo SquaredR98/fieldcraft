@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { DividerField } from "../../src/components/fields/DividerField";
 import { SpacerField } from "../../src/components/fields/SpacerField";
 import type { FieldProps } from "../../src/registry/field-registry";
-import type { Question } from "@squaredr/fieldcraft-core";
+import type { Question } from "@squaredr/fieldcraft";
 
 function makeProps(type: "divider" | "spacer"): FieldProps {
   return {

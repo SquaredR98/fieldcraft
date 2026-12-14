@@ -2,6 +2,7 @@ import type { FieldProps } from "../../registry/field-registry";
 import { Label } from "../ui/label";
 import { cn } from "../../utils/cn";
 import { FormattedText } from "../../utils/inline-markdown";
+import { fieldDomId } from "../../hooks/useDomId";
 
 type FieldWrapperProps = Pick<FieldProps, "field" | "error" | "touched"> & {
   children: React.ReactNode;
@@ -45,26 +46,40 @@ export function FieldWrapper({
   );
 
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div data-slot="field" className={cn("flex flex-col gap-1.5", className)}>
       {!hideLabel &&
         (composite ? (
           // No htmlFor: there is no single element to point at. The group
           // carries the accessible name instead, via groupAria().
-          <span id={`${field.id}-label`} className="text-sm font-medium leading-none">
+          <span
+            id={`${fieldDomId(field)}-label`}
+            data-slot="field-label"
+            className="text-sm font-medium leading-none"
+          >
             {labelContent}
           </span>
         ) : (
-          <Label htmlFor={field.id}>{labelContent}</Label>
+          <Label htmlFor={fieldDomId(field)} data-slot="field-label">
+            {labelContent}
+          </Label>
         ))}
       {field.helpText && (
-        <p className="text-sm text-muted-foreground" id={`${field.id}-help`}>
+        <p className="text-sm text-muted-foreground" id={`${fieldDomId(field)}-help`}>
           <FormattedText text={field.helpText} format={field.helpTextFormat} />
         </p>
       )}
       {children}
       {showError && (
-        <div className="text-sm text-destructive font-medium" role="alert" id={`${field.id}-error`}>
-          {error![0]}
+        <div className="text-sm text-destructive font-medium" role="alert" id={`${fieldDomId(field)}-error`}>
+          {error!.length === 1 ? (
+            error![0]
+          ) : (
+            <ul className="flex flex-col gap-0.5">
+              {error!.map((message) => (
+                <li key={message}>{message}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>
@@ -83,10 +98,10 @@ export function FieldWrapper({
  */
 export function groupAria(field: FieldProps["field"], hasError: boolean) {
   return {
-    "aria-labelledby": `${field.id}-label`,
+    "aria-labelledby": `${fieldDomId(field)}-label`,
     "aria-describedby": [
-      field.helpText ? `${field.id}-help` : undefined,
-      hasError ? `${field.id}-error` : undefined,
+      field.helpText ? `${fieldDomId(field)}-help` : undefined,
+      hasError ? `${fieldDomId(field)}-error` : undefined,
     ]
       .filter(Boolean)
       .join(" ") || undefined,
@@ -98,10 +113,10 @@ export function groupAria(field: FieldProps["field"], hasError: boolean) {
 /** Build common aria attributes for an input element. */
 export function fieldAria(field: FieldProps["field"], hasError: boolean) {
   return {
-    id: field.id,
+    id: fieldDomId(field),
     "aria-describedby": [
-      field.helpText ? `${field.id}-help` : undefined,
-      hasError ? `${field.id}-error` : undefined,
+      field.helpText ? `${fieldDomId(field)}-help` : undefined,
+      hasError ? `${fieldDomId(field)}-error` : undefined,
     ]
       .filter(Boolean)
       .join(" ") || undefined,

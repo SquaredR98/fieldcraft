@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { FieldRenderer } from "../../src/components/FieldRenderer";
-import type { Question } from "@squaredr/fieldcraft-core";
+import type { Question } from "@squaredr/fieldcraft";
 import type { FieldRegistry, FieldProps } from "../../src/registry/field-registry";
 
 const MockComponent = (props: FieldProps) => (
@@ -35,8 +35,12 @@ describe("FieldRenderer", () => {
     expect(screen.getByTestId("mock-field")).toHaveTextContent("Full Name");
   });
 
-  it("shows error alert for unsupported field type", () => {
-    render(
+  // Was: asserted a role="alert" box naming the type. That box is now
+  // development-only and no longer an alert — a respondent should never be
+  // interrupted with an internal type name. Production behaviour is covered
+  // in __tests__/unsupported-field.test.tsx.
+  it("shows a development notice for an unsupported field type", () => {
+    const { container } = render(
       <FieldRenderer
         {...makeProps({
           field: { id: "x", type: "unknown_type" as any, label: "X" } as Question,
@@ -44,9 +48,10 @@ describe("FieldRenderer", () => {
         })}
       />,
     );
-    expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByText(/Unsupported field type/)).toBeInTheDocument();
-    expect(screen.getByText("unknown_type")).toBeInTheDocument();
+    const notice = container.querySelector("[data-fc-unsupported]");
+    expect(notice).not.toBeNull();
+    expect(notice?.getAttribute("data-fc-unsupported")).toBe("unknown_type");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("sets data-field-id attribute on wrapper", () => {
@@ -60,7 +65,9 @@ describe("FieldRenderer", () => {
     expect(wrapper?.className).toContain("w-full");
   });
 
-  it("applies w-1/2 for half width layout", () => {
+  // 2.0: width comes from the section's 12-column grid (L1.3). 1.x put
+  // w-1/2 / w-1/3 on a stacked field, so two "half" fields never shared a row.
+  it("takes its width from the grid variables it is given, not width classes", () => {
     const { container } = render(
       <FieldRenderer
         {...makeProps({
@@ -71,27 +78,12 @@ describe("FieldRenderer", () => {
             layout: { width: "half" },
           } as Question,
         })}
+        placement={{ "--fc-span": "6" }}
       />,
     );
-    const wrapper = container.querySelector('[data-field-id="name"]');
-    expect(wrapper?.className).toContain("w-1/2");
-  });
-
-  it("applies w-1/3 for third width layout", () => {
-    const { container } = render(
-      <FieldRenderer
-        {...makeProps({
-          field: {
-            id: "name",
-            type: "short_text",
-            label: "Name",
-            layout: { width: "third" },
-          } as Question,
-        })}
-      />,
-    );
-    const wrapper = container.querySelector('[data-field-id="name"]');
-    expect(wrapper?.className).toContain("w-1/3");
+    const wrapper = container.querySelector<HTMLElement>('[data-field-id="name"]')!;
+    expect(wrapper.style.getPropertyValue("--fc-span")).toBe("6");
+    expect(wrapper.className).not.toMatch(/w-1\/[23]/);
   });
 
   it("passes fieldValues to the component", () => {

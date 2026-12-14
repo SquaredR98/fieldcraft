@@ -1,0 +1,38 @@
+.fc-version-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--amber);
+  border-radius: 10px;
+  background: var(--amber-bg);
+}
+
+.fc-version-note p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.fc-version-note strong {
+  color: var(--ink-strong);
+}
+
+.fc-version-note__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.fc-version-note__links a {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fc-version-note__links a:hover {
+  text-decoration: underline;
+}

@@ -1,10 +1,5 @@
 @reference "../../app/globals.css";
 
-/* =============================================
-   FieldCraft Docs — Layout & Typography (v2 Shell)
-   BEM: .fc-docs*
-   ============================================= */
-
 /* ── Option A Fixed Center Frame & Shell ── */
 
 /* The three padding breakpoints were three separate media queries that
@@ -90,41 +85,38 @@
   border-radius: var(--radius-sm);
 }
 
+/* Version switch beside the logo, shown once 2.0 and 1.x are both served. */
+.fc-docs-version {
+  @apply flex items-center border border-fc-wash-rule;
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.fc-docs-version__link {
+  @apply font-mono text-[11px] font-semibold leading-none tracking-fc-mono no-underline;
+  color: var(--muted);
+  padding: 5px 8px;
+  border-radius: calc(var(--radius-sm) - 1px);
+  transition: color 120ms linear, background-color 120ms linear;
+}
+
+.fc-docs-version__link:hover {
+  @apply text-fc-ink;
+}
+
+.fc-docs-version__link--active,
+.fc-docs-version__link--active:hover {
+  @apply bg-fc-wash text-fc-teal;
+}
+
+.fc-docs-version__link:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+}
+
 /* `hidden sm:flex` replaces a display declaration plus a media query
    that existed only to flip it. */
-.fc-docs-topbar__search {
-  @apply hidden sm:flex items-center gap-2.5 cursor-pointer;
-  @apply border border-fc-rule bg-fc-bg;
-  @apply px-3 py-1.5 w-[260px] max-w-[380px];
-  border-radius: var(--radius-sm);
-  transition: border-color var(--motion-hover);
-}
-
-.fc-docs-topbar__search:hover {
-  @apply border-fc-teal-border;
-}
-
-.fc-docs-topbar__search-slash {
-  @apply font-mono text-[11px] text-fc-muted;
-}
-
-.fc-docs-topbar__search-placeholder {
-  font-size: 13px;
-  color: var(--muted);
-  flex: 1;
-}
-
-.fc-docs-topbar__search-kbd {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  border: 1px solid var(--rule);
-  padding: 2px 5px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
 .fc-docs-topbar__actions {
   display: flex;
   align-items: center;
@@ -317,28 +309,6 @@
   margin-bottom: 20px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--rule);
-}
-
-.fc-docs__mobile-nav-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.fc-docs__mobile-nav-badge {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--teal);
-  background: var(--wash);
-  border: 1px solid var(--wash-rule);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
 }
 
 .fc-docs__mobile-nav-close {
@@ -672,6 +642,23 @@
   }
 }
 
+/* The /docs-v2 preview: says plainly that these docs are not published. */
+.fc-docs__notice {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--amber-border);
+  border-radius: 6px;
+  color: var(--amber-ink);
+  font-size: 13.5px;
+}
+
+.fc-docs__notice a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .fc-docs__description {
   font-size: 16.5px;
   color: var(--muted);
@@ -783,218 +770,6 @@
   border-radius: 0;
 }
 
-/* ── Code Block Chrome Browser Style ── */
-
-.fc-docs__code-block {
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  margin: 20px 0;
-  overflow: hidden;
-}
-
-.fc-docs__code-chrome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--rule);
-  padding: 0 14px;
-  height: 36px;
-  background: var(--surface2);
-  user-select: none;
-}
-
-.fc-docs__code-chrome-left {
-  @apply flex items-center gap-3 min-w-0;
-}
-
-/* Three Chrome window dots */
-.fc-docs__code-lights {
-  @apply flex items-center gap-1.5 shrink-0;
-}
-
-.fc-docs__code-lights i {
-  width: 9.5px;
-  height: 9.5px;
-  border-radius: 9999px;
-  display: inline-block;
-}
-
-.fc-docs__code-lights i:nth-child(1) {
-  background: color-mix(in srgb, var(--danger) 75%, var(--rule));
-}
-
-.fc-docs__code-lights i:nth-child(2) {
-  background: color-mix(in srgb, var(--amber) 75%, var(--rule));
-}
-
-.fc-docs__code-lights i:nth-child(3) {
-  background: color-mix(in srgb, var(--teal) 60%, var(--rule));
-}
-
-.fc-docs__code-title {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.fc-docs__code-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  /* `all` transitions everything including layout properties, which is
-     both wasteful and a source of surprise animations. These are the
-     two that actually change. */
-  transition:
-    border-color var(--motion-hover),
-    color var(--motion-hover);
-  /* --e1, not a literal. This was `rgba(18, 34, 42, 0.03)` — the LIGHT
-     theme's ink at 3%, which on a dark ground is invisible. --e1 is the
-     site's own one-step lift and is theme-aware. */
-  box-shadow: var(--e1);
-}
-
-.fc-docs__code-copy:hover {
-  color: var(--ink);
-  background: var(--surface2);
-  border-color: var(--teal-border);
-}
-
-.fc-docs__code-copy--copied {
-  color: var(--teal);
-  border-color: var(--teal);
-  background: var(--wash);
-}
-
-.fc-docs__code-copy-icon {
-  flex-shrink: 0;
-}
-
-.fc-docs__code-block-content {
-  position: relative;
-  background: var(--surface);
-}
-
-.fc-docs__code-block pre {
-  margin: 0;
-  padding: 12px 0 14px 0;
-  overflow-x: auto;
-  line-height: 1.5;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.fc-docs__code-block pre::-webkit-scrollbar {
-  height: 6px;
-}
-
-.fc-docs__code-block pre::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.fc-docs__code-block pre::-webkit-scrollbar-thumb {
-  background: var(--rule);
-  border-radius: var(--radius-sm);
-}
-
-.fc-docs__code-block pre::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
-}
-
-.fc-docs__code-block pre code {
-  display: grid;
-  min-width: 100%;
-  width: max-content;
-}
-
-/* Disable any external/Fumadocs duplicate counters */
-.fc-docs__code-block pre .line::after {
-  content: none !important;
-}
-
-/* ── Code blocks: line numbers sticking to the left edge ── */
-.fc-docs__code-block--code pre code {
-  counter-reset: fc-line;
-  display: grid;
-  min-width: 100%;
-  width: max-content;
-}
-
-.fc-docs__code-block--code pre .line {
-  counter-increment: fc-line;
-  position: relative;
-  display: block;
-  min-height: 1.5em;
-  padding-left: 48px !important;
-  padding-right: 20px !important;
-  line-height: 1.5;
-  white-space: pre;
-}
-
-.fc-docs__code-block--code pre .line::before {
-  content: counter(fc-line);
-  position: absolute;
-  left: 0;
-  width: 32px;
-  text-align: right;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--muted);
-  opacity: 0.38;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* ── Bash commands: $ shell prompt sticking to left edge ── */
-.fc-docs__code-block--bash pre code {
-  display: grid;
-  min-width: 100%;
-  width: max-content;
-}
-
-.fc-docs__code-block--bash pre .line {
-  position: relative;
-  display: block;
-  min-height: 1.5em;
-  padding-left: 32px !important;
-  padding-right: 20px !important;
-  line-height: 1.5;
-  white-space: pre;
-}
-
-.fc-docs__code-block--bash pre .line::before {
-  content: "$";
-  position: absolute;
-  left: 12px;
-  width: 10px;
-  text-align: left;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--teal);
-  opacity: 0.8;
-  font-weight: 600;
-  user-select: none;
-  pointer-events: none;
-}
-
-.fc-docs__code-block--bash pre .line:empty::before {
-  content: "";
-}
-
 /* ── Tables ── */
 
 .fc-docs__table-wrap {
@@ -1053,34 +828,6 @@
   padding: 14px 16px;
   margin: 20px 0;
   background: var(--surface2);
-}
-
-.fc-docs__callout--info {
-  border-left-color: var(--teal);
-}
-
-.fc-docs__callout--tip {
-  border-left-color: var(--teal);
-  background: var(--wash);
-}
-
-.fc-docs__callout--warning {
-  border-left-color: var(--amber);
-  background: var(--amber-bg);
-}
-
-.fc-docs__callout--danger {
-  border-left-color: var(--danger);
-}
-
-.fc-docs__callout-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: var(--ink);
 }
 
 .fc-docs__callout p {
@@ -1168,4 +915,9 @@
 
 .fc-docs__footer-line a:hover {
   color: var(--ink);
+}
+
+/* Code blocks are the shared CodeWindow; the article gives them their air. */
+.fc-docs__body .fc-code-window {
+  margin: 20px 0;
 }

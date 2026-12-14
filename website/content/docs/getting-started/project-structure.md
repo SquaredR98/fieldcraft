@@ -23,8 +23,8 @@ FieldCraft is a monorepo with strict dependency boundaries. Each package depends
 | `fieldcraft-core` | Schema types, engine factory (`createEngine`), state manager, condition evaluator, validation runner, expression parser, draft manager, prefill resolver, schema validator | ~27 KB gzip |
 | `fieldcraft-react` | `<FormEngineRenderer />`, 44 field components (34 input + 10 structural), 10 hooks, CSS variable theming with auto-inherit, field registry, UI primitives (shadcn/Radix) | ~96 KB gzip |
 | `fieldcraft-adapters` | HTTP adapter, Supabase adapter, Postgres adapter, webhook adapter. Each with encryption, retry logic | ~1 KB gzip |
-| `fieldcraft-templates` | 16 production-ready form schemas across 7 categories | ~13 KB gzip |
-| `fieldcraft-pro` | FormBuilder, ResponseViewer, ThemeEditor, 5 theme preset families | Commercial |
+| `fieldcraft-templates` | 16 production-ready form schemas across 5 categories | ~13 KB gzip |
+| `fieldcraft-pro` | FormBuilder — visual drag-drop designer, JSON editor, preview, logic map | Commercial |
 
 ## Recommended project structure
 
@@ -91,7 +91,6 @@ import { supabase } from './supabase'
 export const httpAdapter = createHttpAdapter({
   url: '/api/submissions',
   method: 'POST',
-  headers: { 'X-API-Key': process.env.NEXT_PUBLIC_API_KEY! },
 })
 
 export const supabaseAdapter = createSupabaseAdapter({
@@ -100,16 +99,18 @@ export const supabaseAdapter = createSupabaseAdapter({
 })
 ```
 
-Then pass adapters to the renderer:
+`httpAdapter` holds no secret, so it can run in the browser. `supabaseAdapter` belongs on your server: import it only from your API route (here `/api/submissions`), never from a client component, since anything a client component imports ships to every visitor. A key in an `NEXT_PUBLIC_` variable is public by design.
+
+Then pass the browser-safe adapter to the renderer:
 
 ```tsx
 <FormEngineRenderer
   schema={schema}
-  adapters={[httpAdapter, supabaseAdapter]}
+  adapters={[httpAdapter]}
 />
 ```
 
-Multiple adapters run in parallel — if one fails, the others still execute. Each adapter reports its own success/failure in the `SubmitResult`.
+See [Where adapters run](/docs/v1/submission/adapters-overview#where-adapters-run).
 
 ## Custom field registry
 

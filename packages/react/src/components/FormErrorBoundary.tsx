@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { useText } from "../messages/MessagesContext";
 
 type Props = {
   children: React.ReactNode;
@@ -26,18 +27,20 @@ export class FormErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm"
-        >
-          <p className="font-medium text-destructive">Something went wrong rendering this section.</p>
-          <p className="mt-1 text-muted-foreground">
-            Please refresh the page. If the problem persists, contact support.
-          </p>
-        </div>
+        <ErrorFallback />
       );
     }
 
     return this.props.children;
   }
+}
+
+function ErrorFallback() {
+  const t = useText();
+  return (
+    <div role="alert" className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm">
+      <p className="font-medium text-destructive">{t("status.renderError")}</p>
+      <p className="mt-1 text-muted-foreground">{t("status.renderErrorHelp")}</p>
+    </div>
+  );
 }

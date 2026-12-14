@@ -1,0 +1,142 @@
+---
+title: "A Leaner Core: What Changes in the Next Major Version"
+slug: "a-leaner-core"
+date: "2026-10-21"
+description: "Update, 2026-11-25: this plan was cancelled. Every field type stays in the free package. The original announcement follows, kept for the record."
+category: "Announcements"
+tags: ["fieldcraft", "roadmap", "open-source", "deprecations"]
+writtenFor: "1.x"
+---
+
+> **Update, 2026-11-25: this plan was cancelled.** No field types are leaving the default registry, and none are moving to a paid pack. Every field type stays in the free, MIT-licensed package, in 1.x and in 2.0. If 1.x shows you a development warning about these types, it is out of date and safe to ignore. See [Deprecations](/docs/deprecations). The original post is below, unchanged, for the record.
+
+---
+
+> **TL;DR** — Nineteen specialist field types leave the default registry on **2027-07-01**. The eighteen that cover ordinary forms stay, and the core gets smaller for everyone. If you use one of the nineteen, you can keep it for free by registering your own component — the implementation is MIT and you can copy it. A maintained version will also be available as a paid pack.
+
+## What is changing
+
+Today `@squaredr/fieldcraft-react` ships 44 field components: 34 input types
+plus 10 structural blocks. Every one of them is imported by the default
+registry, and the registry is imported by the renderer.
+
+That means every application built on FieldCraft downloads a signature pad's
+canvas code, an appointment picker's timezone logic and a payment field's
+formatting rules — whether or not any of them ever render.
+
+On **2027-07-01**, nineteen of them leave the default registry — eighteen
+input types plus `welcome-screen`, which is a structural block.
+
+## What stays
+
+The eighteen that remain are the ones ordinary forms are made of:
+
+`short_text` · `long_text` · `email` · `phone` · `url` · `number` · `date` ·
+`boolean` · `dropdown` · `single_select` · `multi_select` · `rating` · `nps` ·
+`likert` · `opinion_scale` · `consent` · `calculated` · `hidden`
+
+Plus every structural block — `section_header`, `info_block`, `divider`,
+`spacer`, `page_break` and the rest.
+
+That is a complete vocabulary for contact forms, surveys, intake, onboarding,
+feedback and applications. Nothing a typical form needs is going away.
+
+## What moves
+
+`signature` · `payment` · `matrix` · `image_capture` · `appointment` ·
+`file_upload` · `address` · `repeater` · `ranking` · `scoring` ·
+`phone_international` · `legal_name` · `country_select` · `date_range` ·
+`time` · `slider` · `welcome-screen` · `image` · `video`
+
+These are specialist. Most of them replace a day or more of work when you need
+them — and cost every install something when you don't.
+
+## Why
+
+Two reasons, and you can check both.
+
+**The cost is paid by everyone and used by few.** None of the nineteen appears
+in any of the sixteen schemas shipped in `@squaredr/fieldcraft-templates`.
+Clone the repo and grep `packages/templates/src` if you want to verify that.
+Meanwhile the registry references all 44 components, so tree-shaking cannot
+remove them: a form with three text inputs still pays for the lot.
+
+**Several of them need real work, not maintenance.** Thirteen have broken
+label associations — `FieldWrapper` emits `<Label htmlFor={field.id}>` while
+those components never set a matching `id`, so the label points at an element
+that does not exist. That is a WCAG failure, and fixing it properly is more
+than a patch.
+
+Carrying nineteen half-maintained specialist components in a package everyone
+installs is the wrong trade. Smaller core, properly maintained specialists.
+
+## What this costs you
+
+**If you use none of the nineteen:** nothing, and your bundle gets smaller.
+
+**If you use one or more:** you have three options, and the first is free
+forever.
+
+### 1. Keep the field yourself
+
+Register your own component for the type. This is not a workaround — it is the
+supported extension path, and it is how vertical packs have always worked.
+
+```tsx
+import { createFieldRegistry, FormEngineRenderer } from '@squaredr/fieldcraft-react'
+import type { FieldProps } from '@squaredr/fieldcraft-react'
+
+function MySignature({ field, value, onChange, onBlur }: FieldProps) {
+  // your implementation
+}
+
+const components = createFieldRegistry({ signature: MySignature })
+
+<FormEngineRenderer schema={schema} components={components} />
+```
+
+`FieldProps` and `FieldComponent` are public API and `QuestionType` accepts any
+string, so **your schemas do not change at all**.
+
+If you only need the field to keep behaving as it does today, copy the current
+implementation out of the repository before the removal and register that. It
+is MIT licensed. That is a legitimate use, and it will keep working.
+
+### 2. Use the maintained pack
+
+The nineteen will be available as a paid field pack with the accessibility
+problems fixed and ongoing maintenance. It plugs into the same `components`
+prop — no schema changes, no migration.
+
+### 3. Pin and decide later
+
+```json
+{ "dependencies": { "@squaredr/fieldcraft-react": "~1.13.0" } }
+```
+
+Nothing forces you to move on our schedule.
+
+## The timeline
+
+Nothing breaks today. The nineteen still render, still validate, still submit.
+From 1.12.0 they log a one-off development warning so the change is not a
+surprise later.
+
+The removal is **2027-07-01** — around eight months away at the time of
+writing. The pack will be purchasable well before then, so there is no window
+where a field is gone and the alternative does not exist.
+
+## Why we are telling you now
+
+Because the alternative is finding out from a changelog.
+
+If you are building something on `signature` or `payment` today, you should
+know the shape of this well in advance — including the part where copying the
+MIT implementation into your own codebase is a perfectly good answer that costs
+you nothing.
+
+Full detail, per field, is in the [deprecations
+reference](/docs/deprecations). If something in here affects a form you have
+shipped and the options above do not cover it, [open an
+issue](https://github.com/SquaredR98/fieldcraft/issues) — that is the kind of
+feedback that changes the plan.

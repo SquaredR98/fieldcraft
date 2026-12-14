@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, RotateCcw } from "lucide-react";
-import type { FormResponse } from "@squaredr/fieldcraft-core";
+import type { FormResponse } from "@squaredr/fieldcraft";
 
 export function SubmissionResult({
   data,

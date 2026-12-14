@@ -1,0 +1,89 @@
+@reference "../../../app/globals.css";
+
+.fc-home-hero {
+  position: relative;
+  padding: 7.5rem 0 5rem;
+  background-color: var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fc-home-hero > .fc-v2-grid {
+  z-index: -1;
+}
+
+.fc-home-hero__copy h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(40px, 4vw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--ink-strong);
+}
+
+.fc-home-hero__copy h1 span {
+  color: var(--teal);
+}
+
+.fc-home-hero__copy > p {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  font-size: clamp(16px, 1.25vw, 18.5px);
+  line-height: 1.6;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+.fc-home-hero__release {
+  @apply inline-flex items-center gap-2.5 mb-6 no-underline rounded-full;
+  @apply border border-fc-rule py-1.5 pl-1.5 pr-3.5 text-[13px] text-fc-soft;
+  background: var(--plate);
+  box-shadow: inset 0 1px 0 var(--lit);
+  transition:
+    border-color var(--motion-hover),
+    color var(--motion-hover);
+}
+
+.fc-home-hero__release:hover {
+  @apply border-fc-teal-border text-fc-ink;
+}
+
+.fc-home-hero__release strong {
+  @apply font-mono text-[11px] font-medium px-2 py-[3px] rounded-full;
+  background: var(--teal-plate);
+  color: var(--teal-on);
+}
+
+.fc-home-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: clamp(24px, 2.4vw, 36px);
+}
+
+.fc-home-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.fc-home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 2rem 0 1rem;
+}
+
+@media (max-width: 1240px) {
+  .fc-home-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .fc-home-hero {
+    padding: 5.5rem 0 3rem;
+  }
+}

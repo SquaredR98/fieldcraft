@@ -1,6 +1,7 @@
 'use client';
 
-import { useActiveHeading, scrollToHeading, type Heading } from './useActiveHeading';
+import { useActiveHeading, type Heading } from '@/hooks/blog/useActiveHeading';
+import { scrollToHeading } from '@/utils/blog/scroll-to-heading';
 import './styles.css';
 
 interface TableOfContentsProps {

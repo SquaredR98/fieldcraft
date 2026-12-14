@@ -2,13 +2,15 @@ import { useState } from "react";
 import { format, parse, isValid, differenceInCalendarDays, addDays } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
-import type { DateRangeConfig } from "@squaredr/fieldcraft-core";
+import type { DateRangeConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "../../utils/cn";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function DateRangeField({
   field,
@@ -21,6 +23,8 @@ export function DateRangeField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as DateRangeConfig | undefined;
   const hasError = !!(touched && error?.length);
   const [open, setOpen] = useState(false);
@@ -55,7 +59,7 @@ export function DateRangeField({
     if (validStart) {
       return `${format(validStart, "PPP")} – ...`;
     }
-    return field.placeholder ?? "Pick a date range";
+    return field.placeholder ?? t("date.pickRange");
   };
 
   return (
@@ -93,7 +97,7 @@ export function DateRangeField({
                 const diff = differenceInCalendarDays(to, from);
                 if (diff > config.maxRangeDays) {
                   to = addDays(from, config.maxRangeDays);
-                  setRangeClampedMsg(`Range limited to ${config.maxRangeDays} days`);
+                  setRangeClampedMsg(t("date.rangeLimit", { days: config.maxRangeDays }));
                 }
               }
               onChange({

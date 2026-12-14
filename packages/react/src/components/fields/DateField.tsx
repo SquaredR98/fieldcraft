@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { format, parse, isValid } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import type { DateConfig } from "@squaredr/fieldcraft-core";
+import type { DateConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "../../utils/cn";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 export function DateField({
   field,
@@ -20,6 +22,8 @@ export function DateField({
   onBlur,
   onFocus,
 }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as DateConfig | undefined;
   const hasError = !!(touched && error?.length);
   const [open, setOpen] = useState(false);
@@ -69,7 +73,7 @@ export function DateField({
             <CalendarIcon className="mr-2 size-4" />
             {validSelected
               ? format(validSelected, config?.format || "PPP")
-              : (field.placeholder ?? "Pick a date")}
+              : (field.placeholder ?? t("date.pick"))}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

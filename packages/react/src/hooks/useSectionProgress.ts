@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useCallback, useRef } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 
 /** Snapshot of the form's multi-section navigation state. */
 export type SectionProgress = {
@@ -7,6 +7,9 @@ export type SectionProgress = {
   currentSectionIndex: number;
   totalVisibleSections: number;
   progressPercent: number;
+  /** The step counter along the respondent's path: "Step stepNumber of stepCount". */
+  stepNumber: number;
+  stepCount: number;
   visitedSectionIds: string[];
   canGoNext: boolean;
   canGoPrev: boolean;
@@ -24,10 +27,9 @@ export type SectionProgress = {
  *
  * @example
  * ```tsx
- * const { progressPercent, currentSectionIndex, totalVisibleSections } =
- *   useSectionProgress(engine);
+ * const { stepNumber, stepCount } = useSectionProgress(engine);
  *
- * return <span>Step {currentSectionIndex + 1} of {totalVisibleSections}</span>;
+ * return <span>Step {stepNumber} of {stepCount}</span>;
  * ```
  */
 export function useSectionProgress(engine: FormEngine): SectionProgress {
@@ -36,6 +38,8 @@ export function useSectionProgress(engine: FormEngine): SectionProgress {
     currentSectionIndex: 0,
     totalVisibleSections: 0,
     progressPercent: 0,
+    stepNumber: 0,
+    stepCount: 0,
     visitedSectionIds: [],
     canGoNext: false,
     canGoPrev: false,
@@ -54,6 +58,8 @@ export function useSectionProgress(engine: FormEngine): SectionProgress {
       cached.currentSectionIndex === s.currentSectionIndex &&
       cached.totalVisibleSections === s.totalVisibleSections &&
       cached.progressPercent === s.progressPercent &&
+      cached.stepNumber === s.stepNumber &&
+      cached.stepCount === s.stepCount &&
       cached.canGoNext === s.canGoNext &&
       cached.canGoPrev === s.canGoPrev &&
       isVisitedEqual
@@ -66,6 +72,8 @@ export function useSectionProgress(engine: FormEngine): SectionProgress {
       currentSectionIndex: s.currentSectionIndex,
       totalVisibleSections: s.totalVisibleSections,
       progressPercent: s.progressPercent,
+      stepNumber: s.stepNumber,
+      stepCount: s.stepCount,
       visitedSectionIds: s.visitedSectionIds,
       canGoNext: s.canGoNext,
       canGoPrev: s.canGoPrev,

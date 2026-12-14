@@ -13,17 +13,16 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
+      # The pnpm version comes from "packageManager" in package.json.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 9
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -40,23 +39,24 @@ jobs:
           TAG=${GITHUB_REF#refs/tags/}
           mkdir -p release-assets
 
+          # 2.0: one package; its /react source lives in packages/react.
+          tar -czf "release-assets/fieldcraft-${TAG}.tar.gz" \
+            -C packages \
+            fieldcraft/src fieldcraft/package.json fieldcraft/tsconfig.json \
+            react/src react/package.json react/tsconfig.json
+
+          # 1.x packages, maintained until 31 December 2027.
           tar -czf "release-assets/fieldcraft-core-${TAG}.tar.gz" \
-            -C packages/core src package.json tsconfig.json
+            -C packages/core-old src package.json tsconfig.json
 
           tar -czf "release-assets/fieldcraft-react-${TAG}.tar.gz" \
-            -C packages/react src package.json tsconfig.json components.json
+            -C packages/react-old src package.json tsconfig.json components.json
 
-          tar -czf "release-assets/fieldcraft-postgres-${TAG}.tar.gz" \
-            -C packages/adapters/postgres src package.json tsconfig.json
-
-          tar -czf "release-assets/fieldcraft-supabase-${TAG}.tar.gz" \
-            -C packages/adapters/supabase src package.json tsconfig.json
-
-          tar -czf "release-assets/fieldcraft-webhook-${TAG}.tar.gz" \
-            -C packages/adapters/webhook src package.json
+          tar -czf "release-assets/fieldcraft-adapters-${TAG}.tar.gz" \
+            -C packages/adapters-old src package.json tsconfig.json
 
           tar -czf "release-assets/fieldcraft-templates-${TAG}.tar.gz" \
-            -C packages/templates src package.json tsconfig.json
+            -C packages/templates-old src package.json tsconfig.json
 
       - name: Create GitHub Release
         uses: ncipollo/release-action@v1
@@ -67,6 +67,7 @@ jobs:
           artifactContentType: application/gzip
 
 # Usage:
-#   1. Publish packages to npm manually: cd packages/<pkg> && npm publish --access public
+#   1. Publish packages to npm manually: cd packages/<pkg> && pnpm publish
+#      (pnpm, not npm: it rewrites workspace: ranges; add --access public for a new package)
 #   2. git tag v1.0.2 && git push origin v1.0.2
 #   3. GitHub Actions builds, tests, creates release with per-package source archives

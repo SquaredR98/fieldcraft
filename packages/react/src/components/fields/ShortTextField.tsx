@@ -1,4 +1,4 @@
-import type { ShortTextConfig } from "@squaredr/fieldcraft-core";
+import type { ShortTextConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Input } from "../ui/input";

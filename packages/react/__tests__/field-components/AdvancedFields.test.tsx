@@ -7,7 +7,7 @@ import { AddressField } from "../../src/components/fields/AddressField";
 import { PaymentField } from "../../src/components/fields/PaymentField";
 import { AppointmentField } from "../../src/components/fields/AppointmentField";
 import type { FieldProps } from "../../src/registry/field-registry";
-import type { Question } from "@squaredr/fieldcraft-core";
+import type { Question } from "@squaredr/fieldcraft";
 
 describe("Advanced Form Fields", () => {
   it("HiddenField renders hidden input with current value", () => {
@@ -128,12 +128,13 @@ describe("Advanced Form Fields", () => {
     };
 
     render(<AddressField {...props} />);
-    expect(screen.getByPlaceholderText("Street address")).toHaveValue("123 Main St");
-    expect(screen.getByPlaceholderText("City")).toHaveValue("Springfield");
-    expect(screen.getByPlaceholderText("State / Province")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("ZIP / Postal")).toBeInTheDocument();
+    // Each part has a visible label (2.0); no address formats passed, so generic names.
+    expect(screen.getByLabelText("Street address")).toHaveValue("123 Main St");
+    expect(screen.getByLabelText("City")).toHaveValue("Springfield");
+    expect(screen.getByLabelText("State / Province")).toBeInTheDocument();
+    expect(screen.getByLabelText("ZIP / Postal")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText("ZIP / Postal"), { target: { value: "90210" } });
+    fireEvent.change(screen.getByLabelText("ZIP / Postal"), { target: { value: "90210" } });
     expect(onChange).toHaveBeenCalledWith({ street: "123 Main St", city: "Springfield", zip: "90210" });
   });
 

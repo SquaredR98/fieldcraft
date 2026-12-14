@@ -6,7 +6,7 @@ import { RichTextField } from "../../src/components/fields/RichTextField";
 import { ImageField } from "../../src/components/fields/ImageField";
 import { VideoField } from "../../src/components/fields/VideoField";
 import type { FieldProps } from "../../src/registry/field-registry";
-import type { Question } from "@squaredr/fieldcraft-core";
+import type { Question } from "@squaredr/fieldcraft";
 
 function makeBaseProps(field: Partial<Question>): FieldProps {
   return {

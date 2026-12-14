@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useFormEngine } from "../../src/hooks/useFormEngine";
 import { useFieldVisibility } from "../../src/hooks/useFieldVisibility";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 function makeSchema(): FormEngineSchema {
   return {

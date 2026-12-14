@@ -2,8 +2,17 @@
 
 import Link from 'next/link';
 import { useDocsShell } from './DocsShellContext';
+import { DocsVersionSwitch, type DocsVersions } from './DocsVersionSwitch';
+import { DocsSearch, DocsSearchButton } from './DocsSearch';
 
-export function DocsTopBar() {
+interface DocsTopBarProps {
+  pathname: string;
+  /** Both versions once 2.0 is live; null while /docs is 1.x only. */
+  versions: DocsVersions | null;
+  inV1: boolean;
+}
+
+export function DocsTopBar({ pathname, versions, inV1 }: DocsTopBarProps) {
   const { isMobileNavOpen, toggleMobileNav } = useDocsShell();
 
   return (
@@ -11,7 +20,7 @@ export function DocsTopBar() {
       <div className="fc-docs-topbar__inner">
         <div className="fc-docs-topbar__left">
           {/* Logo with Version below the wordmark */}
-          <Link href="/docs" className="fc-docs-topbar__logo">
+          <Link href={inV1 && versions ? versions.v1Base : '/docs'} className="fc-docs-topbar__logo">
             <div className="fc-docs-topbar__logo-mark" aria-hidden="true">
               <div className="fc-docs-topbar__logo-bar fc-docs-topbar__logo-bar--outline" />
               <div className="fc-docs-topbar__logo-bar fc-docs-topbar__logo-bar--filled" />
@@ -19,23 +28,19 @@ export function DocsTopBar() {
             </div>
             <div className="fc-docs-topbar__logo-text">
               <span className="fc-docs-topbar__logo-name">FieldCraft</span>
-              <span className="fc-docs-topbar__logo-version">v1.13.0</span>
+              {!versions && <span className="fc-docs-topbar__logo-version">1.x</span>}
             </div>
           </Link>
+          {versions && <DocsVersionSwitch versions={versions} pathname={pathname} inV1={inV1} />}
         </div>
 
-        {/* Search trigger (hidden on mobile screens) */}
-        <div className="fc-docs-topbar__search">
-          <span className="fc-docs-topbar__search-slash">/</span>
-          <span className="fc-docs-topbar__search-placeholder">
-            Search docs...
-          </span>
-          <span className="fc-docs-topbar__search-kbd">⌘K</span>
-        </div>
+        {/* Search: the box (hidden on phones; the strip has an icon) */}
+        <DocsSearch tag={versions && !inV1 ? 'v2' : 'v1'} />
 
         {/* Technical Control Strip on Right: GitHub Icon + Home Icon + Mobile Hamburger */}
         <div className="fc-docs-topbar__actions">
           <div className="fc-docs-topbar__strip">
+            <DocsSearchButton />
             <a
               href="https://github.com/SquaredR98/fieldcraft"
               className="fc-docs-topbar__strip-btn"

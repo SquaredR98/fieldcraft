@@ -1,5 +1,7 @@
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
+import { useText } from "../messages/MessagesContext";
+import { useFormLoading } from "../loading/LoadingContext";
 
 export type NavigationButtonsProps = {
   canGoPrev: boolean;
@@ -29,6 +31,8 @@ export type NavigationButtonsProps = {
    * @since 1.12.0
    */
   insideForm?: boolean;
+  /** No Back here: the form shows it elsewhere (the focus layout's header). @since 2.0.0 */
+  hidePrev?: boolean;
 };
 
 export function NavigationButtons({
@@ -40,22 +44,37 @@ export function NavigationButtons({
   onNext,
   onSubmit,
   className,
-  prevLabel = "Back",
-  nextLabel = "Next",
-  submitLabel = "Submit",
+  prevLabel: prevLabelProp,
+  nextLabel: nextLabelProp,
+  submitLabel: submitLabelProp,
   insideForm = false,
+  hidePrev = false,
 }: NavigationButtonsProps) {
+  const t = useText();
+  // Held while the step loads; they keep their place so nothing shifts.
+  const busy = useFormLoading().status !== "ready";
+  const prevLabel = prevLabelProp ?? t("nav.back");
+  const nextLabel = nextLabelProp ?? t("nav.next");
+  const submitLabel = submitLabelProp ?? t("nav.submit");
+
   return (
-    <div className={cn("flex justify-between gap-3 pt-2", className)}>
-      <Button
-        type="button"
-        variant="outline"
-        onClick={onPrev}
-        disabled={!canGoPrev}
-        aria-label={prevLabel}
-      >
-        {prevLabel}
-      </Button>
+    <div
+      className={cn(
+        hidePrev ? "flex justify-end gap-3 pt-2" : "flex justify-between gap-3 pt-2",
+        className,
+      )}
+    >
+      {!hidePrev && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onPrev}
+          disabled={!canGoPrev || busy}
+          aria-label={prevLabel}
+        >
+          {prevLabel}
+        </Button>
+      )}
 
       {/* Inside a form the forward button submits and carries no click
           handler \u2014 the form's onSubmit does the work, so Enter and a click
@@ -66,16 +85,16 @@ export function NavigationButtons({
         <Button
           type={insideForm ? "submit" : "button"}
           onClick={insideForm ? undefined : onSubmit}
-          disabled={isSubmitting}
+          disabled={isSubmitting || busy}
           aria-label={submitLabel}
         >
-          {isSubmitting ? "Submitting\u2026" : submitLabel}
+          {isSubmitting ? t("nav.submitting") : submitLabel}
         </Button>
       ) : (
         <Button
           type={insideForm ? "submit" : "button"}
           onClick={insideForm ? undefined : onNext}
-          disabled={!canGoNext}
+          disabled={!canGoNext || busy}
           aria-label={nextLabel}
         >
           {nextLabel}

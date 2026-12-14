@@ -1,0 +1,26 @@
+{
+  "name": "fc-accept-vite-react",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p . && vite build"
+  },
+  "acceptance": {
+    "start": "npx vite preview --port 4173 --strictPort",
+    "port": 4173
+  },
+  "dependencies": {
+    "@squaredr/fieldcraft": "file:REPLACED_BY_RUN_MJS",
+    "dompurify": "^3.5.1",
+    "radix-ui": "^1.8.4",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  }
+}

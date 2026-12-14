@@ -1,7 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTemplateById, getAllTemplateIds, categoryLabels } from '@/lib/templates';
+import { getTemplateById, getAllTemplateIds } from '@/lib/templates';
 import { TemplateDetailView } from '@/components/templates/TemplateDetailView';
+import type { TemplateDressing } from '@/components/templates/TemplateLive';
+import { bentoCards } from '@/lib/home/bento';
+import { featuredCards } from '@/lib/templates-featured';
+
+/** As it is dressed on the homepage or /templates (a drawer or a page is shown on desktop), else a plain card. */
+function dressingFor(id: string): TemplateDressing {
+  const card = [...featuredCards, ...bentoCards].find((c) => c.templateId === id);
+  if (!card) return { layout: 'card', brand: null, device: 'desktop' };
+  return { layout: card.layout, brand: card.brand, device: card.device === 'phone' ? 'phone' : 'desktop' };
+}
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -38,5 +48,5 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  return <TemplateDetailView template={template} />;
+  return <TemplateDetailView template={template} dressing={dressingFor(id)} />;
 }

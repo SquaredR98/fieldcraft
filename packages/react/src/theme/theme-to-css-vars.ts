@@ -1,4 +1,4 @@
-import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
+import type { FormEngineTheme } from "@squaredr/fieldcraft";
 
 /** Convert a FormEngineTheme object into CSS custom properties for runtime theming. */
 export function themeToCssVars(
@@ -24,6 +24,8 @@ export function themeToCssVars(
     if (c.secondaryForeground) vars["--secondary-foreground"] = c.secondaryForeground;
     if (c.error) vars["--destructive"] = c.error;
     if (c.errorForeground) vars["--destructive-foreground"] = c.errorForeground;
+    if (c.warning) vars["--warning"] = c.warning;
+    if (c.success) vars["--success"] = c.success;
     if (c.surface) {
       vars["--card"] = c.surface;
       vars["--popover"] = c.surface;
@@ -34,6 +36,8 @@ export function themeToCssVars(
       vars["--muted"] = c.background;
     }
     if (c.text) {
+      // The form's own colour, so unstyled text never inherits the host page's.
+      vars.color = c.text;
       vars["--foreground"] = c.text;
       vars["--card-foreground"] = c.text;
       vars["--popover-foreground"] = c.text;

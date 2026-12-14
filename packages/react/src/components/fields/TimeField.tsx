@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ClockIcon } from "lucide-react";
-import type { TimeConfig } from "@squaredr/fieldcraft-core";
+import type { TimeConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import {
@@ -10,6 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 function generateTimeOptions(step: number, format: "12h" | "24h"): { value: string; label: string }[] {
   const options: { value: string; label: string }[] = [];
@@ -34,6 +36,8 @@ function generateTimeOptions(step: number, format: "12h" | "24h"): { value: stri
 }
 
 export function TimeField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as TimeConfig | undefined;
   const hasError = !!(touched && error?.length);
   const minuteStep = config?.minuteStep ?? 15;
@@ -64,7 +68,7 @@ export function TimeField({ field, value, error, touched, disabled, readonly, on
         >
           <div className="flex items-center gap-2">
             <ClockIcon className="size-4 text-muted-foreground" />
-            <SelectValue placeholder={field.placeholder ?? "Select time"} />
+            <SelectValue placeholder={field.placeholder ?? t("time.select")} />
           </div>
         </SelectTrigger>
         <SelectContent>

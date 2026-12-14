@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useFormEngine } from "../../src/hooks/useFormEngine";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 // validate() returns a ValidationResult but does NOT update state.errors.
 // state.errors is updated when submit is attempted (setSubmitAttempted).

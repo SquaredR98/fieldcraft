@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CodeBlock } from '@/components/shared/CodeBlock';
+import { CodeWindowServer } from '@/components/shared/CodeWindow/CodeWindowServer';
 import './styles.css';
 
 interface ConditionalLogicViewProps {
@@ -92,7 +92,7 @@ export function ConditionalLogicView({
             Four conditional fields in a form built the usual way. Nothing
             here is wrong, and it is already hard to read.
           </p>
-          <CodeBlock code={IMPERATIVE} lang="tsx" />
+          <CodeWindowServer code={IMPERATIVE} lang="tsx" />
           <p>
             The rules live in one place, the fields in another, and the state
             in a third. Adding a fifth condition means touching all three.
@@ -109,7 +109,7 @@ export function ConditionalLogicView({
             no state to keep in sync, because the rule is evaluated from the
             answers the engine already holds.
           </p>
-          <CodeBlock code={DECLARATIVE} lang="json" />
+          <CodeWindowServer code={DECLARATIVE} lang="json" />
           <p>
             That is the whole change. The field knows when it applies, so
             reading the field tells you the rule &mdash; and deleting the
@@ -124,7 +124,7 @@ export function ConditionalLogicView({
             depth. This is the <code>showSupport</code> rule from the first
             example, which took two pieces of derived state.
           </p>
-          <CodeBlock code={COMBINED} lang="json" />
+          <CodeWindowServer code={COMBINED} lang="json" />
         </section>
 
         <section className="fc-cl__section">
@@ -134,7 +134,7 @@ export function ConditionalLogicView({
             form goes next, which is how a questionnaire skips a branch that
             does not apply rather than showing empty steps.
           </p>
-          <CodeBlock code={JUMP} lang="json" />
+          <CodeWindowServer code={JUMP} lang="json" />
           <p>
             Because the engine owns navigation, progress and step counts
             follow the branch automatically &mdash; the thing that is most

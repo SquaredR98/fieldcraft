@@ -1,8 +1,9 @@
-@import "../../../../tooling/tailwind-config/theme.css";
+@import "./tokens.css";
 @import "tw-animate-css";
 
 @source "../components/**/*.tsx";
 @source "../components/**/*.ts";
+@source not "../../__tests__";
 
 /*
  * FieldCraft CSS Component Classes
@@ -14,6 +15,87 @@
  * Naming convention: .fc-{component}-{element}
  */
 @layer components {
+
+  /* ─── Field placement ────────────────────────────────────────── */
+
+  /* A section's fields on a 12-column grid. Each field spans --fc-span
+     columns (default a full row) and starts at --fc-start (default: next to
+     the previous one). Set by the renderer from question.layout. */
+  .fc-field-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1rem;
+    row-gap: var(--fc-field-gap, 1.5rem);
+    container-type: inline-size;
+  }
+
+  .fc-field-grid > * {
+    grid-column: var(--fc-start, auto) / span var(--fc-span, 12);
+    /* The responsive column of placement "auto": its span out of 12, set by
+       the form's width below (1, 2, 3, then 4 fields per row). */
+    --fc-auto-span: 12;
+  }
+
+  @container (min-width: 37.5rem) {
+    .fc-field-grid > * {
+      --fc-auto-span: 6;
+    }
+  }
+
+  @container (min-width: 62.5rem) {
+    .fc-field-grid > * {
+      --fc-auto-span: 4;
+    }
+  }
+
+  @container (min-width: 87.5rem) {
+    .fc-field-grid > * {
+      --fc-auto-span: 3;
+    }
+  }
+
+  /* A narrow form (not a narrow screen) gets one field per row. */
+  @container (max-width: 24rem) {
+    .fc-field-grid > * {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ─── Section frames and titles ──────────────────────────────── */
+
+  /* The page shell: sections on the page, separated by a rule, no card. */
+  .fc-section--page + .fc-section--page {
+    border-top: 1px solid var(--border);
+    padding-top: 1.75rem;
+  }
+
+  /* A compact section title: a small label above its fields. */
+  .fc-section-title--compact {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* Messages from warning / info rules, under the field. They never block. */
+  .fc-field-notices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.375rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+  }
+
+  .fc-field-notice[data-severity="warning"] {
+    color: var(--warning, var(--foreground));
+  }
+
+  .fc-field-notice[data-severity="info"] {
+    color: var(--muted-foreground);
+  }
 
   /* ─── Selection Options ──────────────────────────────────────── */
 
@@ -189,17 +271,1303 @@
     color: var(--muted-foreground);
   }
 
+  /* ─── Step placeholder (lean engine: text still loading) ──────── */
+
+  .fc-step-placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: var(--fc-step-min-height, 12rem);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .fc-step-placeholder[data-status="error"] {
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .fc-step-placeholder__message {
+    color: var(--foreground);
+  }
+
+  .fc-step-placeholder__line,
+  .fc-step-placeholder__field {
+    display: block;
+    border-radius: calc(var(--radius) - 2px);
+    /* --border, not --muted: some themes set --muted to the surface itself. */
+    background: var(--border);
+    animation: fc-step-pulse 1.4s ease-in-out infinite;
+  }
+
+  .fc-step-placeholder__line {
+    width: 60%;
+    height: 1.25rem;
+  }
+
+  .fc-step-placeholder__line--short {
+    width: 35%;
+  }
+
+  .fc-step-placeholder__field {
+    width: 100%;
+    height: 2.5rem;
+    margin-top: 0.5rem;
+  }
+
+}
+
+@keyframes fc-step-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
 }
 
 /* ─── Reduced Motion ─────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :where(.fc-root, .fc-dialog) *,
+  :where(.fc-root, .fc-dialog) ::before,
+  :where(.fc-root, .fc-dialog) ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* In the utilities layer on purpose: these rules change a field's own
+   utility classes (flex, gap-1.5), and a utility beats any components-layer
+   rule whatever its specificity. Within this layer, these selectors are the
+   more specific, so they win. */
+@layer utilities {
+  /* navigation: "sticky": pinned to the bottom of the screen, full width. In utilities so pt-2 cannot shrink it. */
+  .fc-nav--sticky {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    /* The buttons line up with the form's column (--fc-frame-width); the bar spans the screen. */
+    padding: 0.75rem max(1rem, env(safe-area-inset-right, 0px), calc((100% - var(--fc-frame-width, 100%)) / 2))
+      calc(0.75rem + env(safe-area-inset-bottom, 0px))
+      max(1rem, env(safe-area-inset-left, 0px), calc((100% - var(--fc-frame-width, 100%)) / 2));
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.45);
+  }
+
+  /* header: "pinned": the form title and progress, fixed to the top of the screen. */
+  .fc-form-header {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 40;
+    padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+      0.75rem max(1rem, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.45);
+  }
+
+  .fc-form-header__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: var(--fc-frame-width, none);
+    margin-inline: auto;
+  }
+
+  .fc-form-header__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .fc-form-header__title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .fc-form-header__step {
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+  }
+
+  .fc-form--pinned-header {
+    padding-top: calc(var(--fc-header-space, 5rem) + env(safe-area-inset-top, 0px));
+  }
+
+  /* A field scrolled into view (on focus) stops below the header. */
+  .fc-form--pinned-header .fc-field-grid > * {
+    scroll-margin-top: 6rem;
+  }
+
+  /* Room for the bar, so the last fields can scroll above it. */
+  .fc-form--sticky-nav {
+    padding-bottom: calc(var(--fc-footer-space, 4.5rem) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* A field scrolled into view (on focus) stops above the bar, not under it. */
+  .fc-form--sticky-nav .fc-field-grid > * {
+    scroll-margin-bottom: 5rem;
+  }
+
+  /* navigation: "responsive": inline on wide screens; on a phone the same
+     pinned bar as "sticky". The container query covers a phone-sized frame. */
+  @media (max-width: 768px) {
+    .fc-nav--sticky-phone {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 0.75rem max(1rem, env(safe-area-inset-right, 0px))
+        calc(0.75rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.45);
+    }
+
+    .fc-form--sticky-nav-phone {
+      padding-bottom: calc(var(--fc-footer-space, 4.5rem) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fc-form--sticky-nav-phone .fc-field-grid > * {
+      scroll-margin-bottom: 5rem;
+    }
+  }
+
+  @container (max-width: 768px) {
+    .fc-nav--sticky-phone {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 0.75rem max(1rem, env(safe-area-inset-right, 0px))
+        calc(0.75rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 -10px 28px -16px rgb(0 0 0 / 0.45);
+    }
+
+    .fc-form--sticky-nav-phone {
+      padding-bottom: calc(var(--fc-footer-space, 4.5rem) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .fc-form--sticky-nav-phone .fc-field-grid > * {
+      scroll-margin-bottom: 5rem;
+    }
+  }
+
+  /* ─── layout "focus": one question, large, mid-screen ────────── */
+
+  .fc-form-header--chapters .fc-form-header__row {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+
+  .fc-chapters__back {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    color: var(--foreground);
+    background: transparent;
+    transition: background-color 150ms ease, opacity 150ms ease;
+  }
+
+  .fc-chapters__back:hover:not(:disabled) {
+    background: var(--accent);
+  }
+
+  .fc-chapters__back:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .fc-chapters__back:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .fc-chapters__label {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--foreground);
+  }
+
+  .fc-chapters__title {
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  .fc-chapters {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .fc-chapters__segment {
+    flex: 1;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background: var(--border);
+    transition: background-color 300ms ease;
+  }
+
+  .fc-chapters__segment[data-state="done"] {
+    background: var(--primary);
+  }
+
+  .fc-chapters__segment[data-state="current"] {
+    background: color-mix(in srgb, var(--primary) 55%, var(--border));
+  }
+
+  /* cqh falls back to the small viewport height when no size container is set. */
+  .fc-form--focus .fc-mode-conversational {
+    min-height: calc(100cqh - var(--fc-focus-offset, 11rem));
+    justify-content: center;
+  }
+
+  .fc-form--focus .fc-mode-conversational [data-slot="field"] {
+    gap: 1rem;
+  }
+
+  .fc-form--focus .fc-mode-conversational [data-slot="field-label"] {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .fc-choice-key {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  .fc-option-active .fc-choice-key {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  /* On a phone the one button fills the bar, in thumb reach. Set
+     --fc-focus-button-grow yourself to change that at any width. The
+     container query covers a form inside a phone-sized size container. */
+  .fc-form--focus .fc-nav--sticky > * {
+    flex: var(--fc-focus-button-grow, 0 1 auto);
+  }
+
+  @media (max-width: 640px) {
+    .fc-form--focus {
+      --fc-focus-button-grow: 1;
+    }
+  }
+
+  @container (max-width: 640px) {
+    .fc-form--focus {
+      --fc-focus-button-grow: 1;
+    }
+  }
+
+  /* ─── Labels beside fields, and density ──────────────────────── */
+
+  /* labels: "side": the label in its own column, the control, help and error
+     in the second. */
+  .fc-labels--side [data-slot="field"] {
+    display: grid;
+    grid-template-columns: var(--fc-label-width, 12rem) minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: 0.375rem;
+    align-items: start;
+  }
+
+  .fc-labels--side [data-slot="field"] > * {
+    grid-column: 2;
+  }
+
+  .fc-labels--side [data-slot="field"] > [data-slot="field-label"] {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    padding-top: 0.6rem;
+    line-height: 1.3;
+  }
+
+  /* Too narrow for a label column: labels go back on top. */
+  @container (max-width: 34rem) {
+    .fc-labels--side [data-slot="field"] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fc-labels--side [data-slot="field"] > [data-slot="field-label"] {
+      padding-top: 0;
+    }
+  }
+
+  /* density: "compact": less space between fields and sections. */
+  .fc-density--compact {
+    --fc-field-gap: 0.875rem;
+  }
+
+  .fc-density--compact [data-slot="field"] {
+    gap: 0.25rem;
+  }
+}
+
+/* ─── Step transitions ─────────────────────────────────────────
+   The step coming in carries data-motion (its style) and data-direction.
+   Your own style: .fc-step[data-motion="name"] { animation: … }. Fill mode
+   is backwards only, so no transform outlives the animation: a lingering
+   one makes the step a containing block for fixed overlays inside it. */
+@layer components {
+  .fc-step[data-motion] {
+    --fc-motion-dir: 1;
+    animation-duration: var(--fc-motion-duration, 220ms);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation-fill-mode: backwards;
+  }
+
+  .fc-step[data-direction="back"] {
+    --fc-motion-dir: -1;
+  }
+
+  .fc-step[data-motion="slide"] {
+    animation-name: fc-step-slide;
+  }
+
+  .fc-step[data-motion="fade"] {
+    animation-name: fc-step-fade;
+  }
+
+  .fc-step[data-motion="rise"] {
+    animation-name: fc-step-rise;
+  }
+
+  /* stagger: each field comes in after the one before it. */
+  .fc-step[data-stagger] .fc-field-grid > * {
+    animation: fc-step-fade var(--fc-motion-duration, 220ms) ease-out backwards;
+  }
+
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(2) { animation-delay: calc(var(--fc-motion-stagger) * 1); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(3) { animation-delay: calc(var(--fc-motion-stagger) * 2); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(4) { animation-delay: calc(var(--fc-motion-stagger) * 3); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(5) { animation-delay: calc(var(--fc-motion-stagger) * 4); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(6) { animation-delay: calc(var(--fc-motion-stagger) * 5); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(7) { animation-delay: calc(var(--fc-motion-stagger) * 6); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(8) { animation-delay: calc(var(--fc-motion-stagger) * 7); }
+  .fc-step[data-stagger] .fc-field-grid > :nth-child(n + 9) { animation-delay: calc(var(--fc-motion-stagger) * 8); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc-step[data-motion="slide"],
+    .fc-step[data-motion="rise"] {
+      animation-name: fc-step-fade;
+    }
+
+    .fc-step[data-stagger] .fc-field-grid > * {
+      animation-delay: 0s;
+    }
+  }
+}
+
+@keyframes fc-step-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--fc-motion-dir, 1) * var(--fc-motion-distance, 24px)));
+  }
+}
+
+@keyframes fc-step-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--fc-motion-dir, 1) * var(--fc-motion-distance, 24px)));
+  }
+}
+
+@keyframes fc-step-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ─── layout "split": a tinted side panel, the fields beside it ──
+   On a phone the panel becomes a strip on top: "Part 2 of 3" and the
+   section title. Every size is a variable you can set. */
+@layer components {
+  .fc-split {
+    display: grid;
+    grid-template-columns: var(--fc-aside-width, 20rem) minmax(0, 1fr);
+    /* Full height: cqh is the nearest size container, else the screen. */
+    min-height: var(--fc-split-min-height, 100cqh);
+  }
+
+  .fc-split__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--border);
+    background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
+  }
+
+  /* The panel's content stays in view while a long step scrolls beside it. */
+  .fc-split__aside-body {
+    position: sticky;
+    top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .fc-split__main {
+    justify-self: center;
+    width: 100%;
+    max-width: calc(var(--fc-split-main-width, 40rem) + 2 * clamp(1.25rem, 4vw, 4rem));
+    padding: 2.5rem clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .fc-split__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .fc-split__part {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .fc-split__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--foreground);
+  }
+
+  .fc-split__description {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+  }
+
+  .fc-split__journey {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fc-split__step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    transition: color 200ms ease;
+  }
+
+  .fc-split__step a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .fc-split__step a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  .fc-split__marker {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--background);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+
+  .fc-split__step[data-state="current"] {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .fc-split__step[data-state="current"] .fc-split__marker {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .fc-split__step[data-state="done"] .fc-split__marker {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  @media (max-width: 768px) {
+    .fc-split {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-split__aside {
+      gap: 0;
+      padding: 0.875rem 1.25rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-split__aside-body {
+      position: static;
+      gap: 0;
+    }
+
+    .fc-split__aside:not(:has(.fc-split__intro)),
+    .fc-split__journey,
+    .fc-split__description {
+      display: none;
+    }
+
+    .fc-split__title {
+      font-size: 1rem;
+    }
+
+    .fc-split__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @container (max-width: 768px) {
+    .fc-split {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-split__aside {
+      gap: 0;
+      padding: 0.875rem 1.25rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-split__aside-body {
+      position: static;
+      gap: 0;
+    }
+
+    .fc-split__aside:not(:has(.fc-split__intro)),
+    .fc-split__journey,
+    .fc-split__description {
+      display: none;
+    }
+
+    .fc-split__title {
+      font-size: 1rem;
+    }
+
+    .fc-split__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+}
+
+/* ─── Loading skeleton ─────────────────────────────────────────
+   While text or field code loads, the real step is drawn with shapes in
+   place of fields. They appear after --fc-loading-delay (so quick loads
+   never flash), animate per [data-loading-animation] (shimmer, pulse,
+   none, or your own name), and the step fades in when it arrives. */
+@layer components {
+  /* Sizes match the real controls and section header, so nothing moves on arrival. */
+
+  .fc-skeleton-field {
+    min-width: 0;
+  }
+
+  .fc-skeleton {
+    display: block;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--fc-skeleton-color, var(--border));
+  }
+
+  /* A solid control in its real size; its own text, if any, is invisible. */
+  .fc-skeleton-fill {
+    border-color: transparent;
+    color: transparent;
+  }
+
+  /* A bordered container (an option row, a card) in its real size. */
+  .fc-skeleton-outline {
+    border-color: var(--fc-skeleton-color, var(--border));
+    color: transparent;
+    background: transparent;
+  }
+
+  /* Text as it will read, masked: the same width and lines as the real words. */
+  .fc-skeleton-text {
+    display: inline;
+    color: transparent;
+    border-radius: 0.25rem;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .fc-skeleton--label { width: 40%; height: 0.875rem; }
+  .fc-skeleton--line-short { width: 60%; height: 0.875rem; }
+  .fc-skeleton--title { width: 45%; height: 1.25rem; margin-block: 0.25rem; }
+  .fc-skeleton--section-full { width: 45%; height: 1.25rem; margin-block: 0.25rem; }
+  .fc-skeleton--section-compact { width: 25%; height: 0.75rem; margin-block: 0.1875rem; }
+  /* The split panel title: 1.5rem text on a 1.25 line. */
+  .fc-split__intro .fc-skeleton--title { height: 1.5rem; margin-block: 0.1875rem; }
+  .fc-skeleton--section-description { width: 60%; height: 0.875rem; margin-block: -0.3125rem 0.1875rem; }
+
+  [data-loading] .fc-skeleton {
+    animation: fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards;
+  }
+
+  [data-loading-animation="shimmer"] .fc-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--fc-skeleton-color, var(--border)) 0%,
+      color-mix(in srgb, var(--fc-skeleton-color, var(--border)) 40%, var(--background)) 50%,
+      var(--fc-skeleton-color, var(--border)) 100%
+    );
+    background-size: 200% 100%;
+    animation:
+      fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards,
+      fc-skeleton-shimmer 1.4s linear var(--fc-loading-delay, 150ms) infinite;
+  }
+
+  [data-loading-animation="pulse"] .fc-skeleton {
+    animation:
+      fc-skeleton-appear 200ms ease-out var(--fc-loading-delay, 150ms) backwards,
+      fc-skeleton-pulse 1.4s ease-in-out var(--fc-loading-delay, 150ms) infinite;
+  }
+
+  /* When content arrives the step is there at once, and its skeleton,
+     laid over it, fades out: a crossfade, never a blank frame. The ghost
+     rests at opacity 0, so the frame before it is removed shows nothing. */
+  .fc-step[data-reveal] {
+    position: relative;
+  }
+
+  /* A load quick enough that the skeleton never showed: the step fades in. */
+  .fc-step[data-reveal="fade"] {
+    animation: fc-step-fade var(--fc-reveal-fade, 240ms) ease-out backwards;
+  }
+
+  .fc-step__ghost {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    animation: fc-ghost-out var(--fc-reveal-duration, 280ms) ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-loading-animation] .fc-skeleton {
+      animation: fc-skeleton-appear 1ms linear var(--fc-loading-delay, 150ms) backwards;
+    }
+
+    .fc-step__ghost {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+@keyframes fc-skeleton-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fc-ghost-out {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes fc-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes fc-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ─── layout "stepper": a rail of steps beside the step ───────────
+   Each step's marker and title by status (done, current, upcoming,
+   skipped), joined by a line. On a phone the rail is a strip, "Step 2 of
+   4 · Incident", that opens the list. */
+@layer components {
+  .fc-stepper {
+    display: grid;
+    grid-template-columns: var(--fc-stepper-width, 16rem) minmax(0, 1fr);
+    min-height: var(--fc-stepper-min-height, 100cqh);
+  }
+
+  .fc-stepper__rail {
+    padding: 2.5rem 1.5rem;
+    border-right: 1px solid var(--border);
+  }
+
+  /* The rail's steps stay in view while a long step scrolls beside them. */
+  .fc-stepper__panel {
+    position: sticky;
+    top: 2.5rem;
+  }
+
+  .fc-stepper__main {
+    justify-self: center;
+    width: 100%;
+    max-width: calc(var(--fc-stepper-main-width, 40rem) + 2 * clamp(1.25rem, 4vw, 4rem));
+    padding: 2.5rem clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .fc-stepper__strip {
+    display: none;
+  }
+
+  .fc-stepper__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fc-stepper__step {
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  /* The line from this step's marker down to the next one. */
+  .fc-stepper__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 1.75rem;
+    bottom: 0.25rem;
+    left: 0.75rem;
+    width: 1px;
+    background: var(--border);
+    transition: background-color 200ms ease;
+  }
+
+  .fc-stepper__step[data-state="done"]::before {
+    background: var(--primary);
+  }
+
+  .fc-stepper__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    color: var(--muted-foreground);
+    background: none;
+  }
+
+  button.fc-stepper__item,
+  a.fc-stepper__item {
+    cursor: pointer;
+  }
+
+  button.fc-stepper__item:hover .fc-stepper__title,
+  a.fc-stepper__item:hover .fc-stepper__title {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  button.fc-stepper__item:focus-visible,
+  a.fc-stepper__item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  .fc-stepper__marker {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--background);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  }
+
+  .fc-stepper__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-top: 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .fc-stepper__note {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .fc-stepper__step[data-state="current"] .fc-stepper__item {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .fc-stepper__step[data-state="current"] .fc-stepper__marker {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .fc-stepper__step[data-state="done"] .fc-stepper__item {
+    color: var(--foreground);
+  }
+
+  .fc-stepper__step[data-state="done"] .fc-stepper__marker {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .fc-stepper__step[data-state="skipped"] {
+    opacity: 0.55;
+  }
+
+  .fc-stepper__step[data-state="skipped"] .fc-stepper__title {
+    text-decoration: line-through;
+  }
+
+  @media (max-width: 768px) {
+    .fc-stepper {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-stepper__rail {
+      padding: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-stepper__strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      border: 0;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--foreground);
+      background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
+      cursor: pointer;
+    }
+
+    .fc-stepper__chevron {
+      flex-shrink: 0;
+      transition: transform 200ms ease;
+    }
+
+    .fc-stepper__rail[data-open] .fc-stepper__chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Spacing on a div, not the list: host pages often reset list padding. */
+    .fc-stepper__panel {
+      position: static;
+      display: none;
+      padding: 1rem 1.25rem 0;
+    }
+
+    .fc-stepper__rail[data-open] > .fc-stepper__panel {
+      display: block;
+    }
+
+    .fc-stepper__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+
+  @container (max-width: 768px) {
+    .fc-stepper {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .fc-stepper__rail {
+      padding: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fc-stepper__strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      border: 0;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--foreground);
+      background: var(--fc-aside-background, color-mix(in srgb, var(--primary) 6%, var(--background)));
+      cursor: pointer;
+    }
+
+    .fc-stepper__chevron {
+      flex-shrink: 0;
+      transition: transform 200ms ease;
+    }
+
+    .fc-stepper__rail[data-open] .fc-stepper__chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Spacing on a div, not the list: host pages often reset list padding. */
+    .fc-stepper__panel {
+      position: static;
+      display: none;
+      padding: 1rem 1.25rem 0;
+    }
+
+    .fc-stepper__rail[data-open] > .fc-stepper__panel {
+      display: block;
+    }
+
+    .fc-stepper__main {
+      padding: 1.5rem 1.25rem;
+    }
+  }
+}
+
+/* ─── layout "dialog", and FormDialog ──────────────────────────
+   The form fills its container and scrolls inside it; the header and the
+   buttons stick to the container's top and bottom (not the screen), so it
+   works in any modal or drawer. In utilities: it overrides the fixed bars. */
+@layer utilities {
+  .fc-form--dialog {
+    height: 100%;
+    gap: 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1.5rem;
+  }
+
+  .fc-form--dialog.fc-form--pinned-header,
+  .fc-form--dialog.fc-form--sticky-nav {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .fc-form--dialog .fc-form-header {
+    position: sticky;
+    inset-inline: auto;
+    top: 0;
+    margin-inline: -1.5rem;
+    padding: 1rem 3.5rem 0.875rem 1.5rem;
+    box-shadow: none;
+  }
+
+  /* The step fills the form, so the bar sits at the foot even when the step is short. */
+  .fc-form--dialog > .fc-mode-stepped,
+  .fc-form--dialog > .fc-mode-conversational {
+    flex: 1 0 auto;
+  }
+
+  .fc-form--dialog .fc-nav--sticky {
+    margin-top: auto;
+    position: sticky;
+    inset-inline: auto;
+    bottom: 0;
+    margin-inline: -1.5rem;
+    padding: 0.875rem 1.5rem;
+    box-shadow: none;
+  }
+}
+
+@layer components {
+  .fc-dialog__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(0 0 0 / 0.45);
+    animation: fc-step-fade 180ms ease-out;
+  }
+
+  .fc-dialog {
+    position: fixed;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    background: var(--background);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+    /* The body is the size container, so layouts sized to the screen size to the dialog. */
+    container-type: inline-size;
+  }
+
+  .fc-dialog[data-side="center"] {
+    top: 50%;
+    left: 50%;
+    width: min(var(--fc-dialog-width, 32rem), calc(100vw - 2rem));
+    height: min(var(--fc-dialog-height, 40rem), calc(100dvh - 2rem));
+    border-radius: calc(var(--radius) + 4px);
+    translate: -50% -50%;
+    animation: fc-dialog-in 200ms ease-out;
+  }
+
+  .fc-dialog[data-side="right"] {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(var(--fc-drawer-width, 28rem), 100vw);
+    border-width: 0 0 0 1px;
+    animation: fc-drawer-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .fc-dialog__body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The form's own wrapper carries its theme: it paints the dialog. */
+  .fc-dialog__body > * {
+    height: 100%;
+    color: var(--foreground);
+    background: var(--background);
+  }
+
+  .fc-dialog__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    /* Above the pinned header (z-index 40), which shares its corner. */
+    z-index: 41;
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .fc-dialog__close:hover {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+
+  .fc-dialog__close:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc-dialog[data-side] {
+      animation-name: fc-step-fade;
+    }
+  }
+}
+
+@keyframes fc-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes fc-drawer-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+/* ─── Review step (settings.review) ───────────────────────────────
+   Every answer before Submit, grouped by section, each with Edit. A label
+   and its answer sit side by side where there is room, stacked where not. */
+@layer components {
+  .fc-review {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .fc-review__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .fc-review__sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .fc-review__section {
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 0.5rem);
+    background: var(--card, var(--background));
+  }
+
+  .fc-review__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fc-review__section-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .fc-review__edit {
+    flex-shrink: 0;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius, 0.5rem) - 2px);
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .fc-review__edit:hover {
+    border-color: var(--primary);
+  }
+
+  .fc-review__edit:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .fc-review__answers {
+    margin: 0;
+    padding: 0.25rem 1rem;
+  }
+
+  .fc-review__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1rem;
+    padding: 0.625rem 0;
+  }
+
+  .fc-review__row + .fc-review__row {
+    border-top: 1px solid var(--border);
+  }
+
+  .fc-review__label {
+    flex: 1 1 12rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  .fc-review__value {
+    flex: 2 1 14rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .fc-review__value[data-empty] {
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+}
+
+/* ─── Address: postcode, city, state and country in one row ───────
+   One row on desktop, two columns on tablets (960px and narrower), one on
+   phones (640px and narrower). By the screen, not the form's width; a
+   preview that stands in for a screen names its box `fc-viewport`
+   (container-type plus container-name) and the row follows that. */
+@layer components {
+  .fc-address-row {
+    display: grid;
+    gap: 0.75rem;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  @media (max-width: 960px) {
+    .fc-address-row {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container fc-viewport (max-width: 960px) {
+    .fc-address-row {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .fc-address-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container fc-viewport (max-width: 640px) {
+    .fc-address-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }

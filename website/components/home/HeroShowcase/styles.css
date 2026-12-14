@@ -1,0 +1,76 @@
+.fc-hero-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fc-hero-stage__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fc-hero-stage__seg {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.fc-hero-stage__seg button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--soft);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-hover),
+    color var(--motion-hover);
+}
+
+.fc-hero-stage__seg button:hover {
+  color: var(--ink);
+}
+
+.fc-hero-stage__seg button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--fc-preview-accent, var(--teal)) 12%, var(--surface));
+  color: var(--fc-preview-accent, var(--teal));
+}
+
+.fc-hero-stage__seg button:focus-visible {
+  outline: 2px solid var(--fc-preview-accent, var(--teal));
+  outline-offset: 1px;
+}
+
+.fc-hero-stage__stage {
+  display: flex;
+  height: 550px;
+  min-height: 0;
+  padding: 10px 4px 4px;
+}
+
+@media (max-width: 900px) {
+  .fc-hero-stage__seg {
+    flex: 1;
+  }
+
+  .fc-hero-stage__seg button {
+    flex: 1;
+    padding: 7px 4px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .fc-hero-stage__stage {
+    height: 620px;
+  }
+
+  .fc-hero-stage__seg button {
+    font-size: 12px;
+  }
+}

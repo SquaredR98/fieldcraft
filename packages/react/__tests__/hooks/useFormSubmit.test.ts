@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useFormEngine } from "../../src/hooks/useFormEngine";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 // useFormSubmit reads isSubmitting/isSubmitted/submitError from engine
 // state and wraps engine.submit(). Testing through useFormEngine which

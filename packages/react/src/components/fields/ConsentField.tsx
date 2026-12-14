@@ -1,12 +1,16 @@
 import { useState } from "react";
-import type { ConsentConfig } from "@squaredr/fieldcraft-core";
+import type { ConsentConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
-import { FieldWrapper } from "./FieldWrapper";
+import { FieldWrapper, fieldAria } from "./FieldWrapper";
 import { Checkbox } from "../ui/checkbox";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
 
 type ConsentValue = boolean | { agreed: boolean; version?: string; timestamp?: string };
 
 export function ConsentField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as ConsentConfig | undefined;
   const needsEnriched = !!(config?.consentVersion || config?.recordTimestamp);
 
@@ -35,12 +39,11 @@ export function ConsentField({ field, value, error, touched, disabled, readonly,
       <div className="flex flex-col gap-2">
         <label className="flex items-start gap-3 cursor-pointer">
           <Checkbox
-            id={field.id}
+            {...fieldAria(field, !!(touched && error?.length))}
             checked={checked}
             disabled={disabled || readonly}
             onCheckedChange={(val) => handleChange(val === true)}
             onFocus={onFocus}
-            aria-required={field.required ? true : undefined}
             className="mt-0.5"
           />
           <span className="text-sm leading-relaxed">
@@ -56,7 +59,7 @@ export function ConsentField({ field, value, error, touched, disabled, readonly,
               onClick={() => setExpanded(!expanded)}
               aria-expanded={expanded}
             >
-              {expanded ? "Show less" : "Read more"}
+              {expanded ? t("consent.showLess") : t("consent.readMore")}
             </button>
             {expanded && (
               <div className="text-xs text-muted-foreground rounded-md bg-muted/50 p-3 leading-relaxed">

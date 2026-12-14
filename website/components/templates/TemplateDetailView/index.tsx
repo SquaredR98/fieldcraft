@@ -1,16 +1,17 @@
 import Link from 'next/link';
 import type { Template } from '@/lib/templates';
 import { categoryLabels } from '@/lib/templates';
-import { TemplateDetailClient } from './TemplateDetailClient';
+import { TemplateLive, type TemplateDressing } from '@/components/templates/TemplateLive';
 import './styles.css';
 
 interface TemplateDetailViewProps {
   template: Template;
+  /** How the live mockup is dressed: the layout, brand and device it shows in. */
+  dressing: TemplateDressing;
 }
 
-export function TemplateDetailView({ template }: TemplateDetailViewProps) {
-  const { meta, schema } = template;
-  const schemaJson = JSON.stringify(schema, null, 2);
+export function TemplateDetailView({ template, dressing }: TemplateDetailViewProps) {
+  const { meta } = template;
 
   return (
     <div className="fc-tpl-detail">
@@ -32,7 +33,7 @@ export function TemplateDetailView({ template }: TemplateDetailViewProps) {
             category blocks on /templates. Giving each part its own
             border would double the rules where they meet and turn two
             rounded corners into six. */}
-        <div className="fc-tpl-detail__card">
+        <div className="fc-tpl-detail__card" data-live="">
           <header className="fc-tpl-detail__header">
             <div className="fc-tpl-detail__badge">
               {categoryLabels[meta.category]}
@@ -54,7 +55,7 @@ export function TemplateDetailView({ template }: TemplateDetailViewProps) {
             </div>
           </header>
 
-          <TemplateDetailClient schema={schema} schemaJson={schemaJson} />
+          <TemplateLive template={template} dressing={dressing} />
         </div>
       </div>
     </div>

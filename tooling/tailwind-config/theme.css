@@ -32,31 +32,30 @@
 }
 
 /*
- * FormEngine CSS variable bridge:
- * Maps our --fe-* theme variables to shadcn's expected variable names.
- * The ThemeProvider sets --fe-* via inline styles; these cascade into shadcn components.
+ * Default shadcn tokens. A FieldCraft theme overrides them: the
+ * ThemeProvider writes theme.colors onto these names (theme-to-css-vars.ts).
  */
 :root {
   --radius: 0.5rem;
-  --background: var(--fe-color-background, oklch(0.985 0 0));
-  --foreground: var(--fe-color-text, oklch(0.145 0 0));
-  --card: var(--fe-color-surface, oklch(1 0 0));
-  --card-foreground: var(--fe-color-text, oklch(0.145 0 0));
-  --popover: var(--fe-color-surface, oklch(1 0 0));
-  --popover-foreground: var(--fe-color-text, oklch(0.145 0 0));
-  --primary: var(--fe-color-primary, oklch(0.55 0.15 180));
-  --primary-foreground: var(--fe-color-primary-foreground, oklch(0.985 0 0));
-  --secondary: var(--fe-color-secondary, oklch(0.97 0 0));
-  --secondary-foreground: var(--fe-color-secondary-foreground, oklch(0.205 0 0));
-  --muted: var(--fe-color-background, oklch(0.97 0 0));
-  --muted-foreground: var(--fe-color-text-muted, oklch(0.556 0 0));
-  --accent: var(--fe-color-surface, oklch(0.97 0 0));
-  --accent-foreground: var(--fe-color-text, oklch(0.205 0 0));
-  --destructive: var(--fe-color-error, oklch(0.577 0.245 27.325));
-  --destructive-foreground: var(--fe-color-error-foreground, oklch(0.985 0 0));
-  --border: var(--fe-color-border, oklch(0.922 0 0));
-  --input: var(--fe-color-border, oklch(0.922 0 0));
-  --ring: var(--fe-color-border-focus, oklch(0.55 0.15 180));
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.55 0.15 180);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.55 0.15 180);
 }
 
 @layer base {

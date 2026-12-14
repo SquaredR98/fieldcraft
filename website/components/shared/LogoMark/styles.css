@@ -1,0 +1,23 @@
+.fc-logo-mark {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fc-logo-mark__bar {
+  display: block;
+  width: 18px;
+  height: 5px;
+}
+
+.fc-logo-mark__bar--outlined {
+  border: 1px solid currentColor;
+}
+
+.fc-logo-mark__bar--filled {
+  background: currentColor;
+}
+
+.fc-logo-mark__bar--amber {
+  border: 1px solid var(--amber);
+}

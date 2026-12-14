@@ -1,5 +1,23 @@
-import type { VideoConfig } from "@squaredr/fieldcraft-core";
+import type { VideoConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
+import { safeUrl } from "../../utils/safe-url";
+
+// What the YouTube and Vimeo players need, and no more: an embed cannot
+// navigate the page it sits in.
+const EMBED_SANDBOX =
+  "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox";
+
+/** The embed URL with its player options as a proper query string. */
+function embedSrc(base: string, options: Record<string, boolean | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [key, on] of Object.entries(options)) {
+    if (on) query.set(key, "1");
+  }
+  const qs = query.toString();
+  return qs ? `${base}?${qs}` : base;
+}
 
 /**
  * Extract YouTube video ID from various URL formats
@@ -20,6 +38,8 @@ function extractVimeoId(url: string): string {
 }
 
 export function VideoField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus }: FieldProps) {
+  const t = useText(fieldMessages);
+
   const config = field.config as VideoConfig | undefined;
 
   if (!config?.src || !config?.provider) return null;
@@ -29,19 +49,21 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
   // Render YouTube embed
   if (config.provider === "youtube") {
     const videoId = extractYouTubeId(config.src);
-    const embedUrl = `https://www.youtube.com/embed/${videoId}${
-      config.autoplay ? "?autoplay=1" : ""
-    }${config.muted ? "&mute=1" : ""}`;
+    const embedUrl = embedSrc(`https://www.youtube.com/embed/${videoId}`, {
+      autoplay: config.autoplay,
+      mute: config.muted,
+    });
 
     return (
       <div className="fc-video" style={widthStyle}>
         <div className="fc-video__aspect">
           <iframe
             src={embedUrl}
-            title={field.label || "YouTube video"}
+            title={field.label || t("video.youtube")}
             className="fc-video__iframe"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
+            sandbox={EMBED_SANDBOX}
           />
         </div>
       </div>
@@ -51,19 +73,21 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
   // Render Vimeo embed
   if (config.provider === "vimeo") {
     const videoId = extractVimeoId(config.src);
-    const embedUrl = `https://player.vimeo.com/video/${videoId}${
-      config.autoplay ? "?autoplay=1" : ""
-    }${config.muted ? "&muted=1" : ""}`;
+    const embedUrl = embedSrc(`https://player.vimeo.com/video/${videoId}`, {
+      autoplay: config.autoplay,
+      muted: config.muted,
+    });
 
     return (
       <div className="fc-video" style={widthStyle}>
         <div className="fc-video__aspect">
           <iframe
             src={embedUrl}
-            title={field.label || "Vimeo video"}
+            title={field.label || t("video.vimeo")}
             className="fc-video__iframe"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
+            sandbox={EMBED_SANDBOX}
           />
         </div>
       </div>
@@ -75,15 +99,15 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
     return (
       <div className="fc-video" style={widthStyle}>
         <video
-          src={config.src}
-          poster={config.poster}
+          src={safeUrl(config.src, "media")}
+          poster={safeUrl(config.poster, "media")}
           controls
           autoPlay={config.autoplay}
           muted={config.muted}
           className="fc-video__native"
           style={config.height ? { height: config.height } : undefined}
         >
-          Your browser does not support the video tag.
+          {t("video.unsupported")}
         </video>
       </div>
     );

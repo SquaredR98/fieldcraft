@@ -101,6 +101,8 @@ FormEngineSchemaError: Invalid FormEngine schema:
   - Duplicate question ID: "email"
 ```
 
+`__proto__`, `constructor` and `prototype` are reserved and cannot be section or question ids.
+
 ### Type-specific config
 
 Every field type can have a `config` object. Its shape depends on `type`. A slider needs `min`, `max`, `step`. An email field doesn't. This keeps the generic `Question` type clean while allowing type-specific options.
@@ -211,13 +213,13 @@ type BrandingConfig = {
 ```ts
 type QuestionLayout = {
   width?: 'full' | 'half' | 'third'
-  columns?: number                     // For option groups (2/3/4 columns)
-  className?: string                   // Custom CSS class (use fc- prefix)
-  style?: Record<string, string>       // Inline styles
+  columns?: number                     // Adjacent fields with the same value share a row
 }
 ```
 
-`width: 'half'` puts two fields side by side. `width: 'third'` fits three across. The renderer maps these to CSS grid classes.
+To put fields side by side, give adjacent fields the same `columns` value: two fields with `columns: 2` share a row, three with `columns: 3` share one. The row keeps that many columns at every screen width.
+
+`width: 'half'` and `width: 'third'` make a field narrower but keep it on its own row; they do not place two fields side by side.
 
 ## FormState — the runtime snapshot
 

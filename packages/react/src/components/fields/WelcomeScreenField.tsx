@@ -1,8 +1,11 @@
-import type { WelcomeScreenConfig } from "@squaredr/fieldcraft-core";
+import type { WelcomeScreenConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { Button } from "../ui/button";
 import { cn } from "../../utils/cn";
 import { useFormActions } from "../FormActionsContext";
+import { useText } from "../../messages/MessagesContext";
+import { fieldMessages } from "../../messages/field-messages";
+import { safeUrl } from "../../utils/safe-url";
 
 export function WelcomeScreenField({
   field,
@@ -17,11 +20,12 @@ export function WelcomeScreenField({
 }: FieldProps) {
   const config = field.config as WelcomeScreenConfig | undefined;
   const { advance, atEnd } = useFormActions();
+  const t = useText(fieldMessages);
 
   if (!config) return null;
 
   const alignment = config.alignment ?? "center";
-  const buttonText = config.buttonText ?? "Start";
+  const buttonText = config.buttonText ?? t("welcome.start");
 
   return (
     <div
@@ -33,7 +37,7 @@ export function WelcomeScreenField({
       )}
     >
       {config.imageUrl && (
-        <img src={config.imageUrl} alt={config.imageAlt ?? ""} className="fc-screen__image" />
+        <img src={safeUrl(config.imageUrl, "media")} alt={config.imageAlt ?? ""} className="fc-screen__image" />
       )}
 
       <h2 className="fc-screen__heading">{config.heading}</h2>

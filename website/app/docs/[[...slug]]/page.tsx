@@ -1,39 +1,38 @@
-import { source } from '@/lib/source';
-import { notFound } from 'next/navigation';
+import { source, sourceV1 } from '@/lib/source';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { DocsPageView } from '@/components/docs/DocsPageView';
-import { docsNav, getDocPagination } from '@/components/docs/docs-nav';
+import { docsNavV1, getBreadcrumb, getDocPagination } from '@/components/docs/docs-nav';
+import { docsNavV2 } from '@/components/docs/docs-nav-v2';
+import { DOCS_V1_BASE } from '@/lib/docs-versions';
+import { v2Live } from '@/lib/v2-release';
 
-function getBreadcrumb(pathname: string) {
-  const section = docsNav.find((s) =>
-    s.items.some((item) => item.href === pathname)
-  );
-  const page = section?.items.find((item) => item.href === pathname);
-  if (!section || !page) return null;
-  return `${section.label} / ${page.title}`;
-}
+const nav = v2Live ? docsNavV2() : docsNavV1();
 
-export default async function Page(props: {
-  params: Promise<{ slug?: string[] }>;
-}) {
+export default async function Page(props: { params: Promise<{ slug?: string[] }> }) {
   const params = await props.params;
   const page = source.getPage(params.slug);
-  if (!page) notFound();
+  if (!page) {
+    // A 1.x page with no 2.0 counterpart (e.g. deprecations) keeps working.
+    if (v2Live && sourceV1.getPage(params.slug)) {
+      permanentRedirect(`${DOCS_V1_BASE}/${params.slug!.join('/')}`);
+    }
+    notFound();
+  }
 
-  const pathname = page.url;
-  const breadcrumb = getBreadcrumb(pathname);
-  const { prev, next } = getDocPagination(pathname);
-  const githubPath =
-    params.slug && params.slug.length > 0
-      ? `${params.slug.join('/')}.md`
-      : 'index.md';
+  const { prev, next } = getDocPagination(
+    page.url,
+    nav.flatMap((s) => s.items),
+  );
+  const githubPath = params.slug?.length ? `${params.slug.join('/')}.md` : 'index.md';
 
   return (
     <DocsPageView
       page={page}
-      breadcrumb={breadcrumb}
+      breadcrumb={getBreadcrumb(page.url, nav)}
       prev={prev}
       next={next}
       githubPath={githubPath}
+      contentDir={v2Live ? 'docs-v2' : 'docs'}
     />
   );
 }
@@ -42,12 +41,10 @@ export async function generateStaticParams() {
   return source.generateParams();
 }
 
-export async function generateMetadata(props: {
-  params: Promise<{ slug?: string[] }>;
-}) {
+export async function generateMetadata(props: { params: Promise<{ slug?: string[] }> }) {
   const params = await props.params;
   const page = source.getPage(params.slug);
-  if (!page) notFound();
+  if (!page) return {};
 
   const path = params.slug?.length ? `/${params.slug.join('/')}` : '';
 

@@ -23,10 +23,6 @@
   @apply font-display text-[42px] font-semibold tracking-[-0.03em] leading-[1.1] m-0 text-fc-ink-strong mb-4;
 }
 
-.fc-roadmap__h2 {
-  @apply font-display text-[28px] font-semibold tracking-[-0.02em] leading-[1.2] m-0 text-fc-ink-strong mb-8;
-}
-
 .fc-roadmap__sub {
   @apply text-fc-body-lg leading-[1.7] text-fc-muted m-0;
 }
@@ -71,6 +67,11 @@
   @apply font-mono text-[9px] tracking-fc-mono uppercase px-2 py-0.5 shrink-0 rounded-sm;
 }
 
+.fc-roadmap__pkg--fieldcraft {
+  background: color-mix(in oklch, oklch(0.58 0.15 165) 12%, transparent);
+  color: oklch(0.58 0.15 165);
+}
+
 .fc-roadmap__pkg--core {
   background: color-mix(in oklch, oklch(0.55 0.18 260) 12%, transparent);
   color: oklch(0.55 0.18 260);
@@ -81,9 +82,11 @@
   color: oklch(0.55 0.15 200);
 }
 
-.fc-roadmap__pkg--pro {
-  background: color-mix(in oklch, var(--teal) 12%, transparent);
-  color: var(--teal);
+/* Committed but never published: says so instead of passing as a release. */
+.fc-roadmap__unreleased {
+  @apply font-mono text-[9px] tracking-fc-mono uppercase px-2 py-0.5 shrink-0 rounded-sm;
+  border: 1px solid var(--rule);
+  color: var(--soft);
 }
 
 /* ── Changes list ── */
@@ -118,47 +121,6 @@
   @apply text-fc-body leading-[1.5] text-fc-ink;
 }
 
-/* ── Planned section ── */
-.fc-roadmap__planned {
-  @apply mt-16 pt-8 border-t-2 border-fc-rule;
-}
-
-/* ── Group (one month) ── */
-.fc-roadmap__group {
-  @apply border-t border-fc-rule pt-6 mb-8;
-}
-
-.fc-roadmap__period {
-  @apply font-mono text-[11px] tracking-[0.14em] uppercase text-fc-muted mb-5;
-}
-
-/* ── Item list (planned) ── */
-.fc-roadmap__list {
-  @apply list-none m-0 p-0 grid gap-0;
-}
-
-.fc-roadmap__item {
-  @apply flex items-center justify-between gap-4 py-2.5;
-  @apply border-b border-fc-rule;
-}
-
-.fc-roadmap__item:last-child {
-  @apply border-b-0;
-}
-
-.fc-roadmap__item-title {
-  @apply text-fc-body leading-[1.5] text-fc-ink;
-}
-
-/* ── Status tags ── */
-.fc-roadmap__tag {
-  @apply font-mono text-[9px] tracking-fc-mono uppercase px-2 py-0.5 shrink-0;
-}
-
-.fc-roadmap__tag--planned {
-  @apply bg-fc-rule text-fc-muted;
-}
-
 /* ── Responsive ── */
 @media (max-width: 1023px) {
   .fc-roadmap__inner {
@@ -185,9 +147,5 @@
 
   .fc-roadmap__change {
     @apply flex-col gap-1;
-  }
-
-  .fc-roadmap__item {
-    @apply flex-col items-start gap-1;
   }
 }

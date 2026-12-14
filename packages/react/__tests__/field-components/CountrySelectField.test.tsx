@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CountrySelectField } from "../../src/components/fields/CountrySelectField";
 import type { FieldProps } from "../../src/registry/field-registry";
-import type { Question } from "@squaredr/fieldcraft-core";
+import type { Question } from "@squaredr/fieldcraft";
 
 function makeProps(overrides?: Partial<FieldProps>): FieldProps {
   return {

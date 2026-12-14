@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 
 export type FieldOption = {
   value: string;

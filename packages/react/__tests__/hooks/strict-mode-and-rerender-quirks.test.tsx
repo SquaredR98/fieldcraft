@@ -5,7 +5,7 @@ import { useFormEngine } from "../../src/hooks/useFormEngine";
 import { useFieldValue } from "../../src/hooks/useFieldValue";
 import { useFieldError } from "../../src/hooks/useFieldError";
 import { FormEngineRenderer } from "../../src/components/FormEngineRenderer";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 
 const schema: FormEngineSchema = {
   id: "quirks-test-form",

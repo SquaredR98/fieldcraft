@@ -1,0 +1,153 @@
+/* The mockup and the code side by side, filling the card's height (the card is
+   sized to the screen); on phones one at a time, picked by the switch. */
+.fc-tpl-live {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1px;
+  min-height: 0;
+  background: var(--rule);
+}
+
+.fc-tpl-live__mockup,
+.fc-tpl-live__code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.fc-tpl-live__mockup {
+  padding: 14px;
+}
+
+.fc-tpl-live__stage.fc-stage-canvas {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.fc-tpl-live__screen {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 4px 0;
+}
+
+.fc-tpl-live__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fc-tpl-live__seg,
+.fc-tpl-live__tabs,
+.fc-tpl-live__switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* Phones only (below). Declared after the shared control rule so it wins. */
+.fc-tpl-live__switch {
+  display: none;
+}
+
+.fc-tpl-live__layouts {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fc-tpl-live__seg button,
+.fc-tpl-live__tabs button,
+.fc-tpl-live__switch button {
+  flex: none;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--soft);
+  font: 500 12.5px var(--font-mono);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-hover),
+    color var(--motion-hover);
+}
+
+.fc-tpl-live__seg button:hover,
+.fc-tpl-live__tabs button:hover,
+.fc-tpl-live__switch button:hover {
+  color: var(--ink);
+}
+
+.fc-tpl-live__seg button[aria-pressed='true'],
+.fc-tpl-live__tabs button[aria-pressed='true'],
+.fc-tpl-live__switch button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--fc-preview-accent, var(--teal)) 12%, var(--surface));
+  color: var(--fc-preview-accent, var(--teal));
+}
+
+.fc-tpl-live__seg button:focus-visible,
+.fc-tpl-live__tabs button:focus-visible,
+.fc-tpl-live__switch button:focus-visible {
+  outline: 2px solid var(--fc-preview-accent, var(--teal));
+  outline-offset: 1px;
+}
+
+.fc-tpl-live__code {
+  gap: 12px;
+  padding: 14px 14px 0;
+}
+
+.fc-tpl-live__tabs {
+  align-self: flex-start;
+}
+
+.fc-tpl-live__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding-bottom: 14px;
+}
+
+/* Phones: one pane at a time, the switch above them. */
+@media (max-width: 900px) {
+  .fc-tpl-live {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    background: var(--surface);
+  }
+
+  .fc-tpl-live__switch {
+    display: flex;
+    justify-self: center;
+    margin: 14px 0 0;
+  }
+
+  .fc-tpl-live__switch button {
+    padding: 7px 22px;
+    font-size: 13px;
+  }
+
+  .fc-tpl-live[data-pane='mockup'] .fc-tpl-live__code,
+  .fc-tpl-live[data-pane='code'] .fc-tpl-live__mockup {
+    display: none;
+  }
+
+  .fc-tpl-live__mockup {
+    height: 720px;
+  }
+
+  .fc-tpl-live__code {
+    max-height: 720px;
+  }
+}

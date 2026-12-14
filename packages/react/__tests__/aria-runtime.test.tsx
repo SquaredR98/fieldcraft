@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "@squaredr/fieldcraft";
 import { FormEngineRenderer } from "../src/components/FormEngineRenderer";
 
 /**
@@ -23,15 +23,15 @@ describe("composite fields are named by their group", () => {
     const { container } = render(<FormEngineRenderer schema={schema("nps")} onSubmit={vi.fn()} />);
 
     // The label is text with a referencable id...
-    const labelText = container.querySelector("#f1-label");
+    const labelText = container.querySelector('[id$="f1-label"]');
     expect(labelText?.textContent).toContain("My question");
 
     // ...and the group points at it, so the field has a name.
     const group = container.querySelector('[role="radiogroup"]');
-    expect(group).toHaveAttribute("aria-labelledby", "f1-label");
+    expect(group?.getAttribute("aria-labelledby")).toMatch(/f1-label$/);
 
     // No <label for> aimed at an element that does not exist.
-    const orphan = container.querySelector('label[for="f1"]');
+    const orphan = container.querySelector('label[for$="f1"]');
     expect(orphan).toBeNull();
   });
 
@@ -39,7 +39,7 @@ describe("composite fields are named by their group", () => {
     const { container } = render(<FormEngineRenderer schema={schema("nps")} onSubmit={vi.fn()} />);
     const group = container.querySelector('[role="radiogroup"]');
     expect(group?.getAttribute("aria-describedby")).toContain("f1-help");
-    expect(container.querySelector("#f1-help")?.textContent).toBe("Some help");
+    expect(container.querySelector('[id$="f1-help"]')?.textContent).toBe("Some help");
   });
 
   it("marks a required composite with aria-required", () => {
@@ -55,8 +55,8 @@ describe("single-input fields keep label-for", () => {
     const { container } = render(
       <FormEngineRenderer schema={schema("short_text")} onSubmit={vi.fn()} />,
     );
-    expect(container.querySelector('label[for="f1"]')).not.toBeNull();
-    expect(container.querySelector("#f1")?.tagName).toBe("INPUT");
+    expect(container.querySelector('label[for$="f1"]')).not.toBeNull();
+    expect(container.querySelector('[id$="_f1"]')?.tagName).toBe("INPUT");
   });
 });
 
@@ -70,7 +70,7 @@ describe("ranking keeps its list semantics", () => {
         onSubmit={vi.fn()}
       />,
     );
-    expect(container.querySelector('[role="group"]')).toHaveAttribute("aria-labelledby", "f1-label");
+    expect(container.querySelector('[role="group"]')?.getAttribute("aria-labelledby")).toMatch(/f1-label$/);
     expect(container.querySelector("ol[role=list]")).not.toBeNull();
   });
 });

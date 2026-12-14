@@ -1,11 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  useActiveHeading,
-  scrollToHeading,
-  type Heading,
-} from '../TableOfContents/useActiveHeading';
+import { useActiveHeading, type Heading } from '@/hooks/blog/useActiveHeading';
+import { scrollToHeading } from '@/utils/blog/scroll-to-heading';
 import './styles.css';
 
 interface MobileTocProps {

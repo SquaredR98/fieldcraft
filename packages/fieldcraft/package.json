@@ -1,0 +1,174 @@
+{
+  "name": "@squaredr/fieldcraft",
+  "version": "2.0.0",
+  "description": "Schema-driven forms for React: write a form once as a typed schema, present it in eight layouts, and send answers straight to your own endpoint or database.",
+  "keywords": [
+    "fieldcraft",
+    "forms",
+    "form-engine",
+    "react",
+    "schema-driven",
+    "json-forms",
+    "multi-step-forms",
+    "conditional-logic",
+    "form-validation",
+    "typescript",
+    "questionnaire",
+    "headless"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SquaredR98/fieldcraft.git",
+    "directory": "packages/fieldcraft"
+  },
+  "homepage": "https://fieldcraft.squaredr.tech",
+  "bugs": {
+    "url": "https://github.com/SquaredR98/fieldcraft/issues"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./lean": {
+      "types": "./dist/lean.d.ts",
+      "import": "./dist/lean.mjs",
+      "require": "./dist/lean.js"
+    },
+    "./data": {
+      "types": "./dist/data.d.ts",
+      "import": "./dist/data.mjs",
+      "require": "./dist/data.js"
+    },
+    "./adapters/postgres": {
+      "types": "./dist/adapters/postgres.d.ts",
+      "import": "./dist/adapters/postgres.mjs",
+      "require": "./dist/adapters/postgres.js"
+    },
+    "./adapters/supabase": {
+      "types": "./dist/adapters/supabase.d.ts",
+      "import": "./dist/adapters/supabase.mjs",
+      "require": "./dist/adapters/supabase.js"
+    },
+    "./adapters/webhook": {
+      "types": "./dist/adapters/webhook.d.ts",
+      "import": "./dist/adapters/webhook.mjs",
+      "require": "./dist/adapters/webhook.js"
+    },
+    "./templates": {
+      "types": "./dist/templates.d.ts",
+      "import": "./dist/templates.mjs",
+      "require": "./dist/templates.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.mjs",
+      "require": "./dist/react/index.js"
+    },
+    "./react/fields": {
+      "types": "./dist/react/fields.d.ts",
+      "import": "./dist/react/fields.mjs",
+      "require": "./dist/react/fields.js"
+    },
+    "./react/messages": {
+      "types": "./dist/react/messages.d.ts",
+      "import": "./dist/react/messages.mjs",
+      "require": "./dist/react/messages.js"
+    },
+    "./react/styles.css": {
+      "types": "./dist/react/styles.css.d.ts",
+      "default": "./dist/react/styles.css"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "./dist/react/styles.css"
+  ],
+  "scripts": {
+    "build": "tsup && pnpm --filter @squaredr/fieldcraft-react-src build:package && node scripts/css-types.mjs && node scripts/relative-sourcemaps.mjs && node scripts/check-dist.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "size-report": "vitest run --config vitest.report.config.ts",
+    "engine-report": "vitest run --config vitest.report.config.ts bench/engine.report.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@paralleldrive/cuid2": "^2.2 || ^3",
+    "@supabase/supabase-js": "^2.0",
+    "dompurify": "^3.1",
+    "drizzle-orm": ">=0.45.2 <1",
+    "postgres": "^3.4 || ^4",
+    "radix-ui": "^1.4.3",
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19"
+  },
+  "peerDependenciesMeta": {
+    "@paralleldrive/cuid2": {
+      "optional": true
+    },
+    "@supabase/supabase-js": {
+      "optional": true
+    },
+    "dompurify": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "postgres": {
+      "optional": true
+    },
+    "radix-ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@paralleldrive/cuid2": "^3.3.0",
+    "@squaredr/eslint-config": "workspace:^",
+    "@squaredr/fieldcraft-scenarios": "workspace:*",
+    "@squaredr/tsconfig": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^22",
+    "dompurify": "^3.1",
+    "drizzle-orm": "^0.45.4",
+    "esbuild": "^0.28.2",
+    "eslint": "^9",
+    "postgres": "^4.3.0",
+    "prettier": "^3",
+    "radix-ui": "^1.4.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "tsup": "^8.0",
+    "typescript": "^5.5",
+    "vitest": "^2.0"
+  },
+  "license": "MIT",
+  "author": "SquaredR",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

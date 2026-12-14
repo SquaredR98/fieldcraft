@@ -1,0 +1,80 @@
+.fc-pg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 56px;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--pg-rule);
+  background: var(--pg-surface);
+}
+
+.fc-pg-header__brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+
+
+.fc-pg-header__name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font: 600 15px/1.15 var(--font-display);
+}
+
+.fc-pg-header__tool {
+  color: var(--pg-muted);
+  font-weight: 500;
+}
+
+.fc-pg-header__tag {
+  font: 500 10.5px var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--pg-muted);
+  text-decoration: none;
+}
+
+.fc-pg-header__home {
+  display: inline-flex;
+  color: var(--pg-ink);
+  text-decoration: none;
+}
+
+.fc-pg-header__title {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fc-pg-header__tag:hover,
+.fc-pg-header__title:hover .fc-pg-header__tool {
+  color: var(--pg-accent, var(--teal));
+}
+
+.fc-pg-header__tag:focus-visible,
+.fc-pg-header__home:focus-visible,
+.fc-pg-header__title:focus-visible {
+  outline: 2px solid var(--pg-accent, var(--teal));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Phones: tighter, with the list button first. */
+.fc-pg[data-compact] .fc-pg-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.fc-pg[data-compact] .fc-pg-header__brand {
+  gap: 8px;
+}
+
+.fc-pg-header__menu {
+  width: 36px;
+  height: 36px;
+}

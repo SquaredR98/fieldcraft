@@ -4,26 +4,6 @@
   @apply flex items-center gap-2.75 no-underline text-fc-ink;
 }
 
-.fc-logo-bars {
-  @apply flex flex-col gap-0.5;
-}
-
-.fc-logo-bar {
-  @apply w-4.5 h-1.25;
-}
-
-.fc-logo-bar--outlined {
-  @apply border border-solid border-fc-ink;
-}
-
-.fc-logo-bar--filled {
-  @apply bg-fc-ink;
-}
-
-.fc-logo-bar--amber {
-  @apply border border-solid border-fc-amber;
-}
-
 .fc-logo-text {
   @apply flex flex-col gap-px;
 }

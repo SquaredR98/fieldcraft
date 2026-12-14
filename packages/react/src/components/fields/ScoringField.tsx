@@ -1,10 +1,11 @@
-import type { ScoringConfig } from "@squaredr/fieldcraft-core";
+import type { ScoringConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
 import { cn } from "../../utils/cn";
+import { fieldDomId } from "../../hooks/useDomId";
 
 export function ScoringField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
   const config = field.config as ScoringConfig | undefined;
@@ -25,7 +26,7 @@ export function ScoringField({ field, value, error, touched, disabled, readonly,
         {...(hasError ? { "aria-invalid": true } : {})}
       >
         {options.map((opt) => {
-          const optId = `${field.id}-${opt.value}`;
+          const optId = `${fieldDomId(field)}-${opt.value}`;
           const isSelected = current === opt.value;
           return (
             <Label

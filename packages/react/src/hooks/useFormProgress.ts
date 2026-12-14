@@ -1,5 +1,5 @@
 import { useSyncExternalStore, useCallback, useRef } from "react";
-import type { FormEngine } from "@squaredr/fieldcraft-core";
+import type { FormEngine } from "@squaredr/fieldcraft";
 
 export type FormProgress = {
   current: number;
@@ -18,8 +18,9 @@ export function useFormProgress(engine: FormEngine): FormProgress {
 
   const getSnapshot = useCallback((): FormProgress => {
     const state = engine.getState();
-    const current = state.currentSectionIndex + 1;
-    const total = state.totalVisibleSections;
+    // Along the respondent's path (2.0), not among all visible sections.
+    const current = state.stepNumber;
+    const total = state.stepCount;
     const percentage = state.progressPercent;
     const cached = cacheRef.current;
 

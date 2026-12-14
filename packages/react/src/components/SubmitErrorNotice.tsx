@@ -1,3 +1,5 @@
+import { useText } from "../messages/MessagesContext";
+
 /**
  * Fallback notice shown when a submission fails to reach its destination and
  * the consumer did not take over via `onSubmitError` returning `false`.
@@ -13,13 +15,15 @@ export type SubmitErrorNoticeProps = {
 };
 
 export function SubmitErrorNotice({ message }: SubmitErrorNoticeProps) {
+  const t = useText();
+
   return (
     <div
       role="alert"
       aria-live="assertive"
       className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-foreground"
     >
-      {message ?? "We couldn't send your response. Please try again."}
+      {message ?? t("status.submitError")}
     </div>
   );
 }

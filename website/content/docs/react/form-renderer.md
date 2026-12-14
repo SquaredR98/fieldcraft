@@ -93,6 +93,7 @@ export default function ContactPage() {
 | `onFieldChange` | `(fieldId: string, value: unknown) => void` | Called when any field value changes. |
 | `onReady` | `(engine: FormEngine) => void` | Called after the engine is initialised. Receives the engine instance — use it to call `engine.loadDraft()`, `engine.submit()`, or read state programmatically. |
 | `onValidationError` | `(errors: Record<string, string[]>) => void` | Called when validation fails (on section change or submit). |
+| `onUnsupportedField` | `(fieldType: string, fieldId: string) => void` | Called when the schema names a field type with no registered component. The field renders nothing in production, so this is how you learn about it. Fires in every environment. **Since 1.14.0** |
 | `onStateChange` | `(state: FormState) => void` | Called on every state change. Use sparingly — this fires frequently. |
 | `onEvent` | `(event: FieldCraftEvent) => void` | Called on every engine event (field interaction, section change, submit, etc.). Useful for custom logging. |
 | `beforeSubmit` | `(response: FormResponse) => FormResponse \| false \| Promise<FormResponse \| false>` | Intercept submissions before they reach adapters. Return a modified response, or `false` to cancel the submission. |
@@ -131,6 +132,9 @@ import schema from './patient-intake.json'
 import { supabase } from '@/lib/supabase'
 import type { FormEngine } from '@squaredr/fieldcraft-core'
 
+// In the browser only with the public anon key and a row-level security policy
+// that allows inserts. A service-role key or an encryption key belongs on your
+// server: see Adapters overview, Where adapters run.
 const adapter = createSupabaseAdapter({
   client: supabase,
   table: 'intake_submissions',
@@ -301,7 +305,7 @@ payload is available.
    - **classic** — all visible sections rendered at once with a Submit button at the bottom
    - **conversational** — one question at a time with Enter key support and question-level progress
 4. Handles navigation, validation, and submission
-5. Manages draft persistence if `settings.allowDraftSave` is `true`
+5. Manages draft persistence unless `settings.allowDraftSave` is `false` (drafts are on by default)
 
 See [Display modes](/docs/core-concepts/display-modes) for details on each mode.
 
