@@ -1,6 +1,6 @@
 {
   "name": "@squaredr/fieldcraft-templates",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "16 free, production-ready form schemas for FieldCraft. Contact forms, surveys, NPS, event registration, lead generation, quizzes, HR forms, and more.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -68,7 +68,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SquaredR98/fieldcraft.git",
-    "directory": "packages/templates"
+    "directory": "packages/templates-old"
   },
   "engines": {
     "node": ">=18"

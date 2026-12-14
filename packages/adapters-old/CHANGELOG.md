@@ -5,6 +5,11 @@ All notable changes to `@squaredr/fieldcraft-adapters` will be documented in thi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-14
+
+### Changed
+- README: "Moving to 2.0". This package is part of `@squaredr/fieldcraft` 2.0 (`@squaredr/fieldcraft/adapters/postgres, /supabase or /webhook`). 1.x is maintained until 31 December 2027: security fixes and fixes for serious bugs. No code change.
+
 ## [1.0.1] - 2026-06-18
 
 ### Added
