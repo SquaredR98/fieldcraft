@@ -36,6 +36,8 @@ export function themeToCssVars(
       vars["--muted"] = c.background;
     }
     if (c.text) {
+      // The form's own colour, so unstyled text never inherits the host page's.
+      vars.color = c.text;
       vars["--foreground"] = c.text;
       vars["--card-foreground"] = c.text;
       vars["--popover-foreground"] = c.text;

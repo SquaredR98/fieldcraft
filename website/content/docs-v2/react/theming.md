@@ -102,7 +102,7 @@ Pass it to the renderer:
 | `success` | `--success` |
 | `surface` | `--card`, `--popover`, `--accent` |
 | `background` | `--background`, `--muted` |
-| `text` | `--foreground`, `--card-foreground`, `--popover-foreground`, `--accent-foreground` |
+| `text` | `--foreground`, `--card-foreground`, `--popover-foreground`, `--accent-foreground`, and the form's own `color`, so its text never takes the host page's colour |
 | `textMuted` | `--muted-foreground` |
 | `border` | `--border`, `--input` |
 | `borderFocus` | `--ring` |

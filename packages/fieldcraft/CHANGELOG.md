@@ -534,6 +534,11 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **`theme.colors.text` is the form's own text colour.** Text that sets no
+  colour of its own (labels, option text) inherited the host page's, so a
+  dark theme on a light page drew dark text on dark surfaces and the labels
+  disappeared. The form root now takes the theme's text colour; a theme
+  without one still inherits the page's, as before.
 - **`settings.submitButton.label` names the Submit button in every display
   mode.** Classic and conversational mode ignored it and showed "Submit"; only
   stepped mode and the review step read it. A `submitLabel` prop still wins.
