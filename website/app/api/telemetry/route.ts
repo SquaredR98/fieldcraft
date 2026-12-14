@@ -2,6 +2,7 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { isPlausibleTelemetry } from "@/lib/telemetry-ga4";
 import { forwardTelemetry } from "@/lib/telemetry-forward";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { createSeenOnce } from "@/lib/seen-once";
 
 /*
  * Telemetry intake.
@@ -18,6 +19,15 @@ const SIGNING_KEY = "fc_pk_2026_tel_v1";
 
 /** A captured request is useless after this. */
 const MAX_SKEW_MS = 5 * 60 * 1000;
+
+/** A real event is about half a kilobyte. */
+const MAX_BODY_BYTES = 8 * 1024;
+
+/** Vercel bills by duration: the GA4 call has a 5 s timeout, so 10 s is ample. */
+export const maxDuration = 10;
+
+// Inside its window a captured request is still valid: forward each once.
+const seenOnce = createSeenOnce({ windowMs: 2 * MAX_SKEW_MS, max: 10_000 });
 
 // 100 requests a minute per IP, in memory only. An IP is kept for its
 // one-minute window and no longer (privacy policy, section 3.6).
@@ -36,6 +46,26 @@ function signPayload(body: string, timestamp: number): string {
   return Math.abs(h1).toString(36) + "." + Math.abs(h2).toString(36);
 }
 
+/** The body as text, or null past `max` bytes, without reading further. */
+async function readCapped(request: NextRequest, max: number): Promise<string | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > max) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
 export async function POST(request: NextRequest) {
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -43,17 +73,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
-  // Read as text, not json: the signature covers the exact bytes sent, and
-  // re-serialising a parsed object would not reproduce them.
-  const raw = await request.text();
-
+  // Headers first: nothing is read for a request that fails them.
   const ts = Number(request.headers.get("x-fc-timestamp"));
   const sig = request.headers.get("x-fc-signature");
-
   if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > MAX_SKEW_MS) {
     return NextResponse.json({ error: "stale" }, { status: 401 });
   }
-  if (!sig || sig !== signPayload(raw, ts)) {
+  if (!sig) {
+    return NextResponse.json({ error: "bad_signature" }, { status: 401 });
+  }
+
+  // Read as text, not json: the signature covers the exact bytes sent, and
+  // re-serialising a parsed object would not reproduce them.
+  const raw = await readCapped(request, MAX_BODY_BYTES);
+  if (raw === null) {
+    return NextResponse.json({ error: "too_large" }, { status: 413 });
+  }
+  if (sig !== signPayload(raw, ts)) {
     return NextResponse.json({ error: "bad_signature" }, { status: 401 });
   }
 
@@ -72,8 +108,11 @@ export async function POST(request: NextRequest) {
   // serverless function alive for it, where an unawaited fetch was dropped.
   // The GA4 api_secret stays in the server environment and never reaches a
   // client, which makes it a real secret, unlike the signing key above.
-  const event = body;
-  after(() => forwardTelemetry(event));
+  // A replay answers the same, but is not forwarded again.
+  if (seenOnce.first(`${ts}.${sig}`)) {
+    const event = body;
+    after(() => forwardTelemetry(event));
+  }
 
   return NextResponse.json({ ok: true });
 }

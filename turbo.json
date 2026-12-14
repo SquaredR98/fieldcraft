@@ -5,9 +5,14 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "env": [
-        "NEXT_PUBLIC_GTM_ID",
-        "NEXT_PUBLIC_FC_PRO_KEY"
+      "env": ["NEXT_PUBLIC_GTM_ID"],
+      "passThroughEnv": [
+        "GA4_MEASUREMENT_ID",
+        "GA4_API_SECRET",
+        "GA4_DEBUG",
+        "RESEND_API_KEY",
+        "BUILD_ENQUIRY_TO",
+        "BUILD_ENQUIRY_FROM"
       ]
     },
     "dev": {
