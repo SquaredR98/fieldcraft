@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { track } from '@/utils/analytics/track';
 import './styles.css';
 
 const DEFAULT_COMMAND = 'npm i @squaredr/fieldcraft';
@@ -11,6 +12,7 @@ export function CopyInstall({ command = DEFAULT_COMMAND }: { command?: string })
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(command);
+      track({ name: 'copy_install', command });
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

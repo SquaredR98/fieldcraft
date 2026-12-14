@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { track } from '@/utils/analytics/track';
 
 /** Copies the block's code; says "Copied" for a moment. */
-export function CopyButton({ code }: { code: string }) {
+export function CopyButton({ code, label }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(() => {
@@ -12,9 +13,10 @@ export function CopyButton({ code }: { code: string }) {
     } catch {
       // Fallback silently
     }
+    track({ name: 'copy_code', label: label ?? 'code' });
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
-  }, [code]);
+  }, [code, label]);
 
   return (
     <button

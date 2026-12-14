@@ -7,6 +7,8 @@ import '@squaredr/fieldcraft/react/styles.css';
 import { useSiteScheme } from '@/hooks/site/useSiteScheme';
 import { buildEnquirySchema } from '@/lib/home/build-enquiry';
 import { playgroundThemes } from '@/lib/playground/theme';
+import { track } from '@/utils/analytics/track';
+import { enquiryKind } from '@/utils/analytics/enquiry-kind';
 
 const LAYOUT = { ...layouts.embed, choices: 'horizontal' as const };
 
@@ -20,6 +22,8 @@ async function send(response: FormResponse) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error ?? 'Could not send right now.');
   }
+  // Only the kind of build: never the name, email or message.
+  track({ name: 'enquiry_submit', kind: enquiryKind(response.values.kind) });
 }
 
 /** The enquiry form: itself a FieldCraft form, sent to /api/build-enquiry. */

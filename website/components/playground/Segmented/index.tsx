@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { track } from "@/utils/analytics/track";
 import type { LucideIcon } from "lucide-react";
 import "./styles.css";
 
@@ -24,11 +27,26 @@ export function Segmented<T extends string>({ label, options, value, onPick }: P
           title: Icon ? name : undefined,
         };
         return href ? (
-          <Link key={id} href={href} aria-current={on ? "page" : undefined} {...shared}>
+          <Link
+            key={id}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            onClick={() => track({ name: "playground_change", control: label, value: id })}
+            {...shared}
+          >
             {content}
           </Link>
         ) : (
-          <button key={id} type="button" aria-pressed={on} onClick={() => onPick?.(id)} {...shared}>
+          <button
+            key={id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => {
+              track({ name: "playground_change", control: label, value: id });
+              onPick?.(id);
+            }}
+            {...shared}
+          >
             {content}
           </button>
         );

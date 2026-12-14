@@ -286,10 +286,17 @@ export const legalPages: LegalPage[] = [
 <p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; understanding aggregate adoption to prioritise development. Events contain no information about respondents and are not used to identify developers.</p>
 
 <h3 id="cookies">3.7 Cookies and Analytics Consent</h3>
-<p>This website uses <strong>Google Analytics</strong> (via Google Tag Manager) for basic page-view analytics only. We do <strong>not</strong> use Google Analytics for advertising, remarketing, user profiling, or cross-site tracking. Google Analytics uses cookies to distinguish unique visitors and track page views.</p>
+<p>This website uses <strong>Google Analytics</strong> (via Google Tag Manager) to count page views and a few actions on the site:</p>
+<ul>
+<li>copying the install command (the command copied);</li>
+<li>copying a code block (the block&rsquo;s file name or language, not its contents);</li>
+<li>switching a control in the playground (which control, and which option);</li>
+<li>sending the custom-build enquiry (only the kind of build chosen &mdash; never your name, email address or message).</li>
+</ul>
+<p>We do <strong>not</strong> use Google Analytics for advertising, remarketing, user profiling, or cross-site tracking. Google Analytics uses cookies to distinguish unique visitors and track page views.</p>
 <p>In compliance with the EU ePrivacy Directive, UK PECR, and Google&rsquo;s Consent Mode v2 requirements, analytics cookies are <strong>blocked by default</strong> until you provide explicit consent. When you first visit the site, a consent banner appears at the bottom of the page. You may:</p>
 <ul>
-<li><strong>Accept:</strong> Analytics cookies are enabled. Google Analytics receives anonymised page-view data (page URL, referrer, browser type, screen resolution, approximate geographic region). No personally identifiable information is collected or sent to Google.</li>
+<li><strong>Accept:</strong> Analytics cookies are enabled. Google Analytics receives anonymised page-view data (page URL, referrer, browser type, screen resolution, approximate geographic region) and the actions listed above. No personally identifiable information is collected or sent to Google.</li>
 <li><strong>Decline:</strong> Analytics cookies remain blocked. Google Analytics receives no data. Your choice is recorded in a cookie (<code>fc_consent</code>) so the banner does not reappear.</li>
 </ul>
 <p>The consent cookie (<code>fc_consent</code>) itself is a first-party, strictly necessary cookie that records your consent preference (granted or denied). It contains no personal data, does not track you, and expires after one (1) year. You can change your preference at any time by clearing the <code>fc_consent</code> cookie from your browser and reloading the page.</p>
@@ -303,7 +310,7 @@ export const legalPages: LegalPage[] = [
 <li>Collect or store credit card numbers, bank account details, or any payment instrument data.</li>
 <li>Maintain user accounts with email/password credentials. Your licence key and TOTP authenticator are your sole credentials.</li>
 <li>Access, collect, or store any data submitted through forms you build with FieldCraft. All form submission data stays on your infrastructure.</li>
-<li>Track your browsing behaviour across websites. On-site page-view analytics (Google Analytics) are consent-gated and anonymised &mdash; see <a href="#cookies">Section 3.7</a>.</li>
+<li>Track your browsing behaviour across websites. On-site analytics (Google Analytics) are consent-gated and anonymised &mdash; see <a href="#cookies">Section 3.7</a>.</li>
 <li>Log IP addresses during licence validation requests.</li>
 <li>Sell, rent, or share personal data with advertisers or data brokers.</li>
 <li>Create user profiles or segments for advertising purposes.</li>
@@ -321,7 +328,7 @@ export const legalPages: LegalPage[] = [
 <tr><td><strong>Vercel</strong></td><td>Website hosting</td><td>IP address, request metadata (server logs, auto-deleted after 24h)</td><td><a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel Privacy Policy</a></td></tr>
 <tr><td><strong>Gumroad</strong></td><td>Payment processing and buyer identity</td><td>Name, email, payment details (held exclusively by Gumroad; SquaredR receives only a transaction reference ID)</td><td><a href="https://gumroad.com/privacy" target="_blank" rel="noopener noreferrer">Gumroad Privacy Policy</a></td></tr>
 <tr><td><strong>Resend</strong></td><td>Transactional email relay (contact form)</td><td>Name, email address, message content (retained for up to 30 days, then auto-deleted; no persistent mailbox)</td><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend Privacy Policy</a></td></tr>
-<tr><td><strong>Google Analytics</strong></td><td>Page-view analytics (consent-gated)</td><td>Anonymised page views, browser type, screen resolution, approximate region (only with your consent; no PII)</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></td></tr>
+<tr><td><strong>Google Analytics</strong></td><td>Site analytics (consent-gated)</td><td>Anonymised page views, browser type, screen resolution, approximate region, and the site actions listed in Section 3.7 (only with your consent; no PII)</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></td></tr>
 <tr><td><strong>Google Analytics</strong> (a separate property)</td><td>npm package telemetry</td><td>The subset described in Section 3.6, sent by our server: no IP address, no personal data</td><td><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></td></tr>
 <tr><td><strong>npm (GitHub/Microsoft)</strong></td><td>Package distribution</td><td>Standard registry access logs</td><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a></td></tr>
 </tbody>

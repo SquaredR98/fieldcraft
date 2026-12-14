@@ -39,7 +39,7 @@ export function CodeWindow({ children, code, lang, title, isTerminal, fill }: Pr
           </span>
           {label && <span className="fc-code-window__title">{label}</span>}
         </div>
-        <CopyButton code={code} />
+        <CopyButton code={code} label={label || undefined} />
       </header>
       <div className="fc-code-window__content">{children}</div>
     </div>
