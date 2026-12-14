@@ -16,7 +16,7 @@ description: What each import gives you, and how to lay out schemas, adapters an
 | `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
 | `@squaredr/fieldcraft/react/styles.css` | The stylesheet | nothing |
 | `@squaredr/fieldcraft/data` | Reference lists: `COUNTRIES`, `TIMEZONES`, `ADDRESS_FORMATS` | nothing |
-| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters, also one subpath each | that adapter's database client |
+| `@squaredr/fieldcraft/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook` | One adapter per subpath, so an app installs only its own database client | that adapter's database client |
 | `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | nothing |
 
 An app downloads only what it imports. The engine entries never import React, so they are safe on a server. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.

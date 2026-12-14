@@ -146,7 +146,7 @@ Most apps change their install line and their imports:
 |---|---|
 | `@squaredr/fieldcraft-core` | `@squaredr/fieldcraft` |
 | `@squaredr/fieldcraft-react` | `@squaredr/fieldcraft/react` |
-| `@squaredr/fieldcraft-adapters` | `@squaredr/fieldcraft/adapters` |
+| `@squaredr/fieldcraft-adapters` | `@squaredr/fieldcraft/adapters/postgres`, `/supabase`, `/webhook` |
 | `@squaredr/fieldcraft-templates` | `@squaredr/fieldcraft/templates` |
 
 `<FormEngineRenderer>` and `useFormEngine` still work. A few behaviours change on purpose: half-width fields now share a row, URL fields store `https://`, the phone field stores one string with its dial code, the Postgres drafts table needs two new columns, and webhook headers are now `X-FieldCraft-*`. The [migration guide](/docs/migrating-from-1x) lists every one, with what to check.

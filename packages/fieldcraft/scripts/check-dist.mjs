@@ -77,22 +77,26 @@ const reach = (file, seen = new Set()) => {
   );
   return [...importsOf(code), ...local.flatMap((f) => reach(f, seen))];
 };
-for (const entry of ["dist/index.mjs", "dist/lean.mjs", "dist/data.mjs", "dist/templates.mjs"]) {
-  const bad = reach(entry).filter(isDb);
-  check(bad.length === 0, `${entry} reaches database clients: ${[...new Set(bad)].join(", ")}`);
-}
 const ADAPTER_CLIENTS = {
   postgres: ["postgres", "drizzle-orm", "@paralleldrive/cuid2"],
   supabase: ["@supabase/supabase-js"],
   webhook: [],
 };
-for (const [name, allowed] of Object.entries(ADAPTER_CLIENTS)) {
-  const bad = reach(`dist/adapters/${name}.mjs`).filter(
-    (s) => isDb(s) && !allowed.some((a) => s === a || s.startsWith(`${a}/`)),
+// Every export reaches only the client of the adapter it is named after, and
+// any other export none: an `/adapters` barrel made every app install drizzle.
+for (const [subpath, target] of Object.entries(pkg.exports)) {
+  const file = typeof target === "object" ? target.import : undefined;
+  if (!file?.endsWith(".mjs")) {
+    continue;
+  }
+  const adapter = /^\.\/adapters\/([a-z]+)$/.exec(subpath)?.[1];
+  const own = (adapter && ADAPTER_CLIENTS[adapter]) || [];
+  const stray = reach(file.replace(/^\.\//, "")).filter(
+    (s) => isDb(s) && !own.some((a) => s === a || s.startsWith(`${a}/`)),
   );
   check(
-    bad.length === 0,
-    `dist/adapters/${name}.mjs reaches another adapter's client: ${[...new Set(bad)].join(", ")}`,
+    stray.length === 0,
+    `exports["${subpath}"] reaches database clients: ${[...new Set(stray)].join(", ")}`,
   );
 }
 

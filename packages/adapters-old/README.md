@@ -18,7 +18,7 @@ npm uninstall @squaredr/fieldcraft-adapters
 npm install @squaredr/fieldcraft
 ```
 
-Import the adapter you use from its own subpath: `@squaredr/fieldcraft/adapters/postgres`, `/adapters/supabase` or `/adapters/webhook` (`@squaredr/fieldcraft/adapters` has all three, so it needs every adapter's database client installed). The Postgres and Supabase draft tables need two new columns, and webhook headers are now `X-FieldCraft-*`: the guide lists every change, [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x).
+Import the adapter you use from its own subpath: `@squaredr/fieldcraft/adapters/postgres`, `/adapters/supabase` or `/adapters/webhook`. The Postgres and Supabase draft tables need two new columns, and webhook headers are now `X-FieldCraft-*`: the guide lists every change, [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x).
 
 ## Install
 

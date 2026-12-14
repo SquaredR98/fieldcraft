@@ -276,11 +276,11 @@ options)` creates the engine once and returns the real object: full or
   of the 1.x templates package. Docs: the package tables on the home,
   installation and project-structure pages list the subpaths (no KB
   figures).
-- **Adapters moved into the package: `@squaredr/fieldcraft/adapters`**
-  (owner, 2026-12-13: everything ships in 2.0). Postgres, Supabase and
-  webhook adapters, each also its own subpath (`/adapters/postgres`,
-  `/adapters/supabase`, `/adapters/webhook`) so an app bundles only its own
-  database client; the clients are optional peers. `check-dist` proves the
+- **Adapters moved into the package** (owner, 2026-12-13: everything ships
+  in 2.0). Postgres, Supabase and webhook adapters, each its own subpath
+  (`/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`), so an
+  app installs and bundles only its own database client; there is no
+  `/adapters` barrel, which would need every client installed; the clients are optional peers. `check-dist` proves the
   engine entries reach no database client and each adapter only its own
   (one mutation, caught). The 1.x package moved to `packages/adapters-old`,
   published unchanged; no console banner on import in 2.0.

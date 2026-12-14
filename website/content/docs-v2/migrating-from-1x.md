@@ -10,7 +10,7 @@ description: What changes when you move from @squaredr/fieldcraft-core and -reac
 | `@squaredr/fieldcraft-core` | `@squaredr/fieldcraft` |
 | `@squaredr/fieldcraft-react` | `@squaredr/fieldcraft/react` |
 | `@squaredr/fieldcraft-react/styles.css` | `@squaredr/fieldcraft/react/styles.css` |
-| `@squaredr/fieldcraft-adapters` | The adapter you use: `@squaredr/fieldcraft/adapters/postgres`, `/adapters/supabase` or `/adapters/webhook`. (`@squaredr/fieldcraft/adapters` has all three, so it needs every adapter's database client installed.) |
+| `@squaredr/fieldcraft-adapters` | The adapter you use: `@squaredr/fieldcraft/adapters/postgres`, `/adapters/supabase` or `/adapters/webhook`. |
 | `@squaredr/fieldcraft-templates` | `@squaredr/fieldcraft/templates` |
 
 ```bash

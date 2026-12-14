@@ -3,13 +3,13 @@ import pkg from "./package.json";
 
 export default defineConfig({
   // The full package, /lean (runtime only, no zod), /data (reference lists)
-  // /adapters (each database client an optional peer, kept external) and
+  // /adapters/* (one subpath per adapter, each database client an optional
+  // peer, kept external) and
   // /templates (ready-made schemas).
   entry: {
     index: "src/index.ts",
     lean: "src/lean.ts",
     data: "src/data/index.ts",
-    "adapters/index": "src/adapters/index.ts",
     "adapters/postgres": "src/adapters/postgres/index.ts",
     "adapters/supabase": "src/adapters/supabase/index.ts",
     "adapters/webhook": "src/adapters/webhook/index.ts",

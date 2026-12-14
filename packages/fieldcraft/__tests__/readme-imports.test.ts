@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as engine from "../src/index";
 import * as data from "../src/data/index";
-import * as adapters from "../src/adapters/index";
 import * as postgres from "../src/adapters/postgres/index";
 import * as supabase from "../src/adapters/supabase/index";
 import * as webhook from "../src/adapters/webhook/index";
@@ -17,7 +16,6 @@ const readme = readFileSync(resolve(__dirname, "../README.md"), "utf8");
 const modules: Record<string, object> = {
   "@squaredr/fieldcraft": engine,
   "@squaredr/fieldcraft/data": data,
-  "@squaredr/fieldcraft/adapters": adapters,
   "@squaredr/fieldcraft/adapters/postgres": postgres,
   "@squaredr/fieldcraft/adapters/supabase": supabase,
   "@squaredr/fieldcraft/adapters/webhook": webhook,

@@ -44,11 +44,6 @@
       "import": "./dist/data.mjs",
       "require": "./dist/data.js"
     },
-    "./adapters": {
-      "types": "./dist/adapters/index.d.ts",
-      "import": "./dist/adapters/index.mjs",
-      "require": "./dist/adapters/index.js"
-    },
     "./adapters/postgres": {
       "types": "./dist/adapters/postgres.d.ts",
       "import": "./dist/adapters/postgres.mjs",

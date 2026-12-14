@@ -77,7 +77,7 @@ The engine is framework-agnostic. You could build a Vue or Svelte renderer on to
 | `@squaredr/fieldcraft/react/messages` | `useMessages`, the default text | as `/react` |
 | `@squaredr/fieldcraft/react/styles.css` | The stylesheet | — |
 | `@squaredr/fieldcraft/data` | Reference lists: countries, timezones, address formats | — |
-| `@squaredr/fieldcraft/adapters` | Postgres, Supabase and webhook adapters (or `/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook`) | that adapter's database client |
+| `@squaredr/fieldcraft/adapters/postgres`, `/adapters/supabase`, `/adapters/webhook` | One adapter per subpath, so an app installs only its own database client | that adapter's database client |
 | `@squaredr/fieldcraft/templates` | 16 ready-made form schemas in 5 categories | — |
 
 Everything after `@squaredr/fieldcraft` is optional: an app downloads only what it imports. `@squaredr/fieldcraft-pro` (visual builder, theme editor, response viewer) is a separate, commercial package.
