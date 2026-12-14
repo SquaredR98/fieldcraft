@@ -124,3 +124,83 @@
   animation-duration: var(--pg-base, 240ms);
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+
+/* ── Phones (data-compact): one column. The page scrolls, the stage takes the
+   screen below the top bar, the inspector follows it, and the scenario or
+   layout list slides in as a drawer from the menu button. ── */
+
+.fc-pg[data-compact] {
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  font-size: 13.5px;
+}
+
+.fc-pg[data-compact] .fc-pg-body {
+  display: block;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.fc-pg[data-compact] :is(.fc-pg-list, .fc-pg-layouts) {
+  position: fixed;
+  top: 56px;
+  bottom: 0;
+  left: 0;
+  z-index: 45;
+  width: min(320px, 86vw);
+  border-right: 1px solid var(--pg-rule);
+  box-shadow: var(--pg-shadow);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--pg-base) var(--pg-ease),
+    visibility 0s linear var(--pg-base);
+}
+
+.fc-pg[data-compact][data-nav="open"] :is(.fc-pg-list, .fc-pg-layouts) {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--pg-base) var(--pg-ease);
+}
+
+.fc-pg-scrim {
+  position: fixed;
+  inset: 56px 0 0;
+  z-index: 44;
+  border: 0;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.fc-pg[data-compact] :is(.fc-pg-stage, .fc-pg-lstage) {
+  /* Leaves a strip below the form for the floating controls button, so it
+     never sits over the form's own buttons. */
+  height: calc(100dvh - 56px - 76px - env(safe-area-inset-bottom));
+}
+
+.fc-pg[data-compact] :is(.fc-pg-side, .fc-pg-linfo) {
+  border-top: 1px solid var(--pg-rule);
+  border-left: 0;
+}
+
+.fc-pg[data-compact] .fc-pg-present {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 16px;
+}
+
+.fc-pg[data-compact] .fc-pg-present__device {
+  height: calc(100dvh - 96px);
+}
+
+.fc-pg[data-compact] .fc-pg-present__title {
+  font-size: 30px;
+}
+
+.fc-pg[data-compact] .fc-pg-present__lede {
+  font-size: 16px;
+}
+
+.fc-pg[data-compact] .fc-pg-present__device {
+  height: min(720px, calc(100dvh - 120px));
+}

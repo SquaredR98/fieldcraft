@@ -29,6 +29,8 @@ type Props = {
   onStage: (stage: Stage) => void;
   onRestart: () => void;
   showLayout?: boolean;
+  /** Phones preview as a phone only, so the device picker goes. */
+  showDevice?: boolean;
 };
 
 const DEVICE_ICONS = { desktop: Monitor, tablet: Tablet, phone: Smartphone } satisfies Record<
@@ -46,15 +48,17 @@ const LAYOUT_ICONS = {
   dialog: PanelRightOpen,
 } satisfies Record<StageLayout, unknown>;
 
-export function StageControls({ stage, onStage, onRestart, showLayout = true }: Props) {
+export function StageControls({ stage, onStage, onRestart, showLayout = true, showDevice = true }: Props) {
   return (
     <div className="fc-pg-controls">
-      <Segmented
-        label="Device"
-        options={DEVICES.map((d) => ({ ...d, icon: DEVICE_ICONS[d.id] }))}
-        value={stage.device}
-        onPick={(device) => onStage({ ...stage, device })}
-      />
+      {showDevice && (
+        <Segmented
+          label="Device"
+          options={DEVICES.map((d) => ({ ...d, icon: DEVICE_ICONS[d.id] }))}
+          value={stage.device}
+          onPick={(device) => onStage({ ...stage, device })}
+        />
+      )}
       {showLayout && (
         <Segmented
           label="Layout"

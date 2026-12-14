@@ -16,12 +16,7 @@
   gap: 10px;
 }
 
-.fc-pg-header__mark {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--pg-teal);
-}
+
 
 .fc-pg-header__name {
   display: flex;
@@ -44,7 +39,7 @@
 
 .fc-pg-header__home {
   display: inline-flex;
-  color: inherit;
+  color: var(--pg-ink);
   text-decoration: none;
 }
 
@@ -66,14 +61,20 @@
   border-radius: 4px;
 }
 
-.fc-pg-header__controls {
-  display: flex;
-  align-items: center;
+/* Phones: tighter, with the list button first. */
+.fc-pg[data-compact] .fc-pg-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   gap: 10px;
+  padding: 0 12px;
 }
 
-.fc-pg-header__divider {
-  width: 1px;
-  height: 22px;
-  background: var(--pg-rule);
+.fc-pg[data-compact] .fc-pg-header__brand {
+  gap: 8px;
+}
+
+.fc-pg-header__menu {
+  width: 36px;
+  height: 36px;
 }

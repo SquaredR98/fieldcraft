@@ -1,35 +1,37 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LayoutTemplate, Moon, PanelsTopLeft, Presentation, Sun } from "lucide-react";
-import type { Scheme } from "@/lib/playground/theme";
-import type { View } from "@/lib/playground/stage";
-import { Segmented } from "../Segmented";
+import { Menu, X } from "lucide-react";
+import { LogoMark } from "@/components/shared/LogoMark";
 import "./styles.css";
 
 type Props = {
-  view: View;
-  links: Record<View, string>;
-  scheme: Scheme;
-  onScheme: (scheme: Scheme) => void;
-  tools: ReactNode;
+  /** The switches: here on wide screens, null on phones (they float there). */
+  controls: ReactNode;
+  /** Phones: the button that opens the scenario or layout list. Omitted where there is none. */
+  menu?: { open: boolean; onToggle: () => void };
 };
 
-const VIEWS = [
-  { id: "studio" as const, label: "Studio", icon: PanelsTopLeft },
-  { id: "present" as const, label: "Present", icon: Presentation },
-  { id: "layouts" as const, label: "Layouts", icon: LayoutTemplate },
-];
-const SCHEMES = [
-  { id: "light" as const, label: "Light", icon: Sun },
-  { id: "dark" as const, label: "Dark", icon: Moon },
-];
-
-export function PlaygroundHeader({ view, links, scheme, onScheme, tools }: Props) {
+export function PlaygroundHeader({ controls, menu }: Props) {
   return (
     <div className="fc-pg-header">
       <div className="fc-pg-header__brand">
+        {menu && (
+          <button
+            type="button"
+            className="fc-pg-icon-btn fc-pg-header__menu"
+            aria-label={menu.open ? "Close the list" : "Open the list"}
+            aria-expanded={menu.open}
+            onClick={menu.onToggle}
+          >
+            {menu.open ? (
+              <X size={18} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </button>
+        )}
         <Link href="/" className="fc-pg-header__home" aria-label="FieldCraft home">
-          <span className="fc-pg-header__mark" aria-hidden="true" />
+          <LogoMark />
         </Link>
         <span className="fc-pg-header__name">
           <Link href="/" className="fc-pg-header__title">
@@ -40,17 +42,7 @@ export function PlaygroundHeader({ view, links, scheme, onScheme, tools }: Props
           </Link>
         </span>
       </div>
-      <div className="fc-pg-header__controls">
-        <Segmented
-          label="View"
-          options={VIEWS.map((v) => ({ ...v, href: links[v.id] }))}
-          value={view}
-        />
-        <span className="fc-pg-header__divider" aria-hidden="true" />
-        {tools}
-        <span className="fc-pg-header__divider" aria-hidden="true" />
-        <Segmented label="Colour scheme" options={SCHEMES} value={scheme} onPick={onScheme} />
-      </div>
+      {controls}
     </div>
   );
 }

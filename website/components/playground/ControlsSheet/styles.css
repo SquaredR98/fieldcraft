@@ -1,0 +1,72 @@
+/* The floating button, above the page's bottom edge and the safe area. */
+.fc-pg-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pg-teal);
+  color: var(--pg-teal-on);
+  box-shadow: var(--pg-shadow);
+  cursor: pointer;
+}
+
+.fc-pg-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  border: 0;
+  background: rgb(0 0 0 / 0.35);
+}
+
+@keyframes fc-pg-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.fc-pg-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 58;
+  max-height: 72dvh;
+  overflow-y: auto;
+  padding: 14px 16px calc(84px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--pg-rule);
+  border-radius: 16px 16px 0 0;
+  background: var(--pg-surface);
+  box-shadow: var(--pg-shadow);
+  animation: fc-pg-sheet-in var(--pg-base) var(--pg-ease);
+}
+
+.fc-pg-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Every switch on its own row, wrapping if it is wide. */
+.fc-pg-sheet__body .fc-pg-switches,
+.fc-pg-sheet__body .fc-pg-controls {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fc-pg-sheet__body .fc-pg-switches__divider {
+  display: none;
+}
+
+.fc-pg-sheet__body [role="radiogroup"],
+.fc-pg-sheet__body [role="group"] {
+  flex-wrap: wrap;
+}

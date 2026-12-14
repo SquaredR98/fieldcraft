@@ -1,0 +1,11 @@
+.fc-pg-switches {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fc-pg-switches__divider {
+  width: 1px;
+  height: 22px;
+  background: var(--pg-rule);
+}
