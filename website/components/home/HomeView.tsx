@@ -1,5 +1,6 @@
 import { ControlSection } from '@/components/home/ControlSection';
 import { DataSection } from '@/components/home/DataSection';
+import { DetailsSection } from '@/components/home/DetailsSection';
 import { Hero } from '@/components/home/Hero';
 import { TemplatesSection } from '@/components/home/TemplatesSection';
 
@@ -11,6 +12,7 @@ export function HomeView() {
       <DataSection />
       <ControlSection />
       <TemplatesSection />
+      <DetailsSection />
     </>
   );
 }
