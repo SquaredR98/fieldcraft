@@ -38,8 +38,11 @@ const jsonLd = {
 };
 
 export default function HomePage() {
-  // Latest release, newest first — drives the Status section.
-  const latest = [...changelog].sort((a, b) => b.date.localeCompare(a.date))[0];
+  // Latest shipped release, newest first — drives the Status section.
+  // Only what reached npm: an unreleased entry is not a release.
+  const latest = changelog
+    .filter((entry) => !entry.unreleased)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
   if (!latest) throw new Error('lib/changelog.ts has no published release for the Status section');
 
   return (

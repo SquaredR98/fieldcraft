@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://fieldcraft.squaredr.tech/changelog' },
   title: 'Changelog — FieldCraft',
   description:
-    'Release history for @squaredr/fieldcraft, from 2.0: new features, engine improvements and fixes.',
+    'Release history for FieldCraft: @squaredr/fieldcraft 2.0 and the 1.x packages. New features, engine improvements, and fixes.',
   openGraph: {
     title: 'Changelog — FieldCraft',
     description:
-      'Release history for @squaredr/fieldcraft, from 2.0: new features, engine improvements and fixes.',
+      'Release history for FieldCraft: @squaredr/fieldcraft 2.0 and the 1.x packages. New features, engine improvements, and fixes.',
     url: 'https://fieldcraft.squaredr.tech/changelog',
   },
 };
