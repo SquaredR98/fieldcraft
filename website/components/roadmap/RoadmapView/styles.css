@@ -86,6 +86,13 @@
   color: var(--teal);
 }
 
+/* Committed but never published: says so instead of passing as a release. */
+.fc-roadmap__unreleased {
+  @apply font-mono text-[9px] tracking-fc-mono uppercase px-2 py-0.5 shrink-0 rounded-sm;
+  border: 1px solid var(--rule);
+  color: var(--soft);
+}
+
 /* ── Changes list ── */
 .fc-roadmap__changes {
   @apply list-none m-0 p-0 grid gap-0;

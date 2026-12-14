@@ -52,9 +52,11 @@ export default async function HomePage() {
   const templateCount = getAllTemplates().length;
 
   // Latest shipped release, newest first — drives the Status section (both homepages).
-  const latest = [...changelog].sort((a, b) =>
-    b.date.localeCompare(a.date)
-  )[0];
+  // Only what reached npm: an unreleased entry is not a release.
+  const latest = changelog
+    .filter((entry) => !entry.unreleased)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest) throw new Error('lib/changelog.ts has no published release for the Status section');
 
   return (
     <>

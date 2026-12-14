@@ -353,6 +353,13 @@ html {
   scrollbar-color: var(--rule) transparent;
 }
 
+/* In-page links glide; the nav's scroll-margin keeps targets clear of the bar. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 *::-webkit-scrollbar {

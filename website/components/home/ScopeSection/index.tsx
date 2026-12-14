@@ -11,7 +11,7 @@ export function ScopeSection() {
       <div className="fc-v2-container">
         <ol className="fc-scope__strip">
           {scopeLimits.map((limit, i) => (
-            <li key={limit.title} className="fc-scope__cell">
+            <li key={limit.title} className="fc-scope__cell" data-arrive>
               <span className="fc-scope__n" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
@@ -19,7 +19,7 @@ export function ScopeSection() {
               <p>{limit.body}</p>
             </li>
           ))}
-          <li className="fc-scope__cell fc-scope__note">
+          <li className="fc-scope__cell fc-scope__note" data-arrive>
             <span className="fc-scope__n">{scopeLimits.length} known limits</span>
             <p>
               Every one is on the roadmap or deliberately out of scope. If one blocks you, say so

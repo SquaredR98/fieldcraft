@@ -36,7 +36,7 @@ export function DataFlow() {
   }, []);
 
   return (
-    <StageCanvas className="fc-dataflow" style={accent}>
+    <StageCanvas className="fc-dataflow" style={accent} data-arrive>
       <FormBackdrop className="fc-dataflow__form" theme={theme} flavour="aurora">
         <DataForm key={run} theme={theme} onSubmit={send} />
       </FormBackdrop>

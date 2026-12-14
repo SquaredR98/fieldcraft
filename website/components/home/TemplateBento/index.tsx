@@ -29,7 +29,7 @@ export function TemplateBento({ entries }: { entries: Entry[] }) {
           const theme = heroTheme(card.brand, scheme);
           const accent = { '--card-accent': theme.colors?.primary } as CSSProperties;
           return (
-            <article key={card.templateId} className="fc-bento__card" data-span={card.span} style={accent}>
+            <article key={card.templateId} className="fc-bento__card" data-span={card.span} style={accent} data-arrive>
               <StageCanvas className="fc-bento__stage">
                 <BentoPreview card={card} template={template} theme={theme} />
               </StageCanvas>

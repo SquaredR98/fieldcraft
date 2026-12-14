@@ -76,6 +76,9 @@ export default function RootLayout({
       /* In the markup, not applied after hydration — this is what the
          first paint reads. */
       data-theme="dark"
+      /* globals.css scrolls smoothly for in-page links; this tells Next to
+         jump, not glide, when it scrolls to the top of a new page. */
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
     >

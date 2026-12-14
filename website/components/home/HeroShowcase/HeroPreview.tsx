@@ -8,6 +8,9 @@ import type { HeroWorld } from '@/lib/home/hero-showcase';
 import type { Device } from '@/lib/playground/stage';
 import { FILL_PHONE } from '@/utils/home/phone-size';
 
+// A preview never takes focus: it sits mid-page and resets itself, and focus would move the page.
+const NO_FOCUS = { autoFocus: false };
+
 type Props = {
   world: HeroWorld;
   memory: RefObject<HeroMemory>;
@@ -25,6 +28,7 @@ export function HeroPreview({ world, memory, theme, device }: Props) {
       stage={{ device, layout: world.layout }}
       sizes={FILL_PHONE}
       scaleToFit={false}
+      rendererProps={NO_FOCUS}
     />
   );
 }

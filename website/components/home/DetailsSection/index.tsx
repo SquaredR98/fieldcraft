@@ -9,7 +9,7 @@ import './styles.css';
 
 function Cell({ title, line, children }: { title: string; line: string; children: ReactNode }) {
   return (
-    <div className="fc-details__cell">
+    <div className="fc-details__cell" data-arrive>
       <h3>{title}</h3>
       <p>{line}</p>
       {children}

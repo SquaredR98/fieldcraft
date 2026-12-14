@@ -3,6 +3,7 @@ import { ControlSection } from '@/components/home/ControlSection';
 import { DataSection } from '@/components/home/DataSection';
 import { DetailsSection } from '@/components/home/DetailsSection';
 import { Hero } from '@/components/home/Hero';
+import { RevealItems } from '@/components/shared/RevealItems';
 import { ScopeSection } from '@/components/home/ScopeSection';
 import { SpecSection } from '@/components/home/SpecSection';
 import { StatusSection, type LatestRelease } from '@/components/home/StatusSection';
@@ -21,6 +22,7 @@ export function HomeView({ release }: { release: LatestRelease }) {
       <BuildSection />
       <SpecSection />
       <StatusSection release={release} />
+      <RevealItems />
     </>
   );
 }

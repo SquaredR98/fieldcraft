@@ -48,7 +48,13 @@ export function ControlShowcase({ code, head }: Props) {
         {head}
         <div className="fc-control__levels" role="group" aria-label="Level of control">
           {controlLevels.map((l) => (
-            <button key={l.id} type="button" aria-pressed={l.id === level.id} onClick={() => setLevelId(l.id)}>
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={l.id === level.id}
+              onClick={() => setLevelId(l.id)}
+              data-arrive
+            >
               <span className="fc-control__level-name">{l.name}</span>
               <span className="fc-control__level-summary">{l.summary}</span>
             </button>
@@ -65,7 +71,7 @@ export function ControlShowcase({ code, head }: Props) {
         </button>
       </div>
 
-      <StageCanvas className="fc-control__canvas">
+      <StageCanvas className="fc-control__canvas" data-arrive>
         <FormBackdrop
           className="fc-control__stage"
           theme={theme}

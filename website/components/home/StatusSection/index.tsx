@@ -17,7 +17,7 @@ export function StatusSection({ release }: { release: LatestRelease }) {
       </SectionHead>
       <div className="fc-v2-container">
         <div className="fc-status2__strip">
-          <div className="fc-status2__cell fc-status2__cell--lead">
+          <div className="fc-status2__cell fc-status2__cell--lead" data-arrive>
             <span className="fc-status2__label">Latest release</span>
             <p className="fc-status2__version">
               {release.packageLabel} <b>{release.version}</b>
@@ -27,7 +27,7 @@ export function StatusSection({ release }: { release: LatestRelease }) {
               Changelog <span className="fc-v2-link__arrow">&rarr;</span>
             </Link>
           </div>
-          <div className="fc-status2__cell">
+          <div className="fc-status2__cell" data-arrive>
             <span className="fc-status2__label">Help it along</span>
             <p>Use it and say what broke. A bug report with the schema attached is the most useful thing.</p>
             <a href={ISSUES} target="_blank" rel="noopener noreferrer" className="fc-status2__link">
@@ -36,7 +36,7 @@ export function StatusSection({ release }: { release: LatestRelease }) {
           </div>
         </div>
 
-        <StageCanvas className="fc-status2__close">
+        <StageCanvas className="fc-status2__close" data-arrive>
           <h2>
             Write the schema once. <span>Ship the form today.</span>
           </h2>

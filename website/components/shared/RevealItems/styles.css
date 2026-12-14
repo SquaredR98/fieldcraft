@@ -1,0 +1,22 @@
+/* Only once the script runs (.fc-arrive-ready) is anything hidden, so the page
+   reads in full without JavaScript. Ends on `translate: none`: a lingering
+   transform would make the item a containing block for fixed descendants. */
+.fc-arrive-ready [data-arrive] {
+  transition:
+    opacity 560ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--arrive-delay, 0ms),
+    translate 560ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--arrive-delay, 0ms);
+}
+
+/* Not while a keyboard user is inside it (Tab can land in the band the
+   observer has not reached yet), and never on paper. */
+.fc-arrive-ready [data-arrive]:not([data-arrived], :focus-within) {
+  opacity: 0;
+  translate: 0 18px;
+}
+
+@media print {
+  .fc-arrive-ready [data-arrive] {
+    opacity: 1;
+    translate: none;
+  }
+}

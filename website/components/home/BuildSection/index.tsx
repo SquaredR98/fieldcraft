@@ -14,7 +14,7 @@ export function BuildSection() {
           </SectionHead>
           <ul>
             {buildOffer.map((item) => (
-              <li key={item.title}>
+              <li key={item.title} data-arrive>
                 <span className="fc-home-build__tick" aria-hidden="true" />
                 <div>
                   <h3>{item.title}</h3>
@@ -25,7 +25,7 @@ export function BuildSection() {
           </ul>
           <p className="fc-home-build__price">{buildPrice}</p>
         </div>
-        <StageCanvas className="fc-home-build__stage">
+        <StageCanvas className="fc-home-build__stage" data-arrive>
           <BuildForm />
         </StageCanvas>
       </div>

@@ -80,6 +80,7 @@ export function ChangelogView({ entries }: ChangelogViewProps) {
                     v{entry.version}
                   </span>
                   <PackageBadge pkg={entry.package} />
+                  {entry.unreleased && <span className="fc-roadmap__unreleased">Not on npm</span>}
                 </div>
                 <span className="fc-roadmap__date">
                   {formatDate(entry.date)}

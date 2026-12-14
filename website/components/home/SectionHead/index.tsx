@@ -14,7 +14,7 @@ type Props = {
 /** A centred section heading, as every full-width homepage section has it. */
 export function SectionHead({ title, accent, children, align = 'center' }: Props) {
   return (
-    <div className="fc-section-head" data-align={align}>
+    <div className="fc-section-head" data-align={align} data-arrive>
       <h2>
         {title}
         <span> {accent}</span>

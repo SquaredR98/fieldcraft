@@ -8,6 +8,9 @@ import { DeviceFrame } from '@/components/playground/DeviceFrame';
 import type { BentoCard } from '@/lib/home/bento';
 import { templateEngine } from '@/utils/home/template-engine';
 
+// A preview never takes focus: it sits mid-page and resets itself, and focus would move the page.
+const NO_FOCUS = { autoFocus: false };
+
 type Props = { card: BentoCard; template: Template; theme: FormEngineTheme };
 
 // A compact phone (320 x 568), scaled to the card: realistic, and its text stays readable.
@@ -62,6 +65,7 @@ export function BentoPreview({ card, template, theme }: Props) {
         theme={theme}
         stage={{ device: card.device, layout: card.layout }}
         sizes={COMPACT_PHONE}
+        rendererProps={NO_FOCUS}
       />
     </div>
   );

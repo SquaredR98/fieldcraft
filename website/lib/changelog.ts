@@ -5,6 +5,8 @@ export type ChangelogEntry = {
   date: string;
   package: 'core' | 'react' | 'pro';
   packageLabel: string;
+  /** Committed and documented, but never published to npm. */
+  unreleased?: true;
   changes: { type: ChangeType; text: string }[];
 };
 
@@ -24,6 +26,7 @@ export const changelog: ChangelogEntry[] = [
     version: '1.12.0',
     date: '2026-10-23',
     package: 'core',
+    unreleased: true,
     packageLabel: '@squaredr/fieldcraft-core',
     changes: [
       {
@@ -49,6 +52,7 @@ export const changelog: ChangelogEntry[] = [
     version: '1.14.0',
     date: '2026-10-23',
     package: 'react',
+    unreleased: true,
     packageLabel: '@squaredr/fieldcraft-react',
     changes: [
       {

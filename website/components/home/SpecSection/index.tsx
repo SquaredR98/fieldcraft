@@ -8,7 +8,7 @@ export function SpecSection() {
       <div className="fc-v2-container">
         <dl className="fc-spec__strip">
           {specFigures.map((f) => (
-            <div key={f.label} className="fc-spec__cell">
+            <div key={f.label} className="fc-spec__cell" data-arrive>
               <dt>{f.label}</dt>
               <dd>
                 <SpecCounter value={f.value} />
