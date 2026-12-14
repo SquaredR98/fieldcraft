@@ -34,7 +34,7 @@ export function FormEngineThemeProvider({
   const [container, setContainer] = useState<HTMLElement | null>(null);
 
   return (
-    <div ref={setContainer} style={cssVars} className="w-full">
+    <div ref={setContainer} style={cssVars} className="fc-root w-full">
       <ThemeContext.Provider value={resolved}>
         <PortalContainerContext.Provider value={container}>
           {children}

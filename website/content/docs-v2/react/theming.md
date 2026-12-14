@@ -7,7 +7,7 @@ description: Customise colours, typography, spacing, and shape with theme object
 
 FieldCraft's renderer uses **CSS custom properties** (`--background`, `--foreground`, `--primary`, etc.) to control visual appearance. There are three ways to theme a form, from simplest to most flexible:
 
-1. **Auto-inherit** — if your host page defines shadcn-style CSS variables at `:root`, the renderer picks them up automatically. No code needed.
+1. **Auto-inherit** — if your host page defines shadcn-style CSS variables at `:root`, the renderer picks them up automatically. No code needed. Where you define none, the form uses its own defaults; they never override yours. (Browsers without CSS `@property`, Safari before 16.4 and Firefox before 128, take the defaults even when you define your own.)
 2. **Theme object** — pass a `FormEngineTheme` to the `theme` prop for explicit control.
 3. **CSS overrides** — target `--fc-*` variables in your own stylesheets.
 

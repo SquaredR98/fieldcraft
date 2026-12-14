@@ -1,21 +1,9 @@
-@import "../../../../tooling/tailwind-config/theme.css";
+@import "./tokens.css";
 @import "tw-animate-css";
 
 @source "../components/**/*.tsx";
 @source "../components/**/*.ts";
-
-/* Warning and success, as theme colours like --destructive. theme.colors.warning
-   and .success set them (themeToCssVars). Defaults are mid-tone, so the tints
-   (bg-warning/5, border-warning/30) read on light and dark grounds alike. */
-@theme inline {
-  --color-warning: var(--warning);
-  --color-success: var(--success);
-}
-
-:root {
-  --warning: oklch(0.666 0.179 58.318);
-  --success: oklch(0.627 0.194 149.214);
-}
+@source not "../../__tests__";
 
 /*
  * FieldCraft CSS Component Classes
@@ -338,9 +326,9 @@
 /* ─── Reduced Motion ─────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :where(.fc-root, .fc-dialog) *,
+  :where(.fc-root, .fc-dialog) ::before,
+  :where(.fc-root, .fc-dialog) ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

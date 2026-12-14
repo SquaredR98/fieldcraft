@@ -50,10 +50,12 @@ describe("info_block follows the theme", () => {
   });
 
   it("the stylesheet gives both a default and makes them Tailwind colours", () => {
-    const css = readFileSync(resolve(process.cwd(), "src/styles/formengine.css"), "utf8");
+    const css = ["src/styles/formengine.css", "src/styles/tokens.css"]
+      .map((file) => readFileSync(resolve(process.cwd(), file), "utf8"))
+      .join("\n");
 
     for (const name of ["warning", "success"]) {
-      expect(css).toMatch(new RegExp(`--${name}:\\s*[^;]+;`));
+      expect(css).toMatch(new RegExp(`@property --${name}\\s*\\{[^}]*initial-value:\\s*[^;]+;`));
       expect(css).toContain(`--color-${name}: var(--${name})`);
     }
   });

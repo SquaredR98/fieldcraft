@@ -1,0 +1,280 @@
+/*
+ * The form's design tokens and reset, scoped to the form. Nothing here
+ * styles the page the form sits in: no :root, html, body or bare * rule
+ * (check-dist fails the build on one). Tailwind's preflight is left out
+ * and its parts the components rely on are applied inside the form only.
+ */
+
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) theme(inline);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Default tokens as registered properties: they apply only where nothing
+   sets the variable, so a host's own :root values (and a theme's inline
+   ones) always win, and nothing here styles the page. */
+@property --radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0.5rem;
+}
+
+@property --background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.985 0 0);
+}
+
+@property --foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.145 0 0);
+}
+
+@property --card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(1 0 0);
+}
+
+@property --card-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.145 0 0);
+}
+
+@property --popover {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(1 0 0);
+}
+
+@property --popover-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.145 0 0);
+}
+
+@property --primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.55 0.15 180);
+}
+
+@property --primary-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.985 0 0);
+}
+
+@property --secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.97 0 0);
+}
+
+@property --secondary-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.205 0 0);
+}
+
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.97 0 0);
+}
+
+@property --muted-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.556 0 0);
+}
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.97 0 0);
+}
+
+@property --accent-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.205 0 0);
+}
+
+@property --destructive {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.577 0.245 27.325);
+}
+
+@property --destructive-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.985 0 0);
+}
+
+@property --border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.922 0 0);
+}
+
+@property --input {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.922 0 0);
+}
+
+@property --ring {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.55 0.15 180);
+}
+
+@property --warning {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.666 0.179 58.318);
+}
+
+@property --success {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: oklch(0.627 0.194 149.214);
+}
+
+/* Tailwind's preflight, inside the form only. :where() keeps it at zero
+   specificity, as preflight is, so every utility still wins. */
+@layer base {
+  :where(.fc-root, .fc-dialog),
+  :where(.fc-root, .fc-dialog) *,
+  :where(.fc-root, .fc-dialog) ::before,
+  :where(.fc-root, .fc-dialog) ::after,
+  :where(.fc-root, .fc-dialog) ::backdrop,
+  :where(.fc-root, .fc-dialog) ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  :where(.fc-root, .fc-dialog) *,
+  :where(.fc-root, .fc-dialog) ::before,
+  :where(.fc-root, .fc-dialog) ::after,
+  :where(.fc-root, .fc-dialog) ::file-selector-button {
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(.fc-root, .fc-dialog) {
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(h1, h2, h3, h4, h5, h6) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(b, strong) {
+    font-weight: bolder;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(code, kbd, samp, pre) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 1em;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(hr) {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(table) {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(ol, ul, menu) {
+    list-style: none;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(img, svg, video, canvas, audio, iframe, embed, object) {
+    display: block;
+    vertical-align: middle;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(button, input, select, optgroup, textarea),
+  :where(.fc-root, .fc-dialog) ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  :where(.fc-root, .fc-dialog) ::placeholder {
+    opacity: 1;
+    color: color-mix(in oklab, currentcolor 50%, transparent);
+  }
+
+  :where(.fc-root, .fc-dialog) :where(textarea) {
+    resize: vertical;
+  }
+
+  :where(.fc-root, .fc-dialog) :where(button, input:where([type="button"], [type="reset"], [type="submit"])),
+  :where(.fc-root, .fc-dialog) ::file-selector-button {
+    appearance: button;
+  }
+
+  :where(.fc-root, .fc-dialog) :where([hidden]:where(:not([hidden="until-found"]))) {
+    display: none !important;
+  }
+}

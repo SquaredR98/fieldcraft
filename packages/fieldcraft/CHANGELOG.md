@@ -534,6 +534,14 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **The stylesheet styles the form, not the page.** `react/styles.css` shipped
+  Tailwind's page reset (`margin: 0` on every element, the `html` font,
+  `body` colours) and the default colour variables on `:root`, so importing
+  it restyled the host app and overwrote its own variables. The reset now
+  applies inside the form only (`.fc-root` and `.fc-dialog`), the defaults
+  are `@property` registrations that never override a host's values, and
+  reduced motion stops only the form's animations. The build fails if the
+  stylesheet ever styles the page again.
 - **`theme.colors.text` is the form's own text colour.** Text that sets no
   colour of its own (labels, option text) inherited the host page's, so a
   dark theme on a light page drew dark text on dark surfaces and the labels

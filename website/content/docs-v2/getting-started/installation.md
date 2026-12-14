@@ -25,6 +25,8 @@ Then import the stylesheet once, for example in your root layout:
 import '@squaredr/fieldcraft/react/styles.css'
 ```
 
+The stylesheet styles the form and nothing else: it has no reset, and no rule on `html`, `body` or `:root`, so your page looks the same with it as without it.
+
 `react`, `react-dom`, `radix-ui` and `dompurify` are **optional peer dependencies**: the package never installs them for you, and an app that already uses Radix or shadcn/ui shares its copy.
 
 ## Engine only
