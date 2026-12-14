@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import DOMPurify from "dompurify";
+import { useEffect, useMemo, useState } from "react";
+import { canSanitize, sanitizeHtml } from "../../utils/sanitize-html";
 import type { RichTextConfig } from "@squaredr/fieldcraft-core";
 import type { FieldProps } from "../../registry/field-registry";
 
@@ -35,8 +35,14 @@ function markdownToHtml(markdown: string): string {
 export function RichTextField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus, theme }: FieldProps) {
   const config = field.config as RichTextConfig | undefined;
 
+  // Rich text is cleaned with DOMPurify, which needs a DOM: on a server, and in
+  // the first browser render that hydrates it, the block is empty; it fills
+  // once mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const sanitizedHtml = useMemo(() => {
-    if (!config?.content) return "";
+    if (!config?.content || !mounted || !canSanitize) return "";
 
     let html = config.content;
 
@@ -46,7 +52,7 @@ export function RichTextField({ field, value: _value, error: _error, touched: _t
     }
 
     // Sanitize HTML to prevent XSS attacks
-    return DOMPurify.sanitize(html, {
+    return sanitizeHtml(html, {
       ALLOWED_TAGS: [
         "p",
         "br",
@@ -83,7 +89,7 @@ export function RichTextField({ field, value: _value, error: _error, touched: _t
       ],
       ALLOWED_ATTR: ["href", "target", "rel", "src", "alt", "width", "height", "class", "style"],
     });
-  }, [config?.content, config?.format]);
+  }, [config?.content, config?.format, mounted]);
 
   if (!config) return null;
 

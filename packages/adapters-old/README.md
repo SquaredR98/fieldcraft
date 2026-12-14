@@ -53,6 +53,8 @@ import { createSupabaseAdapter } from '@squaredr/fieldcraft-adapters/supabase'
 import { createClient } from '@supabase/supabase-js'
 
 const supabase = createSupabaseAdapter({
+  // On your server. With the anon key, row-level security must allow inserts;
+  // a service-role key bypasses it and must never reach the browser.
   client: createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY),
 })
 
@@ -65,13 +67,25 @@ const webhook = createWebhookAdapter({
 })
 ```
 
-Pass any adapter to your form engine:
+**Adapters run on your server only.** They hold secrets (a database URL, a
+webhook secret, an encryption key), and anything in browser code ships to every
+visitor. In the browser, send the response to your own endpoint; that endpoint
+calls the adapter:
 
 ```tsx
+// In the browser
 <FormEngineRenderer
   schema={schema}
-  onSubmit={(response) => adapter.submit(response)}
+  onSubmit={(response) => fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })}
 />
+```
+
+```ts
+// On your server (for example app/api/submit/route.ts)
+export async function POST(request: Request) {
+  await adapter.submit(await request.json())
+  return new Response(null, { status: 204 })
+}
 ```
 
 ## Postgres Adapter
@@ -80,7 +94,7 @@ Pass any adapter to your form engine:
 |---|---|---|---|
 | `connectionString` | `string` | Yes | PostgreSQL connection URL |
 | `ssl` | `boolean` | No | Enable SSL (defaults to `true` in production) |
-| `encryptionKey` | `string` | No | 32-byte hex key for AES-256-GCM encryption |
+| `encryptionKey` | `string` | No | 32-byte key, base64-encoded, for AES-256-GCM encryption |
 | `onSuccess` | `(response) => void` | No | Callback after successful insert |
 | `onError` | `(error) => void` | No | Callback on insert failure |
 
@@ -94,7 +108,7 @@ Pass any adapter to your form engine:
 |---|---|---|---|
 | `client` | `SupabaseClient` | Yes | Supabase client instance |
 | `table` | `string` | No | Table name (default: `formengine_responses`) |
-| `encryptionKey` | `string` | No | 32-byte hex key for AES-256-GCM |
+| `encryptionKey` | `string` | No | 32-byte key, base64-encoded, for AES-256-GCM |
 | `encryptFields` | `string[]` | No | Field names to encrypt individually |
 | `onSuccess` | `(response, values) => void` | No | Callback after successful insert |
 | `onError` | `(error) => void` | No | Callback on insert failure |

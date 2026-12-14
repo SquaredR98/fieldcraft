@@ -11,6 +11,29 @@ https://fieldcraft.squaredr.tech/docs/migrating-from-1x
 as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 `telemetry: false` to turn it off: https://fieldcraft.squaredr.tech/docs/core-concepts/telemetry
 
+### Security
+
+- **URLs from a schema can no longer run script.** Links, redirects and media
+  sources (thank-you `redirectUrl`, image `link`/`src`, video `src`, welcome
+  and thank-you images, completion links, captured images) accept only
+  `http:`, `https:`, `mailto:`, `tel:` and relative URLs, plus image `data:`
+  and `blob:` for media. A `javascript:` redirect used to run on the
+  thank-you screen without a click.
+- **Answers inserted into markdown rich text stay text.** The markdown source
+  is HTML-escaped before it is converted, so `{{answer}}` can no longer add
+  links or styled overlays. Markdown links that could run script keep only
+  their text.
+- **Markdown renders on the server.** DOMPurify cannot run without a DOM, so
+  server rendering threw on any markdown label or rich-text block. Markdown is
+  now safe by construction and renders anywhere; raw-HTML rich text renders
+  after it mounts in the browser.
+- **Drafts never store passwords, card details, signatures, photos or files**
+  (`short_text` with `inputType: "password"`, `payment`, `signature`,
+  `image_capture`, `file_upload`).
+- The bundled third-party code (date-fns, react-day-picker, lucide-react,
+  class-variance-authority, clsx, tailwind-merge, @date-fns/tz) now ships with
+  its licences in NOTICE, and source maps no longer carry build-machine paths.
+
 ### Added
 
 - **Engine** ported from `@squaredr/fieldcraft-core`. `createEngine(schema)`

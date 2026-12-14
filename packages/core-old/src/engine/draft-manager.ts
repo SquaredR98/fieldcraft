@@ -21,7 +21,28 @@ export type DraftManagerConfig = {
   autoSaveIntervalMs?: number;
   /** Current schema version. Stored in snapshots for migration support. @since 1.4.0 */
   schemaVersion?: string;
+  /** Field ids never written to a draft (passwords, payment, signatures, captures, files). @since 1.14.0 */
+  omitFieldIds?: ReadonlySet<string>;
 };
+
+/** Field types whose answers are never saved in a draft. */
+const NEVER_DRAFTED = new Set(["payment", "signature", "image_capture", "file_upload"]);
+
+/** The ids of fields whose answers must not be kept in a draft. */
+export function sensitiveFieldIds(
+  sections: ReadonlyArray<{ questions: ReadonlyArray<{ id: string; type: string; config?: unknown }> }>,
+): Set<string> {
+  const ids = new Set<string>();
+  for (const section of sections) {
+    for (const question of section.questions) {
+      const password = (question.config as { inputType?: string } | undefined)?.inputType === "password";
+      if (NEVER_DRAFTED.has(question.type) || password) {
+        ids.add(question.id);
+      }
+    }
+  }
+  return ids;
+}
 
 /**
  * A point-in-time snapshot of form progress, used for saving and restoring drafts.
@@ -70,7 +91,9 @@ export function createDraftManager(config: DraftManagerConfig) {
     const data: DraftData = {
       schemaId: config.schemaId,
       sessionToken: config.sessionToken,
-      partialData: snapshot.values,
+      partialData: config.omitFieldIds?.size
+        ? Object.fromEntries(Object.entries(snapshot.values).filter(([id]) => !config.omitFieldIds?.has(id)))
+        : snapshot.values,
       currentSectionId: snapshot.currentSectionId,
       visitedSectionIds: snapshot.visitedSectionIds,
       savedAt: now.toISOString(),

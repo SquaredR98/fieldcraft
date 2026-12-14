@@ -20,13 +20,25 @@ const adapter = createPostgresAdapter({
 })
 ```
 
-Pass the adapter to your form engine's `onSubmit`:
+**Adapters run on your server only.** They hold secrets (a database URL, a
+webhook secret, an encryption key), and anything in browser code ships to every
+visitor. In the browser, send the response to your own endpoint; that endpoint
+calls the adapter:
 
 ```tsx
+// In the browser
 <FormEngineRenderer
   schema={schema}
-  onSubmit={(response) => adapter.submit(response)}
+  onSubmit={(response) => fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })}
 />
+```
+
+```ts
+// On your server (for example app/api/submit/route.ts)
+export async function POST(request: Request) {
+  await adapter.submit(await request.json())
+  return new Response(null, { status: 204 })
+}
 ```
 
 ## Encryption
@@ -36,7 +48,7 @@ Enable AES-256-GCM encryption on the entire response payload:
 ```typescript
 const adapter = createPostgresAdapter({
   connectionString: process.env.DATABASE_URL,
-  encryptionKey: process.env.ENCRYPTION_KEY, // 32-byte hex string
+  encryptionKey: process.env.ENCRYPTION_KEY, // 32 bytes, base64-encoded
 })
 ```
 
@@ -67,7 +79,7 @@ const draftAdapter = createPostgresDraftAdapter({
 |---|---|---|---|
 | `connectionString` | `string` | Yes | PostgreSQL connection URL |
 | `ssl` | `boolean` | No | Enable SSL (defaults to `true` in production) |
-| `encryptionKey` | `string` | No | 32-byte hex key for AES-256-GCM encryption |
+| `encryptionKey` | `string` | No | 32-byte key, base64-encoded, for AES-256-GCM encryption |
 | `onSuccess` | `(response) => void` | No | Callback after successful insert |
 | `onError` | `(error) => void` | No | Callback on insert failure |
 

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import DOMPurify from "dompurify";
+import { safeUrl } from "./safe-url";
+import { sanitizeHtml } from "./sanitize-html";
 
 /**
  * Inline markdown for question labels, help text and info blocks.
@@ -53,11 +54,13 @@ export function inlineMarkdownToHtml(source: string): string {
 
   html = html.replace(/`([^`\n]+?)`/g, "<code>$1</code>");
 
-  // Links. The href is attribute-escaped by escapeHtml above, and DOMPurify
-  // drops javascript: and data: URLs regardless.
-  html = html.replace(
-    /\[([^\]]+?)\]\(([^)\s]+?)\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
+  // Links. The href is attribute-escaped by escapeHtml above; its scheme is
+  // checked here (a link that could run script keeps only its text), so this
+  // holds on a server too, where DOMPurify cannot run.
+  html = html.replace(/\[([^\]]+?)\]\(([^)\s]+?)\)/g, (_m, text: string, href: string) =>
+    safeUrl(href, "link")
+      ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`
+      : text,
   );
 
   // Lists: group runs of adjacent markers into one list element.
@@ -81,7 +84,7 @@ export function inlineMarkdownToHtml(source: string): string {
   // Remaining newlines become breaks. List markup already consumed its own.
   html = html.replace(/\n/g, "<br>");
 
-  return DOMPurify.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR });
+  return sanitizeHtml(html, { ALLOWED_TAGS, ALLOWED_ATTR });
 }
 
 /**

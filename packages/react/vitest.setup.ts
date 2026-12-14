@@ -16,8 +16,12 @@ class MockIntersectionObserver {
 }
 globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver;
 
+// Browser stubs only where there is a browser: server-rendering tests run in
+// the node environment (`// @vitest-environment node`).
+const browser = typeof window !== "undefined";
+
 // Mock matchMedia
-Object.defineProperty(window, "matchMedia", {
+if (browser) Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({
     matches: false,
@@ -41,5 +45,5 @@ await preloadFields("all");
 // a draft from an earlier test never opens a "Resume?" prompt in the next.
 import { beforeEach } from "vitest";
 beforeEach(() => {
-  localStorage.clear();
+  if (browser) localStorage.clear();
 });

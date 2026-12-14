@@ -5,7 +5,7 @@ All notable changes to `@squaredr/fieldcraft-core` will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.14.0] - 2026-12-12
+## [1.14.0] - 2026-12-14
 
 > **The last 1.x feature release.** FieldCraft 2.0 replaces this package with
 > `@squaredr/fieldcraft` (engine) and `@squaredr/fieldcraft/react` (renderer).
@@ -16,6 +16,13 @@ This release also carries 1.12.0 and 1.13.0, which were never published on
 their own. **Read 1.12.0 below: telemetry is on by default on Node and edge
 runtimes** (still off in browsers). Set `FIELDCRAFT_TELEMETRY_ENABLED=false` to
 turn it off.
+
+
+### Security
+
+- **Drafts never store passwords, card details, signatures, photos or files**
+  (`short_text` with `inputType: "password"`, `payment`, `signature`,
+  `image_capture`, `file_upload`), when drafts are on.
 
 ### Fixed
 

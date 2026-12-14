@@ -1,89 +1,63 @@
-import { useMemo } from "react";
-import DOMPurify from "dompurify";
-import type { RichTextConfig } from "@squaredr/fieldcraft";
+import { useEffect, useMemo, useState } from "react";
+import { escapeHtml, type RichTextConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
+import { safeUrl } from "../../utils/safe-url";
+import { canSanitize, sanitizeHtml } from "../../utils/sanitize-html";
 
 /**
- * Simple markdown to HTML converter for basic formatting
- * Supports: bold, italic, links, headings, lists
+ * Markdown to HTML: headings, bold, italic, links and line breaks. The source is
+ * HTML-escaped first and backslash escapes (`\<`, `\*`…, how inserted answers
+ * arrive) are kept as text, so only this converter makes markup, and a link
+ * that could run script keeps only its text. Safe without DOMPurify.
  */
 function markdownToHtml(markdown: string): string {
-  let html = markdown;
+  const literals: string[] = [];
+  let html = escapeHtml(
+    markdown.replace(/\\([\\`*_[\]()<>~|#])/g, (_m, char: string) => {
+      literals.push(char);
+      return `\uE000${literals.length - 1}\uE001`;
+    }),
+  );
 
-  // Headings
   html = html.replace(/^### (.*$)/gim, "<h3>$1</h3>");
   html = html.replace(/^## (.*$)/gim, "<h2>$1</h2>");
   html = html.replace(/^# (.*$)/gim, "<h1>$1</h1>");
-
-  // Bold
   html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/__(.*?)__/g, "<strong>$1</strong>");
-
-  // Italic
   html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
   html = html.replace(/_(.*?)_/g, "<em>$1</em>");
-
-  // Links
-  html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-
-  // Line breaks
+  html = html.replace(/\[(.*?)\]\((.*?)\)/g, (_m, text: string, href: string) =>
+    safeUrl(href, "link")
+      ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`
+      : text,
+  );
   html = html.replace(/\n/g, "<br>");
-
-  return html;
+  return html.replace(/\uE000(\d+)\uE001/g, (_m, i: string) => escapeHtml(literals[Number(i)]));
 }
+
+const ALLOWED_TAGS = [
+  "p", "br", "strong", "em", "u", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "a",
+  "blockquote", "code", "pre", "img", "div", "span", "figure", "figcaption", "table", "thead",
+  "tbody", "tr", "th", "td", "hr", "sup", "sub",
+];
+const ALLOWED_ATTR = ["href", "target", "rel", "src", "alt", "width", "height", "class", "style"];
 
 export function RichTextField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus, theme }: FieldProps) {
   const config = field.config as RichTextConfig | undefined;
 
+  // Raw HTML can be cleaned only with a DOM: on a server, and in the first
+  // browser render that hydrates it, the block is empty; it fills once mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const sanitizedHtml = useMemo(() => {
     if (!config?.content) return "";
-
-    let html = config.content;
-
-    // Convert markdown to HTML if needed
     if (config.format === "markdown") {
-      html = markdownToHtml(html);
+      return sanitizeHtml(markdownToHtml(config.content), { ALLOWED_TAGS, ALLOWED_ATTR });
     }
-
-    // Sanitize HTML to prevent XSS attacks
-    return DOMPurify.sanitize(html, {
-      ALLOWED_TAGS: [
-        "p",
-        "br",
-        "strong",
-        "em",
-        "u",
-        "h1",
-        "h2",
-        "h3",
-        "h4",
-        "h5",
-        "h6",
-        "ul",
-        "ol",
-        "li",
-        "a",
-        "blockquote",
-        "code",
-        "pre",
-        "img",
-        "div",
-        "span",
-        "figure",
-        "figcaption",
-        "table",
-        "thead",
-        "tbody",
-        "tr",
-        "th",
-        "td",
-        "hr",
-        "sup",
-        "sub",
-      ],
-      ALLOWED_ATTR: ["href", "target", "rel", "src", "alt", "width", "height", "class", "style"],
-    });
-  }, [config?.content, config?.format]);
+    if (!mounted || !canSanitize) return "";
+    return sanitizeHtml(config.content, { ALLOWED_TAGS, ALLOWED_ATTR });
+  }, [config?.content, config?.format, mounted]);
 
   if (!config) return null;
 

@@ -3,6 +3,7 @@ import type { FieldProps } from "../../registry/field-registry";
 import { Button } from "../ui/button";
 import { cn } from "../../utils/cn";
 import { useFormActions } from "../FormActionsContext";
+import { safeUrl } from "../../utils/safe-url";
 
 export function WelcomeScreenField({
   field,
@@ -33,7 +34,7 @@ export function WelcomeScreenField({
       )}
     >
       {config.imageUrl && (
-        <img src={config.imageUrl} alt={config.imageAlt ?? ""} className="fc-screen__image" />
+        <img src={safeUrl(config.imageUrl, "media")} alt={config.imageAlt ?? ""} className="fc-screen__image" />
       )}
 
       <h2 className="fc-screen__heading">{config.heading}</h2>

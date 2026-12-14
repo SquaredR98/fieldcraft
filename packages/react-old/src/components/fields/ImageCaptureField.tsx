@@ -3,6 +3,7 @@ import type { ImageCaptureConfig } from "@squaredr/fieldcraft-core";
 import type { FieldProps } from "../../registry/field-registry";
 import { FieldWrapper, groupAria } from "./FieldWrapper";
 import { Button } from "../ui/button";
+import { safeUrl } from "../../utils/safe-url";
 
 export function ImageCaptureField({ field, value, error, touched, disabled, readonly, onChange, onBlur, onFocus }: FieldProps) {
   const hasError = !!(touched && error?.length);
@@ -46,7 +47,7 @@ export function ImageCaptureField({ field, value, error, touched, disabled, read
 
         {imageUrl ? (
           <div className="flex flex-col gap-2">
-            <img src={imageUrl} alt="Captured" className="max-w-full rounded-md border border-input" />
+            <img src={safeUrl(imageUrl, "media")} alt="Captured" className="max-w-full rounded-md border border-input" />
             <Button
               type="button"
               variant="outline"

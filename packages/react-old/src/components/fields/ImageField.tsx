@@ -1,6 +1,7 @@
 import type { ImageConfig } from "@squaredr/fieldcraft-core";
 import type { FieldProps } from "../../registry/field-registry";
 import { cn } from "../../utils/cn";
+import { safeUrl } from "../../utils/safe-url";
 
 export function ImageField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus }: FieldProps) {
   const config = field.config as ImageConfig | undefined;
@@ -11,7 +12,7 @@ export function ImageField({ field, value: _value, error: _error, touched: _touc
 
   const ImageElement = (
     <img
-      src={config.src}
+      src={safeUrl(config.src, "media")}
       alt={config.alt}
       className="fc-image__img"
       style={{
@@ -23,7 +24,7 @@ export function ImageField({ field, value: _value, error: _error, touched: _touc
   );
 
   const content = config.link ? (
-    <a href={config.link} target="_blank" rel="noopener noreferrer" className="inline-block">
+    <a href={safeUrl(config.link, "link")} target="_blank" rel="noopener noreferrer" className="inline-block">
       {ImageElement}
     </a>
   ) : (

@@ -17,7 +17,8 @@ class MockIntersectionObserver {
 globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver;
 
 // Mock matchMedia
-Object.defineProperty(window, "matchMedia", {
+// Browser stubs only where there is a browser (server-rendering tests run in node).
+if (typeof window !== "undefined") Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({
     matches: false,

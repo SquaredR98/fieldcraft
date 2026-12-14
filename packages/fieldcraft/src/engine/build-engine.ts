@@ -10,7 +10,7 @@ import { createValidatorRegistry } from "../validators/registry";
 import { evaluate } from "./condition-evaluator";
 import { validateSection as runValidateSection, validateAll } from "./validation-runner";
 import { resolvePrefill } from "./prefill-resolver";
-import { createDraftManager, type DraftSnapshot } from "./draft-manager";
+import { createDraftManager, sensitiveFieldIds, type DraftSnapshot } from "./draft-manager";
 import { runSubmission } from "./submission-pipeline";
 import { generateSessionToken } from "../utils/session-token";
 import { forgetSessionToken, hasLocalStorage, stableSessionToken } from "../utils/stable-session";
@@ -573,6 +573,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
     draftAdapter: options?.draftAdapter,
     autoSaveIntervalMs: options?.autoSaveIntervalMs,
     schemaVersion: schema.version,
+    omitFieldIds: sensitiveFieldIds(schema.sections),
   });
 
   // Normalize adapters to array

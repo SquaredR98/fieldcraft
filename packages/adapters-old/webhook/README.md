@@ -21,13 +21,25 @@ const adapter = createWebhookAdapter({
 })
 ```
 
-Pass the adapter to your form engine's `onSubmit`:
+**Adapters run on your server only.** They hold secrets (a database URL, a
+webhook secret, an encryption key), and anything in browser code ships to every
+visitor. In the browser, send the response to your own endpoint; that endpoint
+calls the adapter:
 
 ```tsx
+// In the browser
 <FormEngineRenderer
   schema={schema}
-  onSubmit={(response) => adapter.submit(response)}
+  onSubmit={(response) => fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })}
 />
+```
+
+```ts
+// On your server (for example app/api/submit/route.ts)
+export async function POST(request: Request) {
+  await adapter.submit(await request.json())
+  return new Response(null, { status: 204 })
+}
 ```
 
 ## HMAC-SHA256 Signing

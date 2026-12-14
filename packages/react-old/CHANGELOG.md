@@ -5,7 +5,7 @@ All notable changes to `@squaredr/fieldcraft-react` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.15.0] - 2026-12-12
+## [1.15.0] - 2026-12-14
 
 > **The last 1.x feature release.** FieldCraft 2.0 replaces this package with
 > `@squaredr/fieldcraft/react` (and the engine with `@squaredr/fieldcraft`).
@@ -13,6 +13,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > serious bugs, no new features. How to move: https://fieldcraft.squaredr.tech/docs/migrating-from-1x
 
 This release also carries 1.14.0, which was never published on its own.
+
+
+### Security
+
+- **URLs from a schema can no longer run script.** Links, redirects and media
+  sources accept only `http:`, `https:`, `mailto:`, `tel:` and relative URLs
+  (plus image `data:` and `blob:` for media). A `javascript:` thank-you
+  redirect used to run without a click.
+- **Markdown renders on the server.** Server rendering threw on any markdown
+  label (DOMPurify has no DOM there). Labels render anywhere now, with
+  script-capable links kept as text; rich-text blocks render after they mount
+  in the browser.
+- NOTICE now ships the licences of the bundled third-party code. The dev
+  console banner no longer claims "41 field components" (34 input field types).
 
 ### Added
 

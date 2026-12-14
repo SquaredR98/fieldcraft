@@ -179,6 +179,57 @@ check(
   "NOTICE must credit Google libaddressinput (CC BY 4.0) for the address formats",
 );
 
+// 4c. Every third-party package bundled into dist (found in its source maps)
+// is credited in NOTICE with its licence: the licences require the notice to
+// travel with the code.
+{
+  const bundled = new Set();
+  const packageOf = (source) => {
+    const at = source.lastIndexOf("node_modules/");
+    if (at < 0) {
+      return null;
+    }
+    const [scope, name] = source.slice(at + 13).split("/");
+    return scope.startsWith("@") ? `${scope}/${name}` : scope;
+  };
+  const sourceMaps = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        return sourceMaps(path);
+      }
+      return path.endsWith(".map") ? [path] : [];
+    });
+  for (const map of sourceMaps(join(root, "dist"))) {
+    for (const source of JSON.parse(readFileSync(map, "utf8")).sources ?? []) {
+      const name = packageOf(source);
+      if (name) {
+        bundled.add(name);
+      }
+    }
+  }
+  // lucide-react's icons resolve to a "shared" folder of its own.
+  bundled.delete("shared");
+  const notice = existsSync(join(root, "NOTICE")) ? read("NOTICE") : "";
+  const missing = [...bundled].filter((name) => !notice.includes(`\n${name} `));
+  check(missing.length === 0, `NOTICE must credit the bundled ${missing.join(", ")}`);
+}
+
+// 4d. No path from the build machine ships (it names the user and the layout).
+{
+  const shipped = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? shipped(path) : [path];
+    });
+  const LOCAL_PATH =
+    /[a-zA-Z]:\\\\(Users|home)\\\\|[a-zA-Z]:\/(Users|home)\/|"\/(Users|home)\/[^/"]+\//;
+  const leaking = shipped(join(root, "dist")).filter((path) =>
+    LOCAL_PATH.test(readFileSync(path, "utf8")),
+  );
+  check(leaking.length === 0, `dist holds local paths: ${leaking.slice(0, 3).join(", ")}`);
+}
+
 // 5. The React side is optional peers: engine-only installs stay at zod.
 for (const name of REACT_SIDE) {
   check(pkg.peerDependencies?.[name], `peerDependencies is missing ${name}`);

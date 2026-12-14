@@ -3,12 +3,13 @@ import type { ThankYouScreenConfig } from "@squaredr/fieldcraft";
 import type { FieldProps } from "../../registry/field-registry";
 import { useText } from "../../messages/MessagesContext";
 import { fieldMessages } from "../../messages/field-messages";
+import { safeUrl } from "../../utils/safe-url";
 
 export function ThankYouScreenField({ field, value: _value, error: _error, touched: _touched, disabled: _disabled, readonly: _readonly, onChange: _onChange, onBlur: _onBlur, onFocus: _onFocus }: FieldProps) {
   const t = useText(fieldMessages);
 
   const config = field.config as ThankYouScreenConfig | undefined;
-  const redirectUrl = config?.redirectUrl;
+  const redirectUrl = safeUrl(config?.redirectUrl, "link");
   const redirectDelay = config?.redirectDelay;
 
   // Handle redirect if configured
@@ -28,7 +29,7 @@ export function ThankYouScreenField({ field, value: _value, error: _error, touch
     <div className="fc-screen fc-screen--center">
       {config.imageUrl && (
         <img
-          src={config.imageUrl}
+          src={safeUrl(config.imageUrl, "media")}
           alt={config.imageAlt ?? ""}
           className="fc-screen__image"
         />

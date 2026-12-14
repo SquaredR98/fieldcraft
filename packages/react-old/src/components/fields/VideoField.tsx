@@ -1,5 +1,6 @@
 import type { VideoConfig } from "@squaredr/fieldcraft-core";
 import type { FieldProps } from "../../registry/field-registry";
+import { safeUrl } from "../../utils/safe-url";
 
 /**
  * Extract YouTube video ID from various URL formats
@@ -75,7 +76,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
     return (
       <div className="fc-video" style={widthStyle}>
         <video
-          src={config.src}
+          src={safeUrl(config.src, "media")}
           poster={config.poster}
           controls
           autoPlay={config.autoplay}

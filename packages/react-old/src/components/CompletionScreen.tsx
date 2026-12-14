@@ -1,6 +1,7 @@
 import type { CompleteAction } from "@squaredr/fieldcraft-core";
 import { Button } from "./ui/button";
 import { cn } from "../utils/cn";
+import { safeUrl } from "../utils/safe-url";
 
 export type CompletionScreenProps = {
   action?: CompleteAction;
@@ -33,7 +34,7 @@ export function CompletionScreen({ action, className }: CompletionScreenProps) {
       <p className="text-lg text-foreground">{message}</p>
       {action?.type === "redirect" && action.url && (
         <Button asChild>
-          <a href={action.url}>Continue</a>
+          <a href={safeUrl(action.url, "link")}>Continue</a>
         </Button>
       )}
     </div>
