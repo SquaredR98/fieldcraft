@@ -3,10 +3,8 @@ import { notFound } from 'next/navigation';
 import { getTemplateById, getAllTemplateIds } from '@/lib/templates';
 import { TemplateDetailView } from '@/components/templates/TemplateDetailView';
 import type { TemplateDressing } from '@/components/templates/TemplateLive';
-import { allTemplates } from '@squaredr/fieldcraft/templates';
 import { bentoCards } from '@/lib/home/bento';
 import { featuredCards } from '@/lib/templates-featured';
-import { v2Live } from '@/lib/v2-release';
 
 /** As it is dressed on the homepage or /templates (a drawer or a page is shown on desktop), else a plain card. */
 function dressingFor(id: string): TemplateDressing {
@@ -50,8 +48,5 @@ export default async function TemplateDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const liveTemplate = v2Live ? allTemplates.find((t) => t.meta.id === id) : undefined;
-  const live = liveTemplate ? { template: liveTemplate, dressing: dressingFor(id) } : undefined;
-
-  return <TemplateDetailView template={template} live={live} />;
+  return <TemplateDetailView template={template} dressing={dressingFor(id)} />;
 }

@@ -1,4 +1,4 @@
-import { deepEqual } from "@squaredr/fieldcraft-core";
+import { deepEqual } from "./deep-equal";
 import type { Check } from "./types";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

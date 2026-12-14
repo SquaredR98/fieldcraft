@@ -3,20 +3,11 @@ export type ChangeType = 'added' | 'fixed' | 'changed';
 export type ChangelogEntry = {
   version: string;
   date: string;
-  package: 'fieldcraft' | 'core' | 'react' | 'pro';
+  package: 'fieldcraft' | 'core' | 'react';
   packageLabel: string;
   /** Committed and documented, but never published to npm. */
   unreleased?: true;
   changes: { type: ChangeType; text: string }[];
-};
-
-export type PlannedItem = {
-  title: string;
-};
-
-export type PlannedGroup = {
-  period: string;
-  items: PlannedItem[];
 };
 
 export const changelog: ChangelogEntry[] = [
@@ -343,85 +334,6 @@ export const changelog: ChangelogEntry[] = [
     packageLabel: '@squaredr/fieldcraft-react',
     changes: [
       { type: 'added', text: 'Initial release: FormEngineRenderer, 34 input field components, useFormEngine/useFieldValue/useFieldError/useSectionProgress hooks, CSS variable theming' },
-    ],
-  },
-
-  // ── Pro ────────────────────────────────────────────────
-
-  {
-    version: '1.6.3',
-    date: '2026-08-21',
-    package: 'pro',
-    packageLabel: '@squaredr/fieldcraft-pro',
-    changes: [
-      { type: 'fixed', text: 'ThemeEditor re-resolves theme from DOM when host page toggles dark/light mode (MutationObserver)' },
-    ],
-  },
-  {
-    version: '1.6.0',
-    date: '2026-08-21',
-    package: 'pro',
-    packageLabel: '@squaredr/fieldcraft-pro',
-    changes: [
-      { type: 'added', text: 'PRESET_FAMILIES export — 5 preset families with light/dark variants' },
-      { type: 'added', text: 'resolveThemeFromDOM() utility for reading host page CSS variables' },
-      { type: 'added', text: 'All Pro components auto-inherit host page CSS variables (no theme prop needed)' },
-      { type: 'changed', text: 'Presets moved from OSS to Pro as ThemeEditor exploration tools' },
-    ],
-  },
-  {
-    version: '1.4.0',
-    date: '2026-08-18',
-    package: 'pro',
-    packageLabel: '@squaredr/fieldcraft-pro',
-    changes: [
-      { type: 'added', text: 'FormBuilder: logic flow map, template gallery, import/export, keyboard shortcuts, schemaUrl prop' },
-      { type: 'added', text: 'ResponseViewer: search, bulk actions, statistics dashboard, timeline/card/detail views, custom field renderers' },
-      { type: 'added', text: 'ThemeEditor: preset families, comparison view, palette generator, CSS/JSON export' },
-    ],
-  },
-  {
-    version: '1.2.0',
-    date: '2026-07-14',
-    package: 'pro',
-    packageLabel: '@squaredr/fieldcraft-pro',
-    changes: [
-      { type: 'added', text: 'ResponseViewer: CSV export, pagination, column filtering, date range filtering' },
-      { type: 'fixed', text: 'FormBuilder mobile-responsive sidebars with overlay toggles' },
-      { type: 'fixed', text: 'ResponseViewer toolbar overflow and table horizontal scroll on narrow viewports' },
-    ],
-  },
-  {
-    version: '1.0.0',
-    date: '2026-06-09',
-    package: 'pro',
-    packageLabel: '@squaredr/fieldcraft-pro',
-    changes: [
-      { type: 'added', text: 'FormBuilder: drag-and-drop form designer, schema editor, live preview, undo/redo, conditional logic UI, validation UI' },
-      { type: 'added', text: 'ResponseViewer: table view with sortable columns, response detail view, CSV/JSON export' },
-      { type: 'added', text: 'ThemeEditor: visual colour/typography/spacing/shape editor with real-time preview' },
-      { type: 'added', text: 'FieldCraftProProvider for license key activation' },
-    ],
-  },
-];
-
-export const planned: PlannedGroup[] = [
-  {
-    period: 'September 2026',
-    items: [
-      { title: 'Embed IIFE build for hosted forms' },
-      { title: 'Conditional logic visual builder (Pro)' },
-      { title: 'i18n foundation (TranslationProvider)' },
-    ],
-  },
-  {
-    period: 'October 2026',
-    items: [
-      { title: 'Embed modes (Inline, Popup, Slider, Fullpage)' },
-      { title: 'New fields: RichText (Tiptap), ColorPicker, Autocomplete' },
-      { title: 'New adapters: MongoDB, REST' },
-      { title: 'CSS-only mode (no Tailwind dependency)' },
-      { title: 'Accessibility pass (aria-live, focus management)' },
     ],
   },
 ];

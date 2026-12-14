@@ -14,9 +14,6 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write ."
   },
-  "dependencies": {
-    "@squaredr/fieldcraft-core": "workspace:*"
-  },
   "devDependencies": {
     "@squaredr/eslint-config": "workspace:^",
     "@squaredr/tsconfig": "workspace:*",
@@ -24,5 +21,6 @@
     "prettier": "^3",
     "typescript": "^5.5",
     "vitest": "^2.0"
-  }
+  },
+  "description": "Shared form scenarios. Imports the engine's types by relative path, not as a dependency: the engine's tests use these scenarios, so a dependency would be a cycle."
 }

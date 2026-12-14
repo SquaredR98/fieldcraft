@@ -16,16 +16,10 @@ export const DISPLAY_TYPES = [
 
 export const NEEDS_OPTIONS = ["single_select", "multi_select", "dropdown", "ranking"] as const;
 
-/** Load in every published 1.x core. */
-export const RULES_EVERY_1X = [
+export const RULES = [
   "required", "min", "max", "minLength", "maxLength", "pattern", "email", "phone", "url",
-  "date", "fileSize", "fileType", "custom", "async",
-] as const;
-
-/** Typed since 1.4.0, but rejected at load before core 1.14.0. */
-export const RULES_SINCE_1_14 = [
-  "integer", "positiveNumber", "alphanumeric", "noSpecialChars", "minItems", "maxItems",
-  "compareToField",
+  "date", "fileSize", "fileType", "custom", "async", "integer", "positiveNumber",
+  "alphanumeric", "noSpecialChars", "minItems", "maxItems", "compareToField",
 ] as const;
 
 export const OPERATORS = [
@@ -41,14 +35,14 @@ const list = (items: readonly string[]) => items.map((i) => `\`${i}\``).join(", 
 export function llmsText(): string {
   return `# FieldCraft
 
-> Forms from a JSON schema. An engine (\`@squaredr/fieldcraft-core\`) holds the logic: conditions, validation, calculations, navigation. A React renderer (\`@squaredr/fieldcraft-react\`) draws it. Responses go to the developer's own endpoint; FieldCraft has no server in the middle.
+> Forms from a JSON schema. An engine (\`@squaredr/fieldcraft\`) holds the logic: conditions, validation, calculations, navigation. A React renderer (\`@squaredr/fieldcraft/react\`) draws it. Responses go to the developer's own endpoint; FieldCraft has no server in the middle.
 
 This file is for language models writing FieldCraft schemas. Follow it exactly: a schema that breaks these rules is rejected when the engine is created.
 
 ## Check your output
 
 \`\`\`ts
-import { validateSchema } from "@squaredr/fieldcraft-core";
+import { validateSchema } from "@squaredr/fieldcraft";
 validateSchema(schema); // throws FormEngineSchemaError listing every problem
 \`\`\`
 
@@ -93,11 +87,9 @@ Display (${DISPLAY_TYPES.length}): ${list(DISPLAY_TYPES)}.
 
 ## Validation rules
 
-These ${RULES_EVERY_1X.length} load in every 1.x version: ${list(RULES_EVERY_1X)}.
+${RULES.length} rule types: ${list(RULES)}. \`compareToField\` takes \`fieldId\` (a question id) and \`operator\` (\`eq\`, \`neq\`, \`gt\`, \`gte\`, \`lt\`, \`lte\`).
 
-These ${RULES_SINCE_1_14.length} need \`@squaredr/fieldcraft-core\` 1.14.0 or later; older versions reject the schema: ${list(RULES_SINCE_1_14)}. \`compareToField\` takes \`fieldId\` (a question id) and \`operator\` (\`eq\`, \`neq\`, \`gt\`, \`gte\`, \`lt\`, \`lte\`).
-
-\`applyIf\` (a condition) and \`severity\` (\`"error"\`, \`"warning"\`, \`"info"\`) on a rule also need 1.14.0 or later; older versions ignore them. If the version is unknown, leave them out.
+Any rule can also take \`applyIf\` (a condition: the rule runs only when it holds) and \`severity\` (\`"error"\`, \`"warning"\` or \`"info"\`; only errors block submit).
 
 ## Condition operators (${OPERATORS.length})
 

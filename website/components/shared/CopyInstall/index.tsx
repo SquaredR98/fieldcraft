@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import './styles.css';
 
-const DEFAULT_COMMAND = 'npm i @squaredr/fieldcraft-react';
+const DEFAULT_COMMAND = 'npm i @squaredr/fieldcraft';
 
 export function CopyInstall({ command = DEFAULT_COMMAND }: { command?: string }) {
   const [copied, setCopied] = useState(false);

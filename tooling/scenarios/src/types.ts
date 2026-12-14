@@ -1,4 +1,8 @@
-import type { FormEngine, FormEngineSchema, FormState } from "@squaredr/fieldcraft-core";
+import type {
+  FormEngine,
+  FormEngineSchema,
+  FormState,
+} from "../../../packages/fieldcraft/src/index";
 
 /**
  * What the runner needs from an engine. Both the 1.x core engine and the 2.0

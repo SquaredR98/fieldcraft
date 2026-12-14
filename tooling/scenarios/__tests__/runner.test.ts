@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { createEngine, type FormEngineSchema } from "@squaredr/fieldcraft-core";
+import { createEngine, type FormEngineSchema } from "../../../packages/fieldcraft/src/index";
 import { runScenario, runScenarioAsync, applyStep, applySteps, type Scenario } from "../src";
 
 function schema(displayMode: "conversational" | "stepped" = "conversational"): FormEngineSchema {

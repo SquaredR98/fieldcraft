@@ -34,11 +34,6 @@
   @apply absolute inset-0 w-full h-full object-cover;
 }
 
-.fc-blog-card__placeholder {
-  @apply absolute inset-0;
-  background: var(--wash);
-}
-
 .fc-blog-card__illustration {
   @apply absolute inset-0 w-full h-full;
 }

@@ -1,4 +1,4 @@
-import type { FormEngineSchema, Section } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema, Section } from "../../../packages/fieldcraft/src/index";
 import type { Scenario } from "../src/types";
 
 // The footprint: the path the respondent actually took, question ids only.

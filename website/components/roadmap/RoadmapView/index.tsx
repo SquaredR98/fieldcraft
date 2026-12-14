@@ -9,7 +9,6 @@ const packageColors: Record<string, string> = {
   fieldcraft: 'fc-roadmap__pkg--fieldcraft',
   core: 'fc-roadmap__pkg--core',
   react: 'fc-roadmap__pkg--react',
-  pro: 'fc-roadmap__pkg--pro',
 };
 
 const changeTypeLabels: Record<ChangeType, string> = {

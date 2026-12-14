@@ -1,4 +1,4 @@
-import type { FormEngineSchema, Section } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema, Section } from "../../../packages/fieldcraft/src/index";
 import type { Scenario } from "../src/types";
 
 // Stepped mode: a step is a section, and the footprint is the sections the

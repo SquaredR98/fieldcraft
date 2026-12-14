@@ -21,7 +21,7 @@ export const legalPages: LegalPage[] = [
   {
     slug: 'terms',
     title: 'Terms of Service',
-    lastUpdated: '2026-08-21',
+    lastUpdated: '2026-12-14',
     content: `
 <h2>1. What This Covers</h2>
 <p>These Terms of Service (&ldquo;Terms&rdquo;) govern your use of the FieldCraft npm packages, documentation, and the FieldCraft website at fieldcraft.squaredr.tech (collectively, &ldquo;the Service&rdquo;). By installing any FieldCraft package, visiting the website, or purchasing a licence, you agree to these Terms in full. If you do not agree, do not use the Service.</p>
@@ -97,7 +97,6 @@ export const legalPages: LegalPage[] = [
 <li>The complete package is available on npm for free installation.</li>
 <li>Every component (FormBuilder, ResponseViewer, ThemeEditor) works fully on <code>localhost</code> and non-production environments.</li>
 <li>There is no time limit on evaluation. You can test for days, weeks, or months before deciding to buy.</li>
-<li>Live interactive demos are available on this website at <a href="/pro">/pro</a>.</li>
 <li>Full documentation and API reference are available at <a href="/docs">/docs</a>.</li>
 </ul>
 <p>By completing your purchase, you acknowledge that you have had ample opportunity to evaluate the software and that you are making an informed decision. The purchase price is for a production licence key only &mdash; not for the software itself, which you already have.</p>
@@ -201,14 +200,14 @@ export const legalPages: LegalPage[] = [
 <p>Questions about these Terms, licence enquiries, or dispute resolution:</p>
 <ul>
 <li>Email: <a href="mailto:hello@squaredr.tech">hello@squaredr.tech</a></li>
-<li>Website: <a href="/pro">/pro</a> (contact form)</li>
+<li>Website: <a href="/#build">the enquiry form</a> on the homepage</li>
 </ul>
     `.trim(),
   },
   {
     slug: 'privacy',
     title: 'Privacy Policy',
-    lastUpdated: '2026-12-11',
+    lastUpdated: '2026-12-14',
     content: `
 <h2>1. Who We Are</h2>
 <p>FieldCraft is maintained by <strong>SquaredR</strong>, based in India. For the purposes of data protection law (including the EU General Data Protection Regulation and the India Digital Personal Data Protection Act, 2023), SquaredR is the <strong>data controller</strong> for personal data collected through this website (contact form submissions and support correspondence). SquaredR does not store any personally identifiable information from licence purchases &mdash; buyer identity and payment data are held exclusively by Gumroad.</p>
@@ -232,7 +231,7 @@ export const legalPages: LegalPage[] = [
 <p><strong>Legal basis:</strong> Legitimate interest (GDPR Art. 6(1)(f)) &mdash; necessary for website security, stability, and abuse prevention. This processing is performed by Vercel as a data processor on our behalf.</p>
 
 <h3>3.2 Contact Form Submissions</h3>
-<p>The <a href="/pro">Pro page</a> includes a contact form built with FieldCraft itself. When you submit this form, we collect the information you provide (typically your name, email address, company, area of interest, and message).</p>
+<p>The homepage&rsquo;s <a href="/#build">custom builds section</a> includes an enquiry form built with FieldCraft itself. When you submit it, we collect the information you provide: what you need built, your name, your email address, and an optional message.</p>
 <p>Your submission is forwarded as an email via <strong>Resend</strong>, a third-party transactional email service. The email is sent from our verified domain (<code>noreply@squaredr.tech</code>) to our internal address. <strong>SquaredR does not operate a persistent mailbox or email inbox.</strong> Resend acts as a relay: it delivers the email and retains a copy on its infrastructure for up to <strong>thirty (30) days</strong>, after which it is automatically and permanently deleted by Resend. SquaredR does not separately store, back up, or archive contact form submissions in any database.</p>
 <p>This means that if you contact us, your name, email address, and message will exist only within the Resend platform for up to 30 days. If we have not read and responded to your enquiry within that window, the submission is permanently lost.</p>
 <p><strong>Purpose:</strong> To respond to your enquiry.</p>
@@ -429,7 +428,7 @@ export const legalPages: LegalPage[] = [
 <p>For any questions, concerns, or requests related to this Privacy Policy or your personal data:</p>
 <ul>
 <li><strong>Email:</strong> <a href="mailto:hello@squaredr.tech">hello@squaredr.tech</a></li>
-<li><strong>Website:</strong> <a href="/pro">/pro</a> (contact form)</li>
+<li><strong>Website:</strong> <a href="/#build">the enquiry form</a> on the homepage</li>
 <li><strong>Subject line for data requests:</strong> &ldquo;Data Subject Request&rdquo;</li>
 </ul>
     `.trim(),

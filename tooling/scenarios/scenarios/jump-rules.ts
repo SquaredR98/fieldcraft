@@ -1,4 +1,4 @@
-import type { FormEngineSchema, Section } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema, Section } from "../../../packages/fieldcraft/src/index";
 import type { Scenario, Step } from "../src/types";
 
 // Conversational nextQuestion() leaves a section through `onExit`, exactly as

@@ -1,4 +1,4 @@
-import type { FormEngineSchema, Section } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema, Section } from "../../../packages/fieldcraft/src/index";
 import type { Scenario } from "../src/types";
 
 // Drafts carry the path (2.0): a respondent leaves mid-form and comes back

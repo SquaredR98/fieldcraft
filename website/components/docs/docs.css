@@ -1,10 +1,5 @@
 @reference "../../app/globals.css";
 
-/* =============================================
-   FieldCraft Docs — Layout & Typography (v2 Shell)
-   BEM: .fc-docs*
-   ============================================= */
-
 /* ── Option A Fixed Center Frame & Shell ── */
 
 /* The three padding breakpoints were three separate media queries that
@@ -347,28 +342,6 @@
   margin-bottom: 20px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--rule);
-}
-
-.fc-docs__mobile-nav-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.fc-docs__mobile-nav-badge {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--teal);
-  background: var(--wash);
-  border: 1px solid var(--wash-rule);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
 }
 
 .fc-docs__mobile-nav-close {
@@ -888,34 +861,6 @@
   padding: 14px 16px;
   margin: 20px 0;
   background: var(--surface2);
-}
-
-.fc-docs__callout--info {
-  border-left-color: var(--teal);
-}
-
-.fc-docs__callout--tip {
-  border-left-color: var(--teal);
-  background: var(--wash);
-}
-
-.fc-docs__callout--warning {
-  border-left-color: var(--amber);
-  background: var(--amber-bg);
-}
-
-.fc-docs__callout--danger {
-  border-left-color: var(--danger);
-}
-
-.fc-docs__callout-title {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: var(--ink);
 }
 
 .fc-docs__callout p {

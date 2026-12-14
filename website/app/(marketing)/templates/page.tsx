@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { getTemplatesByCategory, categoryOrder } from '@/lib/templates';
+import { getTemplatesByCategory, getTemplateById, categoryOrder } from '@/lib/templates';
 import { TemplateListView } from '@/components/templates/TemplateListView';
-import { allTemplates } from '@squaredr/fieldcraft/templates';
 import { featuredCards } from '@/lib/templates-featured';
-import { v2Live } from '@/lib/v2-release';
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://fieldcraft.squaredr.tech/templates' },
@@ -22,14 +20,12 @@ export default function TemplatesPage() {
   const all = Object.values(templatesByCategory).flat();
   const totalCount = all.length;
 
-  // 2.0: four run live at the top; the list below holds the other twelve.
-  const featured = v2Live
-    ? featuredCards.flatMap((card) => {
-        const template = allTemplates.find((t) => t.meta.id === card.templateId);
-        return template ? [{ card, template }] : [];
-      })
-    : undefined;
-  const featuredIds = new Set(featured?.map((f) => f.card.templateId));
+  // Four run live at the top; the list below holds the other twelve.
+  const featured = featuredCards.flatMap((card) => {
+    const template = getTemplateById(card.templateId);
+    return template ? [{ card, template }] : [];
+  });
+  const featuredIds = new Set(featured.map((f) => f.card.templateId));
   const listed = Object.fromEntries(
     Object.entries(templatesByCategory).map(([category, list]) => [
       category,

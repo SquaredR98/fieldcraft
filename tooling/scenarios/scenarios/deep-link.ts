@@ -1,4 +1,4 @@
-import type { FormEngineSchema, Section } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema, Section } from "../../../packages/fieldcraft/src/index";
 import type { Scenario } from "../src/types";
 
 // The deep-link guard (2.0): a URL can name a step, and goToStep(id) moves

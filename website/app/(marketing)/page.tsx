@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
-import { HomepageView } from '@/components/homepage/HomepageView';
 import { HomeView } from '@/components/home/HomeView';
-import { v2Live } from '@/lib/v2-release';
-import { getAllTemplates, getTemplateById } from '@/lib/templates';
 import { changelog } from '@/lib/changelog';
 
 export const metadata: Metadata = {
@@ -16,8 +13,6 @@ export const metadata: Metadata = {
       'Your forms, your database, nobody in the middle. 34 input field types, conditional logic, multi-step navigation and validation, defined once in JSON. MIT licensed.',
   },
 };
-
-const showcaseIds = ['contact-form', 'feedback-survey', 'job-application'];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -42,16 +37,8 @@ const jsonLd = {
   programmingLanguage: ['TypeScript', 'React'],
 };
 
-export default async function HomePage() {
-  const showcaseTemplates = showcaseIds
-    .map((id) => getTemplateById(id))
-    .filter((t) => t !== undefined);
-
-  // Counted, not hardcoded — the showcase footer states how many exist
-  // beyond the three shown. See Rule 1 in CLAUDE.md.
-  const templateCount = getAllTemplates().length;
-
-  // Latest shipped release, newest first — drives the Status section (both homepages).
+export default function HomePage() {
+  // Latest shipped release, newest first — drives the Status section.
   // Only what reached npm: an unreleased entry is not a release.
   const latest = changelog
     .filter((entry) => !entry.unreleased)
@@ -64,17 +51,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {v2Live ? (
-        <HomeView release={latest} />
-      ) : (
-        <HomepageView
-          showcaseTemplates={showcaseTemplates}
-          templateCount={templateCount}
-          latestVersion={latest.version}
-          latestDate={latest.date}
-          latestPackage={latest.packageLabel}
-        />
-      )}
+      <HomeView release={latest} />
     </>
   );
 }

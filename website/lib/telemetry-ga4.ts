@@ -1,4 +1,4 @@
-import type { TelemetryEvent } from "@squaredr/fieldcraft-core";
+import type { TelemetryEvent } from "@squaredr/fieldcraft";
 
 /** Field counts above this are not real forms; they are someone probing. */
 const MAX_PLAUSIBLE_FIELDS = 2000;

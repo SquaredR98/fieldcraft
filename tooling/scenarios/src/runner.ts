@@ -1,4 +1,4 @@
-import type { FormEngineSchema } from "@squaredr/fieldcraft-core";
+import type { FormEngineSchema } from "../../../packages/fieldcraft/src/index";
 import { matchSubset } from "./match";
 import type {
   Check,
