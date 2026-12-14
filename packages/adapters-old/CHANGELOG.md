@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Adapters no longer store plain text they were asked to encrypt.** `createPostgresAdapter` and `createSupabaseAdapter` throw when created if `encryptFields` is set without a key, if `encryptionKey` is passed but empty (an unset environment variable), or if the key is not 32 bytes; the Supabase adapter also refuses a key without `encryptFields`, which encrypted nothing. Before, each of these stored the answers in plain text without a word. What the adapters store is unchanged.
 - Decryption requires the full 16-byte authentication tag, and rejects a value too short to hold one.
 
+### Security
+- README: the webhook signature covers the body only, so a captured request can be replayed. Receivers should ignore a submission they have already handled; 2.0 signs the timestamp too. Not changed in 1.x, since it would break every receiver's check.
+
 ### Fixed
 - The webhook adapter no longer retries a 4xx answer other than 408 and 429. The request was refused, so retrying only delayed the error and could deliver a submission twice.
 

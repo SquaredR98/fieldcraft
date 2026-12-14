@@ -135,7 +135,7 @@ export async function POST(request: Request) {
 | `onError` | `(error, attempt) => void` | No | Callback on delivery failure |
 | `onRetry` | `(attempt, delay) => void` | No | Callback before each retry |
 
-**HMAC signing:** Every request includes an `X-FormEngine-Signature` header. Use `signPayload` to verify on your server.
+**HMAC signing:** Every request includes an `X-FormEngine-Signature` header (`sha256=<hex>` of the raw body). Use `signPayload` to verify on your server, comparing in constant time. **1.x signs the body only, not the time it was sent**, so a captured request stays valid and can be sent again later. Store each submission's `sessionToken` and `submittedAt` (from the body) and ignore one you have already handled. FieldCraft 2.0 signs the timestamp too and adds `verifyWebhook`, which refuses an old request.
 
 **Retries:** Configurable exponential backoff with jitter.
 

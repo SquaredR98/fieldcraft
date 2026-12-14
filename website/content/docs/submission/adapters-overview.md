@@ -114,13 +114,17 @@ const adapter = createWebhookAdapter({
 The webhook adapter signs the payload with HMAC-SHA256. Verify the signature on your server:
 
 ```ts
+import { timingSafeEqual } from 'node:crypto'
 import { signPayload } from '@squaredr/fieldcraft-adapters'
 
-// On your webhook endpoint
-const signature = req.headers['x-fieldcraft-signature']
-const expected = signPayload(JSON.stringify(req.body), process.env.WEBHOOK_SECRET!)
-const valid = signature === expected
+// On your webhook endpoint. Sign the raw body exactly as received:
+// re-serialising parsed JSON can change the bytes.
+const header = Buffer.from(String(req.headers['x-formengine-signature'] ?? '')) // "sha256=<hex>"
+const expected = Buffer.from(`sha256=${signPayload(rawBody, process.env.WEBHOOK_SECRET!)}`)
+const valid = header.length === expected.length && timingSafeEqual(header, expected)
 ```
+
+**1.x signs the body only, not the time it was sent**, so a captured request stays valid and can be sent again later. Store each submission's `sessionToken` and `submittedAt` (from the body) and ignore one you have already handled. FieldCraft 2.0 signs the timestamp too and adds `verifyWebhook`, which refuses an old request.
 
 ## Multiple adapters
 

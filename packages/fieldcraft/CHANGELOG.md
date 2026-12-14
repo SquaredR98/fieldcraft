@@ -13,6 +13,14 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **Webhook requests cannot be replayed later.** The signature now covers
+  the timestamp the adapter sends as well as the body (`${timestamp}.${body}`,
+  fresh on each attempt), and the new `verifyWebhook` checks both, in constant
+  time, refusing a request more than 5 minutes old; it returns the
+  `Idempotency-Key` so a receiver can drop a repeat within that window. The
+  adapter throws when created with an empty secret. `/adapters/webhook` no
+  longer exports the retry internals `sleep` and `calculateDelay`.
+
 - **Encryption in the Postgres and Supabase adapters never falls back to
   plain text.** Postgres now honours `encryptFields` (it encrypted the whole
   payload and ignored the list); both adapters encrypt the listed fields with

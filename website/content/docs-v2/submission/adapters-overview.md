@@ -141,22 +141,28 @@ const adapter = createWebhookAdapter({
 })
 ```
 
-The webhook adapter signs the payload with HMAC-SHA256. Verify the signature on your server:
+The webhook adapter signs each request with HMAC-SHA256, over its timestamp and its body. Check both on your endpoint with `verifyWebhook`:
 
 ```ts
-import { timingSafeEqual } from 'node:crypto'
-import { signPayload } from '@squaredr/fieldcraft/adapters/webhook'
+import { verifyWebhook } from '@squaredr/fieldcraft/adapters/webhook'
 
-// On your webhook endpoint. Sign the raw body exactly as received:
-// re-serialising parsed JSON can change the bytes.
-const header = Buffer.from(String(req.headers['x-fieldcraft-signature'] ?? '')) // "sha256=<hex>"
-const expected = Buffer.from(`sha256=${signPayload(rawBody, process.env.WEBHOOK_SECRET!)}`)
-const valid = header.length === expected.length && timingSafeEqual(header, expected)
+// app/api/webhook/route.ts: read the raw body. Re-serialised JSON can
+// change the bytes, and then the signature no longer matches.
+export async function POST(request: Request) {
+  const body = await request.text()
+  const check = verifyWebhook({ body, headers: request.headers, secret: process.env.WEBHOOK_SECRET! })
+  if (!check.valid) return new Response(check.reason, { status: 401 })
+
+  // Store each idempotency key once: a repeat is a retry or a replay.
+  if (await alreadyHandled(check.idempotencyKey)) return new Response(null, { status: 200 })
+  await saveResponse(JSON.parse(body))
+  return new Response(null, { status: 200 })
+}
 ```
 
-The signature covers the body only, so a captured request can be sent again: store each submission's `Idempotency-Key` and ignore one you have already handled (see [Sent again, stored once](#sent-again-stored-once)).
+`verifyWebhook` compares signatures in constant time and refuses a request more than 5 minutes old (`toleranceSeconds` changes it), so a captured request cannot be sent later. Within those minutes, the idempotency key stops it: see [Sent again, stored once](#sent-again-stored-once). `reason` is `missing-signature`, `missing-timestamp`, `bad-signature` or `stale`.
 
-Each request also carries `x-fieldcraft-event` (`submit`) and `x-fieldcraft-timestamp` (ISO 8601). `createWebhookAdapter(...).submit()` resolves with nothing and throws on failure; `engine.submit()` gives the result for every adapter.
+Each request also carries `x-fieldcraft-event` (`submit`) and `x-fieldcraft-timestamp` (ISO 8601). The adapter throws when created if `secret` is empty, as it is when its environment variable is not set. `createWebhookAdapter(...).submit()` resolves with nothing and throws on failure; `engine.submit()` gives the result for every adapter.
 
 ## Sent again, stored once
 

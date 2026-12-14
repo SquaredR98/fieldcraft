@@ -1,4 +1,4 @@
 export { createWebhookAdapter } from "./webhook-adapter";
-export { signPayload } from "./signer";
-export { calculateDelay, sleep } from "./retry";
+export { signPayload, verifyWebhook } from "./signer";
+export type { VerifyWebhookInput, VerifyWebhookResult } from "./signer";
 export type { WebhookAdapterConfig } from "./types";
