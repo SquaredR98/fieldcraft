@@ -1,10 +1,15 @@
 # Changelog
 
-## [Unreleased]
+## [2.0.0] - 2026-12-14
 
-The single `@squaredr/fieldcraft` package that replaces `fieldcraft-core` (and,
-later, `-react`, `-adapters` and `-templates`) at 2.0.0. No version is set until
-all 2.0 work is done.
+The single `@squaredr/fieldcraft` package. It replaces `@squaredr/fieldcraft-core`,
+`-react`, `-adapters` and `-templates`, which are maintained until 31 December 2027
+(security fixes and fixes for serious bugs). Moving from 1.x:
+https://fieldcraft.squaredr.tech/docs/migrating-from-1x
+
+**Telemetry** is on by default on Node and edge runtimes and off in the browser,
+as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
+`telemetry: false` to turn it off: https://fieldcraft.squaredr.tech/docs/core-concepts/telemetry
 
 ### Added
 
@@ -64,7 +69,7 @@ error? }` for the current step as a stable snapshot.
   and Supabase draft adapters do not store the path yet, so drafts saved
   through them resume as before.
 
-### Added — React (`@squaredr/fieldcraft/react`, in progress)
+### Added — React (`@squaredr/fieldcraft/react`)
 
 - **`/react` is part of the package.** Install it with
   `npm i @squaredr/fieldcraft react react-dom radix-ui dompurify`; those four

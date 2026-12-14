@@ -127,26 +127,44 @@ check(existsSync(join(root, cssTypes)), `${cssTypes} is missing`);
 // Tailwind's own @supports fallback for browsers without @property (Safari
 // < 16.4, Firefox < 128) is left out: modern browsers never apply it.
 {
+  const FALLBACK = "color:rgb(from red r g b)";
+  const PAGE_ROOT = /^(:root|html|body|:host)(?![\w-])/;
+  const EVERY_ELEMENT =
+    /^(\*|::?(before|after|backdrop|placeholder|marker|selection|file-selector-button))/;
+  const TOKEN = /(^|;)--(background|primary|border|muted|radius):/;
+
   const rules = [...read(css).matchAll(/([^{}@;]+)\{([^{}]*)\}/g)].filter(
-    (m) => !read(css).slice(Math.max(0, m.index - 80), m.index).includes("color:rgb(from red r g b)"),
+    (m) =>
+      !read(css)
+        .slice(Math.max(0, m.index - 80), m.index)
+        .includes(FALLBACK),
   );
   const pageWide = [];
   for (const [, selectors, body] of rules) {
     const global = selectors
       .split(",")
       .map((s) => s.trim())
-      .some((s) => /^(:root|html|body|:host)(?![\w-])/.test(s) || /^(\*|::?(before|after|backdrop|placeholder|marker|selection|file-selector-button))/.test(s));
-    const declarations = body.split(";").map((d) => d.trim()).filter(Boolean);
-    if (global && declarations.some((d) => !d.startsWith("--tw-"))) pageWide.push(selectors.trim());
+      .some((s) => PAGE_ROOT.test(s) || EVERY_ELEMENT.test(s));
+    const declarations = body
+      .split(";")
+      .map((d) => d.trim())
+      .filter(Boolean);
+    if (global && declarations.some((d) => !d.startsWith("--tw-"))) {
+      pageWide.push(selectors.trim());
+    }
   }
   check(pageWide.length === 0, `${css} styles the host page: ${pageWide.slice(0, 4).join(" | ")}`);
 
   // The default tokens are @property defaults, never set by a rule, so a host's
   // own :root values still reach the form (theming: auto-inherit).
   const setsToken = rules.filter(
-    ([, selectors, body]) => !selectors.trim().startsWith("property ") && /(^|;)--(background|primary|border|muted|radius):/.test(body),
+    ([, selectors, body]) => !selectors.trim().startsWith("property ") && TOKEN.test(body),
   );
-  check(setsToken.length === 0, `${css} sets the default tokens in a rule, overriding the host's: ${setsToken[0]?.[1]?.trim()}`);
+  const firstToken = setsToken[0]?.[1]?.trim();
+  check(
+    setsToken.length === 0,
+    `${css} sets the default tokens in a rule, overriding the host's: ${firstToken}`,
+  );
 }
 
 // 4b. The licence and the third-party credit ship (CC BY 4.0 requires the credit).

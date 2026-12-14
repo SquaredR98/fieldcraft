@@ -1,7 +1,30 @@
 {
   "name": "@squaredr/fieldcraft",
-  "version": "0.0.0",
-  "description": "FieldCraft 2.0 — a lean form engine that runs on an id-only flow map and loads content per step.",
+  "version": "2.0.0",
+  "description": "Schema-driven forms for React: write a form once as a typed schema, present it in eight layouts, and send answers straight to your own endpoint or database.",
+  "keywords": [
+    "fieldcraft",
+    "forms",
+    "form-engine",
+    "react",
+    "schema-driven",
+    "json-forms",
+    "multi-step-forms",
+    "conditional-logic",
+    "form-validation",
+    "typescript",
+    "questionnaire",
+    "headless"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SquaredR98/fieldcraft.git",
+    "directory": "packages/fieldcraft"
+  },
+  "homepage": "https://fieldcraft.squaredr.tech",
+  "bugs": {
+    "url": "https://github.com/SquaredR98/fieldcraft/issues"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -145,10 +168,12 @@
     "typescript": "^5.5",
     "vitest": "^2.0"
   },
-  "private": true,
   "license": "MIT",
   "author": "SquaredR",
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

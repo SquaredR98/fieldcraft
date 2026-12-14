@@ -5,21 +5,21 @@ validation, calculations, navigation, drafts) and an optional React renderer
 that draws it. Responses go where you send them; FieldCraft has no server in
 the middle.
 
-> **2.0, in progress.** This package replaces `@squaredr/fieldcraft-core` and
-> `@squaredr/fieldcraft-react`. It is not published yet. Until it is, install
-> the 1.x packages.
+> **Coming from 1.x?** This package replaces `@squaredr/fieldcraft-core`,
+> `-react`, `-adapters` and `-templates`, which are maintained until 31 December 2027. [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x)
+> lists every change.
 
-| Import                                  | What it is                                                                          | Needs                                         |
-| --------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------- |
-| `@squaredr/fieldcraft`                  | The engine, the schema validator and the flow-map compiler                          | `zod` (installed with it)                     |
-| `@squaredr/fieldcraft/lean`             | The engine only, for running a compiled flow map in the browser                     | nothing                                       |
-| `@squaredr/fieldcraft/react`            | Components, hooks, layouts and slots that draw an engine                            | `react`, `react-dom`, `radix-ui`, `dompurify` |
-| `@squaredr/fieldcraft/react/fields`     | The field components and UI parts, for wrapping or extending a field                | as `/react`                                   |
-| `@squaredr/fieldcraft/react/messages`   | `useMessages`, `defaultMessages`, `fieldMessages`: every word the renderer shows    | as `/react`                                   |
-| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet                                                           | —                                             |
-| `@squaredr/fieldcraft/data`             | Reference lists: `COUNTRIES`, `TIMEZONES`, `ADDRESS_FORMATS`                        | nothing                                       |
-| `@squaredr/fieldcraft/adapters`         | Where responses and drafts go: Postgres, Supabase, webhooks (also one subpath each) | that adapter's database client                |
-| `@squaredr/fieldcraft/templates`        | 16 ready-made form schemas                                                          | nothing                                       |
+| Import                                  | What it is                                                                       | Needs                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------- |
+| `@squaredr/fieldcraft`                  | The engine, the schema validator and the flow-map compiler                       | `zod` (installed with it)                     |
+| `@squaredr/fieldcraft/lean`             | The engine only, for running a compiled flow map in the browser                  | nothing                                       |
+| `@squaredr/fieldcraft/react`            | Components, hooks, layouts and slots that draw an engine                         | `react`, `react-dom`, `radix-ui`, `dompurify` |
+| `@squaredr/fieldcraft/react/fields`     | The field components and UI parts, for wrapping or extending a field             | as `/react`                                   |
+| `@squaredr/fieldcraft/react/messages`   | `useMessages`, `defaultMessages`, `fieldMessages`: every word the renderer shows | as `/react`                                   |
+| `@squaredr/fieldcraft/react/styles.css` | The renderer's stylesheet                                                        | —                                             |
+| `@squaredr/fieldcraft/data`             | Reference lists: `COUNTRIES`, `TIMEZONES`, `ADDRESS_FORMATS`                     | nothing                                       |
+| `@squaredr/fieldcraft/adapters/*`       | Where responses and drafts go: `/postgres`, `/supabase`, `/webhook`              | that adapter's database client                |
+| `@squaredr/fieldcraft/templates`        | 16 ready-made form schemas                                                       | nothing                                       |
 
 An app downloads only what it imports, and a form loads only the field types
 and layout pieces it uses.
