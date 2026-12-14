@@ -38,6 +38,7 @@ export const legalPages: LegalPage[] = [
 <p>The open-source packages are governed by the MIT License. Your rights and obligations for those packages are defined entirely by the MIT License &mdash; these Terms do not restrict or expand those rights.</p>
 
 <h2 id="pro-licence">4. FieldCraft Pro &mdash; Commercial Licence</h2>
+<p><strong>Note: FieldCraft Pro (<code>@squaredr/fieldcraft-pro</code>) will be discontinued soon.</strong> It is not currently offered for sale. The terms in this section continue to apply to any licence already purchased.</p>
 
 <h3>4.1 Licence Grant</h3>
 <p>Upon purchase, SquaredR grants you a revocable, non-exclusive, non-transferable, limited licence to use the FieldCraft Pro package (<code>@squaredr/fieldcraft-pro</code>) on <strong>one (1) production domain</strong> per licence key purchased. This licence is perpetual for the version purchased &mdash; you may continue to use the version you bought indefinitely.</p>
