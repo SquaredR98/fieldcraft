@@ -51,13 +51,20 @@ export function createWebhookAdapter(
             return;
           }
 
-          throw new Error(
+          const failed = new Error(
             `Webhook returned ${res.status}: ${res.statusText}`,
           );
+          (failed as Error & { status?: number }).status = res.status;
+          throw failed;
         } catch (error) {
           config.onError?.(error as Error, attempt);
 
-          if (attempt <= maxRetries) {
+          // Retry only what can succeed later: no answer (network error,
+          // timeout), a server error, 408 or 429. Other 4xx fail every time.
+          const status = (error as { status?: number }).status;
+          const retryable =
+            status === undefined || status === 408 || status === 429 || status >= 500;
+          if (attempt <= maxRetries && retryable) {
             const delay = calculateDelay(attempt, baseDelay, backoff);
             config.onRetry?.(attempt, delay);
             await sleep(delay);

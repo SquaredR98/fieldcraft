@@ -1,5 +1,6 @@
 import type { SubmitAdapter } from "../types/adapters";
 import type { FormResponse } from "../types/response";
+import { isRetryableStatus } from "./retryable";
 
 /**
  * Configuration for {@link createHttpAdapter}.
@@ -9,7 +10,7 @@ import type { FormResponse } from "../types/response";
  * @property headers - Additional headers merged with `Content-Type: application/json`
  * @property transform - Optional function to reshape the `FormResponse` before sending
  * @property timeout - Request timeout in milliseconds. Defaults to 30000 (30s)
- * @property retries - Number of retry attempts on network errors or 5xx responses.
+ * @property retries - Number of retry attempts on network errors, timeouts, 5xx, 408 and 429.
  *   Uses exponential backoff with jitter. Set to 0 to disable. Defaults to 3.
  */
 export type HttpAdapterConfig = {
@@ -28,8 +29,10 @@ export type HttpAdapterConfig = {
 /**
  * Creates a `SubmitAdapter` that sends form responses to an HTTP endpoint.
  *
- * Retries on network errors and 5xx responses with exponential backoff
- * (1s, 2s, 4s... with jitter). Client errors (4xx) fail immediately.
+ * Retries on network errors, timeouts, 5xx, 408 and 429 with exponential
+ * backoff (1s, 2s, 4s... with jitter); other 4xx fail immediately. Each
+ * attempt carries the response's id as `Idempotency-Key`, so the endpoint
+ * can store a retried submission once.
  *
  * @param config - Endpoint URL, method, headers, and retry settings
  * @returns A `SubmitAdapter` with a `submit(response)` method
@@ -48,7 +51,7 @@ export function createHttpAdapter(config: HttpAdapterConfig): SubmitAdapter {
   const timeout = config.timeout ?? 30000;
   const maxRetries = config.retries ?? 3;
 
-  async function attempt(payload: unknown): Promise<void> {
+  async function attempt(payload: unknown, responseId: string | undefined): Promise<void> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
 
@@ -57,6 +60,7 @@ export function createHttpAdapter(config: HttpAdapterConfig): SubmitAdapter {
         method,
         headers: {
           "Content-Type": "application/json",
+          ...(responseId ? { "Idempotency-Key": responseId } : {}),
           ...config.headers,
         },
         body: JSON.stringify(payload),
@@ -81,10 +85,7 @@ export function createHttpAdapter(config: HttpAdapterConfig): SubmitAdapter {
 
   function isRetryable(err: unknown): boolean {
     if (!(err instanceof Error)) return false;
-    const status = (err as any).status as number | undefined;
-    // Retry on network errors (no status) or 5xx server errors
-    if (!status) return true;
-    return status >= 500;
+    return isRetryableStatus((err as { status?: number }).status);
   }
 
   function delay(ms: number): Promise<void> {
@@ -100,7 +101,7 @@ export function createHttpAdapter(config: HttpAdapterConfig): SubmitAdapter {
       let lastError: unknown;
       for (let i = 0; i <= maxRetries; i++) {
         try {
-          await attempt(payload);
+          await attempt(payload, response.responseId);
           return;
         } catch (err) {
           lastError = err;

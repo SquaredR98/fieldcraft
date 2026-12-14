@@ -73,7 +73,7 @@ const adapter = createHttpAdapter({
     'Content-Type': 'application/json',
   },
   timeout: 30000,       // 30 seconds (default)
-  retries: 3,           // Retries on 5xx or network errors (default)
+  retries: 3,           // Retries network errors, timeouts, 5xx, 408, 429 (default)
   transform: (response) => ({
     // Optional: reshape the payload before sending
     form_id: response.schemaId,
@@ -135,8 +135,8 @@ const adapter = createWebhookAdapter({
   retryBackoff: 'exponential',            // 'linear' | 'exponential'
   timeoutMs: 10000,
   headers: { 'X-Source': 'fieldcraft' },
-  onRetry: (attempt, error) => {
-    console.log(`Webhook retry ${attempt}: ${error.message}`)
+  onRetry: (attempt, delayMs) => {
+    console.log(`Webhook retry ${attempt} in ${delayMs} ms`)
   },
 })
 ```
@@ -154,9 +154,23 @@ const expected = Buffer.from(`sha256=${signPayload(rawBody, process.env.WEBHOOK_
 const valid = header.length === expected.length && timingSafeEqual(header, expected)
 ```
 
-The signature covers the body only, so a captured request can be sent again: store each submission's `sessionToken` and ignore one you have already handled. The adapter retries failed deliveries, which makes the same check stop duplicates.
+The signature covers the body only, so a captured request can be sent again: store each submission's `Idempotency-Key` and ignore one you have already handled (see [Sent again, stored once](#sent-again-stored-once)).
 
 Each request also carries `x-fieldcraft-event` (`submit`) and `x-fieldcraft-timestamp` (ISO 8601). `createWebhookAdapter(...).submit()` resolves with nothing and throws on failure; `engine.submit()` gives the result for every adapter.
+
+## Sent again, stored once
+
+A submission can arrive twice: an adapter retries after a timeout that had in fact succeeded, or the respondent presses Submit again after an error. Each submission therefore carries an id, `response.responseId`, which stays the same across those repeats (if the respondent changes an answer first, it is a new submission with a new id).
+
+- **The HTTP and webhook adapters** send it as the `Idempotency-Key` header on every attempt. Your endpoint stores it with the response and ignores a key it has already stored.
+- **The Postgres adapter** uses it as the row's `id` and ignores a duplicate.
+- **The Supabase adapter** writes it to a `response_id` column and ignores a duplicate. The column must exist and be unique:
+
+```sql
+alter table formengine_responses add column response_id text unique;
+```
+
+The HTTP and webhook adapters retry what can succeed later: no answer (a network error or timeout), a server error, 408 and 429. Any other 4xx means the request was refused, so it fails at once.
 
 ## Multiple adapters
 

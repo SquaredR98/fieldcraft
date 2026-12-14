@@ -36,7 +36,10 @@ export type SupabaseClient = {
 type SupabaseQueryBuilder = {
   insert(values: Record<string, unknown>): SupabaseFilterBuilder;
   select(columns?: string): SupabaseFilterBuilder;
-  upsert(values: Record<string, unknown>, options?: { onConflict?: string }): SupabaseFilterBuilder;
+  upsert(
+    values: Record<string, unknown>,
+    options?: { onConflict?: string; ignoreDuplicates?: boolean },
+  ): SupabaseFilterBuilder;
   delete(): SupabaseFilterBuilder;
 };
 

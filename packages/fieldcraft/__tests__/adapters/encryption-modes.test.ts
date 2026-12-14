@@ -11,8 +11,10 @@ vi.mock("postgres", () => ({ default: () => ({}) }));
 vi.mock("drizzle-orm/postgres-js", () => ({
   drizzle: () => ({
     insert: () => ({
-      values: async (row: Record<string, unknown>) => {
+      values: (row: Record<string, unknown>) => {
         rows.push(row);
+        const done = Promise.resolve();
+        return Object.assign(done, { onConflictDoNothing: () => done });
       },
     }),
   }),
@@ -36,7 +38,7 @@ const response = {
 
 const supabaseClient = {
   from: () => ({
-    insert: async (row: Record<string, unknown>) => {
+    upsert: async (row: Record<string, unknown>) => {
       rows.push(row);
       return { error: null };
     },

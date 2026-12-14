@@ -589,6 +589,15 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **A submission sent twice is stored once.** Each `FormResponse` carries a
+  `responseId`, the same when the submission is sent again (an adapter's
+  retry, or Submit pressed again after a failure with the same answers). The
+  HTTP and webhook adapters send it as `Idempotency-Key`; the Postgres adapter
+  uses it as the row's `id` and ignores a duplicate; the Supabase adapter
+  writes it to a unique `response_id` column (add it: see the migration
+  guide). The webhook adapter no longer retries 4xx answers other than 408 and
+  429, and both HTTP adapters now retry 408 and 429.
+
 - **Types check with `skipLibCheck: false`.** The `/react/fields`
   declarations imported types from libraries bundled into the package (clsx,
   class-variance-authority, react-day-picker), which users do not install.

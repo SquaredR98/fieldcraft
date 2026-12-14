@@ -553,6 +553,9 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
   // Create analytics emitter
   const analytics = createAnalyticsEmitter(schema.id, options?.onEvent);
   let hasStarted = false;
+  // The id of a submission not yet delivered, kept while its answers are
+  // unchanged so a resubmit after a failure is recognisably the same one.
+  let pendingSubmission: { id: string; answers: string } | undefined;
 
   // Create state manager
   const stateManager = createStateManager({
@@ -749,6 +752,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
     },
 
     resetForm() {
+      pendingSubmission = undefined;
       stateManager.resetForm();
     },
 
@@ -956,7 +960,12 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
         ...options?.metadata,
       };
       const answers = onFinalPath(state);
+      const answersKey = JSON.stringify(answers.values);
+      if (pendingSubmission?.answers !== answersKey) {
+        pendingSubmission = { id: generateSessionToken(), answers: answersKey };
+      }
       const response: FormResponse = {
+        responseId: pendingSubmission.id,
         schemaId: schema.id,
         schemaVersion: schema.version,
         submittedAt: new Date().toISOString(),
@@ -994,6 +1003,7 @@ export function buildEngine(schema: FormEngineSchema, options?: EngineOptions): 
       const result = await runSubmission(finalResponse, adapters, options?.onSubmit);
 
       if (result.success) {
+        pendingSubmission = undefined;
         stateManager.setSubmitted(true);
         // Clear draft on successful submission; the next visit starts fresh.
         draftManager.clear();

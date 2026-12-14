@@ -21,8 +21,10 @@ vi.mock("postgres", () => ({ default: () => ({}) }));
 vi.mock("drizzle-orm/postgres-js", () => ({
   drizzle: () => ({
     insert: (table: Parameters<typeof getTableName>[0]) => ({
-      values: async (row: Record<string, unknown>) => {
+      values: (row: Record<string, unknown>) => {
         calls.push({ op: "insert", table: getTableName(table), row });
+        const done = Promise.resolve();
+        return Object.assign(done, { onConflictDoNothing: () => done });
       },
     }),
     update: (table: Parameters<typeof getTableName>[0]) => ({

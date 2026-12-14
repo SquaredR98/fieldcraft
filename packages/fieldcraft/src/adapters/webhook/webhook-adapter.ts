@@ -2,6 +2,7 @@ import type { SubmitAdapter, FormResponse } from "../../index";
 import type { WebhookAdapterConfig } from "./types";
 import { signPayload } from "./signer";
 import { calculateDelay, sleep } from "./retry";
+import { isRetryableStatus } from "../retryable";
 
 /** Create a webhook submit adapter with HMAC signing and retries. */
 export function createWebhookAdapter(config: WebhookAdapterConfig): SubmitAdapter {
@@ -31,6 +32,7 @@ export function createWebhookAdapter(config: WebhookAdapterConfig): SubmitAdapte
               "X-FieldCraft-Signature": `sha256=${signature}`,
               "X-FieldCraft-Event": "submit",
               "X-FieldCraft-Timestamp": new Date().toISOString(),
+              ...(response.responseId ? { "Idempotency-Key": response.responseId } : {}),
               ...config.headers,
             },
             body,
@@ -44,11 +46,15 @@ export function createWebhookAdapter(config: WebhookAdapterConfig): SubmitAdapte
             return;
           }
 
-          throw new Error(`Webhook returned ${res.status}: ${res.statusText}`);
+          const failed = new Error(`Webhook returned ${res.status}: ${res.statusText}`);
+          (failed as Error & { status?: number }).status = res.status;
+          throw failed;
         } catch (error) {
           config.onError?.(error as Error, attempt);
 
-          if (attempt <= maxRetries) {
+          // A refused request (most 4xx) fails the same way every time.
+          const status = (error as { status?: number }).status;
+          if (attempt <= maxRetries && isRetryableStatus(status)) {
             const delay = calculateDelay(attempt, baseDelay, backoff);
             config.onRetry?.(attempt, delay);
             await sleep(delay);

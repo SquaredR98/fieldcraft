@@ -64,19 +64,20 @@ describe("createSupabaseAdapter", () => {
     expect(adapter.name).toBe("supabase");
   });
 
-  it("inserts response into default table", async () => {
+  it("stores the response in the default table, keyed by its id", async () => {
     const { client, mocks } = createMockClient();
     const adapter = createSupabaseAdapter({ client });
 
     await adapter.submit(mockResponse);
 
     expect(mocks.from).toHaveBeenCalledWith("formengine_responses");
-    expect(mocks.insert).toHaveBeenCalledWith(
+    expect(mocks.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         schema_id: "s1",
         session_token: "sess1",
         data: mockResponse.values,
       }),
+      { onConflict: "response_id", ignoreDuplicates: true },
     );
   });
 
@@ -102,7 +103,7 @@ describe("createSupabaseAdapter", () => {
 
   it("throws and calls onError on Supabase error", async () => {
     const { client, mocks } = createMockClient();
-    mocks.insert.mockResolvedValue({
+    mocks.upsert.mockResolvedValue({
       data: null,
       error: { message: "insert failed" },
     });

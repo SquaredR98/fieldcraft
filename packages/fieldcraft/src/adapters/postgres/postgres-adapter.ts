@@ -24,14 +24,15 @@ export function createPostgresAdapter(config: PostgresAdapterConfig): SubmitAdap
       const data = typeof stored === "string" ? stored : JSON.stringify(stored);
 
       await db.insert(responses).values({
-        id: createId(),
+        // The response's id as the key: a submission sent again is stored once.
+        id: response.responseId ?? createId(),
         schemaId: response.schemaId,
         schemaVersion: response.schemaVersion,
         sessionToken: response.sessionToken,
         data,
         metadata: response.metadata,
         completionTimeMs: response.completionTimeMs,
-      });
+      }).onConflictDoNothing();
 
       config.onSuccess?.(response);
     },

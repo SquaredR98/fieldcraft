@@ -80,6 +80,8 @@ Check these if your forms use them:
 - **Section cards have a hairline border** in the theme's border colour (`theme.colors.border`). In 1.x a card was only a background and a faint shadow, so it disappeared on a page the same colour as the card. If you styled your own border around sections, remove one of the two.
 - **Back follows the path the respondent took** in stepped mode, rather than the list of sections visited.
 - **Drafts save the path**, so a resumed form opens at the exact step. Drafts saved by 1.x still load.
+- **A submission sent twice is stored once.** Each response has a `responseId` that stays the same when it is sent again; the HTTP and webhook adapters send it as `Idempotency-Key`. **The Supabase responses table needs a `response_id` column**: run `alter table formengine_responses add column response_id text unique;` (your table name if you set one) before deploying, or saving a response fails. The Postgres adapter uses the id as the row's `id`, so its table is unchanged. See [Sent again, stored once](/docs/submission/adapters-overview#sent-again-stored-once).
+- **The webhook adapter no longer retries a 4xx answer** other than 408 and 429: the request was refused, and sending it again cannot succeed.
 - **`FormEngineSchemaError.issues` are plain `{ path, message, code }` objects** (type `SchemaIssue`). In 1.x they were zod's issue objects with extra fields such as `expected` or `minimum`; read only these three. The wording of the default messages changed too (`Invalid input: expected string, received number`), so do not match on message text. See [Server validation](/docs/submission/server-validation#reading-the-problems).
 
 ## New in 2.0

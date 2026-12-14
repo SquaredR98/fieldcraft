@@ -5,6 +5,16 @@
  * @since 1.0.0
  */
 export type FormResponse = {
+  /**
+   * This submission's id, set by the engine. It stays the same when the
+   * submission is sent again (an adapter's retry, or the respondent pressing
+   * Submit again after a failure, with the same answers), so the receiving
+   * side can store it once: adapters send it as `Idempotency-Key`, and the
+   * database adapters use it as the row's key.
+   *
+   * @since 2.0.0
+   */
+  responseId?: string;
   /** ID of the schema that generated this response. */
   schemaId: string;
   /** Version of the schema at time of submission. */
