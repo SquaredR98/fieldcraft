@@ -1,15 +1,17 @@
+import type { ReactNode } from 'react';
 import { ControlShowcase } from '@/components/home/ControlShowcase';
 import { SectionHead } from '@/components/home/SectionHead';
-import { CodeBlock } from '@/components/shared/CodeBlock';
-import { controlCode } from '@/lib/home/control-levels';
+import { CodeWindowServer } from '@/components/shared/CodeWindow/CodeWindowServer';
+import { controlCode, controlLevels } from '@/lib/home/control-levels';
 import './styles.css';
 
 export function ControlSection() {
-  const code = {
-    dropin: <CodeBlock code={controlCode.dropin} lang="tsx" />,
-    frame: <CodeBlock code={controlCode.frame} lang="tsx" />,
-    own: <CodeBlock code={controlCode.own} lang="tsx" />,
-  };
+  const code = Object.fromEntries(
+    controlLevels.map((level) => [
+      level.id,
+      <CodeWindowServer key={level.id} code={controlCode[level.id]} lang="tsx" title={level.tag} />,
+    ]),
+  ) as Record<(typeof controlLevels)[number]['id'], ReactNode>;
 
   return (
     <section className="fc-home-control fc-ground-surface2">

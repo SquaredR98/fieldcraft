@@ -1,0 +1,215 @@
+@reference "../../../app/globals.css";
+
+/* Every code block on the site, in the docs' pattern: a window bar (lights,
+   label, Copy), line numbers for code, a `$` prompt for terminal commands.
+   Lines are `.line` (Shiki, Fumadocs) or `[data-line]` (rehype-pretty-code). */
+
+/* No outer margin: the page or panel around it places it. */
+.fc-code-window {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.fc-code-window__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface2);
+  user-select: none;
+}
+
+.fc-code-window__bar-left {
+  @apply flex items-center gap-3 min-w-0;
+}
+
+.fc-code-window__lights {
+  @apply flex items-center gap-1.5 shrink-0;
+}
+
+.fc-code-window__lights i {
+  display: inline-block;
+  width: 9.5px;
+  height: 9.5px;
+  border-radius: 9999px;
+}
+
+.fc-code-window__lights i:nth-child(1) {
+  background: color-mix(in srgb, var(--danger) 75%, var(--rule));
+}
+
+.fc-code-window__lights i:nth-child(2) {
+  background: color-mix(in srgb, var(--amber) 75%, var(--rule));
+}
+
+.fc-code-window__lights i:nth-child(3) {
+  background: color-mix(in srgb, var(--teal) 60%, var(--rule));
+}
+
+.fc-code-window__title {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fc-code-window__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-hover),
+    color var(--motion-hover);
+  box-shadow: var(--e1);
+}
+
+.fc-code-window__copy:hover {
+  border-color: var(--teal-border);
+  background: var(--surface2);
+  color: var(--ink);
+}
+
+.fc-code-window__copy--copied {
+  border-color: var(--teal);
+  background: var(--wash);
+  color: var(--teal);
+}
+
+.fc-code-window__copy-icon {
+  flex-shrink: 0;
+}
+
+.fc-code-window__content {
+  position: relative;
+  background: var(--surface);
+}
+
+.fc-code-window pre {
+  margin: 0;
+  padding: 12px 0 14px;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fc-code-window pre::-webkit-scrollbar {
+  height: 6px;
+}
+
+.fc-code-window pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fc-code-window pre::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-sm);
+  background: var(--rule);
+}
+
+.fc-code-window pre::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* The highlighter leaves "\n" text between the line spans; collapsing it here
+   (each line restores `pre`) keeps lines single-spaced whatever made them. */
+.fc-code-window pre code {
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  white-space: normal;
+}
+
+.fc-code-window pre :is(.line, [data-line]) {
+  position: relative;
+  display: block;
+  min-height: 1.5em;
+  padding-right: 20px !important;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.fc-code-window pre :is(.line, [data-line])::after {
+  content: none !important;
+}
+
+/* Code: line numbers. */
+.fc-code-window[data-kind='code'] pre code {
+  counter-reset: fc-line;
+}
+
+.fc-code-window[data-kind='code'] pre :is(.line, [data-line]) {
+  counter-increment: fc-line;
+  padding-left: 48px !important;
+}
+
+.fc-code-window[data-kind='code'] pre :is(.line, [data-line])::before {
+  content: counter(fc-line);
+  position: absolute;
+  left: 0;
+  width: 32px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: right;
+  opacity: 0.38;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Some highlighters end on an empty line: no number for it. */
+.fc-code-window[data-kind='code'] pre :is(.line, [data-line]):last-child:empty::before {
+  content: '';
+}
+
+/* Terminal: a `$` prompt. */
+.fc-code-window[data-kind='terminal'] pre :is(.line, [data-line]) {
+  padding-left: 32px !important;
+}
+
+.fc-code-window[data-kind='terminal'] pre :is(.line, [data-line])::before {
+  content: '$';
+  position: absolute;
+  left: 12px;
+  width: 10px;
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  opacity: 0.8;
+  user-select: none;
+  pointer-events: none;
+}
+
+.fc-code-window[data-kind='terminal'] pre :is(.line, [data-line]):empty::before {
+  content: '';
+}
+
+/* Shiki's two themes: light is the inline colour, dark is --shiki-dark. */
+:root[data-theme='dark'] .fc-code-window .shiki,
+:root[data-theme='dark'] .fc-code-window .shiki span {
+  color: var(--shiki-dark) !important;
+}

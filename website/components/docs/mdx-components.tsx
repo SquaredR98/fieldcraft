@@ -1,23 +1,10 @@
 import React from 'react';
 import type { MDXComponents } from 'mdx/types';
-import { DocsCodeBlock } from './DocsCodeBlock';
+import { CodeWindow } from '@/components/shared/CodeWindow';
+import { extractText } from '@/utils/code/code-label';
 import { DocsCallout } from './DocsCallout';
 
 /** Recursively extract plain text from React children */
-function extractText(node: React.ReactNode): string {
-  if (typeof node === 'string') return node;
-  if (typeof node === 'number') return String(node);
-  if (!node) return '';
-  if (Array.isArray(node)) return node.map(extractText).join('');
-  if (typeof node === 'object' && 'props' in node) {
-    return extractText(
-      (node as React.ReactElement<{ children?: React.ReactNode }>).props
-        .children,
-    );
-  }
-  return '';
-}
-
 export const mdxComponents: MDXComponents = {
   h2: (props) => <h2 {...props} />,
   h3: (props) => <h3 {...props} />,
@@ -95,14 +82,9 @@ export const mdxComponents: MDXComponents = {
 
     // Pass the pre element through with sanitized code children
     return (
-      <DocsCodeBlock
-        title={title}
-        lang={lang}
-        code={code}
-        isTerminal={isTerminal}
-      >
+      <CodeWindow title={title} lang={lang} code={code} isTerminal={isTerminal}>
         <pre {...props}>{sanitizedCodeChild}</pre>
-      </DocsCodeBlock>
+      </CodeWindow>
     );
   },
   // Custom components available in MDX

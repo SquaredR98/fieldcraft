@@ -68,39 +68,8 @@
   border-radius: var(--radius-sm);
 }
 
-/* --- Code — Fenced blocks (Shiki via rehype-pretty-code) ---
-   Matching the docs treatment: a recessed well rather than a plate.
-   The article is already --surface, so a code block on --surface had
-   nothing but its border to separate it; --bg sets it INTO the page
-   the way docs does.
-
-   `overflow: hidden` on top of the scroll is what makes the corners
-   actually clip — a long line would otherwise square off the right
-   edge as it scrolls past. */
-.fc-blog-post__content pre {
-  @apply overflow-x-auto mt-0 mb-7;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-}
-
-/* Vertical padding only. The horizontal inset moved onto each .line
-   so the line-number gutter is part of the line itself — padding on
-   the <code> would leave the numbers floating inside a margin and
-   scroll them away with the text. 12.5px matches the docs code size
-   exactly (--text-fc-sm-code). */
-.fc-blog-post__content pre code {
-  @apply block bg-transparent border-none text-fc-sm-code;
-  padding: 16px 0;
-  line-height: 1.6;
-  /* The highlighter leaves literal "\n" text nodes between the line
-     spans. Inside <pre> (white-space: pre) those render as a break
-     ON TOP of each line's own block break, double-spacing the whole
-     block. Collapsing whitespace on the code element kills the stray
-     newlines; each [data-line] restores `white-space: pre` for its
-     own content, so indentation is preserved. */
-  white-space: normal;
-}
+/* Fenced code blocks are the shared CodeWindow (the docs' pattern); only the
+   token colours below are the blog's own, for rehype-pretty-code's output. */
 
 /* Shiki dual-theme support (rehype-pretty-code).
    rehype-pretty-code outputs <pre data-theme> (no .shiki class),
@@ -114,16 +83,6 @@
 
 :root[data-theme="dark"] .fc-blog-post__content pre[data-theme] code span {
   color: var(--shiki-dark) !important;
-}
-
-/* Inside the chrome wrapper the CONTAINER owns the border, radius and
-   ground, so the pre drops all three — otherwise they stack into a
-   doubled rule at the seam below the chrome bar, the same way the
-   CodeBlock did inside the template detail panel. */
-.fc-blog-code pre {
-  @apply border-0 m-0;
-  border-radius: 0;
-  background: transparent;
 }
 
 /* --- Blockquotes (Callout style from design) ---
@@ -215,4 +174,9 @@
   .fc-blog-post__content h3 {
     font-size: 17.5px;
   }
+}
+
+/* Code blocks are the shared CodeWindow; the article gives them their air. */
+.fc-blog-post__content .fc-code-window {
+  margin: 0 0 28px;
 }

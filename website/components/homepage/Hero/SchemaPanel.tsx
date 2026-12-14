@@ -1,4 +1,4 @@
-import { CodeBlock } from '@/components/shared/CodeBlock';
+import { CodeWindowServer } from '@/components/shared/CodeWindow/CodeWindowServer';
 
 /*
  * The left half of the hero panel, and it must stay in lockstep with
@@ -81,13 +81,13 @@ const heroSchema = `{
 }`;
 
 /*
- * A SERVER component, using the server CodeBlock.
+ * A SERVER component, using the server CodeWindow.
  *
- * It was 'use client' with CodeBlockClient, which lazy-imports Shiki in a
+ * It was 'use client' with a browser-highlighted block, which lazy-imports Shiki in a
  * useEffect: the browser downloaded a syntax highlighter, initialised it
  * with two themes and four languages, and swapped the markup in after
  * hydration — to colour a schema that is a constant in this file and
- * never changes. The server CodeBlock highlights it at build time for no
+ * never changes. The server CodeWindow highlights it at build time for no
  * runtime cost, and the unhighlighted flash before hydration goes away.
  *
  * Works because HeroPanel takes this as `children` rather than importing
@@ -96,6 +96,6 @@ const heroSchema = `{
  */
 export async function SchemaPanel() {
   return (
-    <CodeBlock code={heroSchema} lang="json" className="fc-hero-code-block" />
+    <CodeWindowServer code={heroSchema} lang="json" title="schema.json" />
   );
 }

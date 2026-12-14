@@ -216,3 +216,7 @@
     font-size: 22px;
   }
 }
+
+.fc-fe__section .fc-code-window {
+  margin: 24px 0;
+}

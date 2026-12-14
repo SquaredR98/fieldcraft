@@ -92,7 +92,6 @@ export function ControlShowcase({ code, head }: Props) {
 
         {showCode && (
           <div className="fc-control__code" id="fc-control-code">
-            <span className="fc-control__tag">{level.tag}</span>
             {code[level.id]}
           </div>
         )}

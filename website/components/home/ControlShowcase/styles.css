@@ -142,32 +142,11 @@
   }
 }
 
+/* The shared code window, sliding in; it brings its own frame. */
 .fc-control__code {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--surface);
   animation: fc-control-code-in 220ms ease-out;
 }
 
-.fc-control__code .fc-code-block {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-}
-
-.fc-control__tag {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  z-index: 1;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--fc-preview-accent, var(--teal)) 12%, var(--surface));
-  color: var(--fc-preview-accent, var(--teal));
-  font: 500 11.5px var(--font-mono);
-}
 
 /* ── Level 2: your brand's header and buttons ── */
 

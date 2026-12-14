@@ -83,7 +83,7 @@
 }
 
 /* Code blocks get air: each one answers the paragraph above it. */
-.fc-cl__section .fc-code-block {
+.fc-cl__section .fc-code-window {
   @apply my-6;
 }
 

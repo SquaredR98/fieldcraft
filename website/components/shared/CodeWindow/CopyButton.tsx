@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from 'react';
 
-export function DocsCodeCopyButton({ code }: { code: string }) {
+/** Copies the block's code; says "Copied" for a moment. */
+export function CopyButton({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(() => {
@@ -17,7 +18,7 @@ export function DocsCodeCopyButton({ code }: { code: string }) {
 
   return (
     <button
-      className={`fc-docs__code-copy ${copied ? 'fc-docs__code-copy--copied' : ''}`}
+      className={`fc-code-window__copy ${copied ? 'fc-code-window__copy--copied' : ''}`}
       onClick={handleCopy}
       type="button"
       aria-label={copied ? 'Code copied to clipboard' : 'Copy code to clipboard'}
@@ -26,7 +27,7 @@ export function DocsCodeCopyButton({ code }: { code: string }) {
       {copied ? (
         <>
           <svg
-            className="fc-docs__code-copy-icon"
+            className="fc-code-window__copy-icon"
             width="12"
             height="12"
             viewBox="0 0 24 24"
@@ -44,7 +45,7 @@ export function DocsCodeCopyButton({ code }: { code: string }) {
       ) : (
         <>
           <svg
-            className="fc-docs__code-copy-icon"
+            className="fc-code-window__copy-icon"
             width="12"
             height="12"
             viewBox="0 0 24 24"

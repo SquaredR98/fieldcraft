@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CodeBlock } from '@/components/shared/CodeBlock';
+import { CodeWindowServer } from '@/components/shared/CodeWindow/CodeWindowServer';
 import './styles.css';
 
 interface FormEngineViewProps {
@@ -113,7 +113,7 @@ export function FormEngineView({
             component code, and the conditional rule is a property rather
             than a branch.
           </p>
-          <CodeBlock code={SCHEMA_EXAMPLE} lang="json" />
+          <CodeWindowServer code={SCHEMA_EXAMPLE} lang="json" />
         </section>
 
         <section className="fc-fe__section">

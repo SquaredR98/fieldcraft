@@ -284,7 +284,7 @@
 
 /* The code pane owns the left edge, so the panel's own radius handles the
    corner — an inner radius would show a sliver of panel ground. */
-.fc-hero-panel__code .fc-hero-code-block {
+.fc-hero-panel__code .fc-code-window {
   border: 0;
   border-radius: 0;
 }
@@ -650,7 +650,7 @@
 
   /* The cap goes on the scrolling child, which owns the code's height —
      capping the wrapper alone would leave the content overflowing it. */
-  .fc-hero-panel__code .fc-code-block__content {
+  .fc-hero-panel__code .fc-code-window__content {
     @apply overflow-auto;
     max-height: 24rem;
   }
