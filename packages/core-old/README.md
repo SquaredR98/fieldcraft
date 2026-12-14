@@ -7,7 +7,7 @@ Headless TypeScript form engine with zero UI dependencies. Define multi-section 
 
 > **Website:** [fieldcraft.squaredr.tech](https://fieldcraft.squaredr.tech) · **Docs:** [fieldcraft.squaredr.tech/docs](https://fieldcraft.squaredr.tech/docs) · **GitHub:** [github.com/SquaredR98/fieldcraft](https://github.com/SquaredR98/fieldcraft)
 
-> **1.x is finished: this is its final release.** FieldCraft 2.0 replaces this package with `@squaredr/fieldcraft`. 1.x keeps working, but gets no more fixes or features.
+> **This is the last 1.x feature release.** FieldCraft 2.0 replaces this package with `@squaredr/fieldcraft`. 1.x keeps working and gets security and serious-bug fixes until 31 December 2027 (below).
 
 ## Moving to 2.0
 
@@ -21,6 +21,10 @@ npm install @squaredr/fieldcraft react react-dom radix-ui dompurify
 Then import engine functions and types from `@squaredr/fieldcraft` instead of `@squaredr/fieldcraft-core`.
 
 Most schemas work unchanged. A few behaviours change (answers on a branch the respondent left are no longer submitted, section cards get a border, phone values become one string); the guide lists every one: [Migrating from 1.x](https://fieldcraft.squaredr.tech/docs/migrating-from-1x).
+
+## Telemetry
+
+**From 1.12.0, telemetry is on by default outside the browser** (Node and edge runtimes: builds, server rendering, tests). 1.11.0 and earlier sent nothing unless you turned it on. Each event holds anonymous usage data: field types used, schema size, feature flags and versions. It never contains schema content, labels or answers, and it never runs in a browser, so nothing comes from your respondents. The first event prints a notice in the console. Turn it off with `telemetry: false` in the engine options, or `FIELDCRAFT_TELEMETRY_ENABLED=false`; `FIELDCRAFT_TELEMETRY_DEBUG=true` prints what would be sent instead. Details: [Telemetry](https://fieldcraft.squaredr.tech/docs/v1/core-concepts/telemetry).
 
 ## Install
 

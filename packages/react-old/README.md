@@ -7,7 +7,7 @@ React renderer for `@squaredr/fieldcraft-core` — 34 pre-built input field type
 
 > **Website:** [fieldcraft.squaredr.tech](https://fieldcraft.squaredr.tech) · **Docs:** [fieldcraft.squaredr.tech/docs](https://fieldcraft.squaredr.tech/docs) · **GitHub:** [github.com/SquaredR98/fieldcraft](https://github.com/SquaredR98/fieldcraft)
 
-> **1.x is finished: this is its final release.** FieldCraft 2.0 replaces this package with `@squaredr/fieldcraft/react`. 1.x keeps working, but gets no more fixes or features.
+> **This is the last 1.x feature release.** FieldCraft 2.0 replaces this package with `@squaredr/fieldcraft/react`. 1.x keeps working and gets security and serious-bug fixes until 31 December 2027 (below).
 
 ## Moving to 2.0
 

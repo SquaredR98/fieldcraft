@@ -34,8 +34,8 @@ importers:
         version: 1.2.0
     devDependencies:
       '@paralleldrive/cuid2':
-        specifier: ^2.2
-        version: 2.3.1
+        specifier: ^3.3.0
+        version: 3.3.0
       '@supabase/supabase-js':
         specifier: ^2.0
         version: 2.99.2
@@ -44,10 +44,10 @@ importers:
         version: 22.19.15
       drizzle-orm:
         specifier: ^0.45.4
-        version: 0.45.4(@libsql/client-wasm@0.17.0)(pg@8.20.0)(postgres@3.4.8)
+        version: 0.45.4(@libsql/client-wasm@0.17.0)(pg@8.20.0)(postgres@4.3.0)
       postgres:
-        specifier: ^3.4
-        version: 3.4.8
+        specifier: ^4.3.0
+        version: 4.3.0
       tsup:
         specifier: ^8.0
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.26)(typescript@5.9.3)(yaml@2.9.0)
@@ -2060,9 +2060,6 @@ packages:
 
   '@open-draft/until@2.1.0':
     resolution: {integrity: sha512-U69T3ItWHvLwGg5eJ0n3I62nWuE6ilHlmz7zM0npLBRvPRd7e6NYmg54vvRtP5mZG7kZqZCFVdsTWo7BPtBujg==}
-
-  '@paralleldrive/cuid2@2.3.1':
-    resolution: {integrity: sha512-XO7cAxhnTZl0Yggq6jOgjiOHhbgcO4NqFqwSmQpjK3b6TEE6Uj/jfSk6wzYyemh3+I0sHirKSetjQwn5cZktFw==}
 
   '@paralleldrive/cuid2@3.3.0':
     resolution: {integrity: sha512-OqiFvSOF0dBSesELYY2CAMa4YINvlLpvKOz/rv6NeZEqiyttlHgv98Juwv4Ch+GrEV7IZ8jfI2VcEoYUjXXCjw==}
@@ -7217,10 +7214,6 @@ packages:
     resolution: {integrity: sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ==}
     engines: {node: '>=0.10.0'}
 
-  postgres@3.4.8:
-    resolution: {integrity: sha512-d+JFcLM17njZaOLkv6SCev7uoLaBtfK86vMUXhW1Z4glPWh4jozno9APvW/XKFJ3CCxVoC7OL38BqRydtu5nGg==}
-    engines: {node: '>=12'}
-
   postgres@4.3.0:
     resolution: {integrity: sha512-szNqTXEd4J7oYteLv420B2uDz1dVciUuS15aLjiJUdLma3vRpgxXJgX6cbYiAK8BfLmSwhhdnqe8xgC5Dsuy2w==}
     engines: {node: '>=18'}
@@ -9835,10 +9828,6 @@ snapshots:
       outvariant: 1.4.3
 
   '@open-draft/until@2.1.0': {}
-
-  '@paralleldrive/cuid2@2.3.1':
-    dependencies:
-      '@noble/hashes': 1.8.0
 
   '@paralleldrive/cuid2@3.3.0':
     dependencies:
@@ -14085,12 +14074,6 @@ snapshots:
 
   dotenv@17.3.1: {}
 
-  drizzle-orm@0.45.4(@libsql/client-wasm@0.17.0)(pg@8.20.0)(postgres@3.4.8):
-    optionalDependencies:
-      '@libsql/client-wasm': 0.17.0
-      pg: 8.20.0
-      postgres: 3.4.8
-
   drizzle-orm@0.45.4(@libsql/client-wasm@0.17.0)(pg@8.20.0)(postgres@4.3.0):
     optionalDependencies:
       '@libsql/client-wasm': 0.17.0
@@ -16844,8 +16827,6 @@ snapshots:
     dependencies:
       xtend: 4.0.2
     optional: true
-
-  postgres@3.4.8: {}
 
   postgres@4.3.0: {}
 
