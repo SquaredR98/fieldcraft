@@ -22,8 +22,6 @@ import { FormEngineRenderer } from '@squaredr/fieldcraft-react'
 <FormEngineRenderer schema={schema} onSubmit={handleSubmit} />
 ```
 
-This also applies to [FieldCraft Pro](/pro) components (FormBuilder, ResponseViewer, ThemeEditor) — they all auto-inherit from the host page's CSS variables and follow dark/light mode changes.
-
 ## Custom theme object
 
 Build a `FormEngineTheme` to control every visual aspect. All properties are optional — undefined values fall back to the host page's CSS variables or built-in defaults.
