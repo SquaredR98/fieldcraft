@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import { isPlausibleTelemetry, toGa4Payload, type IncomingTelemetry } from "@/lib/telemetry-ga4";
+import { after, NextRequest, NextResponse } from "next/server";
+import { isPlausibleTelemetry } from "@/lib/telemetry-ga4";
+import { forwardTelemetry } from "@/lib/telemetry-forward";
 
 /*
  * Telemetry intake.
@@ -34,7 +35,7 @@ function isRateLimited(ip: string): boolean {
   return entry.count > MAX_REQUESTS_PER_MINUTE;
 }
 
-/** Mirrors signPayload() in packages/core-old/src/engine/telemetry.ts. */
+/** Mirrors signPayload() in packages/fieldcraft/src/engine/telemetry.ts (1.x core signs the same way). */
 function signPayload(body: string, timestamp: number): string {
   const input = `${SIGNING_KEY}.${timestamp}.${body}`;
   let h1 = 0x811c9dc5;
@@ -45,30 +46,6 @@ function signPayload(body: string, timestamp: number): string {
     h2 = ((h2 + c) * 0x85ebca6b) | 0;
   }
   return Math.abs(h1).toString(36) + "." + Math.abs(h2).toString(36);
-}
-
-/*
- * GA4 Measurement Protocol, server-side only.
- *
- * The api_secret lives in the server environment and never ships to a
- * client — which is what makes it a real secret, unlike the signing key
- * above. This route is the only thing that talks to GA4.
- */
-async function forwardToGa4(event: IncomingTelemetry): Promise<void> {
-  const measurementId = process.env.GA4_MEASUREMENT_ID;
-  const apiSecret = process.env.GA4_API_SECRET;
-  if (!measurementId || !apiSecret) return;
-
-  const payload = toGa4Payload(event);
-
-  await fetch(
-    `https://www.google-analytics.com/mp/collect?measurement_id=${measurementId}&api_secret=${apiSecret}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    },
-  );
 }
 
 export async function POST(request: NextRequest) {
@@ -103,18 +80,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
   }
 
-  // Both destinations are fire-and-forget: a telemetry endpoint that makes
-  // the caller wait on Google is worse than one that drops an event.
-  void forwardToGa4(body).catch(() => {});
-
-  const webhookUrl = process.env.TELEMETRY_WEBHOOK_URL;
-  if (webhookUrl) {
-    fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: raw,
-    }).catch(() => {});
-  }
+  // Answer first; forward once the response is sent. after() keeps a
+  // serverless function alive for it, where an unawaited fetch was dropped.
+  // The GA4 api_secret stays in the server environment and never reaches a
+  // client, which makes it a real secret, unlike the signing key above.
+  const event = body;
+  after(() => forwardTelemetry(event, raw));
 
   return NextResponse.json({ ok: true });
 }
