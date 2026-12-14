@@ -87,7 +87,8 @@ describe("SizePanel", () => {
     render(<SizePanel schema={small} gzip={undefined} />);
 
     expect(await panel().findByText(/gzip unavailable/i)).toBeInTheDocument();
-    expect(panel().getByTestId("schema-raw").textContent).not.toBe("");
+    // The note shows at once; the sizes arrive after measuring, so wait for them.
+    expect((await panel().findByTestId("schema-raw")).textContent).not.toBe("");
   });
 
   it("makes no network calls", async () => {
