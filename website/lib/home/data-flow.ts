@@ -8,7 +8,7 @@ export const dataFlowSchema = {
   settings: {
     displayMode: 'classic',
     allowDraftSave: false,
-    submitButton: { label: 'Send', loadingLabel: 'Sending…' },
+    submitButton: { label: 'Send' },
   },
   onComplete: { type: 'message', message: 'Saved in your database.' },
   sections: [

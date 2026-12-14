@@ -149,8 +149,8 @@ type FormSettings = {
   serverUrl?: string
   submitButton?: {
     label?: string
-    loadingLabel?: string
-    successLabel?: string
+    loadingLabel?: string                 // Not read; the text is the `nav.submitting` message
+    successLabel?: string                 // Not read
   }
   navigation?: {
     showBack?: boolean

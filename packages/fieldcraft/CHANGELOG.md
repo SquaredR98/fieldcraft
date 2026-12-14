@@ -534,6 +534,11 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **`settings.submitButton.label` names the Submit button in every display
+  mode.** Classic and conversational mode ignored it and showed "Submit"; only
+  stepped mode and the review step read it. A `submitLabel` prop still wins.
+  (Found building the 2.0 homepage.) `submitButton.loadingLabel` and
+  `successLabel` are still not read: the docs now say so.
 - **Schema keys the check did not list were dropped before the engine saw
   them.** `validateSchema` returned a parsed copy, which removed every key
   it did not know, so `readonly`, `validateOn`, `ariaLabel`,

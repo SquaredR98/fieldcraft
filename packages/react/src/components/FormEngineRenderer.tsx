@@ -299,6 +299,7 @@ export function FormRenderer({
   const contentStatus = useContentStatus(engine);
   const schema = engine.getSchema();
   const displayMode = schema.settings?.displayMode ?? "stepped";
+  const finalSubmitLabel = submitLabel ?? schema.settings?.submitButton?.label;
   const frame = resolveLayout(layout, {
     theme: theme?.layout,
     hideNavigation,
@@ -716,7 +717,7 @@ export function FormRenderer({
                     }}
                     onBack={() => setReviewing(false)}
                     isSubmitting={state.isSubmitting}
-                    submitLabel={submitLabel ?? schema.settings?.submitButton?.label}
+                    submitLabel={finalSubmitLabel}
                     prevLabel={backLabel}
                     navClassName={navClass(stickyNav)}
                     hideNavigation={noNavigation}
@@ -730,7 +731,7 @@ export function FormRenderer({
                     registry={drawRegistry}
                     fieldLabels={fieldLabels}
                     autoFocus={autoFocus}
-                    submitLabel={reviewLabel ?? submitLabel}
+                    submitLabel={reviewLabel ?? finalSubmitLabel}
                     hideNavigation={noNavigation}
                     stickyNav={stickyNav}
                     placement={frame.placement}
@@ -750,7 +751,7 @@ export function FormRenderer({
                     autoFocus={autoFocus}
                     prevLabel={backLabel}
                     nextLabel={(returnToReview && reviewLabel) || (nextLabel ?? schema.settings?.navigation?.nextLabel)}
-                    submitLabel={reviewLabel ?? submitLabel ?? schema.settings?.submitButton?.label}
+                    submitLabel={reviewLabel ?? finalSubmitLabel}
                     onSubmit={handleSubmit}
                     progress={bodyProgress}
                     placement={frame.placement}
@@ -773,7 +774,7 @@ export function FormRenderer({
                     autoAdvance={autoAdvance}
                     prevLabel={prevLabel}
                     nextLabel={(returnToReview && reviewLabel) || nextLabel}
-                    submitLabel={reviewLabel ?? submitLabel}
+                    submitLabel={reviewLabel ?? finalSubmitLabel}
                     onSubmit={handleSubmit}
                     progress={bodyProgress}
                     hidePrev={chapters}
