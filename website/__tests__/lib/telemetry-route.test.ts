@@ -55,6 +55,46 @@ describe("POST /api/telemetry", () => {
     expect(ga.mock.calls[0]?.[0]).toContain("https://www.google-analytics.com/mp/collect?");
   });
 
+  it("refuses a body far larger than any event, without reading it as one", async () => {
+    const request = await engineRequest(`big-${Date.now()}`);
+    const big = new NextRequest(request.url, {
+      method: "POST",
+      headers: request.headers,
+      body: "x".repeat(20_000),
+    });
+    const response = await POST(big);
+    expect(response.status).toBe(413);
+    expect(later).toHaveLength(0);
+  });
+
+  it("refuses a request without a fresh timestamp before reading its body", async () => {
+    const request = new NextRequest("https://x.test/api/telemetry", {
+      method: "POST",
+      body: "{}",
+    });
+    const text = vi.spyOn(request, "text");
+    const response = await POST(request);
+    expect(response.status).toBe(401);
+    expect(text).not.toHaveBeenCalled();
+  });
+
+  it("forwards a replayed request only once", async () => {
+    const request = await engineRequest(`replay-${Date.now()}`);
+    const body = await request.clone().text();
+    const again = () =>
+      new NextRequest(request.url, { method: "POST", headers: request.headers, body });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 204, json: async () => ({}) }));
+
+    expect((await POST(again())).status).toBe(200);
+    expect((await POST(again())).status).toBe(200);
+    expect(later).toHaveLength(1);
+  });
+
+  it("caps how long the function may run", async () => {
+    const route = await import("../../app/api/telemetry/route");
+    expect(route.maxDuration).toBeLessThanOrEqual(10);
+  });
+
   it("forwards nothing for a request with a bad signature", async () => {
     const request = await engineRequest(`bad-${Date.now()}`);
     const tampered = new NextRequest(request.url, {
