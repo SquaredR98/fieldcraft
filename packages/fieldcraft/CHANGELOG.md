@@ -534,6 +534,11 @@ Zeichen" }`, with placeholders, or a function per key) or one function
 
 ### Fixed
 
+- **A conversational form no longer pulls the page to itself on load.** Its
+  opening question took focus on mount, and the browser scrolled to it, so a
+  form further down a page jumped the visitor there. The opening question is
+  now focused only when the form is on screen, and without scrolling; focus
+  still follows the respondent from question to question.
 - **The split panel and the stepper rail stay in view.** On a step taller
   than the screen, the whole side scrolled away with the fields. The split
   panel's content and the stepper's steps are now sticky beside a long step;

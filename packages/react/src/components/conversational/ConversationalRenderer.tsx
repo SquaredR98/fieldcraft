@@ -44,6 +44,11 @@ export type ConversationalRendererProps = {
   hidePrev?: boolean;
 };
 
+function onScreen(el: HTMLElement): boolean {
+  const box = el.getBoundingClientRect();
+  return box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+}
+
 /**
  * Conversational mode: renders ONE question at a time with prev/next
  * navigation and keyboard support (Enter to advance).
@@ -144,13 +149,18 @@ export function ConversationalRenderer({
   // listener did — including leaving Enter alone inside a textarea — so that
   // listener was removed rather than left to fight the form for the event.
 
-  // Auto-focus on question change
+  // The opening question is focused only when its field is on screen, and without scrolling:
+  // a form further down a page otherwise pulled the page to itself on load.
+  const openingQuestionId = useRef(state.currentQuestionId);
   useEffect(() => {
     if (!autoFocus || !containerRef.current) return;
     const focusable = containerRef.current.querySelector<HTMLElement>(
       'input:not([type="hidden"]), select, textarea, [tabindex="0"]',
     );
-    focusable?.focus();
+    if (!focusable) return;
+    const opening = state.currentQuestionId === openingQuestionId.current;
+    if (opening && !onScreen(focusable)) return;
+    focusable.focus(opening ? { preventScroll: true } : undefined);
   }, [autoFocus, state.currentQuestionId]);
 
   if (!currentQuestion) {
