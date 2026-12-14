@@ -99,6 +99,17 @@ const draftAdapter = createSupabaseDraftAdapter({
 })
 ```
 
+**A draft holds a respondent's answers, so your server decides who may load it.** Run the draft adapters on your server and let your API check the signed-in user. If you call Supabase from the browser with the anon key, row-level security must limit each row to its owner, or anyone with that key can read every draft:
+
+```sql
+alter table form_drafts enable row level security;
+create policy "own drafts" on form_drafts for all to authenticated
+  using (session_token = auth.uid()::text)
+  with check (session_token = auth.uid()::text);
+```
+
+and pass `sessionToken={user.id}` from Supabase Auth. Drafts past their `expiresAt` stay in the table until you delete them.
+
 Pass it to the renderer:
 
 ```tsx

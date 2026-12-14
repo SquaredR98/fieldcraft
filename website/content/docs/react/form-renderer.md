@@ -132,6 +132,9 @@ import schema from './patient-intake.json'
 import { supabase } from '@/lib/supabase'
 import type { FormEngine } from '@squaredr/fieldcraft-core'
 
+// In the browser only with the public anon key and a row-level security policy
+// that allows inserts. A service-role key or an encryption key belongs on your
+// server: see Adapters overview, Where adapters run.
 const adapter = createSupabaseAdapter({
   client: supabase,
   table: 'intake_submissions',

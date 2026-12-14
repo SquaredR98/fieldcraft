@@ -12,6 +12,31 @@ description: Four adapter types — Submit, Draft, Schema, Analytics — plus bu
 | **SchemaAdapter** | CRUD for schema storage | `save(schema)`, `load(id)`, `delete(id)`, `list(params)` |
 | **AnalyticsAdapter** | Track form interactions | `trackView()`, `trackStart()`, `trackFieldInteraction()`, `trackSubmit()`, `trackAbandon()` |
 
+## Where adapters run
+
+**The Supabase, Postgres and webhook adapters run on your server only**, and so does the HTTP adapter whenever it carries a token. Never pass them, or their keys, to `<FormEngineRenderer>` in the browser: everything in browser code ships to every visitor, so a webhook secret there lets anyone sign fake submissions, and an encryption key or a database token there gives your data away.
+
+In the browser, send the response to your own endpoint with `onSubmit`; that endpoint runs the adapters:
+
+```tsx
+<FormEngineRenderer
+  schema={schema}
+  onSubmit={(response) => fetch('/api/submit', { method: 'POST', body: JSON.stringify(response) })}
+/>
+```
+
+```ts
+// On your server (for example app/api/submit/route.ts)
+import { createWebhookAdapter } from '@squaredr/fieldcraft-adapters/webhook'
+
+const webhook = createWebhookAdapter({ url: process.env.WEBHOOK_URL!, secret: process.env.WEBHOOK_SECRET! })
+
+export async function POST(request: Request) {
+  await webhook.submit(await request.json())
+  return new Response(null, { status: 204 })
+}
+```
+
 ## Submit adapters
 
 ### HTTP adapter
@@ -25,7 +50,7 @@ const adapter = createHttpAdapter({
   url: 'https://api.example.com/submissions',
   method: 'POST',
   headers: {
-    'Authorization': 'Bearer your-token',
+    'Authorization': `Bearer ${process.env.SUBMISSIONS_TOKEN}`, // on your server only
     'Content-Type': 'application/json',
   },
   timeout: 30000,       // 30 seconds (default)
@@ -100,15 +125,15 @@ const valid = signature === expected
 
 ## Multiple adapters
 
-Pass an array to run multiple adapters in parallel:
+An engine runs several adapters in parallel. On your server:
 
-```tsx
-<FormEngineRenderer
-  schema={schema}
-  adapters={[httpAdapter, supabaseAdapter, webhookAdapter]}
-  onSubmit={handleSubmit}
-/>
+```ts
+import { createEngine } from '@squaredr/fieldcraft-core'
+
+const engine = createEngine(schema, { adapters: [postgresAdapter, webhookAdapter] })
 ```
+
+In the browser, `adapters` takes only adapters that hold no secret, such as an HTTP adapter pointed at your own endpoint (see [Where adapters run](#where-adapters-run)).
 
 Each adapter runs independently. If one fails, the others still execute. The `SubmitResult` reports per-adapter success:
 
@@ -155,7 +180,7 @@ import { createHttpSchemaAdapter } from '@squaredr/fieldcraft-core'
 
 const schemaAdapter = createHttpSchemaAdapter({
   baseUrl: 'https://api.example.com/schemas',
-  headers: { 'Authorization': 'Bearer token' },
+  headers: { 'Authorization': `Bearer ${process.env.SCHEMAS_TOKEN}` }, // on your server only
   timeout: 30000,
   cacheTtl: 60000,        // Cache schemas for 60 seconds
 })

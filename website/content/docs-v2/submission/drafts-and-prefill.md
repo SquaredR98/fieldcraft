@@ -59,6 +59,8 @@ type DraftData = {
 }
 ```
 
+**Never saved:** passwords (`short_text` with `inputType: 'password'`), `payment`, `signature`, `image_capture` and `file_upload` answers. A draft can sit on a shared computer, so the respondent enters those again after resuming.
+
 ### Engine methods
 
 ```ts
@@ -72,10 +74,34 @@ engine.clearDraft()                       // delete it (Start over)
 For drafts that follow a respondent across devices, store them on a server
 with a `DraftAdapter`, set `draftStorage: 'server'` (or `'both'`, to keep a
 local copy too) in the schema settings, and pass the same `sessionToken` on
-every device (the signed-in user's id, say). Without `draftStorage` the
-adapter is never called:
+every device. Without `draftStorage` the adapter is never called.
+
+**A draft holds a respondent's answers, so your server decides who may load
+it.** Whoever presents a `sessionToken` gets its draft: never trust the token
+the browser sends on its own. The Supabase and Postgres draft adapters run on
+your server; in the browser, give `<Form>` a small adapter that calls your own
+API, and let the API check the signed-in user:
+
+```tsx
+'use client'
+import type { DraftAdapter } from '@squaredr/fieldcraft'
+
+// The browser asks your API; it never holds database access.
+const draftAdapter: DraftAdapter = {
+  save: (draft) => fetch('/api/drafts', { method: 'PUT', body: JSON.stringify(draft) }).then(() => {}),
+  load: (schemaId) => fetch(`/api/drafts/${encodeURIComponent(schemaId)}`).then((r) => (r.ok ? r.json() : null)),
+  delete: (schemaId) => fetch(`/api/drafts/${encodeURIComponent(schemaId)}`, { method: 'DELETE' }).then(() => {}),
+}
+
+<Form schema={schema} sessionToken={user.id} draftAdapter={draftAdapter} onSubmit={handleSubmit} />
+```
+
+On the server, the API reads the user from their session (not from the
+request body), then uses one of the adapters below with that user's id as the
+token.
 
 ```ts
+// On your server.
 import { createSupabaseDraftAdapter } from '@squaredr/fieldcraft/adapters/supabase'
 
 const draftAdapter = createSupabaseDraftAdapter({
@@ -85,18 +111,24 @@ const draftAdapter = createSupabaseDraftAdapter({
 })
 ```
 
-Pass it to the renderer:
+If you do call Supabase from the browser with the public anon key, row-level
+security must limit each row to its owner, or anyone with that key can read
+every draft:
 
-```tsx
-<Form
-  schema={schema}                // settings: { draftStorage: 'server' }
-  sessionToken={user.id}
-  draftAdapter={draftAdapter}
-  onSubmit={handleSubmit}
-/>
+```sql
+alter table formengine_drafts enable row level security;
+create policy "own drafts" on formengine_drafts for all to authenticated
+  using (session_token = auth.uid()::text)
+  with check (session_token = auth.uid()::text);
 ```
 
-Or use the Postgres adapter:
+and pass `sessionToken={user.id}` from Supabase Auth. A random token (no
+signed-in user) cannot be protected this way: keep those drafts on your server.
+
+Drafts past their `expiresAt` are no longer loaded but stay in the table;
+delete them on a schedule (`delete from formengine_drafts where expires_at < now()`).
+
+Or use the Postgres adapter, on your server:
 
 ```ts
 import { createPostgresDraftAdapter } from '@squaredr/fieldcraft/adapters/postgres'
@@ -129,7 +161,8 @@ import type { DraftAdapter, DraftData } from '@squaredr/fieldcraft'
 const redisDraftAdapter: DraftAdapter = {
   async save(draft: DraftData) {
     const key = `draft:${draft.schemaId}:${draft.sessionToken}`
-    await redis.set(key, JSON.stringify(draft), 'EX', draft.expiresAt)
+    const seconds = Math.max(1, Math.round((Date.parse(draft.expiresAt) - Date.now()) / 1000))
+    await redis.set(key, JSON.stringify(draft), 'EX', seconds)
   },
   async load(schemaId: string, sessionToken: string) {
     const key = `draft:${schemaId}:${sessionToken}`

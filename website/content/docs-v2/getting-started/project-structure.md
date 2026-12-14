@@ -92,17 +92,23 @@ Every schema needs `id`, `version`, `title`, `sections` and `submitAction`. The 
 
 ## Adapter setup
 
-Keep the places responses go in one file:
+The browser sends each response to your own endpoint; the database and
+webhook adapters run there, on your server, where their secrets live:
 
 ```ts title="lib/adapters.ts"
 import { createHttpAdapter } from '@squaredr/fieldcraft'
-import { createSupabaseAdapter } from '@squaredr/fieldcraft/adapters/supabase'
-import { supabase } from './supabase'
 
+// Browser-safe: no secret, just your own endpoint.
 export const httpAdapter = createHttpAdapter({
   url: '/api/submissions',
   method: 'POST',
 })
+```
+
+```ts title="lib/server-adapters.ts"
+// Server only: never import this file from a client component.
+import { createSupabaseAdapter } from '@squaredr/fieldcraft/adapters/supabase'
+import { supabase } from './supabase-server'
 
 export const supabaseAdapter = createSupabaseAdapter({
   client: supabase,
@@ -110,15 +116,17 @@ export const supabaseAdapter = createSupabaseAdapter({
 })
 ```
 
-Anything you put in an adapter's `headers` ships to the browser with the rest of your code, so do not put a secret there. Send a secret from your own server instead.
+Anything a client component imports ships to the browser, including an
+adapter's `headers`, keys and clients, so keep secrets in the server file.
 
-Then pass the adapters to the form:
+Then pass the browser-safe adapter to the form, and call the server adapters
+from `/api/submissions`:
 
 ```tsx
-<Form schema={schema} adapters={[httpAdapter, supabaseAdapter]} />
+<Form schema={schema} adapters={[httpAdapter]} />
 ```
 
-Several adapters run in parallel. If one fails, the others still run, and each reports its own result. See [Adapters overview](/docs/submission/adapters-overview).
+See [Where adapters run](/docs/submission/adapters-overview#where-adapters-run).
 
 ## Custom field types
 
