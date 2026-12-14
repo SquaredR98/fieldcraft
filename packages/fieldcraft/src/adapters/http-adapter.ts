@@ -1,6 +1,6 @@
 import type { SubmitAdapter } from "../types/adapters";
 import type { FormResponse } from "../types/response";
-import { isRetryableStatus } from "./retryable";
+import { isRetryableStatus, redirectError } from "./retryable";
 
 /**
  * Configuration for {@link createHttpAdapter}.
@@ -65,8 +65,13 @@ export function createHttpAdapter(config: HttpAdapterConfig): SubmitAdapter {
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
+        redirect: "manual",
       });
 
+      const redirected = redirectError(res);
+      if (redirected) {
+        throw redirected;
+      }
       if (!res.ok) {
         const err = new Error(`HTTP ${res.status}: ${res.statusText}`);
         (err as any).status = res.status;

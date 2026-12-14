@@ -1,5 +1,6 @@
 import type { SchemaAdapter, SchemaListParams, SchemaListResult } from "../types/adapters";
 import type { FormEngineSchema } from "../types/schema";
+import { redirectError } from "./retryable";
 
 /**
  * Configuration for {@link createHttpSchemaAdapter}.
@@ -64,8 +65,13 @@ export function createHttpSchemaAdapter(config: HttpSchemaAdapterConfig): Schema
           ...options.headers,
         },
         signal: controller.signal,
+        redirect: "manual",
       });
 
+      const redirected = redirectError(res);
+      if (redirected) {
+        throw redirected;
+      }
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}: ${res.statusText}`);
       }
@@ -80,7 +86,7 @@ export function createHttpSchemaAdapter(config: HttpSchemaAdapterConfig): Schema
     name: `http-schema:${config.baseUrl}`,
 
     async save(schema: FormEngineSchema): Promise<void> {
-      await request(`/schemas/${schema.id}`, {
+      await request(`/schemas/${encodeURIComponent(schema.id)}`, {
         method: "PUT",
         body: JSON.stringify(schema),
       });
@@ -96,7 +102,7 @@ export function createHttpSchemaAdapter(config: HttpSchemaAdapterConfig): Schema
       }
 
       try {
-        const data = await request<FormEngineSchema>(`/schemas/${schemaId}`);
+        const data = await request<FormEngineSchema>(`/schemas/${encodeURIComponent(schemaId)}`);
         if (cacheTtl > 0 && data) {
           cache.set(schemaId, { data, timestamp: Date.now() });
         }
@@ -107,7 +113,7 @@ export function createHttpSchemaAdapter(config: HttpSchemaAdapterConfig): Schema
     },
 
     async delete(schemaId: string): Promise<void> {
-      await request(`/schemas/${schemaId}`, { method: "DELETE" });
+      await request(`/schemas/${encodeURIComponent(schemaId)}`, { method: "DELETE" });
       cache.delete(schemaId);
     },
 
@@ -140,6 +146,7 @@ export function createHttpSchemaAdapter(config: HttpSchemaAdapterConfig): Schema
           method: "HEAD",
           headers: { ...config.headers },
           signal: controller.signal,
+          redirect: "manual",
         });
         return res.ok;
       } catch {

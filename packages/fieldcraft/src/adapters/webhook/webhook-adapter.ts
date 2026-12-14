@@ -2,7 +2,7 @@ import type { SubmitAdapter, FormResponse } from "../../index";
 import type { WebhookAdapterConfig } from "./types";
 import { signPayload, signedContent } from "./signer";
 import { calculateDelay, sleep } from "./retry";
-import { isRetryableStatus } from "../retryable";
+import { isRetryableStatus, redirectError } from "../retryable";
 
 /** Create a webhook submit adapter with HMAC signing and retries. */
 export function createWebhookAdapter(config: WebhookAdapterConfig): SubmitAdapter {
@@ -43,9 +43,15 @@ export function createWebhookAdapter(config: WebhookAdapterConfig): SubmitAdapte
             },
             body,
             signal: controller.signal,
+            redirect: "manual",
           });
 
           clearTimeout(timeout);
+
+          const redirected = redirectError(res);
+          if (redirected) {
+            throw redirected;
+          }
 
           if (res.ok) {
             config.onSuccess?.(response, res.status);

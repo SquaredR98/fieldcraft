@@ -13,6 +13,12 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **Requests no longer follow redirects.** The HTTP, webhook and schema
+  adapters send `redirect: "manual"` and fail at once on a redirect, which
+  would carry their headers (an API key, a token) to another address.
+- **Schema ids are encoded in schema adapter URLs**, so an id such as
+  `a/../b` cannot change which endpoint is called.
+
 - **Webhook requests cannot be replayed later.** The signature now covers
   the timestamp the adapter sends as well as the body (`${timestamp}.${body}`,
   fresh on each attempt), and the new `verifyWebhook` checks both, in constant

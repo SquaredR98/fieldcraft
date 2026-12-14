@@ -61,6 +61,8 @@ See [Server validation](/docs/submission/server-validation) for checking a submi
 
 Built into `@squaredr/fieldcraft`. With a token in its headers it belongs on your server (see [Where adapters run](#where-adapters-run)); in the browser, point it at your own endpoint with no secret.
 
+**Requests do not follow redirects**, here and in the webhook and schema adapters: a redirect would carry their headers to another address. Give the final URL. A redirect fails at once with a message saying so; the usual causes are `http://` for an `https://` site and a missing or extra trailing slash.
+
 ```ts
 import { createHttpAdapter } from '@squaredr/fieldcraft'
 

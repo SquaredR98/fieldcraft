@@ -14,6 +14,8 @@ description: Four adapter types — Submit, Draft, Schema, Analytics — plus bu
 
 ## Where adapters run
 
+**1.x adapters follow redirects**, carrying their headers to the address a redirect points at. Browsers and Node drop `Authorization` when that address is another site, but not other headers (an `X-Api-Key`, say): use the endpoint's final URL, and keep secrets in `Authorization`. 2.0 does not follow redirects.
+
 **The Supabase, Postgres and webhook adapters run on your server only**, and so does the HTTP adapter whenever it carries a token. Never pass them, or their keys, to `<FormEngineRenderer>` in the browser: everything in browser code ships to every visitor, so a webhook secret there lets anyone sign fake submissions, and an encryption key or a database token there gives your data away.
 
 In the browser, send the response to your own endpoint with `onSubmit`; that endpoint runs the adapters:
