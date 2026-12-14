@@ -6,11 +6,11 @@ description: Which 2.0 pages are written, and what each one still needs. Preview
 # docs-v2 — status
 
 The 2.0 documentation, written while 2.0 is built. **Not published yet.**
-One switch, `docsV2Live` in `lib/docs-versions.ts`, decides what `/docs` serves:
+One switch, `v2Live` in `lib/v2-release.ts`, decides what `/docs` serves:
 
 - **Production, until 2.0 is on npm:** `/docs` is 1.x (`content/docs`) and
   `/docs/v1` is 404 (workspace Rule 9).
-- **Development, or a build run with `FC_DOCS_V2=1`:** `/docs` is these pages,
+- **Development, or a build run with `FC_V2=1`:** `/docs` is these pages,
   1.x is at `/docs/v1` with a banner pointing here (not indexed by search
   engines), and the docs top bar has a 2.0 / 1.x switch that keeps you on the
   same page when it exists in both. A 1.x-only page under `/docs` redirects to
@@ -19,7 +19,7 @@ One switch, `docsV2Live` in `lib/docs-versions.ts`, decides what `/docs` serves:
 This file is not served (`lib/source.ts` leaves it out). The sidebar is
 `components/docs/docs-nav-v2.ts`; a test keeps it in step with these files.
 
-**Publish day:** set `docsV2Live` to `true` and delete this file. Links into
+**Publish day:** set `v2Live` to `true` and delete this file. Links into
 the docs from the rest of the site (homepage, blog, sitemap, llms.txt) are
 reviewed separately, with the rethink of those pages.
 

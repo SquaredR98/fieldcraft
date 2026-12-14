@@ -1,6 +1,7 @@
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { loader } from 'fumadocs-core/source';
-import { DOCS_V1_BASE, docsV2Live } from './docs-versions';
+import { DOCS_V1_BASE } from './docs-versions';
+import { v2Live } from './v2-release';
 
 const docsV1 = defineDocs({
   dir: 'content/docs',
@@ -15,7 +16,7 @@ const docsV2 = defineDocs({
 /** The docs at /docs: 2.0 once it is live, 1.x until then. */
 export const source = loader({
   baseUrl: '/docs',
-  source: (docsV2Live ? docsV2 : docsV1).toFumadocsSource(),
+  source: (v2Live ? docsV2 : docsV1).toFumadocsSource(),
 });
 
 /** The 1.x docs at /docs/v1, served only once 2.0 is live. */

@@ -1,4 +1,4 @@
-import type { FormEngineTheme } from "@squaredr/fieldcraft-core";
+import type { FormEngineTheme } from "@squaredr/fieldcraft";
 
 /**
  * Six theme presets for visual testing and demo recording.

@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { allDocPagesV2 } from '../../components/docs/docs-nav-v2';
 import { docsNavV1 } from '../../components/docs/docs-nav';
-import { docsV2Live } from '../../lib/docs-versions';
+import { v2Live } from '../../lib/v2-release';
 import { docsPreviewEnabled } from '../../lib/docs-preview';
 
 // The sidebars are written by hand, so they must list only pages that exist,
@@ -44,7 +44,7 @@ describe('the 1.x docs sidebar', () => {
 describe('the switches', () => {
   it('serve 2.0 at /docs and the playground outside production only', () => {
     const dev = process.env.NODE_ENV !== 'production';
-    expect(docsV2Live).toBe(dev || process.env.FC_DOCS_V2 === '1');
+    expect(v2Live).toBe(dev || process.env.FC_V2 === '1');
     expect(docsPreviewEnabled).toBe(dev);
   });
 });

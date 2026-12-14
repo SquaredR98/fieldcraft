@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { HomepageView } from '@/components/homepage/HomepageView';
+import { HomeView } from '@/components/home/HomeView';
+import { v2Live } from '@/lib/v2-release';
 import { getAllTemplates, getTemplateById } from '@/lib/templates';
 import { changelog } from '@/lib/changelog';
 
@@ -60,13 +62,17 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <HomepageView
-        showcaseTemplates={showcaseTemplates}
-        templateCount={templateCount}
-        latestVersion={latest.version}
-        latestDate={latest.date}
-        latestPackage={latest.packageLabel}
-      />
+      {v2Live ? (
+        <HomeView />
+      ) : (
+        <HomepageView
+          showcaseTemplates={showcaseTemplates}
+          templateCount={templateCount}
+          latestVersion={latest.version}
+          latestDate={latest.date}
+          latestPackage={latest.packageLabel}
+        />
+      )}
     </>
   );
 }

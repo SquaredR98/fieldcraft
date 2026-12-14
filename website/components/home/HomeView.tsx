@@ -1,0 +1,6 @@
+import { Hero } from '@/components/home/Hero';
+
+// The 2.0 homepage, built one section at a time with the owner's review.
+export function HomeView() {
+  return <Hero />;
+}

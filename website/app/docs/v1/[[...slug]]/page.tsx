@@ -2,7 +2,8 @@ import { sourceV1 } from '@/lib/source';
 import { notFound } from 'next/navigation';
 import { DocsPageView } from '@/components/docs/DocsPageView';
 import { docsNavV1, getBreadcrumb, getDocPagination } from '@/components/docs/docs-nav';
-import { DOCS_V1_BASE, docsV2Live } from '@/lib/docs-versions';
+import { DOCS_V1_BASE } from '@/lib/docs-versions';
+import { v2Live } from '@/lib/v2-release';
 
 // The 1.x docs, served here only once 2.0 is at /docs. Until then /docs is
 // 1.x itself and this route is 404, so the same pages never exist twice.
@@ -10,7 +11,7 @@ import { DOCS_V1_BASE, docsV2Live } from '@/lib/docs-versions';
 const nav = docsNavV1(DOCS_V1_BASE);
 
 export default async function Page(props: { params: Promise<{ slug?: string[] }> }) {
-  if (!docsV2Live) notFound();
+  if (!v2Live) notFound();
   const params = await props.params;
   const page = sourceV1.getPage(params.slug);
   if (!page) notFound();
@@ -35,12 +36,12 @@ export default async function Page(props: { params: Promise<{ slug?: string[] }>
 }
 
 export function generateStaticParams() {
-  return docsV2Live ? sourceV1.generateParams() : [];
+  return v2Live ? sourceV1.generateParams() : [];
 }
 
 export async function generateMetadata(props: { params: Promise<{ slug?: string[] }> }) {
   const params = await props.params;
-  const page = docsV2Live ? sourceV1.getPage(params.slug) : undefined;
+  const page = v2Live ? sourceV1.getPage(params.slug) : undefined;
   if (!page) return {};
 
   return {
