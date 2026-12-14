@@ -2,6 +2,21 @@ import type { VideoConfig } from "@squaredr/fieldcraft-core";
 import type { FieldProps } from "../../registry/field-registry";
 import { safeUrl } from "../../utils/safe-url";
 
+// What the YouTube and Vimeo players need, and no more: an embed cannot
+// navigate the page it sits in.
+const EMBED_SANDBOX =
+  "allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox";
+
+/** The embed URL with its player options as a proper query string. */
+function embedSrc(base: string, options: Record<string, boolean | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [key, on] of Object.entries(options)) {
+    if (on) query.set(key, "1");
+  }
+  const qs = query.toString();
+  return qs ? `${base}?${qs}` : base;
+}
+
 /**
  * Extract YouTube video ID from various URL formats
  */
@@ -30,9 +45,10 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
   // Render YouTube embed
   if (config.provider === "youtube") {
     const videoId = extractYouTubeId(config.src);
-    const embedUrl = `https://www.youtube.com/embed/${videoId}${
-      config.autoplay ? "?autoplay=1" : ""
-    }${config.muted ? "&mute=1" : ""}`;
+    const embedUrl = embedSrc(`https://www.youtube.com/embed/${videoId}`, {
+      autoplay: config.autoplay,
+      mute: config.muted,
+    });
 
     return (
       <div className="fc-video" style={widthStyle}>
@@ -43,6 +59,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
             className="fc-video__iframe"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
+            sandbox={EMBED_SANDBOX}
           />
         </div>
       </div>
@@ -52,9 +69,10 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
   // Render Vimeo embed
   if (config.provider === "vimeo") {
     const videoId = extractVimeoId(config.src);
-    const embedUrl = `https://player.vimeo.com/video/${videoId}${
-      config.autoplay ? "?autoplay=1" : ""
-    }${config.muted ? "&muted=1" : ""}`;
+    const embedUrl = embedSrc(`https://player.vimeo.com/video/${videoId}`, {
+      autoplay: config.autoplay,
+      muted: config.muted,
+    });
 
     return (
       <div className="fc-video" style={widthStyle}>
@@ -65,6 +83,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
             className="fc-video__iframe"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
+            sandbox={EMBED_SANDBOX}
           />
         </div>
       </div>
@@ -77,7 +96,7 @@ export function VideoField({ field, value: _value, error: _error, touched: _touc
       <div className="fc-video" style={widthStyle}>
         <video
           src={safeUrl(config.src, "media")}
-          poster={config.poster}
+          poster={safeUrl(config.poster, "media")}
           controls
           autoPlay={config.autoplay}
           muted={config.muted}

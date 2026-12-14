@@ -13,6 +13,11 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **Video embeds are sandboxed.** YouTube and Vimeo iframes get only what
+  their players need (scripts, same-origin, presentation, popups), so an embed
+  cannot navigate the page. A `poster` URL is checked like `src`, and `muted`
+  without `autoplay` no longer builds a broken embed URL.
+
 - **`__proto__`, `constructor` and `prototype` are refused as section and
   question ids** by `validateSchema`. Answers are kept in objects keyed by
   these ids, where those keys are unsafe; the flow compiler already refused them.

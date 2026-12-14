@@ -17,6 +17,11 @@ This release also carries 1.14.0, which was never published on its own.
 
 ### Security
 
+- **Video embeds are sandboxed.** YouTube and Vimeo iframes get only what
+  their players need (scripts, same-origin, presentation, popups), so an embed
+  cannot navigate the page. A `poster` URL is checked like `src`, and `muted`
+  without `autoplay` no longer builds a broken embed URL.
+
 - **URLs from a schema can no longer run script.** Links, redirects and media
   sources accept only `http:`, `https:`, `mailto:`, `tel:` and relative URLs
   (plus image `data:` and `blob:` for media). A `javascript:` thank-you
