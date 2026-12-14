@@ -1,0 +1,127 @@
+.fc-home-status {
+  padding: var(--fc-section-y) 0;
+}
+
+/* The strip of sections 5 and 6: the release cell leads. */
+.fc-status2__strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--rule);
+  box-shadow: var(--e1);
+}
+
+.fc-status2__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 24px 24px 26px;
+  background: var(--surface);
+}
+
+.fc-status2__cell--lead {
+  background: var(--lead-plate, var(--surface));
+}
+
+.fc-status2__cell--lead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--teal);
+}
+
+.fc-status2__label {
+  color: var(--teal);
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fc-status2__cell p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.fc-status2__cell .fc-status2__version {
+  margin-top: 4px;
+  color: var(--ink);
+  font: 500 15px var(--font-mono);
+}
+
+.fc-status2__version b {
+  color: var(--ink-strong);
+  font: 700 28px var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.fc-status2__link {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--teal);
+  font: 600 14px var(--font-display);
+  text-decoration: none;
+}
+
+.fc-status2__link:hover {
+  text-decoration: underline;
+}
+
+.fc-status2__link:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The closing band: the stage canvas with an aurora, and the hero's actions. */
+.fc-status2__close.fc-stage-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 32px;
+  padding: clamp(40px, 5vw, 64px) 24px;
+  text-align: center;
+  background:
+    radial-gradient(45% 80% at 10% 0%, color-mix(in srgb, var(--teal) 26%, transparent), transparent 70%),
+    radial-gradient(40% 80% at 95% 100%, color-mix(in srgb, oklch(from var(--teal) l c calc(h + 70)) 22%, transparent), transparent 70%),
+    linear-gradient(165deg, color-mix(in srgb, var(--teal) 14%, var(--surface)), color-mix(in srgb, var(--teal) 6%, var(--bg)));
+}
+
+.fc-status2__close h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fc-h2);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink-strong);
+  text-wrap: balance;
+}
+
+.fc-status2__close h2 span {
+  color: var(--teal);
+}
+
+.fc-status2__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 1.75rem 0 1rem;
+}
+
+@media (max-width: 760px) {
+  .fc-status2__strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

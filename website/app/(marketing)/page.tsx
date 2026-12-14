@@ -51,7 +51,7 @@ export default async function HomePage() {
   // beyond the three shown. See Rule 1 in CLAUDE.md.
   const templateCount = getAllTemplates().length;
 
-  // Latest shipped release, newest first — drives the Status section.
+  // Latest shipped release, newest first — drives the Status section (both homepages).
   const latest = [...changelog].sort((a, b) =>
     b.date.localeCompare(a.date)
   )[0];
@@ -63,7 +63,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       {v2Live ? (
-        <HomeView />
+        <HomeView release={latest} />
       ) : (
         <HomepageView
           showcaseTemplates={showcaseTemplates}
