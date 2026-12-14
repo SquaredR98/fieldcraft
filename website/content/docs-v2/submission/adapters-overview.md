@@ -115,12 +115,12 @@ import { createPostgresAdapter } from '@squaredr/fieldcraft/adapters/postgres'
 const adapter = createPostgresAdapter({
   connectionString: process.env.DATABASE_URL!,
   table: 'submissions',                     // a fixed name, never one built from a request
-  encryptionKey: process.env.ENCRYPTION_KEY!, // encrypts the whole data column
+  encryptionKey: process.env.ENCRYPTION_KEY!, // alone: encrypts all the answers
   ssl: true,
 })
 ```
 
-The Postgres adapter encrypts the whole `data` column when `encryptionKey` is set (it does not read `encryptFields`), and stores plain text when the key is missing: check the key exists when your server starts.
+Encryption works the same in the Postgres and Supabase adapters: see [Encryption](#encryption).
 
 ### Webhook adapter
 
@@ -239,9 +239,13 @@ const schemaAdapter = createSupabaseSchemaAdapter({
 })
 ```
 
-## Field-level encryption
+## Encryption
 
-The Supabase adapter encrypts the fields you list before storage (the Postgres adapter encrypts its whole `data` column instead, as above). Both run on your server, with the key in a server environment variable. Without a key they store plain text, so check it exists when your server starts:
+The Postgres and Supabase adapters encrypt answers with AES-256-GCM before they are stored, under a 32-byte key, base64-encoded, kept in a server environment variable (`openssl rand -base64 32` makes one).
+
+- **`encryptFields` and `encryptionKey`**: those fields are encrypted one by one; the others stay readable, so you can still search and filter on them.
+- **`encryptionKey` alone**: all the answers are encrypted, as one value.
+- **Neither**: the answers are stored as they are.
 
 ```ts
 const adapter = createSupabaseAdapter({
@@ -252,14 +256,21 @@ const adapter = createSupabaseAdapter({
 })
 ```
 
-Encryption utilities are also exported for manual use:
+**The adapter will not store plain text by mistake.** It throws when it is created if `encryptFields` is set without a key, if `encryptionKey` is passed but empty (the environment variable is not set), or if the key is not 32 bytes. Your server fails at start-up rather than on someone's submission.
+
+To read the answers back, both adapter subpaths export the same functions:
 
 ```ts
-import { encrypt, decrypt } from '@squaredr/fieldcraft/adapters/postgres'
+import { decrypt, decryptFields } from '@squaredr/fieldcraft/adapters/postgres'
 
-const encrypted = encrypt('sensitive-value', key)
-const decrypted = decrypt(encrypted, key)
+// encryptionKey alone: one encrypted value
+const answers = JSON.parse(decrypt(row.data, key))
+
+// encryptFields: the listed fields
+const answers = decryptFields(JSON.parse(row.data), ['ssn', 'date_of_birth'], key)
 ```
+
+From Supabase, `row.data` arrives already parsed: pass it to `decryptFields` as it is. `encrypt` and `encryptFields` do the reverse. A value that was altered, or read with the wrong key, throws.
 
 ## Next steps
 

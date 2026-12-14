@@ -13,6 +13,16 @@ as in 1.x 1.14.0. Set `FIELDCRAFT_TELEMETRY_ENABLED=false` or pass
 
 ### Security
 
+- **Encryption in the Postgres and Supabase adapters never falls back to
+  plain text.** Postgres now honours `encryptFields` (it encrypted the whole
+  payload and ignored the list); both adapters encrypt the listed fields with
+  `encryptFields` and a key, or all the answers with a key alone. Both throw
+  when created if `encryptFields` has no key, if `encryptionKey` is passed but
+  empty (an unset environment variable), or if the key is not 32 bytes, where
+  they used to store plain text silently. Decryption requires the full 16-byte
+  authentication tag. Both subpaths export `encrypt`, `decrypt`,
+  `encryptFields` and `decryptFields`.
+
 - **zod 4.6.7, validated through `zod/mini`.** zod before 4.6.6 could run a
   server out of memory on a schema with a huge array (GHSA-mrhx-c7xc-m3w5).
   The engine is also smaller for it: 30.0 KB gzipped with the schema check,

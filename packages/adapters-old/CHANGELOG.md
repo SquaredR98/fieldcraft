@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.1] - 2026-12-14
 
+### Security
+- **Adapters no longer store plain text they were asked to encrypt.** `createPostgresAdapter` and `createSupabaseAdapter` throw when created if `encryptFields` is set without a key, if `encryptionKey` is passed but empty (an unset environment variable), or if the key is not 32 bytes; the Supabase adapter also refuses a key without `encryptFields`, which encrypted nothing. Before, each of these stored the answers in plain text without a word. What the adapters store is unchanged.
+- Decryption requires the full 16-byte authentication tag, and rejects a value too short to hold one.
+
 ### Changed
-- README: "Moving to 2.0". This package is part of `@squaredr/fieldcraft` 2.0 (`@squaredr/fieldcraft/adapters/postgres, /supabase or /webhook`). 1.x is maintained until 31 December 2027: security fixes and fixes for serious bugs. No code change.
+- README: "Moving to 2.0". This package is part of `@squaredr/fieldcraft` 2.0 (`@squaredr/fieldcraft/adapters/postgres, /supabase or /webhook`). 1.x is maintained until 31 December 2027: security fixes and fixes for serious bugs.
 
 ## [1.0.1] - 2026-06-18
 

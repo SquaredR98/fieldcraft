@@ -87,8 +87,7 @@ import { createPostgresAdapter } from '@squaredr/fieldcraft-adapters'
 const adapter = createPostgresAdapter({
   connectionString: process.env.DATABASE_URL!,
   table: 'submissions',
-  encryptFields: ['ssn'],
-  encryptionKey: process.env.ENCRYPTION_KEY!,
+  encryptionKey: process.env.ENCRYPTION_KEY!, // encrypts all the answers
   ssl: true,
 })
 ```
@@ -205,7 +204,9 @@ const schemaAdapter = createSupabaseSchemaAdapter({
 
 ## Field-level encryption
 
-Both Supabase and Postgres adapters support encrypting specific fields before storage:
+The Supabase adapter encrypts the fields you list (`encryptFields`, with `encryptionKey`); the others stay readable. It needs both: a key without fields would encrypt nothing, so it is refused. The Postgres adapter encrypts all the answers as one value when given `encryptionKey`, and does not read `encryptFields`.
+
+From 1.1.1 an adapter refuses, when it is created, settings that would store plain text: `encryptFields` without a key, an `encryptionKey` passed but empty (an unset environment variable), or a key that is not 32 bytes.
 
 ```ts
 const adapter = createSupabaseAdapter({

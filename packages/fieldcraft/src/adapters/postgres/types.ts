@@ -5,9 +5,13 @@ export type PostgresAdapterConfig = {
   connectionString: string;
   /** Table name for responses (default: "formengine_responses") */
   table?: string;
-  /** Field IDs to encrypt at rest */
+  /** Field ids to encrypt one by one; the rest stay readable. Needs `encryptionKey`. */
   encryptFields?: string[];
-  /** Base64-encoded 32-byte encryption key */
+  /**
+   * Base64-encoded 32-byte key. With `encryptFields`, those fields are
+   * encrypted; alone, the whole answers object is. Passed but empty (an unset
+   * environment variable), the adapter throws rather than store plain text.
+   */
   encryptionKey?: string;
   /** Enable SSL (default: true in production) */
   ssl?: boolean;

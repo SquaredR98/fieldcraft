@@ -24,10 +24,16 @@ function encryptValue(plaintext: string, key: Buffer): string {
 
 function decryptValue(encoded: string, key: Buffer): string {
   const buf = Buffer.from(encoded, "base64");
+  if (buf.length < IV_LENGTH + AUTH_TAG_LENGTH) {
+    throw new Error("Encrypted value is too short to hold an IV and an authentication tag");
+  }
   const iv = buf.subarray(0, IV_LENGTH);
   const authTag = buf.subarray(buf.length - AUTH_TAG_LENGTH);
   const ciphertext = buf.subarray(IV_LENGTH, buf.length - AUTH_TAG_LENGTH);
-  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+  // A fixed tag length: GCM otherwise accepts a truncated tag.
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv, {
+    authTagLength: AUTH_TAG_LENGTH,
+  });
   decipher.setAuthTag(authTag);
   return decipher.update(ciphertext) + decipher.final("utf8");
 }

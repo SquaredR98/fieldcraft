@@ -98,7 +98,7 @@ export async function POST(request: Request) {
 | `onSuccess` | `(response) => void` | No | Callback after successful insert |
 | `onError` | `(error) => void` | No | Callback on insert failure |
 
-**Encryption:** Pass `encryptionKey` to encrypt the entire response payload with AES-256-GCM.
+**Encryption:** Pass `encryptionKey` to encrypt the entire response payload with AES-256-GCM (`encryptFields` is not read here). From 1.1.1 an adapter refuses, when it is created, settings that would store plain text: `encryptFields` without a key, an `encryptionKey` passed but empty (an unset environment variable), or a key that is not 32 bytes.
 
 **Drafts:** Use `createPostgresDraftAdapter` for save/resume of in-progress forms.
 
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
 | `onSuccess` | `(response, values) => void` | No | Callback after successful insert |
 | `onError` | `(error) => void` | No | Callback on insert failure |
 
-**Field-level encryption:** Encrypt specific fields while leaving others searchable.
+**Field-level encryption:** Encrypt specific fields while leaving others searchable. Needs both `encryptFields` and `encryptionKey`. From 1.1.1 an adapter refuses, when it is created, settings that would store plain text: `encryptFields` without a key, an `encryptionKey` passed but empty (an unset environment variable), or a key that is not 32 bytes.
 
 **Schema CRUD:** Use `createSupabaseSchemaAdapter` to load/save/list/delete form schemas from Supabase.
 

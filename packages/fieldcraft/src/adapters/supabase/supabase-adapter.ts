@@ -1,18 +1,15 @@
 import type { SubmitAdapter, FormResponse } from "../../index";
 import type { SupabaseAdapterConfig } from "./types";
-import { encryptFields } from "./encryption";
+import { storedAnswers } from "../encryption";
 
 /** Create a Supabase submit adapter. */
 export function createSupabaseAdapter(config: SupabaseAdapterConfig): SubmitAdapter {
+  const toStored = storedAnswers(config);
   return {
     name: "supabase",
 
     async submit(response: FormResponse): Promise<void> {
-      let values = { ...response.values };
-
-      if (config.encryptFields?.length && config.encryptionKey) {
-        values = encryptFields(values, config.encryptFields, config.encryptionKey);
-      }
+      const values = toStored(response.values);
 
       const { error } = await config.client.from(config.table ?? "formengine_responses").insert({
         schema_id: response.schemaId,

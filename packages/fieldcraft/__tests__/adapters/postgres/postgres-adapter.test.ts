@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import crypto from "node:crypto";
-import { encrypt, decrypt } from "../../../src/adapters/postgres/encryption";
+import { encrypt, decrypt } from "../../../src/adapters/encryption";
 
 // Generate a test key
 const testKey = crypto.randomBytes(32).toString("base64");

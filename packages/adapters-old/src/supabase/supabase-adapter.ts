@@ -1,11 +1,13 @@
 import type { SubmitAdapter, FormResponse } from "@squaredr/fieldcraft-core";
 import type { SupabaseAdapterConfig } from "./types";
 import { encryptFields } from "./encryption";
+import { guardEncryption } from "../encryption-guard";
 
 /** Create a Supabase submit adapter. */
 export function createSupabaseAdapter(
   config: SupabaseAdapterConfig,
 ): SubmitAdapter {
+  guardEncryption(config, { keyAloneEncrypts: false });
   return {
     name: "supabase",
 
