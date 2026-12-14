@@ -1,0 +1,115 @@
+.fc-home-scope {
+  padding: var(--fc-section-y) 0;
+}
+
+/* The strip of sections 4 and 5, with amber as this section's one colour. */
+.fc-scope__strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--rule);
+  box-shadow: var(--e1);
+}
+
+.fc-scope__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 24px 24px 26px;
+  background: var(--surface);
+}
+
+.fc-scope__cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fc-scope__cell:hover::before {
+  transform: scaleX(1);
+}
+
+.fc-scope__n {
+  color: var(--amber-ink);
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.fc-scope__cell h3 {
+  margin: 4px 0 0;
+  color: var(--ink-strong);
+  font: 600 18px var(--font-display);
+}
+
+.fc-scope__cell p {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.fc-scope__note {
+  background: var(--amber-bg);
+}
+
+.fc-scope__note::before {
+  transform: scaleX(1);
+}
+
+.fc-scope__note .fc-scope__n {
+  text-transform: uppercase;
+}
+
+.fc-scope__note p {
+  color: var(--ink);
+}
+
+.fc-scope__link {
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--amber-ink);
+  font: 600 14px var(--font-body);
+  text-decoration: none;
+}
+
+.fc-scope__link:hover {
+  text-decoration: underline;
+}
+
+.fc-scope__link:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-scope__cell::before {
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .fc-scope__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .fc-scope__strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
