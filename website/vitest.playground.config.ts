@@ -25,7 +25,7 @@ export default defineConfig({
     name: "playground",
     environment: "jsdom",
     setupFiles: ["./vitest.playground.setup.ts"],
-    include: ["__tests__/playground/**/*.test.{ts,tsx}", "__tests__/shared/**/*.test.{ts,tsx}"],
+    include: ["__tests__/playground/**/*.test.{ts,tsx}", "__tests__/shared/**/*.test.{ts,tsx}", "__tests__/docs/**/*.test.{ts,tsx}"],
     css: false,
     env: { FIELDCRAFT_TELEMETRY_ENABLED: "false" },
   },

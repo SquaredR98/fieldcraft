@@ -1,0 +1,152 @@
+@reference "../../../app/globals.css";
+
+/* ── Trigger: the box in the top bar ── */
+.fc-docs-search__trigger {
+  @apply hidden sm:flex items-center gap-2.5 cursor-pointer;
+  @apply border border-fc-rule bg-fc-bg;
+  @apply px-3 py-1.5 w-[260px] max-w-[380px];
+  font: inherit;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--motion-hover);
+}
+
+.fc-docs-search__trigger:hover {
+  @apply border-fc-teal-border;
+}
+
+.fc-docs-search__trigger:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.fc-docs-search__slash {
+  @apply font-mono text-[11px] text-fc-muted;
+}
+
+.fc-docs-search__placeholder {
+  font-size: 13px;
+  color: var(--muted);
+  flex: 1;
+}
+
+.fc-docs-search__kbd {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  padding: 2px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* The strip's icon stands in for the box where the box is hidden.
+   Doubled class: it must beat the strip button's own display rule. */
+.fc-docs-topbar__strip-btn.fc-docs-search__icon {
+  @apply sm:hidden;
+}
+
+/* ── Dialog ── */
+.fc-docs-search__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: color-mix(in oklch, var(--ink) 35%, transparent);
+}
+
+.fc-docs-search__dialog {
+  width: 100%;
+  max-width: 640px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--e3);
+  overflow: hidden;
+}
+
+.fc-docs-search__field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fc-docs-search__input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+/* The dialog is the focus: no second outline inside it. */
+.fc-docs-search__input:focus,
+.fc-docs-search__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.fc-docs-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.fc-docs-search__body {
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.fc-docs-search__note {
+  margin: 0;
+  padding: 16px 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.fc-docs-search__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fc-docs-search__result a {
+  display: block;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+/* A page is the heading; its matching sections sit under it. */
+.fc-docs-search__result[data-type='page'] a {
+  font-weight: 600;
+}
+
+.fc-docs-search__result:not([data-type='page']) a {
+  padding-left: 22px;
+  color: var(--muted);
+}
+
+.fc-docs-search__result[aria-selected='true'] a {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.fc-docs-search__result mark {
+  background: color-mix(in oklch, var(--teal) 22%, transparent);
+  color: inherit;
+  border-radius: 2px;
+}

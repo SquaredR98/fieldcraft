@@ -131,7 +131,10 @@ export default function RootLayout({
           the markup before any CSS loads. The light tokens are left
           untouched: this stops the switcher, it does not remove a theme.
         */}
+        {/* fumadocs' own search dialog is off: the docs top bar has its
+            own, which searches only the version being read. */}
         <RootProvider
+          search={{ enabled: false }}
           theme={{
             attribute: 'data-theme',
             storageKey: 'fieldcraft-theme',

@@ -117,39 +117,6 @@
 
 /* `hidden sm:flex` replaces a display declaration plus a media query
    that existed only to flip it. */
-.fc-docs-topbar__search {
-  @apply hidden sm:flex items-center gap-2.5 cursor-pointer;
-  @apply border border-fc-rule bg-fc-bg;
-  @apply px-3 py-1.5 w-[260px] max-w-[380px];
-  border-radius: var(--radius-sm);
-  transition: border-color var(--motion-hover);
-}
-
-.fc-docs-topbar__search:hover {
-  @apply border-fc-teal-border;
-}
-
-.fc-docs-topbar__search-slash {
-  @apply font-mono text-[11px] text-fc-muted;
-}
-
-.fc-docs-topbar__search-placeholder {
-  font-size: 13px;
-  color: var(--muted);
-  flex: 1;
-}
-
-.fc-docs-topbar__search-kbd {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  border: 1px solid var(--rule);
-  padding: 2px 5px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-
 .fc-docs-topbar__actions {
   display: flex;
   align-items: center;
