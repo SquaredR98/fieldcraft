@@ -7,8 +7,6 @@ interface ChangelogViewProps {
 
 const packageColors: Record<string, string> = {
   fieldcraft: 'fc-roadmap__pkg--fieldcraft',
-  core: 'fc-roadmap__pkg--core',
-  react: 'fc-roadmap__pkg--react',
 };
 
 const changeTypeLabels: Record<ChangeType, string> = {
@@ -55,7 +53,7 @@ export function ChangelogView({ entries }: ChangelogViewProps) {
           <div className="fc-roadmap__eyebrow">Changelog</div>
           <h1 className="fc-roadmap__h1">What we&rsquo;ve shipped.</h1>
           <p className="fc-roadmap__sub">
-            Version history across all FieldCraft packages.{' '}
+            Releases of @squaredr/fieldcraft, from 2.0.{' '}
             <a
               href="https://github.com/SquaredR98/fieldcraft/issues"
               target="_blank"
@@ -80,7 +78,6 @@ export function ChangelogView({ entries }: ChangelogViewProps) {
                     v{entry.version}
                   </span>
                   <PackageBadge pkg={entry.package} />
-                  {entry.unreleased && <span className="fc-roadmap__unreleased">Not on npm</span>}
                 </div>
                 <span className="fc-roadmap__date">
                   {formatDate(entry.date)}

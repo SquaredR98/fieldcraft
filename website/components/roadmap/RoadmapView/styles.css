@@ -72,23 +72,6 @@
   color: oklch(0.58 0.15 165);
 }
 
-.fc-roadmap__pkg--core {
-  background: color-mix(in oklch, oklch(0.55 0.18 260) 12%, transparent);
-  color: oklch(0.55 0.18 260);
-}
-
-.fc-roadmap__pkg--react {
-  background: color-mix(in oklch, oklch(0.55 0.15 200) 12%, transparent);
-  color: oklch(0.55 0.15 200);
-}
-
-/* Committed but never published: says so instead of passing as a release. */
-.fc-roadmap__unreleased {
-  @apply font-mono text-[9px] tracking-fc-mono uppercase px-2 py-0.5 shrink-0 rounded-sm;
-  border: 1px solid var(--rule);
-  color: var(--soft);
-}
-
 /* ── Changes list ── */
 .fc-roadmap__changes {
   @apply list-none m-0 p-0 grid gap-0;
